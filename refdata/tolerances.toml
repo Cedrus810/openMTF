@@ -1,0 +1,107 @@
+# 对照容差（T0.4 生成）。用户 2026-12-02 确认（原话："可"）。
+status = "confirmed"
+confirmed = "2026-12-02"
+
+[rule]
+# 逐值判据：|本库值 - 参考值| <= 1 个打印单位（参考值字符串最后一位的 1 个单位）
+default = "one_printed_unit"
+# 依据：T0.4 nt=1 vs nt=32，30 个文件、37 个量、33297 个值，不同的 0 个（实测波动）；
+# 参考值本身是四舍五入到最后一位的结果，误差 <= 0.5 个单位；取 1 个单位，覆盖这 0.5 个单位加上本库自身末位的差异。
+# 10 位有效数字的 E 格式下，1 个单位相当于相对 1e-10 到 1e-9；定点格式（坐标 f14.8、能量等）按各自小数位换算成绝对量。
+# 不适用的情况（P1 遇到时报告给用户，不自行放宽）：由大项相减得到的接近零的量（例如拉普拉斯量、总 ESP 的过零区）。原因：参考值和本库都只有双精度，相减后有效位数会损失。
+
+[measured]  # 每个量：实测最大相对差 / 最大相对打印精度（仅供参考）
+"G_xyz" = [0.000e+00, 4.981e-10]
+"esp_total" = [0.000e+00, 4.982e-10]
+"grad" = [0.000e+00, 4.948e-10]
+"hessian" = [0.000e+00, 4.994e-10]
+"lap_xyz" = [0.000e+00, 4.989e-10]
+"orbval" = [0.000e+00, 4.996e-10]
+"scalar:Average local ionization energy (ALIE)" = [0.000e+00, 4.658e-10]
+"scalar:Delta-g (under Hirshfeld partition)" = [0.000e+00, 4.923e-10]
+"scalar:Delta-g (under promolecular approximation)" = [0.000e+00, 4.844e-10]
+"scalar:Density of Alpha electrons" = [0.000e+00, 4.977e-10]
+"scalar:Density of Beta electrons" = [0.000e+00, 4.989e-10]
+"scalar:Density of all electrons" = [0.000e+00, 4.664e-10]
+"scalar:Determinant of Hessian" = [0.000e+00, 4.983e-10]
+"scalar:ESP from electrons" = [0.000e+00, 4.983e-10]
+"scalar:ESP from nuclear charges" = [0.000e+00, 5.000e-10]
+"scalar:Eigenvalues of Hessian" = [0.000e+00, 4.876e-10]
+"scalar:Eigenvalues of stress tensor" = [0.000e+00, 4.986e-10]
+"scalar:Electron localization function (ELF)" = [0.000e+00, 4.655e-10]
+"scalar:Energy density E(r) or H(r)" = [0.000e+00, 4.973e-10]
+"scalar:G(r) in X,Y,Z" = [0.000e+00, 4.981e-10]
+"scalar:Hamiltonian kinetic energy K(r)" = [0.000e+00, 4.973e-10]
+"scalar:Interaction region indicator (IRI)" = [0.000e+00, 4.992e-10]
+"scalar:Lagrangian kinetic energy G(r)" = [0.000e+00, 4.956e-10]
+"scalar:Laplacian of electron density" = [0.000e+00, 4.880e-10]
+"scalar:Local information entropy" = [0.000e+00, 4.902e-10]
+"scalar:Localized orbital locator (LOL)" = [0.000e+00, 4.979e-10]
+"scalar:Norm of gradient is" = [0.000e+00, 4.997e-10]
+"scalar:Potential energy density V(r)" = [0.000e+00, 4.989e-10]
+"scalar:Reduced density gradient (RDG)" = [0.000e+00, 5.000e-10]
+"scalar:Reduced density gradient with promolecular approximation" = [0.000e+00, 5.000e-10]
+"scalar:Sign(lambda2)*rho" = [0.000e+00, 4.664e-10]
+"scalar:Sign(lambda2)*rho with promolecular approximation" = [0.000e+00, 4.989e-10]
+"scalar:Spin density of electrons" = [0.000e+00, 4.719e-10]
+"scalar:Total" = [0.000e+00, 4.880e-10]
+"scalar:Total ESP" = [0.000e+00, 4.982e-10]
+"scalar:User-defined real space function" = [0.000e+00, 5.000e-10]
+"scalar:Wavefunction value for orbital" = [0.000e+00, 4.996e-10]
+
+[derivative_components]
+# 补充判据（用户 2026-12-02 选择"导数分量加尺度判据"）：梯度/Hessian 分量满足下面任一条即通过
+#   (1) |本库值 - 参考值| <= 1 个打印单位（同 [rule]）
+#   (2) |本库值 - 参考值| <= rel_to_scale * s，  s = max(该点 rho, 同一梯度/Hessian 的最大分量绝对值)
+# 依据：P1 M1 wfn 对照中 660 个未过 (1) 的分量全是对称性为零/接近零的值，|差|/s 实测最大 1.06e-16
+#       （experiments/2026-12-02_P1_parity_wfn/README.md）；1e-14 约为其 100 倍，给 GTF 多的体系留累加误差余量。
+rel_to_scale = 1e-14
+applies_to = ["grad", "hessian"]
+confirmed = "2026-12-02"
+
+[orbital_values]
+# 补充判据（用户 2026-12-02 选择"轨道值加尺度判据"）：轨道值满足下面任一条即通过
+#   (1) |本库值 - 参考值| <= 1 个打印单位（同 [rule]）
+#   (2) |本库值 - 参考值| <= rel_to_scale * S，  S = sum_j |c_ij * g_j(r)|（该点各 GTF 贡献绝对值之和，openMTF 计算）
+# 依据：P1 M3 fch 对照中 6 个未过 (1) 的轨道值全部在节点附近，|差|/S 实测最大 2.2e-18
+#       （experiments/2026-12-02_P1_parity_fch/README.md）；与 [derivative_components] 用同一个 1e-14。
+rel_to_scale = 1e-14
+confirmed = "2026-12-02"
+
+[p2_functions]
+# P2 实空间函数的补充判据（用户 2026-12-02 选择"可以，写进去"）。下列函数满足任一条即通过：
+#   (1) |本库值 - 参考值| <= 1 个打印单位（同 [rule]）
+#   (2) |本库值 - 参考值| <= bound，bound 由 [derivative_components] / [orbital_values] 的 1e-14 按函数公式推出
+#       （rho、grad、S、phi 都取 openMTF 在该点的值；s = max(rho, |grad| 最大分量)）：
+#       函数 2  |grad rho|        bound = 1e-14 * s
+#       函数 13 RDG               bound = 0.161620459673995 * 1e-14 * s / rho^(4/3)
+#       函数 24 IRI               bound = 1e-14 * s / rho^1.1
+#       函数 5  自旋密度           bound = 1e-14 * rho
+#       函数 4  轨道值             bound = 1e-14 * S，S = sum_j |c_ij g_j(r)|
+#       函数 44 轨道概率密度       bound = 2 |phi| * 1e-14 * S + (1e-14 * S)^2
+# 依据：P2 M2 第一批（15 个函数，198 个文件，38925 个值）中 52 个未过 (1) 的值全是抵消到接近零的小量，
+#       按上式 |差|/bound 最大 0.017（experiments/2026-12-02_P2_M2_batch1/scale_check.txt）。
+# 原版输出 NaN 时，要求本库也是 NaN。
+#       函数 17 相关孔（pairfunctype=1，alpha）  bound = 1e-14 * (sum_i sqrt(o_i) |phi_i(r1) phi_i(r2)|)^2 / rho_alpha(r1)
+#              （i 为 alpha 自旋轨道，闭壳层轨道 o_i = occ/2；r1 = 参考点，r2 = 计算点）
+#              依据：14 个未过 (1) 的值 |差|/尺度 最大 7e-17（experiments/2026-12-02_P2_M2_batch2/pair_noise.txt）；
+#              用户 2026-12-02 选择"可以，写进去"。
+#       函数 22/23 Δg              bound = 1e-14 * sum_i |grad rho_i|（各原子的 IGM 梯度模之和，即 IGM_gradnorm；
+#              23 中它等于 Δg + |grad rho|，22 中按 proatmgrad(2) 的 STO 拟合计算）
+#              依据：16 个未过 (1) 的值（Pt、Re、Br 等重原子附近，Δg ~1e-4，sum ~1e2-1e3）|差|/(1e-14*sum) 最大 0.032
+#              （experiments/2026-12-02_P2_M2_batch2/dg_noise.txt）；用户 2026-12-02 选择"可以，写进去"。
+rel_to_scale = 1e-14
+applies_to_funcs = [2, 4, 5, 13, 17, 22, 23, 24, 44]
+confirmed = "2026-12-02"
+
+[esp]
+# ESP（函数 12 及以后 ESP 的格点/积分）补充判据（用户 2026-12-02 选择"按核 ESP 放宽（推荐）"）：
+#   |本库值 - 参考值| <= max(1 个打印单位, rel_to_nucesp * |该点核 ESP|)
+# 依据：原版默认 ESP 代码 LIBRETA（iESPcode=2）的 Boys 函数表 libreta_hybrid/boysfunc_data2.h 中 61600 个常数
+#       都是 E 格式（Fortran 单精度）字面量，Makefile 无 -r8，原版 ESP 自带 ~1e-8 相对误差；openMTF 用 libcint（双精度）。
+#       2550 个点 |openMTF - 原版| / |核 ESP| 实测最大 7.8e-8、中位数 2.5e-8
+#       （experiments/2026-12-02_P2_M2_batch2/esp_stats.txt）；取 2e-7（约为实测最大值的 2.6 倍）。
+#       点恰在原子核上时原版核 ESP 返回 1000，此时尺度取 1000。
+rel_to_nucesp = 2e-7
+applies_to_funcs = [12]
+confirmed = "2026-12-02"

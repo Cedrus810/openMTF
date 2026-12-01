@@ -1,0 +1,148 @@
+# Extraction rules shared by all cases. A case selects a set with  rules = "<set>".
+# kind = "num": every match -> all numbers in all groups;  kind = "text": every match -> groups verbatim.
+# Changing rules does not require re-running Multiwfn:  mwfnref.py reextract <cases>
+
+[[inv]]
+name = "version"
+kind = "text"
+pattern = '''Version (\S+)'''
+
+[[inv]]
+name = "electrons"
+kind = "num"
+pattern = '''^ Total/Alpha/Beta electrons:(.*)$'''
+
+[[inv]]
+name = "charge_mult"
+kind = "num"
+pattern = '''^ Net charge:(.*)Expected multiplicity:(.*)$'''
+
+[[inv]]
+name = "natoms"
+kind = "num"
+pattern = '''^ .*\bAtoms:\s+(\d+),'''
+
+[[inv]]
+name = "nbasis"
+kind = "num"
+pattern = '''^ .*Basis functions:\s+(\d+),'''
+
+[[inv]]
+name = "ngtf"
+kind = "num"
+pattern = '''^ .*\bAtoms:.*\bGTFs:\s+(\d+)\s*$'''
+
+[[inv]]
+name = "norb_header"
+kind = "num"
+pattern = '''The number of orbitals:\s+(\d+)'''
+
+[[inv]]
+name = "energy"
+kind = "num"
+pattern = '''^ Total energy:\s+(\S+) Hartree'''
+
+[[inv]]
+name = "wfntype"
+kind = "text"
+pattern = '''^ This is (?:an? )?(.*wavefunction.*)$'''
+
+[[inv]]
+name = "max_angmom"
+kind = "text"
+pattern = '''The highest angular moment basis functions is (\w+)'''
+
+[[inv]]
+name = "cart2sph"
+kind = "text"
+pattern = '''^ (Back converting basis function information from Cartesian to spherical type)'''
+
+[[inv]]
+name = "edf_core_electrons"
+kind = "num"
+pattern = '''The number of total inner-core electrons:\s+(\d+)'''
+
+# menu 6-1: "    1 Center:    1(O )   Type: S       Exponent:   0.5484672E+04"
+[[inv]]
+name = "gtf"
+kind = "text"
+pattern = '''^\s+(\d+) Center:\s+(\d+)\((\w+)\s*\)\s+Type: (\w+)\s+Exponent:\s+(\S+)\s*$'''
+
+# menu 6-3, two formats -> groups [idx, sym|None, ene_au, ene_eV, occ, type]
+#   " Orb:     1 Ene(au/eV):   -19.196137    -522.3535 Occ: 2.000000 Type:A+B"
+#   "     1          E(au/eV):    -4.13702    -112.5739 Occ: 1.000000 Typ: A"
+#   " Orb:   159 Ene(au/eV):     0.000000       0.0000 Occ:-0.000000 Type:A+B"   (negative occupation: no blank after "Occ:")
+#   "    41 (     1) E(au/eV):    -4.13430    -112.5001 Occ: 1.000000 Typ: B"   (beta, in-spin index dropped)
+[[inv]]
+name = "orb"
+kind = "text"
+pattern = '''^\s*(?:Orb:)?\s*(\d+)\s+(?:\(\s*\d+\)\s+)?(?:(\S+)\s+)?E(?:ne)?\(au/eV\):\s+(\S+)\s+(\S+) Occ:\s*(\S+) Typ(?:e)?:\s*(\S+)'''
+
+# ---------------- point properties (menu 1) ----------------
+[[pt]]
+name = "atom_xyz"
+kind = "num"
+pattern = '''^ Atom\s+(\d+)\s+X,Y,Z\(Bohr\):(.*)$'''
+
+[[pt]]
+name = "scalar"
+kind = "text"
+pattern = '''^ ([A-Za-z][^:\n]*?):[ \t]+([-+]?\d\.\d+(?:E[-+]\d+|[-+]\d{3}))(?:[ \t]+\S[^\n]*)?$'''
+
+[[pt]]
+name = "G_xyz"
+kind = "num"
+pattern = '''^ G\(r\) in X,Y,Z:(.*)$'''
+
+[[pt]]
+name = "orbval"
+kind = "num"
+pattern = '''^ Wavefunction value for orbital[ \t]+(\d+) :[ \t]+(\S+)'''
+
+[[pt]]
+name = "esp_total"
+kind = "num"
+pattern = '''^ Total ESP:\s+(\S+) a\.u\.'''
+
+[[pt]]
+name = "grad"
+kind = "num"
+pattern = '''^ Components of gradient in x/y/z are:\n(.*)$'''
+
+[[pt]]
+name = "lap_xyz"
+kind = "num"
+pattern = '''^ Components of Laplacian in x/y/z are:\n(.*)$'''
+
+[[pt]]
+name = "hessian"
+kind = "num"
+pattern = '''^ Hessian matrix:\n(.*)\n(.*)\n(.*)$'''
+
+# ---- P2-R (2026-12-02) ----
+# p2r_int / p2r_esp: main menu 100 -> 4, one block per integrated function, in stdin order
+[[integ]]
+name = "integral"
+kind = "num"
+pattern = '''^ Final result:\s*(\S+)'''
+
+[[integ]]
+name = "accumulated"
+kind = "num"
+pattern = '''^ Accumulated value:\s*(\S+)\s+Current center:\s*(\S+)'''
+
+# p2r_sub: line / plane summaries printed on screen (data itself is in line.txt / plane.txt / *.cub / intpt.txt)
+[[sub]]
+name = "line_summary"
+kind = "num"
+pattern = '''^ Summing up all values:\s*(\S+)\s+Integration value:\s*(\S+)'''
+
+[[sub]]
+name = "plane_minmax"
+kind = "num"
+pattern = '''^ The m(?:in|ax)imum of data:\s*(\S+)'''
+
+[[sub]]
+name = "intpt_header"
+kind = "num"
+pattern = '''^ Radial points:\s*(\d+)\s+Angular points:\s*(\d+)\s+Total:\s*(\d+)'''
