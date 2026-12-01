@@ -1,0 +1,53 @@
+# Upstream Multiwfn source, precompiled binaries, and example files (never publish)
+Multiwfn_*/
+*.tar.zst
+*.tar.gz
+*.tar.xz
+*.zip
+
+# Local agent notes, design/plan docs, and commit drafts
+.commit_drafts/
+CLAUDE.md
+docs/
+
+# Reference run artifacts, generated cases, and logs (keep tolerances/inventory/noise docs)
+refdata/runs/
+refdata/cases/
+refdata/logs/
+
+# Build & CMake artifacts
+build/
+build_*/
+_deps/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+compile_commands.json
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.pyd
+*.exe
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editor / OS temp files
+.vscode/
+.idea/
+.cache/
+.DS_Store
+*.swp
+*.swo
+*~
+*.tmp
+*.bak
+*.log
