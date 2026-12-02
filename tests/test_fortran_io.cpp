@@ -1,8 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
 #include <fstream>
+#include <limits>
 #include <string>
 
+#include "fortran_fmt.hpp"
 #include "fortran_io.hpp"
+#include "fortran_pow.hpp"
 
 using namespace openmtf::detail;
 
@@ -40,6 +43,22 @@ TEST_CASE("fixed-width fields spanning records", "[fortran]") {
   CHECK(v[5] == -6.0);
   CHECK(r.line_no() == 4);
   CHECK_THROWS_AS(r.next(), openmtf::ParseError);
+}
+
+TEST_CASE("Fortran descriptors print non-finite values without an exponent", "[fortran]") {
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  CHECK(fmt_E(nan, 20, 10) == std::string(17, ' ') + "NaN");
+  CHECK(fmt_1PE(nan, 20, 10, 3) == std::string(17, ' ') + "NaN");
+  CHECK(fmt_E(std::numeric_limits<double>::infinity(), 16, 8) == std::string(8, ' ') + "Infinity");
+}
+
+TEST_CASE("integer real powers use extended-precision square and multiply", "[fortran]") {
+  CHECK(powr8i4(1.1, 17) == 5.054470284992945);
+  CHECK(powr8i4(0.1, 23) == 1.0000000000000013e-23);
+  CHECK(powr8i4(-1.23456789012345, 19) == -54.800505808708515);
+  CHECK(powr8i4(3.7, -7) == 0.00010533869446181866);
+  CHECK(powr8i4(0.0, 0) == 1.0);
+  CHECK(powr8i4(2.0, 10) == 1024.0);
 }
 
 TEST_CASE("loclabel semantics", "[fortran]") {

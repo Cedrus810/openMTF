@@ -1,0 +1,655 @@
+[
+ {
+  "file": "2-pyridoxine_2-aminopyridine.wfn",
+  "lines_ref": 661850,
+  "lines_ours": 661850,
+  "identical_lines": 661273,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   91187225.99999999
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 455
+ },
+ {
+  "file": "AdNDP__B11-.fch",
+  "lines_ref": 291214,
+  "lines_ours": 291214,
+  "identical_lines": 291071,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1462477.9999999998
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-17,
+  "by_abs_tol": 121
+ },
+ {
+  "file": "AdNDP__Li5+.fch",
+  "lines_ref": 132370,
+  "lines_ours": 132370,
+  "identical_lines": 132350,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   28969894.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1.1e-17,
+  "by_abs_tol": 12
+ },
+ {
+  "file": "AdNDP__NBO6__Li5+.fchk",
+  "lines_ref": 132370,
+  "lines_ours": 132370,
+  "identical_lines": 132348,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   28969894.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1.1e-17,
+  "by_abs_tol": 15
+ },
+ {
+  "file": "AdNDP__phenanthrene.fch",
+  "lines_ref": 635376,
+  "lines_ours": 635376,
+  "identical_lines": 634795,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   73377370.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-16,
+  "by_abs_tol": 448
+ },
+ {
+  "file": "Au_def2TZVP.fch",
+  "lines_ref": 26474,
+  "lines_ours": 26474,
+  "identical_lines": 26474,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 0.0
+ },
+ {
+  "file": "C2H2.wfn",
+  "lines_ref": 105896,
+  "lines_ours": 105896,
+  "identical_lines": 105832,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 32
+ },
+ {
+  "file": "C2H4_HF.wfn",
+  "lines_ref": 211792,
+  "lines_ours": 211792,
+  "identical_lines": 211652,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   69497934.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-16,
+  "by_abs_tol": 116
+ },
+ {
+  "file": "C4H8-UNO.wfn",
+  "lines_ref": 317688,
+  "lines_ours": 317688,
+  "identical_lines": 317406,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   49834889.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 216
+ },
+ {
+  "file": "C4H8.wfn",
+  "lines_ref": 317688,
+  "lines_ours": 317688,
+  "identical_lines": 317412,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   76221215.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-16,
+  "by_abs_tol": 168
+ },
+ {
+  "file": "C6H5Br.mwfn",
+  "lines_ref": 317688,
+  "lines_ours": 317688,
+  "identical_lines": 317406,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   11199790.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 224
+ },
+ {
+  "file": "CDA__CH3CH3__CH3_1.fch",
+  "lines_ref": 105896,
+  "lines_ours": 105896,
+  "identical_lines": 105833,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   33060376.999999996
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 51
+ },
+ {
+  "file": "CDA__CH3CH3__CH3_1_UKS.fch",
+  "lines_ref": 105896,
+  "lines_ours": 105896,
+  "identical_lines": 105833,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   33060376.999999996
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 51
+ },
+ {
+  "file": "CDA__CH3CH3__CH3_2.fch",
+  "lines_ref": 105896,
+  "lines_ours": 105896,
+  "identical_lines": 105836,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   33060376.999999996
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 48
+ },
+ {
+  "file": "CDA__COBH3_ORCA__BH3.molden",
+  "lines_ref": 105896,
+  "lines_ours": 105896,
+  "identical_lines": 105854,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   8846750.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-16,
+  "by_abs_tol": 38
+ },
+ {
+  "file": "CDA__COBH3_ORCA__CO.molden",
+  "lines_ref": 52948,
+  "lines_ours": 52948,
+  "identical_lines": 52940,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 0
+ },
+ {
+  "file": "CH3Cl.fchk",
+  "lines_ref": 132370,
+  "lines_ours": 132370,
+  "identical_lines": 132294,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   69985385.00000001
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 57
+ },
+ {
+  "file": "COBH3_CCSD.wfn",
+  "lines_ref": 158844,
+  "lines_ours": 158844,
+  "identical_lines": 158758,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   87768137.00000001
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 2e-18,
+  "by_abs_tol": 74
+ },
+ {
+  "file": "Cl_lanl2.wfx",
+  "lines_ref": 26474,
+  "lines_ours": 26474,
+  "identical_lines": 26474,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 0.0
+ },
+ {
+  "file": "H2O_m3ub3lyp.wfn",
+  "lines_ref": 79422,
+  "lines_ours": 79422,
+  "identical_lines": 79398,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   816.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-16,
+  "by_abs_tol": 16
+ },
+ {
+  "file": "HNO2_FOD.molden.input",
+  "lines_ref": 105896,
+  "lines_ours": 105896,
+  "identical_lines": 105828,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5492041.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 54
+ },
+ {
+  "file": "Ni(NH3)2(OH)2.mwfn",
+  "lines_ref": 344162,
+  "lines_ours": 344162,
+  "identical_lines": 343918,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   25502475.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-15,
+  "by_abs_tol": 200
+ },
+ {
+  "file": "Pt_lanl2.wfx",
+  "lines_ref": 26474,
+  "lines_ours": 26474,
+  "identical_lines": 26474,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 0.0
+ },
+ {
+  "file": "Re2Cl82-.fchk",
+  "lines_ref": 264740,
+  "lines_ours": 264740,
+  "identical_lines": 264684,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   482656.99999999994
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 4.5e-17,
+  "by_abs_tol": 40
+ },
+ {
+  "file": "atomwfn__As.wfn",
+  "lines_ref": 26474,
+  "lines_ours": 26474,
+  "identical_lines": 26474,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 0.0
+ },
+ {
+  "file": "atomwfn__C_.wfn",
+  "lines_ref": 26474,
+  "lines_ours": 26474,
+  "identical_lines": 26474,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 0.0
+ },
+ {
+  "file": "atomwfn__Co.wfn",
+  "lines_ref": 26474,
+  "lines_ours": 26474,
+  "identical_lines": 26474,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 0.0
+ },
+ {
+  "file": "atomwfn__Fe.wfn",
+  "lines_ref": 26474,
+  "lines_ours": 26474,
+  "identical_lines": 26474,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 0.0
+ },
+ {
+  "file": "polar__polardens__Z+1.wfx",
+  "lines_ref": 105896,
+  "lines_ours": 105896,
+  "identical_lines": 105832,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   18073548.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-20,
+  "by_abs_tol": 48
+ },
+ {
+  "file": "polar__polardens__Z+2.wfx",
+  "lines_ref": 105896,
+  "lines_ours": 105896,
+  "identical_lines": 105832,
+  "max_units": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   18073548.0
+  ],
+  "n_beyond_unit": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "max_abs_becke": 1e-20,
+  "by_abs_tol": 48
+ }
+]

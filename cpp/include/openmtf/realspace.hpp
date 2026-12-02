@@ -3,7 +3,9 @@
 // Standard real-space functions (P2-M2): Multiwfn function.f90 `calcfuncall`, numbered as in its function list
 // (main functions 3/4/5). Defaults of FuncParams are Multiwfn's settings.ini defaults.
 #pragma once
+#include <array>
 #include <span>
+#include <vector>
 
 #include <Eigen/Dense>
 
@@ -41,8 +43,14 @@ enum class Func : int {
   OrbitalDensity = 44,     ///< forbdens: |phi|^2
 };
 
+/// Which of Multiwfn's electronic-ESP codes evaluates function 12. The original picks it by context, not by a
+/// setting: LIBRETA (eleesp2) after doinitlibreta, i.e. main functions 3, 4 (iESPcode 2), 5 and the point list of 5;
+/// the old code (eleesp1) where LIBRETA is not initialized, i.e. main function 1 and main function 100 -> 4.
+enum class EspCode : int { Libreta = 2, Old = 1 };
+
 /// Settings that change function values; defaults = Multiwfn settings.ini defaults.
 struct FuncParams {
+  EspCode esp_code = EspCode::Libreta;  ///< see EspCode; integrate() always uses Old, as intfunc does
   int orbital = 0;                 ///< 0-based orbital index for 4 and 44 (Multiwfn iorbsel - 1)
   double laplfac = 1.0;            ///< laplfac
   bool spin_polarization = false;  ///< ipolarpara = 1
@@ -69,5 +77,21 @@ Eigen::VectorXd evaluate(const Wavefunction& wfn, Func f, std::span<const Vec3> 
 
 /// True if Func value n is one of the standard functions above.
 bool is_standard_func(int n);
+
+/// Combined grid functions of funcvsfunc (main menu 20 -> 1/2/4/5), evaluated as savecubmat does:
+///   Nci       (1513): signlambda2rho_IRI_RDG(1): sign(lambda2)rho and RDG from one calchessmat_dens(2) call
+///   NciPromol (1614): signlambda2rho_RDG_prodens: promolecular sign(lambda2)rho and RDG
+///   Iri       (1599): IRI_s2lr: sign(lambda2)rho and IRI
+///   Dori:             function 15 (sign(lambda2)rho) and user function 20 (DORI)
+/// f1 is sign(lambda2)rho, f2 the second function. par supplies RDG_maxrho, IRI_rhocut and the IRI exponent;
+/// RDGprodens_maxrho is rdg_promol_maxrho.
+/// signlambda2rho_IRI_RDG(1,...,rho,grad) at each point: sign(lambda2)rho plus the density and gradient of the same
+/// calchessmat_dens(2) call (used by IGMH, visweak.f90:548).
+void evaluate_sl2r_rho_grad(const Wavefunction& wfn, std::span<const Vec3> points, Eigen::VectorXd& sl2r,
+                            std::vector<double>& rho, std::vector<std::array<double, 3>>& grad, const EvalOptions& opt = {});
+enum class WeakPair { Nci, NciPromol, Iri, Dori };
+void evaluate_weak_pair(const Wavefunction& wfn, WeakPair kind, std::span<const Vec3> points, Eigen::VectorXd& f1,
+                        Eigen::VectorXd& f2, const FuncParams& par = {}, const EvalOptions& opt = {},
+                        double rdg_promol_maxrho = 0.1);
 
 }  // namespace openmtf

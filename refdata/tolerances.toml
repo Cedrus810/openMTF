@@ -94,14 +94,64 @@ rel_to_scale = 1e-14
 applies_to_funcs = [2, 4, 5, 13, 17, 22, 23, 24, 44]
 confirmed = "2026-12-02"
 
-[esp]
-# ESP（函数 12 及以后 ESP 的格点/积分）补充判据（用户 2026-12-02 选择"按核 ESP 放宽（推荐）"）：
-#   |本库值 - 参考值| <= max(1 个打印单位, rel_to_nucesp * |该点核 ESP|)
-# 依据：原版默认 ESP 代码 LIBRETA（iESPcode=2）的 Boys 函数表 libreta_hybrid/boysfunc_data2.h 中 61600 个常数
-#       都是 E 格式（Fortran 单精度）字面量，Makefile 无 -r8，原版 ESP 自带 ~1e-8 相对误差；openMTF 用 libcint（双精度）。
-#       2550 个点 |openMTF - 原版| / |核 ESP| 实测最大 7.8e-8、中位数 2.5e-8
-#       （experiments/2026-12-02_P2_M2_batch2/esp_stats.txt）；取 2e-7（约为实测最大值的 2.6 倍）。
-#       点恰在原子核上时原版核 ESP 返回 1000，此时尺度取 1000。
-rel_to_nucesp = 2e-7
-applies_to_funcs = [12]
-confirmed = "2026-12-02"
+# [esp]（2026-12-02 加，2026-12-03 删）：曾为 libcint 版 ESP 放宽到 |差| <= max(1 个打印单位, 2e-7*|核 ESP|)。
+# ESP 改为移植原版算法（LIBRETA 含单精度常数、旧代码 eleesp1）后，按 [rule] 全部通过，不再需要。
+# 用户 2026-12-03 选择"删掉（推荐）"。依据：experiments/2026-12-03_P2_ESP_port/。
+
+[becke_weight]
+# 积分格点 Becke 权重（intpt.txt 第 6 列）补充判据（用户 2026-12-03 选择"可以，写进去"）：
+#   |本库值 - 参考值| <= max(1 个打印单位, abs_tol)
+# 依据：P2 M4 T5，30 个文件 5083008 行中 3305 行不同，只在 Becke 权重列，其中 2938 个超过 1 个打印单位，
+#       全在 <= 1e-7 的小权重上，|差| 最大 1.0e-15（该值本身是 E16.8 末位的舍入边界）。原因：s = 0.5(1-t) 在 t~1 时
+#       相减，只剩 ~1e-16 绝对精度，原版由 ifort -O2（默认允许重排浮点运算）编译，末位无法逐位复现。
+#       坐标和格点权重逐位相同；T4 的 rho、Laplacian 积分 198 个文件全部在 1 个打印单位内（不受影响）。
+#       （experiments/2026-12-03_P2_M4_intgrid/）
+abs_tol = 1e-15
+confirmed = "2026-12-03"
+
+[list_directed]
+# 原版表控输出（list-directed，write(*,*) 打印双精度全部 15-17 位）的判据（用户 2026-12-03 选择"按 11 位有效数字判（推荐）"）：
+#   |本库值 - 参考值| <= rel * |参考值|，rel = 1e-10（与对应数据文件的 E20.10 精度相同，即 11 位有效数字的 1 个单位）
+# 适用：面（菜单 4）的 "The minimum/maximum of data"、格点（菜单 5）的三个求和等表控打印。
+# 依据：P2 M3 T3，30 个文件中 8 个面的 min/max 差末位 1-4 个单位，相对差最大 8.2e-15（密度按轨道累加的舍入）；
+#       这些值本身就是 plane.txt 中的格点值，后者在 E20.10 上全部通过（experiments/2026-12-03_P2_M3_grids/）。
+rel = 1e-10
+confirmed = "2026-12-03"
+
+[point_report]
+# 菜单 1（point_report）补充判据，用户 2026-12-03 最终确认："1"（采纳推荐方案）：
+# 本征矢量按重建矩阵/本征子空间判；应力张量 abs_tol 改为 2e-17（实测最大绝对差 1.8127e-17）；
+# 标量允许 2 个打印单位。
+# 本征矢量：本征值按一个打印单位；本征矢量检查正交性及重建矩阵 V diag(lambda) V^T，
+# 允许列符号不同和简并本征子空间内的基底旋转。
+# 应力张量：|本库值 - 参考值| <= max(1 个打印单位, abs_tol)。
+# 标量：|本库值 - 参考值| <= 2 个打印单位（本次全量仅 5 个值需要第 2 个单位）。
+eigenvector_check = "reconstruction"
+eigenvector_reconstruction_rel = 3e-10
+stress_abs_tol = 2e-17
+scalar_printed_units = 2
+confirmed = "2026-12-03"
+
+[report_only.aembis_beta_sign]
+# 只报告、不算失败（用户 2026-12-04 原话："那么 你们可以只报告  补拦截 也行"）。
+# 适用：AEMBIS（7 → 23）屏幕和 .aembis_mpl 中 "Beta vector of each shell (Bohr^-1)" 一节（alpha 本征系分量），
+#       以及 .embis_mpl / .cembis_mpl / .aembis_mpl 中 "Alpha eigen-values and -vectors" 一节的本征向量。
+# 依据：原版对角化 alpha 后不固定本征向量符号；同一苯 AEMBIS 用原版 nt=1/2/4/8 运行，2315 个值里每次各有 4 个
+#       Beta 向量值整体反号，其余全同（experiments/2026-12-04_P3_AEMBIS_threads/）。
+# 做法：这些行按逐值判据比较；不一致时若与参考值逐行只差一个整体负号，列入报告，不计入失败数。
+#       xyz 系 Beta 向量、betaT alpha-1 beta 和本征值仍按 [rule] 判。
+confirmed = "2026-12-04"
+
+[report_only.loba_critical]
+# 只报告、不算失败，仅限已证实的临界差异（用户 2026-12-04 原话："LOBA 可以只报告，但判据限于已证实的临界差异。"）。
+# 适用：LOBA/mLOBA（8 → 100）打印的原子/片段氧化态。
+# 依据：原版逐轨道归属只在两种情况下随线程数（及多线程下随每次运行）变化，openMTF 与原版 nt=1 的差异也只在这两种情况：
+#   阈值模式：占据轨道在某原子（或片段）上的成分与阈值之差 < 1e-10（O2 阈值 50：16 个占据轨道都在 0.5 ± 3.3e-16）；
+#   mLOBA：最大贡献并列，最大值与该原子成分之差 < 1e-9（O2 16/16、苯 21/21 个占据轨道并列，差 ≤ 5.6e-16）。
+#   临界量的实测大小 ≤ 5.6e-16；H2O、CH3Cl 中离阈值/并列最近的非临界值为 1.5e-3。
+#   原版 settings.ini outmedinfo=1 逐轨道打印归属，nt=1/2/4/8 与 openMTF 逐轨道比对：所有不一致的归属都满足上面两条之一
+#   （experiments/2026-12-04_P3_acceptance/loba_med/，loba_orbitals.py、loba_orbitals.log）。
+# 做法：氧化态不一致时，用 outmedinfo=1 的原版输出逐轨道比对归属；只比占据轨道（原版逐原子循环跳过 MOocc=0）。
+#       每一条不一致的归属都满足上述临界条件，才列入报告、不计失败，并在报告中保留双方的氧化态；
+#       有任何一条不满足，按失败处理。其余用例按 [rule] 逐行比较。
+confirmed = "2026-12-04"

@@ -19,6 +19,7 @@ option(OPENMTF_BUILD_TESTS "Build Catch2 unit tests" ON)
 option(OPENMTF_BUILD_PYTHON "Build the pybind11 module (uses the Python found by pybind11)" ON)
 
 find_package(OpenMP REQUIRED COMPONENTS CXX)
+find_package(LAPACK REQUIRED)
 
 include(cmake/deps.cmake)
 

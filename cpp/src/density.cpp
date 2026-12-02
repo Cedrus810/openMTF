@@ -27,16 +27,21 @@ inline double ipow(double x, int n) {
 }
 
 struct Axis {
-  double p0, p1, p2;
+  double p0, p1, p2, p3;
 };
 
 inline Axis axis_factors(double x, int l, double a, int deriv) {
-  Axis f{ipow(x, l), 0.0, 0.0};
+  Axis f{ipow(x, l), 0.0, 0.0, 0.0};
   if (deriv >= 1) {
     const double xl1 = f.p0 * x;  // x^(l+1)
     f.p1 = -2.0 * a * xl1 + (l >= 1 ? l * ipow(x, l - 1) : 0.0);
     if (deriv >= 2) {
       f.p2 = 4.0 * a * a * xl1 * x - 2.0 * a * (2 * l + 1) * f.p0 + (l >= 2 ? l * (l - 1) * ipow(x, l - 2) : 0.0);
+      if (deriv >= 3) {
+        f.p3 = -8.0 * a * a * a * xl1 * x * x + (4.0 * a * a * (l + 2) + 4.0 * a * a * (2 * l + 1)) * xl1 -
+               (2.0 * a * a * (2 * l + 1) * l + 2.0 * a * l * (l - 1)) * ipow(x, l - 1) +
+               (l >= 3 ? l * (l - 1) * (l - 2) * ipow(x, l - 3) : 0.0);
+      }
     }
   }
   return f;
@@ -86,6 +91,40 @@ void gtf_block(const Wavefunction& w, const Vec3& p, int deriv, double expcutoff
   }
 }
 
+void gtf_block3(const Wavefunction& w, const Vec3& p, double expcutoff, Eigen::MatrixXd& G) {
+  const int np = w.nprims();
+  G.setZero(np, kNcol3);
+  int last = -1;
+  double dx = 0, dy = 0, dz = 0, rr = 0;
+  for (int j = 0; j < np; ++j) {
+    const Primitive& g = w.gtf.prims[static_cast<size_t>(j)];
+    if (g.center != last) {
+      const Vec3& c = w.atoms[static_cast<size_t>(g.center)].xyz_bohr;
+      dx = p[0] - c[0]; dy = p[1] - c[1]; dz = p[2] - c[2];
+      rr = dx * dx + dy * dy + dz * dz;
+      last = g.center;
+    }
+    const double t = -g.exp * rr;
+    if (!(t > expcutoff || expcutoff > 0)) continue;
+    const double e = std::exp(t);
+    const GtfPowers pw = gtf_powers(g.type);
+    const Axis X = axis_factors(dx, pw.ix, g.exp, 3);
+    const Axis Y = axis_factors(dy, pw.iy, g.exp, 3);
+    const Axis Z = axis_factors(dz, pw.iz, g.exp, 3);
+    const double a[4] = {X.p0, X.p1, X.p2, X.p3};
+    const double b[4] = {Y.p0, Y.p1, Y.p2, Y.p3};
+    const double c[4] = {Z.p0, Z.p1, Z.p2, Z.p3};
+    G(j, 0) = a[0] * b[0] * c[0] * e;
+    G(j, 1) = a[1] * b[0] * c[0] * e; G(j, 2) = a[0] * b[1] * c[0] * e; G(j, 3) = a[0] * b[0] * c[1] * e;
+    G(j, 4) = a[2] * b[0] * c[0] * e; G(j, 5) = a[0] * b[2] * c[0] * e; G(j, 6) = a[0] * b[0] * c[2] * e;
+    G(j, 7) = a[1] * b[1] * c[0] * e; G(j, 8) = a[1] * b[0] * c[1] * e; G(j, 9) = a[0] * b[1] * c[1] * e;
+    G(j, 10) = a[3] * b[0] * c[0] * e; G(j, 11) = a[0] * b[3] * c[0] * e; G(j, 12) = a[0] * b[0] * c[3] * e;
+    G(j, 13) = a[2] * b[1] * c[0] * e; G(j, 14) = a[2] * b[0] * c[1] * e; G(j, 15) = a[0] * b[2] * c[1] * e;
+    G(j, 16) = a[1] * b[2] * c[0] * e; G(j, 17) = a[1] * b[0] * c[2] * e; G(j, 18) = a[0] * b[1] * c[2] * e;
+    G(j, 19) = a[1] * b[1] * c[1] * e;
+  }
+}
+
 EdfValue edf_at(const Wavefunction& w, const Vec3& pt, int deriv) {
   EdfValue r;
   for (const EdfPrimitive& e : w.edf) {
@@ -110,6 +149,32 @@ EdfValue edf_at(const Wavefunction& w, const Vec3& pt, int deriv) {
         r.h[5] += t2 * sy * sz;
       }
     }
+  }
+  return r;
+}
+
+EdfValue3 edf_at3(const Wavefunction& w, const Vec3& pt) {
+  EdfValue3 r;
+  for (const EdfPrimitive& e : w.edf) {
+    const Vec3& c = w.atoms[static_cast<size_t>(e.center)].xyz_bohr;
+    const double x = pt[0] - c[0], y = pt[1] - c[1], z = pt[2] - c[2];
+    const double a = e.exp, ce = e.coef * std::exp(-a * (x * x + y * y + z * z));
+    r.v += ce;
+    r.g[0] -= 2 * a * x * ce; r.g[1] -= 2 * a * y * ce; r.g[2] -= 2 * a * z * ce;
+    r.h[0] += ce * (4 * a * a * x * x - 2 * a);
+    r.h[1] += ce * (4 * a * a * y * y - 2 * a);
+    r.h[2] += ce * (4 * a * a * z * z - 2 * a);
+    r.h[3] += 4 * a * a * ce * x * y; r.h[4] += 4 * a * a * ce * x * z; r.h[5] += 4 * a * a * ce * y * z;
+    r.t[0] += ce * (12 * a * a * x - 8 * a * a * a * x * x * x);
+    r.t[1] += ce * (12 * a * a * y - 8 * a * a * a * y * y * y);
+    r.t[2] += ce * (12 * a * a * z - 8 * a * a * a * z * z * z);
+    r.t[3] += -4 * a * a * ce * y * (2 * a * x * x - 1);
+    r.t[4] += -4 * a * a * ce * z * (2 * a * x * x - 1);
+    r.t[5] += -4 * a * a * ce * z * (2 * a * y * y - 1);
+    r.t[6] += -4 * a * a * ce * x * (2 * a * y * y - 1);
+    r.t[7] += -4 * a * a * ce * x * (2 * a * z * z - 1);
+    r.t[8] += -4 * a * a * ce * y * (2 * a * z * z - 1);
+    r.t[9] += -8 * a * a * a * ce * x * y * z;
   }
   return r;
 }

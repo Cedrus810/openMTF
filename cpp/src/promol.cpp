@@ -21,7 +21,7 @@ struct Tables {
   std::vector<int> npt;                        // per Z
   std::vector<std::vector<double>> sto_c, sto_e;  // per Z: genatmraddens_STOfitparm
   std::vector<std::array<double, 3>> ywt_c, ywt_e;  // per Z (1..18)
-  std::vector<double> vdwr_bohr, rhocut;       // per Z (0..150)
+  std::vector<double> vdwr_bohr, rhocut, rhocut_1en5;       // per Z (0..150)
 };
 
 const Tables& tables() {
@@ -47,6 +47,7 @@ const Tables& tables() {
     for (const auto& r : data_table("element_YWTatomexp")) t.ywt_e[static_cast<size_t>(r.at(0))] = {r.at(1), r.at(2), r.at(3)};
     for (const auto& r : data_table("element_vdwr")) t.vdwr_bohr.push_back(r.at(1) / kB2A);  // vdwr=vdwr/b2a
     for (const auto& r : data_table("element_atmrhocut")) t.rhocut.push_back(r.at(1));
+    for (const auto& r : data_table("element_atmrhocut_1En5")) t.rhocut_1en5.push_back(r.at(1));
     return t;
   }();
   return T;
@@ -244,6 +245,33 @@ void promol_atom(const Wavefunction& w, int iatm, const Vec3& p, int itype, doub
         grad[1] -= tmp * ry;
         grad[2] -= tmp * rz;
       }
+    }
+  }
+}
+
+void promol_atom_sto_1en5(const Wavefunction& w, int iatm, const Vec3& p, double& rho, double grad[3]) {
+  const Tables& T = tables();
+  const Atom& a = w.atoms[static_cast<size_t>(iatm)];
+  rho = 0;
+  grad[0] = grad[1] = grad[2] = 0;
+  const int iele = a.Z;
+  if (iele == 0) return;
+  check_element(iele);
+  const double rx = p[0] - a.xyz_bohr[0], ry = p[1] - a.xyz_bohr[1], rz = p[2] - a.xyz_bohr[2];
+  const double r2 = rx * rx + ry * ry + rz * rz;
+  const double cut = T.rhocut_1en5[static_cast<size_t>(iele)];
+  if (!(r2 < cut * cut)) return;  // atmrhocutsqr_1En5 = atmrhocut_1En5**2
+  const double r = std::sqrt(r2);
+  const auto& c = T.sto_c[static_cast<size_t>(iele)];
+  const auto& e = T.sto_e[static_cast<size_t>(iele)];
+  for (size_t k = 0; k < c.size(); ++k) {
+    const double term = c[k] * std::exp(-r * e[k]);
+    rho += term;
+    if (r != 0) {
+      const double tmp = term * e[k] / r;
+      grad[0] -= tmp * rx;
+      grad[1] -= tmp * ry;
+      grad[2] -= tmp * rz;
     }
   }
 }

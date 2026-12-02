@@ -102,7 +102,8 @@ def run_one(case, nt, force, timeout):
     outdir.mkdir(parents=True, exist_ok=True)
     for fname, content in case.get("files", {}).items():
         (outdir / fname).write_text(content)
-    cmd = [LOADER, str(BINARY), case["wavefunction"], "-nt", str(nt), "-set", str(SETTINGS)]
+    settings = ROOT / case.get("settings", "refdata/settings.ini")
+    cmd = [LOADER, str(BINARY), case["wavefunction"], "-nt", str(nt), "-set", str(settings)]
     env = {k: v for k, v in os.environ.items() if k != "DISPLAY"}
     env.update(OMP_STACKSIZE=OMP_STACKSIZE, OMP_NUM_THREADS=str(nt), MKL_NUM_THREADS=str(nt))
     t0 = time.time(); start = ts()

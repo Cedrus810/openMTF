@@ -14,6 +14,8 @@ void promol_density(const Wavefunction& w, const Vec3& p, double& rho, double gr
 
 /// Multiwfn proatmgrad for one atom. itype 1: interpolated radial density table; 2: STO fit.
 void promol_atom(const Wavefunction& w, int iatm, const Vec3& p, int itype, double& rho, double grad[3]);
+/// The inline STO evaluation of aIGM_amIGM (visweak.f90:1379): as proatmgrad(2) but with the atmrhocutsqr_1En5 cutoff.
+void promol_atom_sto_1en5(const Wavefunction& w, int iatm, const Vec3& p, double& rho, double grad[3]);
 
 /// Multiwfn util.f90 lagintpol (4-point Lagrangian interpolation, itype 1/2/3 = value / +1st / +2nd derivative).
 /// der1/der2 are left untouched where the original leaves them unassigned.

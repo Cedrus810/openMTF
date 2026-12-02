@@ -17,6 +17,9 @@
 #include "openmtf/tables.hpp"
 
 #include "esp.hpp"
+#include "fortran_pow.hpp"
+#include "esp_old.hpp"
+#include "libreta.hpp"
 #include "mwfn_linalg.hpp"
 #include "promol.hpp"
 #include "orbeval.hpp"
@@ -227,7 +230,9 @@ double elf_lol(const Wavefunction& w, const Vec3& p, Work& k, bool is_elf, const
 
 // ---- functions 8, 17, 19, 20, 21, 25 ----
 
-double ipow_sq(double x, int n) {  // integer power by repeated squaring (Fortran x**n)
+// Constant exponents (vdwpotfunc's **12, **6) are inlined by ifort as SSE multiplications whose exact order is not
+// recoverable from the binary; repeated squaring is used for those. Variable exponents use powr8i4 (ifort runtime).
+double ipow_sq(double x, int n) {  // integer power by repeated squaring
   double r = 1.0;
   while (n > 0) {
     if (n & 1) r *= x;
@@ -252,13 +257,24 @@ constexpr double kPi = 3.141592653589793;
 constexpr double kB2A = 0.529177210903;
 
 double vdwpot(const Wavefunction& w, const Vec3& p, int probe) {  // vdwpotfunc(itype=1), kcal/mol
+  double repul, disp;
+  detail::vdw_potential_parts(w, p, probe, repul, disp);
+  return repul + disp;
+}
+
+}  // namespace
+
+namespace detail {
+// vdwpotfunc / vdwpotential (visweak.f90:1656): UFF repulsion and dispersion of a probe atom, kcal/mol
+void vdw_potential_parts(const Wavefunction& w, const Vec3& p, int probe, double& repul, double& disp) {
   const auto& uff = data_table("element_UFF");  // Z D x
   auto parm = [&](int Z, int col) {
     if (Z < 1 || Z > static_cast<int>(uff.size())) throw std::invalid_argument("vdW potential: no UFF parameter for Z");
     return uff[static_cast<size_t>(Z - 1)][static_cast<size_t>(col)];
   };
   const double Aj = parm(probe, 1), Bj = parm(probe, 2);
-  double repul = 0, disp = 0;
+  repul = 0;
+  disp = 0;
   for (const Atom& a : w.atoms) {
     double dist = std::sqrt((a.xyz_bohr[0] - p[0]) * (a.xyz_bohr[0] - p[0]) + (a.xyz_bohr[1] - p[1]) * (a.xyz_bohr[1] - p[1]) +
                             (a.xyz_bohr[2] - p[2]) * (a.xyz_bohr[2] - p[2])) *
@@ -269,8 +285,10 @@ double vdwpot(const Wavefunction& w, const Vec3& p, int probe) {  // vdwpotfunc(
     repul += Dij * ipow_sq(Xij / dist, 12);
     disp -= 2 * Dij * ipow_sq(Xij / dist, 6);
   }
-  return repul + disp;
 }
+}  // namespace detail
+
+namespace {
 
 // pairfunc (Multiwfn function.f90): exchange-correlation density / correlation hole / factor / pair density
 double pairfunc(const Wavefunction& w, const Vec3& r1, const Vec3& r2, const FuncParams& par, double expcutoff,
@@ -390,7 +408,7 @@ double edr_cal(const Wavefunction& w, const Vec3& p, int runtype, const std::vec
                   std::exp(-ep * ed[e] / (ep + ed[e]) * rr);
     }
     if (expterm == 0.0) continue;
-    const double gval = ipow_sq(sx, pw.ix) * ipow_sq(sy, pw.iy) * ipow_sq(sz, pw.iz) * expterm;
+    const double gval = detail::powr8i4(sx, pw.ix) * detail::powr8i4(sy, pw.iy) * detail::powr8i4(sz, pw.iz) * expterm;
     for (size_t e = 0; e < ne; ++e) {
       const double d = ed[e];
       double xamu[3];
@@ -628,8 +646,14 @@ Eigen::VectorXd evaluate(const Wavefunction& w, Func f, std::span<const Vec3> po
   const auto npts = static_cast<Eigen::Index>(points.size());
   Eigen::VectorXd out(npts);
   std::string err;
-  std::optional<detail::ElectronEsp> esp;
-  if (f == Func::EspTotal) esp.emplace(w);  // totesp = eleesp + nucesp
+  // totesp = eleesp + nucesp. Main functions 3/5 and 100->4 initialize LIBRETA first (doinitlibreta), so eleesp is
+  // eleesp2, Multiwfn's LIBRETA code (ported in libreta.cpp, with its single-precision constants).
+  std::optional<detail::LibretaEsp> esp;
+  std::optional<detail::OldEsp> esp_old;
+  if (f == Func::EspTotal) {
+    if (par.esp_code == EspCode::Libreta) esp.emplace(w);
+    else esp_old.emplace(w);
+  }
 #pragma omp parallel num_threads(opt.nthreads)
   {
     Work k;
@@ -637,7 +661,9 @@ Eigen::VectorXd evaluate(const Wavefunction& w, Func f, std::span<const Vec3> po
     for (Eigen::Index p = 0; p < npts; ++p) {
       try {
         const Vec3& pt = points[static_cast<size_t>(p)];
-        out(p) = esp ? (*esp)(pt) + nucesp(w, pt) : point_value(w, f, pt, par, opt.expcutoff, k);
+        out(p) = esp       ? (*esp)(pt) + nucesp(w, pt)
+                 : esp_old ? (*esp_old)(pt) + nucesp(w, pt)
+                           : point_value(w, f, pt, par, opt.expcutoff, k);
       } catch (const std::exception& e) {
 #pragma omp critical
         err = e.what();
@@ -647,5 +673,115 @@ Eigen::VectorXd evaluate(const Wavefunction& w, Func f, std::span<const Vec3> po
   if (!err.empty()) throw std::invalid_argument(err);
   return out;
 }
+
+void evaluate_sl2r_rho_grad(const Wavefunction& w, std::span<const Vec3> points, Eigen::VectorXd& sl2r,
+                            std::vector<double>& rho, std::vector<std::array<double, 3>>& grad, const EvalOptions& opt) {
+  const auto npts = static_cast<Eigen::Index>(points.size());
+  sl2r.resize(npts);
+  rho.assign(points.size(), 0.0);
+  grad.assign(points.size(), {0, 0, 0});
+  std::string err;
+#pragma omp parallel num_threads(opt.nthreads)
+  {
+    Work k;
+#pragma omp for schedule(dynamic, 16)
+    for (Eigen::Index q = 0; q < npts; ++q) {
+      try {
+        const Vec3& p = points[static_cast<size_t>(q)];
+        orbitals(w, p, 2, opt.expcutoff, k);
+        const RhoGH r = rho_derivs(w, p, 2, k);
+        Eigen::MatrixXd H(3, 3), S;
+        H << r.h[0], r.h[3], r.h[4], r.h[3], r.h[1], r.h[5], r.h[4], r.h[5], r.h[2];
+        Eigen::VectorXd ev;
+        detail::diagmat(H, S, ev, 100, 1e-10);
+        detail::sort_ascending(ev);
+        sl2r(q) = ev(1) == 0.0 ? r.rho : r.rho * ev(1) / std::abs(ev(1));
+        rho[static_cast<size_t>(q)] = r.rho;
+        grad[static_cast<size_t>(q)] = {r.g[0], r.g[1], r.g[2]};
+      } catch (const std::exception& e) {
+#pragma omp critical
+        err = e.what();
+      }
+    }
+  }
+  if (!err.empty()) throw std::invalid_argument(err);
+}
+
+void evaluate_weak_pair(const Wavefunction& w, WeakPair kind, std::span<const Vec3> points, Eigen::VectorXd& f1,
+                        Eigen::VectorXd& f2, const FuncParams& par, const EvalOptions& opt, double promol_maxrho) {
+  const auto npts = static_cast<Eigen::Index>(points.size());
+  f1.resize(npts);
+  f2.resize(npts);
+  auto sl2r_of = [](double rho, const double h[6], double tol, bool promol) {
+    Eigen::MatrixXd H(3, 3), S;
+    H << h[0], h[3], h[4], h[3], h[1], h[5], h[4], h[5], h[2];
+    Eigen::VectorXd ev;
+    detail::diagmat(H, S, ev, 100, tol);
+    detail::sort_ascending(ev);
+    if (promol) return ev(1) != 0.0 ? rho * ev(1) / std::abs(ev(1)) : -rho;
+    return ev(1) == 0.0 ? rho : rho * ev(1) / std::abs(ev(1));
+  };
+  std::string err;
+#pragma omp parallel num_threads(opt.nthreads)
+  {
+    Work k;
+#pragma omp for schedule(dynamic, 16)
+    for (Eigen::Index q = 0; q < npts; ++q) {
+      try {
+        const Vec3& p = points[static_cast<size_t>(q)];
+        if (kind == WeakPair::NciPromol) {  // signlambda2rho_RDG_prodens
+          double rho, g[3], h[6];
+          detail::promol_density(w, p, rho, g, h);
+          f1(q) = sl2r_of(rho, h, 1e-6, true);
+          const double sumgrad2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
+          if ((promol_maxrho != 0.0 && rho >= promol_maxrho) || rho == 0.0) f2(q) = 100.0;
+          else if (sumgrad2 == 0.0 || rho == 0.0) f2(q) = 999.0;
+          else f2(q) = 0.161620459673995 * std::sqrt(sumgrad2) / std::pow(rho, 4.0 / 3.0);
+          continue;
+        }
+        orbitals(w, p, 2, opt.expcutoff, k);
+        const RhoGH r = rho_derivs(w, p, 2, k);  // calchessmat_dens(2)
+        if (kind == WeakPair::Nci) {  // signlambda2rho_IRI_RDG(1)
+          f1(q) = sl2r_of(r.rho, r.h, 1e-10, false);
+          const double sumgrad2 = r.g[0] * r.g[0] + r.g[1] * r.g[1] + r.g[2] * r.g[2];  // sum(elegrad(:)**2)
+          if (par.rdg_maxrho != 0.0 && r.rho >= par.rdg_maxrho) f2(q) = 100.0;
+          else if (sumgrad2 == 0.0 || r.rho == 0.0) f2(q) = 999.0;
+          else f2(q) = 0.161620459673995 * std::sqrt(sumgrad2) / std::pow(r.rho, 4.0 / 3.0);
+        } else if (kind == WeakPair::Iri) {  // IRI_s2lr
+          const double gradnorm = std::sqrt(r.g[0] * r.g[0] + r.g[1] * r.g[1] + r.g[2] * r.g[2]);
+          double v = gradnorm / std::pow(r.rho, par.iri_exponent);
+          if (par.iri_rhocut != 0.0 && (gradnorm == 0.0 || r.rho <= par.iri_rhocut)) v = 5;
+          f2(q) = v;
+          f1(q) = sl2r_of(r.rho, r.h, 1e-10, false);
+        } else {  // DORI (function.f90 DORI) and function 15 (signlambda2rho_IRI_RDG)
+          const double* g = r.g;
+          const double hxx = r.h[0], hyy = r.h[1], hzz = r.h[2], hxy = r.h[3], hxz = r.h[4], hyz = r.h[5];
+          const double dersqr = g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
+          const double t11 = r.rho * (g[0] * hxx + g[1] * hxy + g[2] * hxz), t12 = g[0] * dersqr;
+          const double t21 = r.rho * (g[0] * hxy + g[1] * hyy + g[2] * hyz), t22 = g[1] * dersqr;
+          const double t31 = r.rho * (g[0] * hxz + g[1] * hyz + g[2] * hzz), t32 = g[2] * dersqr;
+          const double theta = 4.0 / (dersqr * dersqr * dersqr) *
+                               ((t11 - t12) * (t11 - t12) + (t21 - t22) * (t21 - t22) + (t31 - t32) * (t31 - t32));
+          f2(q) = theta / (1 + theta);
+          f1(q) = sl2r_of(r.rho, r.h, 1e-10, false);
+        }
+      } catch (const std::exception& e) {
+#pragma omp critical
+        err = e.what();
+      }
+    }
+  }
+  if (!err.empty()) throw std::invalid_argument(err);
+}
+
+namespace detail {
+void rho_grad_at(const Wavefunction& w, const Vec3& p, double expcutoff, double& rho, double g[3]) {
+  Work k;
+  orbitals(w, p, 1, expcutoff, k);
+  const RhoGH r = rho_derivs(w, p, 1, k);
+  rho = r.rho;
+  for (int c = 0; c < 3; ++c) g[c] = r.g[c];
+}
+}  // namespace detail
 
 }  // namespace openmtf

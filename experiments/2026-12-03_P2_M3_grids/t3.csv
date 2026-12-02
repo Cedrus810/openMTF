@@ -1,0 +1,457 @@
+file,item,where,reference,openmtf,abs_diff,unit,pass
+2-pyridoxine_2-aminopyridine.wfn,line stats,line min,0.99336010E-01,0.99336010E-01,0E-9,1E-9,True
+2-pyridoxine_2-aminopyridine.wfn,line stats,line max,0.29019100E+03,0.29019100E+03,0.00000,0.00001,True
+2-pyridoxine_2-aminopyridine.wfn,line stats,line sum,0.29187915E+05,0.29187915E+05,0.000,0.001,True
+2-pyridoxine_2-aminopyridine.wfn,line stats,line integral,0.71180029E+02,0.71180029E+02,0.000000,0.000001,True
+2-pyridoxine_2-aminopyridine.wfn,plane stats,plane min,1.433123480689896E-006,1.4331234806898951e-06,9E-22,1.433123480689896E-16,True
+2-pyridoxine_2-aminopyridine.wfn,plane stats,plane max,199.425261656692,199.42526165669204,4E-14,1.99425261656692E-8,True
+2-pyridoxine_2-aminopyridine.wfn,cube,header text,,,,,True
+2-pyridoxine_2-aminopyridine.wfn,cube stats,cube min value,0.25602305E-11,0.25602305E-11,0E-19,1E-19,True
+2-pyridoxine_2-aminopyridine.wfn,cube stats,cube min x,15.81947,15.81947,0.00000,0.00001,True
+2-pyridoxine_2-aminopyridine.wfn,cube stats,cube min y,11.31556,11.31556,0.00000,0.00001,True
+2-pyridoxine_2-aminopyridine.wfn,cube stats,cube min z,6.81152,6.81152,0.00000,0.00001,True
+2-pyridoxine_2-aminopyridine.wfn,cube stats,cube max value,0.33494133E+02,0.33494133E+02,0.000000,0.000001,True
+2-pyridoxine_2-aminopyridine.wfn,cube stats,cube max x,2.66986,2.66986,0.00000,0.00001,True
+2-pyridoxine_2-aminopyridine.wfn,cube stats,cube max y,3.68030,3.68030,0.00000,0.00001,True
+2-pyridoxine_2-aminopyridine.wfn,cube stats,cube max z,-0.82373,-0.82373,0.00000,0.00001,True
+AdNDP__B11-.fch,line stats,line min,0.55465414E-01,0.55465414E-01,0E-9,1E-9,True
+AdNDP__B11-.fch,line stats,line max,0.43554820E+02,0.43554820E+02,0.000000,0.000001,True
+AdNDP__B11-.fch,line stats,line sum,0.12329173E+05,0.12329173E+05,0.000,0.001,True
+AdNDP__B11-.fch,line stats,line integral,0.26660396E+02,0.26660396E+02,0.000000,0.000001,True
+AdNDP__B11-.fch,plane stats,plane min,1.283003394941524E-008,1.2830033949415246e-08,6E-24,1.283003394941524E-18,True
+AdNDP__B11-.fch,plane stats,plane max,42.9808917157089,42.980891715708907,7E-15,4.29808917157089E-9,True
+AdNDP__B11-.fch,cube,header text,,,,,True
+AdNDP__B11-.fch,cube stats,cube min value,0.25729533E-20,0.25729533E-20,0E-28,1E-28,True
+AdNDP__B11-.fch,cube stats,cube min x,-6.00000,-6.00000,0.00000,0.00001,True
+AdNDP__B11-.fch,cube stats,cube min y,10.90158,10.90158,0.00000,0.00001,True
+AdNDP__B11-.fch,cube stats,cube min z,-9.43058,-9.43058,0.00000,0.00001,True
+AdNDP__B11-.fch,cube stats,cube max value,0.29678006E+02,0.29678006E+02,0.000000,0.000001,True
+AdNDP__B11-.fch,cube stats,cube max x,0.08613,0.08613,0.00000,0.00001,True
+AdNDP__B11-.fch,cube stats,cube max y,-2.96126,-2.96126,0.00000,0.00001,True
+AdNDP__B11-.fch,cube stats,cube max z,3.07978,3.07978,0.00000,0.00001,True
+AdNDP__Li5+.fch,line stats,line min,0.54673319E-02,0.54673319E-02,0E-10,1E-10,True
+AdNDP__Li5+.fch,line stats,line max,0.12986461E+02,0.12986461E+02,0.000000,0.000001,True
+AdNDP__Li5+.fch,line stats,line sum,0.35419126E+04,0.35419126E+04,0.0000,0.0001,True
+AdNDP__Li5+.fch,line stats,line integral,0.95456158E+01,0.95456158E+01,0E-7,1E-7,True
+AdNDP__Li5+.fch,plane stats,plane min,1.326156916000413E-005,1.3261569160004121e-05,9E-21,1.326156916000413E-15,True
+AdNDP__Li5+.fch,plane stats,plane max,11.1627900361817,11.162790036181665,3.5E-14,1.11627900361817E-9,True
+AdNDP__Li5+.fch,cube,header text,,,,,True
+AdNDP__Li5+.fch,cube stats,cube min value,0.51170017E-08,0.51170017E-08,0E-16,1E-16,True
+AdNDP__Li5+.fch,cube stats,cube min x,-8.54257,-8.54257,0.00000,0.00001,True
+AdNDP__Li5+.fch,cube stats,cube min y,8.75331,8.75331,0.00000,0.00001,True
+AdNDP__Li5+.fch,cube stats,cube min z,11.31450,11.31450,0.00000,0.00001,True
+AdNDP__Li5+.fch,cube stats,cube max value,0.56214827E+01,0.56214827E+01,0E-7,1E-7,True
+AdNDP__Li5+.fch,cube stats,cube max x,-0.06327,-0.06327,0.00000,0.00001,True
+AdNDP__Li5+.fch,cube stats,cube max y,-0.09465,-0.09465,0.00000,0.00001,True
+AdNDP__Li5+.fch,cube stats,cube max z,-5.27543,-5.27543,0.00000,0.00001,True
+AdNDP__NBO6__Li5+.fchk,line stats,line min,0.54673319E-02,0.54673319E-02,0E-10,1E-10,True
+AdNDP__NBO6__Li5+.fchk,line stats,line max,0.12986461E+02,0.12986461E+02,0.000000,0.000001,True
+AdNDP__NBO6__Li5+.fchk,line stats,line sum,0.35419126E+04,0.35419126E+04,0.0000,0.0001,True
+AdNDP__NBO6__Li5+.fchk,line stats,line integral,0.95456158E+01,0.95456158E+01,0E-7,1E-7,True
+AdNDP__NBO6__Li5+.fchk,plane stats,plane min,1.326156916074380E-005,1.3261569160743794e-05,6E-21,1.326156916074380E-15,True
+AdNDP__NBO6__Li5+.fchk,plane stats,plane max,11.1627900361806,11.162790036180628,2.8E-14,1.11627900361806E-9,True
+AdNDP__NBO6__Li5+.fchk,cube,header text,,,,,True
+AdNDP__NBO6__Li5+.fchk,cube stats,cube min value,0.51170017E-08,0.51170017E-08,0E-16,1E-16,True
+AdNDP__NBO6__Li5+.fchk,cube stats,cube min x,-8.54257,-8.54257,0.00000,0.00001,True
+AdNDP__NBO6__Li5+.fchk,cube stats,cube min y,8.75331,8.75331,0.00000,0.00001,True
+AdNDP__NBO6__Li5+.fchk,cube stats,cube min z,11.31450,11.31450,0.00000,0.00001,True
+AdNDP__NBO6__Li5+.fchk,cube stats,cube max value,0.56214827E+01,0.56214827E+01,0E-7,1E-7,True
+AdNDP__NBO6__Li5+.fchk,cube stats,cube max x,-0.06327,-0.06327,0.00000,0.00001,True
+AdNDP__NBO6__Li5+.fchk,cube stats,cube max y,-0.09465,-0.09465,0.00000,0.00001,True
+AdNDP__NBO6__Li5+.fchk,cube stats,cube max z,-5.27543,-5.27543,0.00000,0.00001,True
+AdNDP__phenanthrene.fch,line stats,line min,0.93678846E-01,0.93678846E-01,0E-9,1E-9,True
+AdNDP__phenanthrene.fch,line stats,line max,0.93849113E+02,0.93849113E+02,0.000000,0.000001,True
+AdNDP__phenanthrene.fch,line stats,line sum,0.22385823E+05,0.22385823E+05,0.000,0.001,True
+AdNDP__phenanthrene.fch,line stats,line integral,0.41851586E+02,0.41851586E+02,0.000000,0.000001,True
+AdNDP__phenanthrene.fch,plane stats,plane min,2.956496082524500E-008,2.9564960825245117e-08,1.17E-22,2.956496082524500E-18,True
+AdNDP__phenanthrene.fch,plane stats,plane max,83.4334273051536,83.433427305153671,7.1E-14,8.34334273051536E-9,True
+AdNDP__phenanthrene.fch,cube,header text,,,,,True
+AdNDP__phenanthrene.fch,cube stats,cube min value,0.10868858E-29,0.10868858E-29,0E-37,1E-37,True
+AdNDP__phenanthrene.fch,cube stats,cube min x,-6.00000,-6.00000,0.00000,0.00001,True
+AdNDP__phenanthrene.fch,cube stats,cube min y,14.80134,14.80134,0.00000,0.00001,True
+AdNDP__phenanthrene.fch,cube stats,cube min z,11.60080,11.60080,0.00000,0.00001,True
+AdNDP__phenanthrene.fch,cube stats,cube max value,0.46051876E+02,0.46051876E+02,0.000000,0.000001,True
+AdNDP__phenanthrene.fch,cube stats,cube max x,-0.00461,-0.00461,0.00000,0.00001,True
+AdNDP__phenanthrene.fch,cube stats,cube max y,1.21179,1.21179,0.00000,0.00001,True
+AdNDP__phenanthrene.fch,cube stats,cube max z,4.00664,4.00664,0.00000,0.00001,True
+Au_def2TZVP.fch,line stats,line min,0.34678915E+00,0.34678915E+00,0E-8,1E-8,True
+Au_def2TZVP.fch,line stats,line max,0.51352320E+07,0.51352320E+07,0.0,0.1,True
+Au_def2TZVP.fch,line stats,line sum,0.16300796E+08,0.16300796E+08,0,1,True
+Au_def2TZVP.fch,line stats,line integral,0.81503981E+04,0.81503981E+04,0.0000,0.0001,True
+Au_def2TZVP.fch,plane stats,plane min,5.968507141826002E-007,5.9685071418260018e-07,2E-23,5.968507141826002E-17,True
+Au_def2TZVP.fch,plane stats,plane max,11776.7343138732,11776.734313873196,4E-12,0.00000117767343138732,True
+Au_def2TZVP.fch,cube,header text,,,,,True
+Au_def2TZVP.fch,cube stats,cube min value,0.24698810E-07,0.24698810E-07,0E-15,1E-15,True
+Au_def2TZVP.fch,cube stats,cube min x,6.00000,6.00000,0.00000,0.00001,True
+Au_def2TZVP.fch,cube stats,cube min y,6.00000,6.00000,0.00000,0.00001,True
+Au_def2TZVP.fch,cube stats,cube min z,6.00000,6.00000,0.00000,0.00001,True
+Au_def2TZVP.fch,cube stats,cube max value,0.51352320E+07,0.51352320E+07,0.0,0.1,True
+Au_def2TZVP.fch,cube stats,cube max x,0.00000,0.00000,0.00000,0.00001,True
+Au_def2TZVP.fch,cube stats,cube max y,0.00000,0.00000,0.00000,0.00001,True
+Au_def2TZVP.fch,cube stats,cube max z,0.00000,0.00000,0.00000,0.00001,True
+C2H2.wfn,line stats,line min,0.93959757E-02,0.93959757E-02,0E-10,1E-10,True
+C2H2.wfn,line stats,line max,0.11784027E+03,0.11784027E+03,0.00000,0.00001,True
+C2H2.wfn,line stats,line sum,0.13420283E+05,0.13420283E+05,0.000,0.001,True
+C2H2.wfn,line stats,line integral,0.22429459E+02,0.22429459E+02,0.000000,0.000001,True
+C2H2.wfn,plane stats,plane min,3.223312909904738E-011,3.223312909904738e-11,0E-26,3.223312909904738E-21,True
+C2H2.wfn,plane stats,plane max,103.297286057041,103.29728605704096,4E-14,1.03297286057041E-8,True
+C2H2.wfn,cube,header text,,,,,True
+C2H2.wfn,cube stats,cube min value,0.27234472E-17,0.27234472E-17,0E-25,1E-25,True
+C2H2.wfn,cube stats,cube min x,-6.00000,-6.00000,0.00000,0.00001,True
+C2H2.wfn,cube stats,cube min y,-6.00000,-6.00000,0.00000,0.00001,True
+C2H2.wfn,cube stats,cube min z,-9.15282,-9.15282,0.00000,0.00001,True
+C2H2.wfn,cube stats,cube max value,0.33975994E+02,0.33975994E+02,0.000000,0.000001,True
+C2H2.wfn,cube stats,cube max x,0.07811,0.07811,0.00000,0.00001,True
+C2H2.wfn,cube stats,cube max y,0.07811,0.07811,0.00000,0.00001,True
+C2H2.wfn,cube stats,cube max z,-1.14077,-1.14077,0.00000,0.00001,True
+C2H4_HF.wfn,line stats,line min,0.10109635E-01,0.10109635E-01,0E-9,1E-9,True
+C2H4_HF.wfn,line stats,line max,0.12201415E+03,0.12201415E+03,0.00000,0.00001,True
+C2H4_HF.wfn,line stats,line sum,0.13279613E+05,0.13279613E+05,0.000,0.001,True
+C2H4_HF.wfn,line stats,line integral,0.22341545E+02,0.22341545E+02,0.000000,0.000001,True
+C2H4_HF.wfn,plane stats,plane min,3.705312106394943E-009,3.7053121063949426e-09,4E-25,3.705312106394943E-19,True
+C2H4_HF.wfn,plane stats,plane max,61.0187533729288,61.018753372928828,2.8E-14,6.10187533729288E-9,True
+C2H4_HF.wfn,cube,header text,,,,,True
+C2H4_HF.wfn,cube stats,cube min value,0.68637096E-22,0.68637096E-22,0E-30,1E-30,True
+C2H4_HF.wfn,cube stats,cube min x,7.88089,7.88089,0.00000,0.00001,True
+C2H4_HF.wfn,cube stats,cube min y,-8.33023,-8.33023,0.00000,0.00001,True
+C2H4_HF.wfn,cube stats,cube min z,9.78446,9.78446,0.00000,0.00001,True
+C2H4_HF.wfn,cube stats,cube max value,0.32678352E+02,0.32678352E+02,0.000000,0.000001,True
+C2H4_HF.wfn,cube stats,cube max x,-0.09690,-0.09690,0.00000,0.00001,True
+C2H4_HF.wfn,cube stats,cube max y,1.30961,1.30961,0.00000,0.00001,True
+C2H4_HF.wfn,cube stats,cube max z,-2.18223,-2.18223,0.00000,0.00001,True
+C4H8-UNO.wfn,line stats,line min,0.11957945E-01,0.11957945E-01,0E-9,1E-9,True
+C4H8-UNO.wfn,line stats,line max,0.11775535E+03,0.11775535E+03,0.00000,0.00001,True
+C4H8-UNO.wfn,line stats,line sum,0.13182065E+05,0.13182065E+05,0.000,0.001,True
+C4H8-UNO.wfn,line stats,line integral,0.22207102E+02,0.22207102E+02,0.000000,0.000001,True
+C4H8-UNO.wfn,plane stats,plane min,5.286952751283989E-010,5.2869527512839899e-10,9E-26,5.286952751283989E-20,True
+C4H8-UNO.wfn,plane stats,plane max,85.2987621653647,85.298762165364479,2.21E-13,8.52987621653647E-9,True
+C4H8-UNO.wfn,cube,header text,,,,,True
+C4H8-UNO.wfn,cube stats,cube min value,0.62539209E-25,0.62539209E-25,0E-33,1E-33,True
+C4H8-UNO.wfn,cube stats,cube min x,8.47798,8.47798,0.00000,0.00001,True
+C4H8-UNO.wfn,cube stats,cube min y,10.29043,10.29043,0.00000,0.00001,True
+C4H8-UNO.wfn,cube stats,cube min z,-7.74799,-7.74799,0.00000,0.00001,True
+C4H8-UNO.wfn,cube stats,cube max value,0.62817597E+02,0.62817597E+02,0.000000,0.000001,True
+C4H8-UNO.wfn,cube stats,cube max x,1.45769,1.45769,0.00000,0.00001,True
+C4H8-UNO.wfn,cube stats,cube max y,-0.59101,-0.59101,0.00000,0.00001,True
+C4H8-UNO.wfn,cube stats,cube max z,-0.02567,-0.02567,0.00000,0.00001,True
+C4H8.wfn,line stats,line min,0.10575484E-01,0.10575484E-01,0E-9,1E-9,True
+C4H8.wfn,line stats,line max,0.11981484E+03,0.11981484E+03,0.00000,0.00001,True
+C4H8.wfn,line stats,line sum,0.13263707E+05,0.13263707E+05,0.000,0.001,True
+C4H8.wfn,line stats,line integral,0.22314769E+02,0.22314769E+02,0.000000,0.000001,True
+C4H8.wfn,plane stats,plane min,2.134126039059471E-008,2.1341260390594708e-08,2E-24,2.134126039059471E-18,True
+C4H8.wfn,plane stats,plane max,88.6965998750005,88.696599875000473,2.7E-14,8.86965998750005E-9,True
+C4H8.wfn,cube,header text,,,,,True
+C4H8.wfn,cube stats,cube min value,0.17122913E-17,0.17122913E-17,0E-25,1E-25,True
+C4H8.wfn,cube stats,cube min x,8.46948,8.46948,0.00000,0.00001,True
+C4H8.wfn,cube stats,cube min y,10.28599,10.28599,0.00000,0.00001,True
+C4H8.wfn,cube stats,cube min z,-7.74485,-7.74485,0.00000,0.00001,True
+C4H8.wfn,cube stats,cube max value,0.66334027E+02,0.66334027E+02,0.000000,0.000001,True
+C4H8.wfn,cube stats,cube max x,1.45646,1.45646,0.00000,0.00001,True
+C4H8.wfn,cube stats,cube max y,-0.58418,-0.58418,0.00000,0.00001,True
+C4H8.wfn,cube stats,cube max z,-0.03053,-0.03053,0.00000,0.00001,True
+C6H5Br.mwfn,line stats,line min,0.92297157E-01,0.92297157E-01,0E-9,1E-9,True
+C6H5Br.mwfn,line stats,line max,0.12201941E+03,0.12201941E+03,0.00000,0.00001,True
+C6H5Br.mwfn,line stats,line sum,0.23355235E+05,0.23355235E+05,0.000,0.001,True
+C6H5Br.mwfn,line stats,line integral,0.43833927E+02,0.43833927E+02,0.000000,0.000001,True
+C6H5Br.mwfn,plane stats,plane min,1.243613093810370E-006,1.2436130938103704e-06,4E-22,1.243613093810370E-16,True
+C6H5Br.mwfn,plane stats,plane max,81.7055759740882,81.705575974088148,5.2E-14,8.17055759740882E-9,True
+C6H5Br.mwfn,cube,header text,,,,,True
+C6H5Br.mwfn,cube stats,cube min value,0.89778479E-16,0.89778479E-16,0E-24,1E-24,True
+C6H5Br.mwfn,cube stats,cube min x,6.02335,6.02335,0.00000,0.00001,True
+C6H5Br.mwfn,cube stats,cube min y,10.10380,10.10380,0.00000,0.00001,True
+C6H5Br.mwfn,cube stats,cube min z,-13.48587,-13.48587,0.00000,0.00001,True
+C6H5Br.mwfn,cube stats,cube max value,0.14126623E+03,0.14126623E+03,0.00000,0.00001,True
+C6H5Br.mwfn,cube stats,cube max x,0.01168,0.01168,0.00000,0.00001,True
+C6H5Br.mwfn,cube stats,cube max y,-0.15142,-0.15142,0.00000,0.00001,True
+C6H5Br.mwfn,cube stats,cube max z,3.48827,3.48827,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1.fch,line stats,line min,0.12216727E-01,0.12216727E-01,0E-9,1E-9,True
+CDA__CH3CH3__CH3_1.fch,line stats,line max,0.11765703E+03,0.11765703E+03,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1.fch,line stats,line sum,0.13115876E+05,0.13115876E+05,0.000,0.001,True
+CDA__CH3CH3__CH3_1.fch,line stats,line integral,0.22172402E+02,0.22172402E+02,0.000000,0.000001,True
+CDA__CH3CH3__CH3_1.fch,plane stats,plane min,3.166791630832029E-010,3.1667916308320289e-10,1E-26,3.166791630832029E-20,True
+CDA__CH3CH3__CH3_1.fch,plane stats,plane max,71.0506600185507,71.050660018550701,1E-15,7.10506600185507E-9,True
+CDA__CH3CH3__CH3_1.fch,cube,header text,,,,,True
+CDA__CH3CH3__CH3_1.fch,cube stats,cube min value,0.82165362E-22,0.82165362E-22,0E-30,1E-30,True
+CDA__CH3CH3__CH3_1.fch,cube stats,cube min x,7.89041,7.89041,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1.fch,cube stats,cube min y,7.75568,7.75568,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1.fch,cube stats,cube min z,-4.55366,-4.55366,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1.fch,cube stats,cube max value,0.31602771E+02,0.31602771E+02,0.000000,0.000001,True
+CDA__CH3CH3__CH3_1.fch,cube stats,cube max x,-0.10859,-0.10859,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1.fch,cube stats,cube max y,0.04236,0.04236,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1.fch,cube stats,cube max z,1.44558,1.44558,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1_UKS.fch,line stats,line min,0.12216727E-01,0.12216727E-01,0E-9,1E-9,True
+CDA__CH3CH3__CH3_1_UKS.fch,line stats,line max,0.11765703E+03,0.11765703E+03,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1_UKS.fch,line stats,line sum,0.13115876E+05,0.13115876E+05,0.000,0.001,True
+CDA__CH3CH3__CH3_1_UKS.fch,line stats,line integral,0.22172402E+02,0.22172402E+02,0.000000,0.000001,True
+CDA__CH3CH3__CH3_1_UKS.fch,plane stats,plane min,3.166791630832029E-010,3.1667916308320289e-10,1E-26,3.166791630832029E-20,True
+CDA__CH3CH3__CH3_1_UKS.fch,plane stats,plane max,71.0506600185507,71.050660018550687,1.3E-14,7.10506600185507E-9,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube,header text,,,,,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube stats,cube min value,0.82165362E-22,0.82165362E-22,0E-30,1E-30,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube stats,cube min x,7.89041,7.89041,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube stats,cube min y,7.75568,7.75568,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube stats,cube min z,-4.55366,-4.55366,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube stats,cube max value,0.31602771E+02,0.31602771E+02,0.000000,0.000001,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube stats,cube max x,-0.10859,-0.10859,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube stats,cube max y,0.04236,0.04236,0.00000,0.00001,True
+CDA__CH3CH3__CH3_1_UKS.fch,cube stats,cube max z,1.44558,1.44558,0.00000,0.00001,True
+CDA__CH3CH3__CH3_2.fch,line stats,line min,0.12216727E-01,0.12216727E-01,0E-9,1E-9,True
+CDA__CH3CH3__CH3_2.fch,line stats,line max,0.11765705E+03,0.11765705E+03,0.00000,0.00001,True
+CDA__CH3CH3__CH3_2.fch,line stats,line sum,0.13115875E+05,0.13115875E+05,0.000,0.001,True
+CDA__CH3CH3__CH3_2.fch,line stats,line integral,0.22172402E+02,0.22172402E+02,0.000000,0.000001,True
+CDA__CH3CH3__CH3_2.fch,plane stats,plane min,3.294669194070540E-010,3.2946691940705401e-10,1E-26,3.294669194070540E-20,True
+CDA__CH3CH3__CH3_2.fch,plane stats,plane max,71.0889548760707,71.088954876070673,2.7E-14,7.10889548760707E-9,True
+CDA__CH3CH3__CH3_2.fch,cube,header text,,,,,True
+CDA__CH3CH3__CH3_2.fch,cube stats,cube min value,0.45145214E-22,0.45145214E-22,0E-30,1E-30,True
+CDA__CH3CH3__CH3_2.fch,cube stats,cube min x,-7.92952,-7.92952,0.00000,0.00001,True
+CDA__CH3CH3__CH3_2.fch,cube stats,cube min y,7.75568,7.75568,0.00000,0.00001,True
+CDA__CH3CH3__CH3_2.fch,cube stats,cube min z,4.65547,4.65547,0.00000,0.00001,True
+CDA__CH3CH3__CH3_2.fch,cube stats,cube max value,0.26703704E+02,0.26703704E+02,0.000000,0.000001,True
+CDA__CH3CH3__CH3_2.fch,cube stats,cube max x,0.06947,0.06947,0.00000,0.00001,True
+CDA__CH3CH3__CH3_2.fch,cube stats,cube max y,0.04236,0.04236,0.00000,0.00001,True
+CDA__CH3CH3__CH3_2.fch,cube stats,cube max z,-1.34377,-1.34377,0.00000,0.00001,True
+CDA__COBH3_ORCA__BH3.molden,line stats,line min,0.14699006E-01,0.14699006E-01,0E-9,1E-9,True
+CDA__COBH3_ORCA__BH3.molden,line stats,line max,0.66752959E+02,0.66752959E+02,0.000000,0.000001,True
+CDA__COBH3_ORCA__BH3.molden,line stats,line sum,0.86587455E+04,0.86587455E+04,0.0000,0.0001,True
+CDA__COBH3_ORCA__BH3.molden,line stats,line integral,0.15219437E+02,0.15219437E+02,0.000000,0.000001,True
+CDA__COBH3_ORCA__BH3.molden,plane stats,plane min,7.740252284029265E-011,7.740252284029266e-11,1E-26,7.740252284029265E-21,True
+CDA__COBH3_ORCA__BH3.molden,plane stats,plane max,48.1563869489536,48.156386948953639,3.9E-14,4.81563869489536E-9,True
+CDA__COBH3_ORCA__BH3.molden,cube,header text,,,,,True
+CDA__COBH3_ORCA__BH3.molden,cube stats,cube min value,0.84043916E-20,0.84043916E-20,0E-28,1E-28,True
+CDA__COBH3_ORCA__BH3.molden,cube stats,cube min x,8.24051,8.24051,0.00000,0.00001,True
+CDA__COBH3_ORCA__BH3.molden,cube stats,cube min y,8.00884,8.00884,0.00000,0.00001,True
+CDA__COBH3_ORCA__BH3.molden,cube stats,cube min z,9.33883,9.33883,0.00000,0.00001,True
+CDA__COBH3_ORCA__BH3.molden,cube stats,cube max value,0.11697501E+02,0.11697501E+02,0.000000,0.000001,True
+CDA__COBH3_ORCA__BH3.molden,cube stats,cube max x,0.13205,0.13205,0.00000,0.00001,True
+CDA__COBH3_ORCA__BH3.molden,cube stats,cube max y,-0.09962,-0.09962,0.00000,0.00001,True
+CDA__COBH3_ORCA__BH3.molden,cube stats,cube max z,2.96790,2.96790,0.00000,0.00001,True
+CDA__COBH3_ORCA__CO.molden,line stats,line min,0.10133962E+00,0.10133962E+00,0E-8,1E-8,True
+CDA__COBH3_ORCA__CO.molden,line stats,line max,0.29155578E+03,0.29155578E+03,0.00000,0.00001,True
+CDA__COBH3_ORCA__CO.molden,line stats,line sum,0.37102242E+05,0.37102242E+05,0.000,0.001,True
+CDA__COBH3_ORCA__CO.molden,line stats,line integral,0.63002013E+02,0.63002013E+02,0.000000,0.000001,True
+CDA__COBH3_ORCA__CO.molden,plane stats,plane min,1.179908338324865E-013,1.1799083383248648e-13,2E-29,1.179908338324865E-23,True
+CDA__COBH3_ORCA__CO.molden,plane stats,plane max,142.710861086207,142.71086108620653,4.7E-13,1.42710861086207E-8,True
+CDA__COBH3_ORCA__CO.molden,cube,header text,,,,,True
+CDA__COBH3_ORCA__CO.molden,cube stats,cube min value,0.41026029E-21,0.41026029E-21,0E-29,1E-29,True
+CDA__COBH3_ORCA__CO.molden,cube stats,cube min x,-6.00000,-6.00000,0.00000,0.00001,True
+CDA__COBH3_ORCA__CO.molden,cube stats,cube min y,-6.00000,-6.00000,0.00000,0.00001,True
+CDA__COBH3_ORCA__CO.molden,cube stats,cube min z,-8.28245,-8.28245,0.00000,0.00001,True
+CDA__COBH3_ORCA__CO.molden,cube stats,cube max value,0.37934279E+02,0.37934279E+02,0.000000,0.000001,True
+CDA__COBH3_ORCA__CO.molden,cube stats,cube max x,0.07727,0.07727,0.00000,0.00001,True
+CDA__COBH3_ORCA__CO.molden,cube stats,cube max y,0.07727,0.07727,0.00000,0.00001,True
+CDA__COBH3_ORCA__CO.molden,cube stats,cube max z,-2.20517,-2.20517,0.00000,0.00001,True
+CH3Cl.fchk,line stats,line min,0.11710799E-01,0.11710799E-01,0E-9,1E-9,True
+CH3Cl.fchk,line stats,line max,0.11754111E+03,0.11754111E+03,0.00000,0.00001,True
+CH3Cl.fchk,line stats,line sum,0.13146030E+05,0.13146030E+05,0.000,0.001,True
+CH3Cl.fchk,line stats,line integral,0.22174798E+02,0.22174798E+02,0.000000,0.000001,True
+CH3Cl.fchk,plane stats,plane min,2.060979835649856E-009,2.0609798356498565e-09,5E-25,2.060979835649856E-19,True
+CH3Cl.fchk,plane stats,plane max,78.8170963540548,78.81709635405474,6E-14,7.88170963540548E-9,True
+CH3Cl.fchk,cube,header text,,,,,True
+CH3Cl.fchk,cube stats,cube min value,0.16817766E-20,0.16817766E-20,0E-28,1E-28,True
+CH3Cl.fchk,cube stats,cube min x,7.76003,7.76003,0.00000,0.00001,True
+CH3Cl.fchk,cube stats,cube min y,7.85708,7.85708,0.00000,0.00001,True
+CH3Cl.fchk,cube stats,cube min z,-8.80712,-8.80712,0.00000,0.00001,True
+CH3Cl.fchk,cube stats,cube max value,0.31289704E+02,0.31289704E+02,0.000000,0.000001,True
+CH3Cl.fchk,cube stats,cube max x,0.03400,0.03400,0.00000,0.00001,True
+CH3Cl.fchk,cube stats,cube max y,0.13105,0.13105,0.00000,0.00001,True
+CH3Cl.fchk,cube stats,cube max z,1.39124,1.39124,0.00000,0.00001,True
+COBH3_CCSD.wfn,line stats,line min,0.10160199E+00,0.10160199E+00,0E-8,1E-8,True
+COBH3_CCSD.wfn,line stats,line max,0.27971788E+03,0.27971788E+03,0.00000,0.00001,True
+COBH3_CCSD.wfn,line stats,line sum,0.36521636E+05,0.36521636E+05,0.000,0.001,True
+COBH3_CCSD.wfn,line stats,line integral,0.62493719E+02,0.62493719E+02,0.000000,0.000001,True
+COBH3_CCSD.wfn,plane stats,plane min,2.515517890792164E-012,2.5155178907921645e-12,5E-28,2.515517890792164E-22,True
+COBH3_CCSD.wfn,plane stats,plane max,146.714358017066,146.71435801706568,3.2E-13,1.46714358017066E-8,True
+COBH3_CCSD.wfn,cube,header text,,,,,True
+COBH3_CCSD.wfn,cube stats,cube min value,0.68833534E-21,0.68833534E-21,0E-29,1E-29,True
+COBH3_CCSD.wfn,cube stats,cube min x,7.97588,7.97588,0.00000,0.00001,True
+COBH3_CCSD.wfn,cube stats,cube min y,8.13438,8.13438,0.00000,0.00001,True
+COBH3_CCSD.wfn,cube stats,cube min z,8.39854,8.39854,0.00000,0.00001,True
+COBH3_CCSD.wfn,cube stats,cube max value,0.27275813E+02,0.27275813E+02,0.000000,0.000001,True
+COBH3_CCSD.wfn,cube stats,cube max x,-0.12868,-0.12868,0.00000,0.00001,True
+COBH3_CCSD.wfn,cube stats,cube max y,0.02982,0.02982,0.00000,0.00001,True
+COBH3_CCSD.wfn,cube stats,cube max z,2.56326,2.56326,0.00000,0.00001,True
+Cl_lanl2.wfx,line stats,line min,0.18171911E+00,0.18171911E+00,0E-8,1E-8,True
+Cl_lanl2.wfx,line stats,line max,0.54066862E+04,0.54066862E+04,0.0000,0.0001,True
+Cl_lanl2.wfx,line stats,line sum,0.22081691E+06,0.22081691E+06,0.00,0.01,True
+Cl_lanl2.wfx,line stats,line integral,0.11040846E+03,0.11040846E+03,0.00000,0.00001,True
+Cl_lanl2.wfx,plane stats,plane min,1.530711777147497E-012,1.5307117771474966e-12,4E-28,1.530711777147497E-22,True
+Cl_lanl2.wfx,plane stats,plane max,1378.45995912849,1378.4599591284859,4.1E-12,1.37845995912849E-7,True
+Cl_lanl2.wfx,cube,header text,,,,,True
+Cl_lanl2.wfx,cube stats,cube min value,0.19857982E-16,0.19857982E-16,0E-24,1E-24,True
+Cl_lanl2.wfx,cube stats,cube min x,6.00000,6.00000,0.00000,0.00001,True
+Cl_lanl2.wfx,cube stats,cube min y,6.00000,6.00000,0.00000,0.00001,True
+Cl_lanl2.wfx,cube stats,cube min z,6.00000,6.00000,0.00000,0.00001,True
+Cl_lanl2.wfx,cube stats,cube max value,0.54066862E+04,0.54066862E+04,0.0000,0.0001,True
+Cl_lanl2.wfx,cube stats,cube max x,0.00000,0.00000,0.00000,0.00001,True
+Cl_lanl2.wfx,cube stats,cube max y,0.00000,0.00000,0.00000,0.00001,True
+Cl_lanl2.wfx,cube stats,cube max z,0.00000,0.00000,0.00000,0.00001,True
+H2O_m3ub3lyp.wfn,line stats,line min,0.18459372E-01,0.18459372E-01,0E-9,1E-9,True
+H2O_m3ub3lyp.wfn,line stats,line max,0.29120315E+03,0.29120315E+03,0.00000,0.00001,True
+H2O_m3ub3lyp.wfn,line stats,line sum,0.25644141E+05,0.25644141E+05,0.000,0.001,True
+H2O_m3ub3lyp.wfn,line stats,line integral,0.41151470E+02,0.41151470E+02,0.000000,0.000001,True
+H2O_m3ub3lyp.wfn,plane.txt,max col 1,,,0 units,,True
+H2O_m3ub3lyp.wfn,plane.txt,max col 2,,,0 units,,True
+H2O_m3ub3lyp.wfn,plane.txt,max col 3,,,0 units,,True
+H2O_m3ub3lyp.wfn,plane.txt,max col 4,,,0 units,,True
+H2O_m3ub3lyp.wfn,plane.txt,max col 5,,,0 units,,True
+H2O_m3ub3lyp.wfn,plane.txt,max col 6,5.4522585939E-007,5.4522585940E-007,1 units,,True
+H2O_m3ub3lyp.wfn,plane stats,plane min,3.061178133582187E-012,3.0611781335822491e-12,6.21E-26,3.061178133582187E-22,True
+H2O_m3ub3lyp.wfn,plane stats,plane max,155.119461915575,155.11946191557627,1.27E-12,1.55119461915575E-8,True
+H2O_m3ub3lyp.wfn,cube,header text,,,,,True
+H2O_m3ub3lyp.wfn,cube stats,cube min value,0.30320130E-18,0.30320130E-18,0E-26,1E-26,True
+H2O_m3ub3lyp.wfn,cube stats,cube min x,-6.00000,-6.00000,0.00000,0.00001,True
+H2O_m3ub3lyp.wfn,cube stats,cube min y,-7.48150,-7.48150,0.00000,0.00001,True
+H2O_m3ub3lyp.wfn,cube stats,cube min z,6.17795,6.17795,0.00000,0.00001,True
+H2O_m3ub3lyp.wfn,cube stats,cube max value,0.21318908E+02,0.21318908E+02,0.000000,0.000001,True
+H2O_m3ub3lyp.wfn,cube stats,cube max x,0.10935,0.10935,0.00000,0.00001,True
+H2O_m3ub3lyp.wfn,cube stats,cube max y,-0.04403,-0.04403,0.00000,0.00001,True
+H2O_m3ub3lyp.wfn,cube stats,cube max z,0.33423,0.33423,0.00000,0.00001,True
+HNO2_FOD.molden.input,line stats,line min,0.89149866E-01,0.89149866E-01,0E-9,1E-9,True
+HNO2_FOD.molden.input,line stats,line max,0.30158079E+03,0.30158079E+03,0.00000,0.00001,True
+HNO2_FOD.molden.input,line stats,line sum,0.41247772E+05,0.41247772E+05,0.000,0.001,True
+HNO2_FOD.molden.input,line stats,line integral,0.71483415E+02,0.71483415E+02,0.000000,0.000001,True
+HNO2_FOD.molden.input,plane stats,plane min,1.918088681123412E-010,1.9180886811234123e-10,3E-26,1.918088681123412E-20,True
+HNO2_FOD.molden.input,plane stats,plane max,178.932682910248,178.93268291024796,4E-14,1.78932682910248E-8,True
+HNO2_FOD.molden.input,cube,header text,,,,,True
+HNO2_FOD.molden.input,cube stats,cube min value,0.82887100E-20,0.82887100E-20,0E-28,1E-28,True
+HNO2_FOD.molden.input,cube stats,cube min x,-8.10183,-8.10183,0.00000,0.00001,True
+HNO2_FOD.molden.input,cube stats,cube min y,-7.15283,-7.15283,0.00000,0.00001,True
+HNO2_FOD.molden.input,cube stats,cube min z,6.05850,6.05850,0.00000,0.00001,True
+HNO2_FOD.molden.input,cube stats,cube max value,0.14407360E+03,0.14407360E+03,0.00000,0.00001,True
+HNO2_FOD.molden.input,cube stats,cube max x,1.65981,1.65981,0.00000,0.00001,True
+HNO2_FOD.molden.input,cube stats,cube max y,-1.12359,-1.12359,0.00000,0.00001,True
+HNO2_FOD.molden.input,cube stats,cube max z,0.02925,0.02925,0.00000,0.00001,True
+Ni(NH3)2(OH)2.mwfn,line stats,line min,0.81581723E-01,0.81581723E-01,0E-9,1E-9,True
+Ni(NH3)2(OH)2.mwfn,line stats,line max,0.22818850E+05,0.22818850E+05,0.000,0.001,True
+Ni(NH3)2(OH)2.mwfn,line stats,line sum,0.30680878E+06,0.30680878E+06,0.00,0.01,True
+Ni(NH3)2(OH)2.mwfn,line stats,line integral,0.68968193E+03,0.68968193E+03,0.00000,0.00001,True
+Ni(NH3)2(OH)2.mwfn,plane stats,plane min,1.281414007620616E-006,1.2814140076206164e-06,4E-22,1.281414007620616E-16,True
+Ni(NH3)2(OH)2.mwfn,plane stats,plane max,1256.24878418896,1256.248784188959,1E-12,1.25624878418896E-7,True
+Ni(NH3)2(OH)2.mwfn,cube,header text,,,,,True
+Ni(NH3)2(OH)2.mwfn,cube stats,cube min value,0.22269712E-08,0.22269712E-08,0E-16,1E-16,True
+Ni(NH3)2(OH)2.mwfn,cube stats,cube min x,-10.19290,-10.19290,0.00000,0.00001,True
+Ni(NH3)2(OH)2.mwfn,cube stats,cube min y,-9.52659,-9.52659,0.00000,0.00001,True
+Ni(NH3)2(OH)2.mwfn,cube stats,cube min z,7.68109,7.68109,0.00000,0.00001,True
+Ni(NH3)2(OH)2.mwfn,cube stats,cube max value,0.10614107E+03,0.10614107E+03,0.00000,0.00001,True
+Ni(NH3)2(OH)2.mwfn,cube stats,cube max x,-0.00226,-0.00226,0.00000,0.00001,True
+Ni(NH3)2(OH)2.mwfn,cube stats,cube max y,-0.06385,-0.06385,0.00000,0.00001,True
+Ni(NH3)2(OH)2.mwfn,cube stats,cube max z,0.03811,0.03811,0.00000,0.00001,True
+Pt_lanl2.wfx,line stats,line min,0.32670299E+00,0.32670299E+00,0E-8,1E-8,True
+Pt_lanl2.wfx,line stats,line max,0.58901099E+07,0.58901099E+07,0.0,0.1,True
+Pt_lanl2.wfx,line stats,line sum,0.16872232E+08,0.16872232E+08,0,1,True
+Pt_lanl2.wfx,line stats,line integral,0.84361158E+04,0.84361158E+04,0.0000,0.0001,True
+Pt_lanl2.wfx,plane stats,plane min,7.401634062698033E-007,7.4016340626980344e-07,1.4E-22,7.401634062698033E-17,True
+Pt_lanl2.wfx,plane stats,plane max,11418.0406434263,11418.04064342633,3E-11,0.00000114180406434263,True
+Pt_lanl2.wfx,cube,header text,,,,,True
+Pt_lanl2.wfx,cube stats,cube min value,0.18203460E-07,0.18203460E-07,0E-15,1E-15,True
+Pt_lanl2.wfx,cube stats,cube min x,6.00000,6.00000,0.00000,0.00001,True
+Pt_lanl2.wfx,cube stats,cube min y,6.00000,6.00000,0.00000,0.00001,True
+Pt_lanl2.wfx,cube stats,cube min z,6.00000,6.00000,0.00000,0.00001,True
+Pt_lanl2.wfx,cube stats,cube max value,0.58901099E+07,0.58901099E+07,0.0,0.1,True
+Pt_lanl2.wfx,cube stats,cube max x,0.00000,0.00000,0.00000,0.00001,True
+Pt_lanl2.wfx,cube stats,cube max y,0.00000,0.00000,0.00000,0.00001,True
+Pt_lanl2.wfx,cube stats,cube max z,0.00000,0.00000,0.00000,0.00001,True
+Re2Cl82-.fchk,line stats,line min,0.16255370E+00,0.16255370E+00,0E-8,1E-8,True
+Re2Cl82-.fchk,line stats,line max,0.10149210E+07,0.10149210E+07,0.0,0.1,True
+Re2Cl82-.fchk,line stats,line sum,0.78017835E+07,0.78017835E+07,0.0,0.1,True
+Re2Cl82-.fchk,line stats,line integral,0.18801539E+05,0.18801539E+05,0.000,0.001,True
+Re2Cl82-.fchk,plane stats,plane min,8.343750567139281E-004,0.00083437505671392852,4.2E-19,8.343750567139281E-14,True
+Re2Cl82-.fchk,plane stats,plane max,225070.185812811,225070.18581281134,3.4E-10,0.0000225070185812811,True
+Re2Cl82-.fchk,cube,header text,,,,,True
+Re2Cl82-.fchk,cube stats,cube min value,0.12020294E-07,0.12020294E-07,0E-15,1E-15,True
+Re2Cl82-.fchk,cube stats,cube min x,10.38764,10.38764,0.00000,0.00001,True
+Re2Cl82-.fchk,cube stats,cube min y,10.38764,10.38764,0.00000,0.00001,True
+Re2Cl82-.fchk,cube stats,cube min z,-9.24628,-9.24628,0.00000,0.00001,True
+Re2Cl82-.fchk,cube stats,cube max value,0.37245903E+04,0.37245903E+04,0.0000,0.0001,True
+Re2Cl82-.fchk,cube stats,cube max x,0.01312,0.01312,0.00000,0.00001,True
+Re2Cl82-.fchk,cube stats,cube max y,0.01312,0.01312,0.00000,0.00001,True
+Re2Cl82-.fchk,cube stats,cube max z,-2.06392,-2.06392,0.00000,0.00001,True
+atomwfn__As.wfn,line stats,line min,0.11666329E+00,0.11666329E+00,0E-8,1E-8,True
+atomwfn__As.wfn,line stats,line max,0.23701762E+05,0.23701762E+05,0.000,0.001,True
+atomwfn__As.wfn,line stats,line sum,0.84256000E+06,0.84256000E+06,0.00,0.01,True
+atomwfn__As.wfn,line stats,line integral,0.42128000E+03,0.42128000E+03,0.00000,0.00001,True
+atomwfn__As.wfn,plane stats,plane min,1.735730404116640E-008,1.7357304041166399e-08,1E-24,1.735730404116640E-18,True
+atomwfn__As.wfn,plane stats,plane max,4492.06256715995,4492.0625671599519,1.9E-12,4.49206256715995E-7,True
+atomwfn__As.wfn,cube,header text,,,,,True
+atomwfn__As.wfn,cube stats,cube min value,0.25597320E-10,0.25597320E-10,0E-18,1E-18,True
+atomwfn__As.wfn,cube stats,cube min x,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__As.wfn,cube stats,cube min y,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__As.wfn,cube stats,cube min z,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__As.wfn,cube stats,cube max value,0.23701762E+05,0.23701762E+05,0.000,0.001,True
+atomwfn__As.wfn,cube stats,cube max x,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__As.wfn,cube stats,cube max y,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__As.wfn,cube stats,cube max z,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__C_.wfn,line stats,line min,0.76208770E-01,0.76208770E-01,0E-9,1E-9,True
+atomwfn__C_.wfn,line stats,line max,0.11697347E+03,0.11697347E+03,0.00000,0.00001,True
+atomwfn__C_.wfn,line stats,line sum,0.21640685E+05,0.21640685E+05,0.000,0.001,True
+atomwfn__C_.wfn,line stats,line integral,0.10820342E+02,0.10820342E+02,0.000000,0.000001,True
+atomwfn__C_.wfn,plane stats,plane min,2.931496194068429E-012,2.9314961940684288e-12,2E-28,2.931496194068429E-22,True
+atomwfn__C_.wfn,plane stats,plane max,90.9435800631005,90.943580063100455,4.5E-14,9.09435800631005E-9,True
+atomwfn__C_.wfn,cube,header text,,,,,True
+atomwfn__C_.wfn,cube stats,cube min value,0.81000252E-16,0.81000252E-16,0E-24,1E-24,True
+atomwfn__C_.wfn,cube stats,cube min x,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__C_.wfn,cube stats,cube min y,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__C_.wfn,cube stats,cube min z,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__C_.wfn,cube stats,cube max value,0.11697347E+03,0.11697347E+03,0.00000,0.00001,True
+atomwfn__C_.wfn,cube stats,cube max x,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__C_.wfn,cube stats,cube max y,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__C_.wfn,cube stats,cube max z,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__Co.wfn,line stats,line min,0.12892272E+00,0.12892272E+00,0E-8,1E-8,True
+atomwfn__Co.wfn,line stats,line max,0.12579797E+05,0.12579797E+05,0.000,0.001,True
+atomwfn__Co.wfn,line stats,line sum,0.55507668E+06,0.55507668E+06,0.00,0.01,True
+atomwfn__Co.wfn,line stats,line integral,0.27753834E+03,0.27753834E+03,0.00000,0.00001,True
+atomwfn__Co.wfn,plane stats,plane min,2.985231744312104E-006,2.9852317443121043e-06,3E-22,2.985231744312104E-16,True
+atomwfn__Co.wfn,plane stats,plane max,3311.35413520041,3311.3541352004081,1.9E-12,3.31135413520041E-7,True
+atomwfn__Co.wfn,cube,header text,,,,,True
+atomwfn__Co.wfn,cube stats,cube min value,0.18519759E-06,0.18519759E-06,0E-14,1E-14,True
+atomwfn__Co.wfn,cube stats,cube min x,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__Co.wfn,cube stats,cube min y,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__Co.wfn,cube stats,cube min z,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__Co.wfn,cube stats,cube max value,0.12579797E+05,0.12579797E+05,0.000,0.001,True
+atomwfn__Co.wfn,cube stats,cube max x,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__Co.wfn,cube stats,cube max y,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__Co.wfn,cube stats,cube max z,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__Fe.wfn,line stats,line min,0.13665368E+00,0.13665368E+00,0E-8,1E-8,True
+atomwfn__Fe.wfn,line stats,line max,0.11205703E+05,0.11205703E+05,0.000,0.001,True
+atomwfn__Fe.wfn,line stats,line sum,0.51247055E+06,0.51247055E+06,0.00,0.01,True
+atomwfn__Fe.wfn,line stats,line integral,0.25623528E+03,0.25623528E+03,0.00000,0.00001,True
+atomwfn__Fe.wfn,plane stats,plane min,3.823580077440863E-006,3.8235800774408626e-06,4E-22,3.823580077440863E-16,True
+atomwfn__Fe.wfn,plane stats,plane max,3104.82376951492,3104.8237695149201,1E-13,3.10482376951492E-7,True
+atomwfn__Fe.wfn,cube,header text,,,,,True
+atomwfn__Fe.wfn,cube stats,cube min value,0.26631453E-06,0.26631453E-06,0E-14,1E-14,True
+atomwfn__Fe.wfn,cube stats,cube min x,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__Fe.wfn,cube stats,cube min y,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__Fe.wfn,cube stats,cube min z,6.00000,6.00000,0.00000,0.00001,True
+atomwfn__Fe.wfn,cube stats,cube max value,0.11205703E+05,0.11205703E+05,0.000,0.001,True
+atomwfn__Fe.wfn,cube stats,cube max x,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__Fe.wfn,cube stats,cube max y,0.00000,0.00000,0.00000,0.00001,True
+atomwfn__Fe.wfn,cube stats,cube max z,0.00000,0.00000,0.00000,0.00001,True
+polar__polardens__Z+1.wfx,line stats,line min,0.11607777E-01,0.11607777E-01,0E-9,1E-9,True
+polar__polardens__Z+1.wfx,line stats,line max,0.12108846E+03,0.12108846E+03,0.00000,0.00001,True
+polar__polardens__Z+1.wfx,line stats,line sum,0.13162595E+05,0.13162595E+05,0.000,0.001,True
+polar__polardens__Z+1.wfx,line stats,line integral,0.22343263E+02,0.22343263E+02,0.000000,0.000001,True
+polar__polardens__Z+1.wfx,plane stats,plane min,2.923407538597645E-008,2.9234075385976459e-08,9E-24,2.923407538597645E-18,True
+polar__polardens__Z+1.wfx,plane stats,plane max,70.1458392514027,70.145839251402592,1.08E-13,7.01458392514027E-9,True
+polar__polardens__Z+1.wfx,cube,header text,,,,,True
+polar__polardens__Z+1.wfx,cube stats,cube min value,0.60214689E-10,0.60214689E-10,0E-18,1E-18,True
+polar__polardens__Z+1.wfx,cube stats,cube min x,-6.00000,-6.00000,0.00000,0.00001,True
+polar__polardens__Z+1.wfx,cube stats,cube min y,7.85691,7.85691,0.00000,0.00001,True
+polar__polardens__Z+1.wfx,cube stats,cube min z,7.24147,7.24147,0.00000,0.00001,True
+polar__polardens__Z+1.wfx,cube stats,cube max value,0.58599621E+02,0.58599621E+02,0.000000,0.000001,True
+polar__polardens__Z+1.wfx,cube stats,cube max x,-0.03177,-0.03177,0.00000,0.00001,True
+polar__polardens__Z+1.wfx,cube stats,cube max y,-0.10074,-0.10074,0.00000,0.00001,True
+polar__polardens__Z+1.wfx,cube stats,cube max z,1.27323,1.27323,0.00000,0.00001,True
+polar__polardens__Z+2.wfx,line stats,line min,0.11774803E-01,0.11774803E-01,0E-9,1E-9,True
+polar__polardens__Z+2.wfx,line stats,line max,0.12108390E+03,0.12108390E+03,0.00000,0.00001,True
+polar__polardens__Z+2.wfx,line stats,line sum,0.13161612E+05,0.13161612E+05,0.000,0.001,True
+polar__polardens__Z+2.wfx,line stats,line integral,0.22341594E+02,0.22341594E+02,0.000000,0.000001,True
+polar__polardens__Z+2.wfx,plane stats,plane min,3.499402402233888E-008,3.4994024022338922e-08,4.2E-23,3.499402402233888E-18,True
+polar__polardens__Z+2.wfx,plane stats,plane max,70.1440617468680,70.144061746868033,3.3E-14,7.01440617468680E-9,True
+polar__polardens__Z+2.wfx,cube,header text,,,,,True
+polar__polardens__Z+2.wfx,cube stats,cube min value,0.83213745E-10,0.83213745E-10,0E-18,1E-18,True
+polar__polardens__Z+2.wfx,cube stats,cube min x,-6.00000,-6.00000,0.00000,0.00001,True
+polar__polardens__Z+2.wfx,cube stats,cube min y,7.85691,7.85691,0.00000,0.00001,True
+polar__polardens__Z+2.wfx,cube stats,cube min z,7.24147,7.24147,0.00000,0.00001,True
+polar__polardens__Z+2.wfx,cube stats,cube max value,0.58603530E+02,0.58603530E+02,0.000000,0.000001,True
+polar__polardens__Z+2.wfx,cube stats,cube max x,-0.03177,-0.03177,0.00000,0.00001,True
+polar__polardens__Z+2.wfx,cube stats,cube max y,-0.10074,-0.10074,0.00000,0.00001,True
+polar__polardens__Z+2.wfx,cube stats,cube max z,1.27323,1.27323,0.00000,0.00001,True

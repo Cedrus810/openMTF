@@ -264,6 +264,117 @@ def atmraddens(src, out):
     return len(dens)
 
 
+# ---------------------------------------------------------------- Lebedev-Laikov grids (Lebedev-Laikov.F)
+def lebedev(src, out):
+    """Two tables, replayed by C++ exactly as the Fortran runs:
+    lebedev_gen_oh.txt : for gen_oh code 1..6, the (x,y,z) symbol of every generated point (a,-a,b,-b,c,-c,0)
+    lebedev_rules.txt  : for every LDnnnn routine, its statements in order: A/B/V assignments (literals) and
+                         CALL GEN_OH(code); gen_oh overwrites the caller's A (codes 1-3) and B (codes 4-5)."""
+    path = src / "Lebedev-Laikov.F"
+    text = path.read_text(errors="replace").splitlines()
+    g0 = next(i for i, l in enumerate(text) if re.match(r"\s*subroutine gen_oh\(", l, re.I))
+    g1 = next(i for i in range(g0, len(text)) if re.match(r"\s*end\s*$", text[i], re.I))
+    code, pts, gen = None, {}, {}
+    for l in text[g0:g1]:
+        if l[:1] in "cC*!":
+            continue
+        m = re.match(r"\s*(\d)\s+continue", l)
+        if m:
+            code = int(m.group(1)); gen[code] = {}; continue
+        m = re.match(r"\s*([xyz])\(\s*(\d+)\)\s*=\s*(-?)\s*([abc]|0d0|0\.0d0)\s*$", l, re.I)
+        if m and code:
+            sym = m.group(4).lower()
+            sym = "0" if sym.startswith("0") else m.group(3) + sym
+            gen[code].setdefault(int(m.group(2)), {})[m.group(1).lower()] = sym
+    rows = []
+    for c in range(1, 7):
+        n = len(gen[c])
+        assert sorted(gen[c]) == list(range(1, n + 1)) and all(len(v) == 3 for v in gen[c].values()), c
+        rows += [f"{c} {k} {gen[c][k]['x']} {gen[c][k]['y']} {gen[c][k]['z']}\n" for k in range(1, n + 1)]
+    expect = {1: 6, 2: 12, 3: 8, 4: 24, 5: 24, 6: 48}
+    assert {c: len(gen[c]) for c in gen} == expect, {c: len(gen[c]) for c in gen}
+    (out / "lebedev_gen_oh.txt").write_text(
+        header("lebedev_gen_oh", "Lebedev-Laikov.F (gen_oh)", (g0 + 1, g1 + 1), "-",
+               "code index x y z  (symbols; per code: 1: a=1; 2: a=sqrt(0.5d0); 3: a=sqrt(1d0/3d0); "
+               "4: b=sqrt(1d0-2d0*a*a); 5: b=sqrt(1d0-a*a); 6: c=sqrt(1d0-a*a-b*b); weight = v for all points)") +
+        "".join(rows))
+    rules, nrout, cur, total = [], 0, None, {}
+    for ln, l in enumerate(text, 1):
+        if l[:1] in "cC*!":
+            continue
+        m = re.match(r"\s*SUBROUTINE LD(\d{4})\(", l, re.I)
+        if m:
+            cur = int(m.group(1)); nrout += 1; total[cur] = 0; continue
+        if cur is None:
+            continue
+        m = re.match(rf"\s*([ABV])\s*=\s*({NUM})\s*$", l, re.I)
+        if m:
+            rules.append(f"{cur} {m.group(1).upper()} {lit(m.group(2))}\n"); continue
+        m = re.match(r"\s*Call GEN_OH\(\s*(\d)\s*,", l, re.I)
+        if m:
+            c = int(m.group(1)); rules.append(f"{cur} CALL {c}\n"); total[cur] += expect[c]; continue
+        if re.match(r"\s*END\s*$", l, re.I):
+            cur = None
+    bad = {k: v for k, v in total.items() if k != v}
+    if bad:
+        raise ValueError(f"Lebedev point counts do not match routine names: {bad}")
+    (out / "lebedev_rules.txt").write_text(
+        header("lebedev_rules", "Lebedev-Laikov.F (LD0006..LD5810)", (1, len(text)), "-",
+               "npt op value  (op A/B/V = assignment of that literal; op CALL = Call GEN_OH(value, N, ...))") +
+        "".join(rules))
+    return nrout
+
+
+# ---------------------------------------------------------------- LIBRETA Boys function table (boysfunc_data*.h)
+def f32_nearest(tok):
+    """Nearest IEEE single-precision value (ties to even) of a decimal literal, as a Python float (exact).
+    This is what ifort does with a default-real literal such as 9.966766429033673E-01 before storing it in a
+    real*8 array. Computed from the exact rational value, avoiding double rounding through binary64."""
+    import struct
+    from decimal import Decimal
+    from fractions import Fraction
+    exact = Fraction(Decimal(tok.replace("D", "E").replace("d", "e")))
+    bits = struct.unpack("<I", struct.pack("<f", float(exact)))[0]
+    cands = []
+    for b in (bits - 1, bits, bits + 1):
+        if 0 <= b < 0x7F800000 or 0x80000000 <= b < 0xFF800000:
+            v = struct.unpack("<f", struct.pack("<I", b))[0]
+            cands.append((abs(Fraction(v) - exact), b & 1, v))
+    cands.sort()
+    best = [c for c in cands if c[0] == cands[0][0]]
+    return min(best, key=lambda c: c[1])[2]  # tie -> even mantissa
+
+
+def libreta_boys(src, out):
+    lib = src / "libreta_hybrid"
+    d1 = (lib / "boysfunc_data1.h").read_text()
+    m = re.search(r"BoysAsympoticConstants\(27\)\s*=\s*\(/(.*?)/\)", d1, re.S)
+    asym = [t for t in re.split(r"[\s,&]+", m.group(1)) if t]
+    assert len(asym) == 27 and all(not re.search(r"[Dd]", t) for t in asym)
+    rows = [f"0 {k + 1} {f32_nearest(t)!r}\n" for k, t in enumerate(asym)]
+    text = (lib / "boysfunc_data2.h").read_text().splitlines()
+    n = 0
+    for l in text:
+        m = re.match(r"\s*BoysTable\((\d+),(\d+)\)\s*=\s*([-+]?\d+\.\d*(?:[EeDd][-+]?\d+)?)\s*$", l)
+        if not m:
+            if l.strip():
+                raise ValueError(f"boysfunc_data2.h: unexpected line {l!r}")
+            continue
+        if re.search(r"[Dd]", m.group(3)):
+            raise ValueError("BoysTable literal with D exponent (would be double precision)")
+        rows.append(f"{m.group(1)} {m.group(2)} {f32_nearest(m.group(3))!r}\n")
+        n += 1
+    assert n == 2801 * 27, n
+    (out / "libreta_boys.txt").write_text(
+        header("libreta_boys", "libreta_hybrid/boysfunc_data1.h (BoysAsympoticConstants) and boysfunc_data2.h "
+               "(BoysTable)", (1, len(text)), "-",
+               "i j value  (i = 0: BoysAsympoticConstants(j); otherwise BoysTable(i,j))",
+               ["the source literals have no D exponent, i.e. are Fortran default (single precision) reals assigned "
+                "to real*8; each value here is the nearest binary32 of the literal (ties to even), written exactly"]) +
+        "".join(rows))
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", type=Path, default=SRC)
@@ -273,7 +384,10 @@ def main():
     n_el = element_tables(a.src, a.out)
     n_edf = edf_library(a.src, a.out)
     n_rad = atmraddens(a.src, a.out)
-    print(f"element tables: {n_el}; EDF blocks (ncore,Z): {n_edf}; radial-density elements: {n_rad}")
+    n_leb = lebedev(a.src, a.out)
+    n_boys = libreta_boys(a.src, a.out)
+    print(f"element tables: {n_el}; EDF blocks (ncore,Z): {n_edf}; radial-density elements: {n_rad}; "
+          f"Lebedev rules: {n_leb}; LIBRETA Boys table: {n_boys}")
 
 
 main()

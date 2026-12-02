@@ -36,11 +36,28 @@ add_library(openmtf_core STATIC
   src/realspace.cpp
   src/esp.cpp
   src/promol.cpp
+  src/intgrid.cpp
+  src/libreta.cpp
+  src/esp_old.cpp
+  src/grids.cpp
+  src/point_report.cpp
+  src/libreta_gen/eanvrr.cpp
+  src/libreta_gen/hrr.cpp
+  src/libreta_gen/blockhrr.cpp
   src/tables.cpp
   src/density.cpp
   src/integrals.cpp
+  src/matrix_analysis.cpp
+  src/empirical_charges.cpp
+  src/cmbis.cpp
+  src/fuzzy_bond.cpp
+  src/esp_fit.cpp
+  src/loba.cpp
+  src/gridproc.cpp
+  src/weak.cpp
+  src/nbo.cpp
   ${CMAKE_CURRENT_BINARY_DIR}/generated/data_tables.cpp)
 target_include_directories(openmtf_core PUBLIC include PRIVATE src)
-target_link_libraries(openmtf_core PUBLIC openmtf_eigen OpenMP::OpenMP_CXX PRIVATE openmtf_cint)
+target_link_libraries(openmtf_core PUBLIC openmtf_eigen OpenMP::OpenMP_CXX PRIVATE openmtf_cint LAPACK::LAPACK)
 target_compile_options(openmtf_core PRIVATE -Wall -Wextra)
 set_target_properties(openmtf_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
