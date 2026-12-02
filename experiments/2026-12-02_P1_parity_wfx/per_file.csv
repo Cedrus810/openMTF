@@ -1,0 +1,7 @@
+file,status,values_compared,values_failed
+Cl_lanl2.wfx,"T2 skipped (EDF, P2)",68,0
+Pt_lanl2.wfx,"T2 skipped (EDF, P2)",194,0
+polar__polardens__Z+1.wfx,ok,890,0
+polar__polardens__Z+2.wfx,ok,890,0
+polar__polardens__Z-1.wfx,ok,890,0
+polar__polardens__Z-2.wfx,ok,890,0

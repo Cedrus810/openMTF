@@ -1,0 +1,5 @@
+file,status,values_compared,values_failed
+CDA__COBH3_ORCA__BH3.molden,ok,632,0
+CDA__COBH3_ORCA__CO.molden,ok,518,0
+CDA__COBH3_ORCA__COBH3.molden,ok,1034,0
+HNO2_FOD.molden.input,ok,944,0

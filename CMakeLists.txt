@@ -1,0 +1,33 @@
+# openMTF — C++20 rewrite of Multiwfn 2026.11.29 (Tian Lu).
+# Cite: T. Lu, F. Chen, J. Comput. Chem. 33, 580-592 (2012); T. Lu, J. Chem. Phys. 161, 082503 (2024).
+#
+# Build out of tree on LOCAL disk (the project directory is on NFS):
+#   cmake -S /home/ruigengji/openMTF -B /home/kasuga/scratch/openMTF_build -DCMAKE_BUILD_TYPE=Release \
+#         [-DOPENMTF_DEPS_DIR=/home/kasuga/scratch/openMTF_deps]
+#   cmake --build /home/kasuga/scratch/openMTF_build -j 16
+cmake_minimum_required(VERSION 3.24)
+project(openMTF VERSION 0.1.0 LANGUAGES CXX C)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+option(OPENMTF_BUILD_TESTS "Build Catch2 unit tests" ON)
+option(OPENMTF_BUILD_PYTHON "Build the pybind11 module (uses the Python found by pybind11)" ON)
+
+find_package(OpenMP REQUIRED COMPONENTS CXX)
+
+include(cmake/deps.cmake)
+
+add_subdirectory(cpp)
+add_subdirectory(apps/openmtf)
+if(OPENMTF_BUILD_PYTHON)
+  add_subdirectory(python)
+endif()
+if(OPENMTF_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

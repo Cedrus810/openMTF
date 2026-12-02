@@ -1,0 +1,214 @@
+// openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161, 082503 (2024).
+//
+// GTF / orbital / density evaluation. Mirrors Multiwfn function.f90:
+//   orbderv          : GTF values and derivatives; a GTF is skipped when -a r^2 <= expcutoff (unless expcutoff > 0)
+//   fdens, fspindens : rho = sum occ phi^2; Alpha+Beta orbitals give occ/2 to each spin
+//   calchessmat_dens : grad = 2 sum occ phi dphi; hess = 2 sum occ (dphi dphi^T + phi d2phi)
+//   EDFrho           : EDF core density sum c exp(-a r^2) (no expcutoff screening) added after the orbital sum to
+//                      rho, grad and hess only; fspindens (alpha/beta) has no EDF term
+// Each GTF x^l y^m z^n exp(-a r^2) factorizes per axis, so derivatives use 1D factors
+//   p0 = x^l,  p1 = l x^(l-1) - 2a x^(l+1),  p2 = l(l-1) x^(l-2) - 2a(2l+1) x^l + 4a^2 x^(l+2).
+#include "openmtf/density.hpp"
+
+#include <cmath>
+#include <stdexcept>
+
+#include "openmtf/gtf.hpp"
+#include "orbeval.hpp"
+
+namespace openmtf {
+
+namespace {
+
+inline double ipow(double x, int n) {
+  double r = 1.0;
+  for (int i = 0; i < n; ++i) r *= x;
+  return r;
+}
+
+struct Axis {
+  double p0, p1, p2;
+};
+
+inline Axis axis_factors(double x, int l, double a, int deriv) {
+  Axis f{ipow(x, l), 0.0, 0.0};
+  if (deriv >= 1) {
+    const double xl1 = f.p0 * x;  // x^(l+1)
+    f.p1 = -2.0 * a * xl1 + (l >= 1 ? l * ipow(x, l - 1) : 0.0);
+    if (deriv >= 2) {
+      f.p2 = 4.0 * a * a * xl1 * x - 2.0 * a * (2 * l + 1) * f.p0 + (l >= 2 ? l * (l - 1) * ipow(x, l - 2) : 0.0);
+    }
+  }
+  return f;
+}
+
+}  // namespace
+
+namespace detail {
+
+void gtf_block(const Wavefunction& w, const Vec3& p, int deriv, double expcutoff, Eigen::MatrixXd& G) {
+  const int np = w.nprims();
+  G.setZero(np, kNcol[deriv]);
+  int last = -1;
+  double dx = 0, dy = 0, dz = 0, rr = 0;
+  for (int j = 0; j < np; ++j) {
+    const Primitive& g = w.gtf.prims[static_cast<size_t>(j)];
+    if (g.center != last) {
+      const Vec3& c = w.atoms[static_cast<size_t>(g.center)].xyz_bohr;
+      dx = p[0] - c[0];
+      dy = p[1] - c[1];
+      dz = p[2] - c[2];
+      rr = dx * dx + dy * dy + dz * dz;
+      last = g.center;
+    }
+    const double t = -g.exp * rr;
+    if (!(t > expcutoff || expcutoff > 0)) continue;
+    const double e = std::exp(t);
+    const GtfPowers pw = gtf_powers(g.type);
+    // exp(-a r^2) is shared, so axis factors are polynomial parts only
+    const Axis X = axis_factors(dx, pw.ix, g.exp, deriv);
+    const Axis Y = axis_factors(dy, pw.iy, g.exp, deriv);
+    const Axis Z = axis_factors(dz, pw.iz, g.exp, deriv);
+    G(j, 0) = X.p0 * Y.p0 * Z.p0 * e;
+    if (deriv >= 1) {
+      G(j, 1) = X.p1 * Y.p0 * Z.p0 * e;
+      G(j, 2) = X.p0 * Y.p1 * Z.p0 * e;
+      G(j, 3) = X.p0 * Y.p0 * Z.p1 * e;
+    }
+    if (deriv >= 2) {
+      G(j, 4) = X.p2 * Y.p0 * Z.p0 * e;
+      G(j, 5) = X.p0 * Y.p2 * Z.p0 * e;
+      G(j, 6) = X.p0 * Y.p0 * Z.p2 * e;
+      G(j, 7) = X.p1 * Y.p1 * Z.p0 * e;
+      G(j, 8) = X.p1 * Y.p0 * Z.p1 * e;
+      G(j, 9) = X.p0 * Y.p1 * Z.p1 * e;
+    }
+  }
+}
+
+EdfValue edf_at(const Wavefunction& w, const Vec3& pt, int deriv) {
+  EdfValue r;
+  for (const EdfPrimitive& e : w.edf) {
+    const Vec3& c = w.atoms[static_cast<size_t>(e.center)].xyz_bohr;
+    const double sx = pt[0] - c[0], sy = pt[1] - c[1], sz = pt[2] - c[2];
+    const double sx2 = sx * sx, sy2 = sy * sy, sz2 = sz * sz;
+    const double ep = e.exp;
+    const double et = std::exp(-ep * (sx2 + sy2 + sz2));
+    r.v += e.coef * et;
+    if (deriv >= 1) {
+      const double t = 2 * e.coef * et * ep;
+      r.g[0] -= t * sx;
+      r.g[1] -= t * sy;
+      r.g[2] -= t * sz;
+      if (deriv >= 2) {
+        r.h[0] += t * (2 * ep * sx2 - 1);
+        r.h[1] += t * (2 * ep * sy2 - 1);
+        r.h[2] += t * (2 * ep * sz2 - 1);
+        const double t2 = e.coef * (ep * ep * 4) * et;
+        r.h[3] += t2 * sx * sy;
+        r.h[4] += t2 * sx * sz;
+        r.h[5] += t2 * sy * sz;
+      }
+    }
+  }
+  return r;
+}
+
+}  // namespace detail
+
+using detail::gtf_block;
+using detail::kNcol;
+
+Eigen::MatrixXd orbital_values(const Wavefunction& w, std::span<const Vec3> points, std::span<const int> orbitals,
+                               const EvalOptions& opt, Eigen::MatrixXd* abs_scale) {
+  for (int k : orbitals)
+    if (k < 0 || k >= w.nmo()) throw std::out_of_range("orbital index out of range");
+  const auto npts = static_cast<Eigen::Index>(points.size());
+  Eigen::MatrixXd out(npts, static_cast<Eigen::Index>(orbitals.size()));
+  if (abs_scale) abs_scale->resize(npts, static_cast<Eigen::Index>(orbitals.size()));
+#pragma omp parallel num_threads(opt.nthreads)
+  {
+    Eigen::MatrixXd G;
+#pragma omp for schedule(dynamic, 16)
+    for (Eigen::Index p = 0; p < npts; ++p) {
+      gtf_block(w, points[static_cast<size_t>(p)], 0, opt.expcutoff, G);
+      for (size_t k = 0; k < orbitals.size(); ++k) {
+        out(p, static_cast<Eigen::Index>(k)) = w.gtf.coef.row(orbitals[k]).dot(G.col(0));
+        if (abs_scale)
+          (*abs_scale)(p, static_cast<Eigen::Index>(k)) = w.gtf.coef.row(orbitals[k]).cwiseAbs().dot(G.col(0).cwiseAbs());
+      }
+    }
+  }
+  return out;
+}
+
+DensityResult density(const Wavefunction& w, std::span<const Vec3> points, int deriv, const EvalOptions& opt) {
+  if (deriv < 0 || deriv > 2) throw std::invalid_argument("deriv must be 0, 1 or 2");
+  const auto npts = static_cast<Eigen::Index>(points.size());
+  DensityResult R;
+  R.rho.resize(npts);
+  R.rho_alpha.resize(npts);
+  R.rho_beta.resize(npts);
+  if (deriv >= 1) R.grad.resize(npts, 3);
+  if (deriv >= 2) R.hess.resize(static_cast<size_t>(npts));
+  const int nmo = w.nmo();
+#pragma omp parallel num_threads(opt.nthreads)
+  {
+    Eigen::MatrixXd G, Phi;
+#pragma omp for schedule(dynamic, 16)
+    for (Eigen::Index p = 0; p < npts; ++p) {
+      gtf_block(w, points[static_cast<size_t>(p)], deriv, opt.expcutoff, G);
+      Phi.noalias() = w.gtf.coef * G;  // nmo x ncol
+      double rho = 0, ra = 0, rb = 0;
+      double g[3] = {0, 0, 0};
+      double h[6] = {0, 0, 0, 0, 0, 0};  // xx yy zz xy xz yz
+      for (int i = 0; i < nmo; ++i) {
+        const double occ = w.occ[static_cast<size_t>(i)];
+        const double v = Phi(i, 0);
+        const double d = occ * v * v;
+        rho += d;
+        switch (w.spin[static_cast<size_t>(i)]) {
+          case Spin::Alpha: ra += d; break;
+          case Spin::Beta: rb += d; break;
+          case Spin::AlphaBeta:
+            ra += occ / 2.0 * v * v;
+            rb += occ / 2.0 * v * v;
+            break;
+        }
+        if (deriv >= 1) {
+          for (int c = 0; c < 3; ++c) g[c] += occ * v * Phi(i, 1 + c);
+        }
+        if (deriv >= 2) {
+          const double gx = Phi(i, 1), gy = Phi(i, 2), gz = Phi(i, 3);
+          h[0] += occ * (gx * gx + v * Phi(i, 4));
+          h[1] += occ * (gy * gy + v * Phi(i, 5));
+          h[2] += occ * (gz * gz + v * Phi(i, 6));
+          h[3] += occ * (gx * gy + Phi(i, 7) * v);
+          h[4] += occ * (gx * gz + Phi(i, 8) * v);
+          h[5] += occ * (gy * gz + Phi(i, 9) * v);
+        }
+      }
+      R.rho_alpha(p) = ra;
+      R.rho_beta(p) = rb;
+      Eigen::Vector3d G3(2.0 * g[0], 2.0 * g[1], 2.0 * g[2]);
+      Eigen::Matrix3d H;
+      H << h[0], h[3], h[4], h[3], h[1], h[5], h[4], h[5], h[2];
+      H *= 2.0;
+      if (!w.edf.empty()) {  // Multiwfn EDFrho, runtype 4 (value, gradient, full Hessian)
+        const detail::EdfValue e = detail::edf_at(w, points[static_cast<size_t>(p)], deriv);
+        rho += e.v;
+        for (int c = 0; c < 3; ++c) G3(c) += e.g[c];
+        Eigen::Matrix3d EH;
+        EH << e.h[0], e.h[3], e.h[4], e.h[3], e.h[1], e.h[5], e.h[4], e.h[5], e.h[2];
+        H += EH;
+      }
+      R.rho(p) = rho;
+      if (deriv >= 1)
+        for (int c = 0; c < 3; ++c) R.grad(p, c) = G3(c);
+      if (deriv >= 2) R.hess[static_cast<size_t>(p)] = H;
+    }
+  }
+  return R;
+}
+
+}  // namespace openmtf

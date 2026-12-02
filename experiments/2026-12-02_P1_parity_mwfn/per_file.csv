@@ -1,0 +1,4 @@
+file,status,values_compared,values_failed
+C6H5Br.mwfn,ok,2637,0
+Ni(NH3)2(OH)2.mwfn,"T2 skipped (EDF, P2)",1338,0
+ferrocene.mwfn,"T2 skipped (EDF, P2)",1734,0

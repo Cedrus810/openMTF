@@ -1,0 +1,7 @@
+file,status,values_compared,values_failed
+AdNDP__NBO6__Li5+.fchk,ok,1296,0
+CH3Cl.fchk,ok,942,0
+Re2Cl82-.fchk,"T2 skipped (EDF, P2)",2325,0
+excit__D-pi-A.fchk,ok,4419,0
+excit__NH2_C8_NO2__NH2_C8_NO2.fchk,ok,3531,0
+oxirane.fchk,ok,1155,0
