@@ -51,3 +51,6 @@ __pycache__/
 *.tmp
 *.bak
 *.log
+
+# Agent session state
+.claude/
