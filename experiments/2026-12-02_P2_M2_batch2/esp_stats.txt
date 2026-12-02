@@ -1,0 +1,5 @@
+points: 2550
+max |openMTF - LIBRETA(menu5)| / |nucESP| = 7.82e-08  at Pt(NH3)2Cl2.wfn pt12
+  quantiles: 50% 2.5e-08  99% 4.7e-08
+max |openMTF - eleesp1(menu1, P0)| / |nucESP| = 3.10e-05  at AdNDP__NBO6__Li5+.fchk pt12
+  quantiles: 50% 3.1e-09  99% 7.5e-06

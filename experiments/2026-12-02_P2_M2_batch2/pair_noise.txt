@@ -1,0 +1,15 @@
+N-phenylpyrrole.fch           29 diff 3.70e-19  scale 3.27e-02  diff/scale 1.1e-17
+N-phenylpyrrole.fch           30 diff 3.93e-19  scale 3.27e-02  diff/scale 1.2e-17
+Pt(NH3)2Cl2.wfn               15 diff 3.81e-20  scale 5.44e-04  diff/scale 7.0e-17
+Pt(NH3)2Cl2.wfn               18 diff 2.76e-20  scale 5.42e-04  diff/scale 5.1e-17
+biphenyl.fch                  23 diff 3.07e-18  scale 6.63e-02  diff/scale 4.6e-17
+biphenyl.fch                  34 diff 1.26e-18  scale 6.63e-02  diff/scale 1.9e-17
+excit__NH2_C8_NO2__NH2_C8_NO  24 diff 1.34e-18  scale 5.67e-02  diff/scale 2.4e-17
+polyyne.wfn                    1 diff 3.21e-19  scale 1.68e-02  diff/scale 1.9e-17
+polyyne.wfn                    2 diff 2.46e-19  scale 1.11e-02  diff/scale 2.2e-17
+polyyne.wfn                   17 diff 2.73e-19  scale 2.35e-02  diff/scale 1.2e-17
+polyyne.wfn                   25 diff 1.16e-20  scale 2.35e-02  diff/scale 4.9e-19
+polyyne_field.wfn              2 diff 2.44e-19  scale 1.19e-02  diff/scale 2.0e-17
+polyyne_field.wfn             17 diff 6.02e-19  scale 4.86e-02  diff/scale 1.2e-17
+polyyne_field.wfn             25 diff 9.39e-20  scale 4.20e-03  diff/scale 2.2e-17
+max diff/(1e-14*scale) = 0.0070006874565846896

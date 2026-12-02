@@ -1,0 +1,27 @@
+p2r_pts/graphene.fch: status exit59
+p2r_int/graphene.fch: status exit174
+p2r_esp/graphene.fch: status exit174
+NaN (original output): p2r_pts/Au_def2TZVP.fch pt_f16.txt rows [2]
+NaN (original output): p2r_pts/Pt_lanl2.wfx pt_f16.txt rows [2]
+NaN (original output): p2r_pts/Vn__H2O-HF.wfn pt_f17.txt rows [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+NaN (original output): p2r_pts/atomwfn__As.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Br.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Ca.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Co.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Cr.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Cu.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Fe.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Ga.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Ge.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__K_.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Kr.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Mn.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Ni.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Sc.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Se.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Ti.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__V_.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/atomwfn__Zn.wfn pt_f16.txt rows [2]
+NaN (original output): p2r_pts/ferrocene.mwfn pt_f16.txt rows [33]
+NaN (original output): p2r_pts/orb_densdiff__H2CO__S1.wfn pt_f17.txt rows [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+{"pts": 198, "int": 198, "esp": 93, "sub": 30, "not_ok": 3} problems=3

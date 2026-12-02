@@ -1,0 +1,17 @@
+C6H5Br.mwfn                    23  12 diff 2.92e-14  sum|atomic grad| 1.452e+02  diff/(1e-14*scale) 0.0201
+CDA__Pt(NH3)2Cl2__Cl2.fch      22   2 diff 1.42e-14  sum|atomic grad| 1.194e+02  diff/(1e-14*scale) 0.0119
+CDA__Pt(NH3)2Cl2__Cl2.fch      23   1 diff 1.42e-14  sum|atomic grad| 1.040e+02  diff/(1e-14*scale) 0.0137
+CDA__Pt(NH3)2Cl2__Pt(NH3)2Cl2. 23   2 diff 3.26e-14  sum|atomic grad| 1.029e+02  diff/(1e-14*scale) 0.0317
+CDA__Pt(NH3)2Cl2__Pt(NH3)2Cl2. 23   3 diff 1.83e-14  sum|atomic grad| 1.043e+02  diff/(1e-14*scale) 0.0175
+Pt(NH3)2Cl2.wfn                23   2 diff 1.43e-14  sum|atomic grad| 9.758e+01  diff/(1e-14*scale) 0.0147
+Pt(NH3)2Cl2.wfn                23   3 diff 1.62e-14  sum|atomic grad| 9.762e+01  diff/(1e-14*scale) 0.0166
+Re2Cl82-.fchk                  23   3 diff 1.54e-14  sum|atomic grad| 1.038e+02  diff/(1e-14*scale) 0.0149
+Re2Cl82-.fchk                  23   5 diff 1.83e-14  sum|atomic grad| 1.041e+02  diff/(1e-14*scale) 0.0175
+Re2Cl82-.fchk                  23   6 diff 1.18e-14  sum|atomic grad| 1.039e+02  diff/(1e-14*scale) 0.0113
+Re2Cl82-.fchk                  23   7 diff 1.44e-14  sum|atomic grad| 1.043e+02  diff/(1e-14*scale) 0.0138
+Re2Cl82-.fchk                  23   8 diff 3.07e-14  sum|atomic grad| 1.042e+02  diff/(1e-14*scale) 0.0295
+Re2Cl82-.fchk                  23   9 diff 2.34e-14  sum|atomic grad| 1.037e+02  diff/(1e-14*scale) 0.0226
+Vn__H2O-HF.wfn                 23   8 diff 1.88e-16  sum|atomic grad| 1.401e+00  diff/(1e-14*scale) 0.0134
+polar__polardens__Z+1.wfx      23   8 diff 2.73e-13  sum|atomic grad| 1.362e+03  diff/(1e-14*scale) 0.0200
+polar__polardens__Z-1.wfx      23   8 diff 2.29e-13  sum|atomic grad| 1.362e+03  diff/(1e-14*scale) 0.0168
+max ratio 0.03170425256728842
