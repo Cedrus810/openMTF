@@ -1,0 +1,632 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 00:01:21 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+ 
+ Please wait...
+ Loading various information of the wavefunction
+ The highest angular moment basis functions is D
+ Loading basis set definition...
+ Loading orbitals...
+ Converting basis function information to GTF information...
+ Generating density matrix based on SCF orbitals...
+ Generating overlap matrix...
+ 
+ Total/Alpha/Beta electrons:     10.0000      5.0000      5.0000
+ Net charge:     0.00000      Expected multiplicity:    1
+ Atoms:      3,  Basis functions:     25,  GTFs:     42
+ Total energy:     -76.419736636723 Hartree,   Virial ratio:  2.00782525
+ This is a restricted single-determinant wavefunction
+ Orbitals from 1 to     5 are occupied
+ Title line of this file: test
+
+ Loaded /home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples/H2O.fch successfully!
+ 
+ Formula: H2 O1      Total atoms:       3
+ Molecule weight:        18.01529 Da
+ Point group: C2v
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ NOTE: There is a review comprehensively introducing various atomic charges:
+ Tian Lu, Qinxue Chen, Partial Charges, In Exploring Chemical Concepts Through T
+ heory and Computation. WILEY-VCH GmbH: Weinheim (2024); pp. 161-187. DOI: 10.10
+ 02/9783527843435.ch6
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 5 Mulliken atom & basis function population analysis
+ 6 Lowdin atom & basis function population analysis
+ 7 Modified Mulliken atom population defined by Ros & Schuit (SCPA)
+ 8 Modified Mulliken atom population defined by Stout & Politzer
+ 9 Modified Mulliken atom population defined by Bickelhaupt
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ Please choose integration grid for MBIS calculation:
+-1: Poor quality, radial & spheric grid:        20  110
+ 0: Standard quality, radial & spheric grid:    30  302
+ 1: Fine quality, radial & spheric grid:        60  434
+ 2: Ultrafine quality, radial & spheric grid:   90  974
+ 
+                     =============== AEMBIS ===============
+ -5 Toggle convergence between charge and shell, current: shell 
+ -4 Toggle if reducing cost by ignoring atoms far from grid, current: Yes
+ -3 Toggle initial EMBIS parameters, default or EMBIS parameters, current: default
+ -2 Toggle if outputting population and width of shells, current: No
+ -1 Toggle if outputting atomic charges during iterations, current: No
+ 0 Return
+ 1 Start calculation!
+ 2 Set the maximum number of iterations, current: 600
+ 3 Set convergence criterion of atomic charges, current:  0.000100
+ Radial grids:  30  Angular grids:  302  Total:   9060  After pruning:   7248
+ Calculating atomic contribution to electron density of present system on grid points...
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [################----------------------------------]    33.3 %     \ Progress: [#################################-----------------]    66.7 %     | Progress: [##################################################]   100.0 %     / 
+ 
+ Performing AEMBIS iterations to refine atomic spaces...
+ Cycle    1
+ Cycle    2   Maximum change: 13.55479269
+ Cycle    3   Maximum change:  3.41174605
+ Cycle    4   Maximum change:  7.23049060
+ Cycle    5   Maximum change:  8.21946234
+ Cycle    6   Maximum change:  7.89686241
+ Cycle    7   Maximum change:  7.17719794
+ Cycle    8   Maximum change:  6.35447744
+ Cycle    9   Maximum change:  5.44864205
+ Cycle   10   Maximum change:  4.58205096
+ Cycle   11   Maximum change:  3.80908888
+ Cycle   12   Maximum change:  3.14667960
+ Cycle   13   Maximum change:  2.59257420
+ Cycle   14   Maximum change:  2.13586206
+ Cycle   15   Maximum change:  1.76270012
+ Cycle   16   Maximum change:  1.45922193
+ Cycle   17   Maximum change:  1.21285902
+ Cycle   18   Maximum change:  1.01281001
+ Cycle   19   Maximum change:  0.85007831
+ Cycle   20   Maximum change:  0.71731598
+ Cycle   21   Maximum change:  0.60859556
+ Cycle   22   Maximum change:  0.51917253
+ Cycle   23   Maximum change:  0.44526677
+ Cycle   24   Maximum change:  0.38387377
+ Cycle   25   Maximum change:  0.33260722
+ Cycle   26   Maximum change:  0.28957068
+ Cycle   27   Maximum change:  0.25325461
+ Cycle   28   Maximum change:  0.22245440
+ Cycle   29   Maximum change:  0.19620565
+ Cycle   30   Maximum change:  0.17373326
+ Cycle   31   Maximum change:  0.15441149
+ Cycle   32   Maximum change:  0.13773274
+ Cycle   33   Maximum change:  0.12328301
+ Cycle   34   Maximum change:  0.11072283
+ Cycle   35   Maximum change:  0.09977220
+ Cycle   36   Maximum change:  0.09019886
+ Cycle   37   Maximum change:  0.08180899
+ Cycle   38   Maximum change:  0.07443998
+ Cycle   39   Maximum change:  0.06795462
+ Cycle   40   Maximum change:  0.06223652
+ Cycle   41   Maximum change:  0.05718647
+ Cycle   42   Maximum change:  0.05271951
+ Cycle   43   Maximum change:  0.04876257
+ Cycle   44   Maximum change:  0.04525256
+ Cycle   45   Maximum change:  0.04213484
+ Cycle   46   Maximum change:  0.03936189
+ Cycle   47   Maximum change:  0.03689231
+ Cycle   48   Maximum change:  0.03468995
+ Cycle   49   Maximum change:  0.03272312
+ Cycle   50   Maximum change:  0.03096405
+ Cycle   51   Maximum change:  0.02938833
+ Cycle   52   Maximum change:  0.02797451
+ Cycle   53   Maximum change:  0.02670367
+ Cycle   54   Maximum change:  0.02555914
+ Cycle   55   Maximum change:  0.02452623
+ Cycle   56   Maximum change:  0.02359194
+ Cycle   57   Maximum change:  0.02274482
+ Cycle   58   Maximum change:  0.02197473
+ Cycle   59   Maximum change:  0.02127272
+ Cycle   60   Maximum change:  0.02063088
+ Cycle   61   Maximum change:  0.02004221
+ Cycle   62   Maximum change:  0.01950052
+ Cycle   63   Maximum change:  0.01900035
+ Cycle   64   Maximum change:  0.01853687
+ Cycle   65   Maximum change:  0.01810581
+ Cycle   66   Maximum change:  0.01770339
+ Cycle   67   Maximum change:  0.01732629
+ Cycle   68   Maximum change:  0.01697156
+ Cycle   69   Maximum change:  0.01663661
+ Cycle   70   Maximum change:  0.01631917
+ Cycle   71   Maximum change:  0.01601720
+ Cycle   72   Maximum change:  0.01572894
+ Cycle   73   Maximum change:  0.01545282
+ Cycle   74   Maximum change:  0.01518747
+ Cycle   75   Maximum change:  0.01493168
+ Cycle   76   Maximum change:  0.01468441
+ Cycle   77   Maximum change:  0.01444471
+ Cycle   78   Maximum change:  0.01421178
+ Cycle   79   Maximum change:  0.01398490
+ Cycle   80   Maximum change:  0.01376347
+ Cycle   81   Maximum change:  0.01354693
+ Cycle   82   Maximum change:  0.01333482
+ Cycle   83   Maximum change:  0.01312673
+ Cycle   84   Maximum change:  0.01292232
+ Cycle   85   Maximum change:  0.01272126
+ Cycle   86   Maximum change:  0.01252331
+ Cycle   87   Maximum change:  0.01232824
+ Cycle   88   Maximum change:  0.01213585
+ Cycle   89   Maximum change:  0.01194597
+ Cycle   90   Maximum change:  0.01175848
+ Cycle   91   Maximum change:  0.01157326
+ Cycle   92   Maximum change:  0.01139019
+ Cycle   93   Maximum change:  0.01120921
+ Cycle   94   Maximum change:  0.01103025
+ Cycle   95   Maximum change:  0.01085324
+ Cycle   96   Maximum change:  0.01067814
+ Cycle   97   Maximum change:  0.01050493
+ Cycle   98   Maximum change:  0.01033356
+ Cycle   99   Maximum change:  0.01016402
+ Cycle  100   Maximum change:  0.00999629
+ Cycle  101   Maximum change:  0.00983037
+ Cycle  102   Maximum change:  0.00966624
+ Cycle  103   Maximum change:  0.00950389
+ Cycle  104   Maximum change:  0.00934334
+ Cycle  105   Maximum change:  0.00918457
+ Cycle  106   Maximum change:  0.00902759
+ Cycle  107   Maximum change:  0.00887240
+ Cycle  108   Maximum change:  0.00871901
+ Cycle  109   Maximum change:  0.00856742
+ Cycle  110   Maximum change:  0.00841764
+ Cycle  111   Maximum change:  0.00826966
+ Cycle  112   Maximum change:  0.00812350
+ Cycle  113   Maximum change:  0.00797916
+ Cycle  114   Maximum change:  0.00783664
+ Cycle  115   Maximum change:  0.00769594
+ Cycle  116   Maximum change:  0.00755707
+ Cycle  117   Maximum change:  0.00742003
+ Cycle  118   Maximum change:  0.00728482
+ Cycle  119   Maximum change:  0.00715144
+ Cycle  120   Maximum change:  0.00701989
+ Cycle  121   Maximum change:  0.00689017
+ Cycle  122   Maximum change:  0.00676227
+ Cycle  123   Maximum change:  0.00663620
+ Cycle  124   Maximum change:  0.00651195
+ Cycle  125   Maximum change:  0.00638951
+ Cycle  126   Maximum change:  0.00626888
+ Cycle  127   Maximum change:  0.00615005
+ Cycle  128   Maximum change:  0.00603301
+ Cycle  129   Maximum change:  0.00591776
+ Cycle  130   Maximum change:  0.00580428
+ Cycle  131   Maximum change:  0.00569258
+ Cycle  132   Maximum change:  0.00558262
+ Cycle  133   Maximum change:  0.00547442
+ Cycle  134   Maximum change:  0.00536794
+ Cycle  135   Maximum change:  0.00526319
+ Cycle  136   Maximum change:  0.00516015
+ Cycle  137   Maximum change:  0.00505879
+ Cycle  138   Maximum change:  0.00495912
+ Cycle  139   Maximum change:  0.00486112
+ Cycle  140   Maximum change:  0.00476476
+ Cycle  141   Maximum change:  0.00467004
+ Cycle  142   Maximum change:  0.00457694
+ Cycle  143   Maximum change:  0.00448544
+ Cycle  144   Maximum change:  0.00439552
+ Cycle  145   Maximum change:  0.00430717
+ Cycle  146   Maximum change:  0.00422038
+ Cycle  147   Maximum change:  0.00413512
+ Cycle  148   Maximum change:  0.00405137
+ Cycle  149   Maximum change:  0.00396912
+ Cycle  150   Maximum change:  0.00388835
+ Cycle  151   Maximum change:  0.00380904
+ Cycle  152   Maximum change:  0.00373118
+ Cycle  153   Maximum change:  0.00365474
+ Cycle  154   Maximum change:  0.00357970
+ Cycle  155   Maximum change:  0.00350605
+ Cycle  156   Maximum change:  0.00343377
+ Cycle  157   Maximum change:  0.00336283
+ Cycle  158   Maximum change:  0.00329323
+ Cycle  159   Maximum change:  0.00322493
+ Cycle  160   Maximum change:  0.00315793
+ Cycle  161   Maximum change:  0.00309220
+ Cycle  162   Maximum change:  0.00302772
+ Cycle  163   Maximum change:  0.00296448
+ Cycle  164   Maximum change:  0.00290245
+ Cycle  165   Maximum change:  0.00284162
+ Cycle  166   Maximum change:  0.00278197
+ Cycle  167   Maximum change:  0.00272348
+ Cycle  168   Maximum change:  0.00266613
+ Cycle  169   Maximum change:  0.00260990
+ Cycle  170   Maximum change:  0.00255478
+ Cycle  171   Maximum change:  0.00250074
+ Cycle  172   Maximum change:  0.00244777
+ Cycle  173   Maximum change:  0.00239585
+ Cycle  174   Maximum change:  0.00234497
+ Cycle  175   Maximum change:  0.00229510
+ Cycle  176   Maximum change:  0.00224623
+ Cycle  177   Maximum change:  0.00219833
+ Cycle  178   Maximum change:  0.00215141
+ Cycle  179   Maximum change:  0.00210542
+ Cycle  180   Maximum change:  0.00206037
+ Cycle  181   Maximum change:  0.00201623
+ Cycle  182   Maximum change:  0.00197299
+ Cycle  183   Maximum change:  0.00193063
+ Cycle  184   Maximum change:  0.00188914
+ Cycle  185   Maximum change:  0.00184850
+ Cycle  186   Maximum change:  0.00180868
+ Cycle  187   Maximum change:  0.00176969
+ Cycle  188   Maximum change:  0.00173150
+ Cycle  189   Maximum change:  0.00169410
+ Cycle  190   Maximum change:  0.00165748
+ Cycle  191   Maximum change:  0.00162161
+ Cycle  192   Maximum change:  0.00158649
+ Cycle  193   Maximum change:  0.00155210
+ Cycle  194   Maximum change:  0.00151842
+ Cycle  195   Maximum change:  0.00148545
+ Cycle  196   Maximum change:  0.00145317
+ Cycle  197   Maximum change:  0.00142157
+ Cycle  198   Maximum change:  0.00139063
+ Cycle  199   Maximum change:  0.00136034
+ Cycle  200   Maximum change:  0.00133068
+ Cycle  201   Maximum change:  0.00130166
+ Cycle  202   Maximum change:  0.00127324
+ Cycle  203   Maximum change:  0.00124543
+ Cycle  204   Maximum change:  0.00121821
+ Cycle  205   Maximum change:  0.00119156
+ Cycle  206   Maximum change:  0.00116548
+ Cycle  207   Maximum change:  0.00113996
+ Cycle  208   Maximum change:  0.00111497
+ Cycle  209   Maximum change:  0.00109053
+ Cycle  210   Maximum change:  0.00106660
+ Cycle  211   Maximum change:  0.00104318
+ Cycle  212   Maximum change:  0.00102027
+ Cycle  213   Maximum change:  0.00099785
+ Cycle  214   Maximum change:  0.00097591
+ Cycle  215   Maximum change:  0.00095444
+ Cycle  216   Maximum change:  0.00093343
+ Cycle  217   Maximum change:  0.00091287
+ Cycle  218   Maximum change:  0.00089276
+ Cycle  219   Maximum change:  0.00087308
+ Cycle  220   Maximum change:  0.00085382
+ Cycle  221   Maximum change:  0.00083498
+ Cycle  222   Maximum change:  0.00081655
+ Cycle  223   Maximum change:  0.00079852
+ Cycle  224   Maximum change:  0.00078088
+ Cycle  225   Maximum change:  0.00076362
+ Cycle  226   Maximum change:  0.00074673
+ Cycle  227   Maximum change:  0.00073022
+ Cycle  228   Maximum change:  0.00071406
+ Cycle  229   Maximum change:  0.00069825
+ Cycle  230   Maximum change:  0.00068279
+ Cycle  231   Maximum change:  0.00066766
+ Cycle  232   Maximum change:  0.00065287
+ Cycle  233   Maximum change:  0.00063839
+ Cycle  234   Maximum change:  0.00062424
+ Cycle  235   Maximum change:  0.00061039
+ Cycle  236   Maximum change:  0.00059684
+ Cycle  237   Maximum change:  0.00058359
+ Cycle  238   Maximum change:  0.00057064
+ Cycle  239   Maximum change:  0.00055796
+ Cycle  240   Maximum change:  0.00054556
+ Cycle  241   Maximum change:  0.00053344
+ Cycle  242   Maximum change:  0.00052158
+ Cycle  243   Maximum change:  0.00050998
+ Cycle  244   Maximum change:  0.00049864
+ Cycle  245   Maximum change:  0.00048755
+ Cycle  246   Maximum change:  0.00047670
+ Cycle  247   Maximum change:  0.00046609
+ Cycle  248   Maximum change:  0.00045571
+ Cycle  249   Maximum change:  0.00044556
+ Cycle  250   Maximum change:  0.00043563
+ Cycle  251   Maximum change:  0.00042593
+ Cycle  252   Maximum change:  0.00041644
+ Cycle  253   Maximum change:  0.00040715
+ Cycle  254   Maximum change:  0.00039807
+ Cycle  255   Maximum change:  0.00038920
+ Cycle  256   Maximum change:  0.00038052
+ Cycle  257   Maximum change:  0.00037203
+ Cycle  258   Maximum change:  0.00036373
+ Cycle  259   Maximum change:  0.00035561
+ Cycle  260   Maximum change:  0.00034767
+ Cycle  261   Maximum change:  0.00033991
+ Cycle  262   Maximum change:  0.00033232
+ Cycle  263   Maximum change:  0.00032490
+ Cycle  264   Maximum change:  0.00031764
+ Cycle  265   Maximum change:  0.00031054
+ Cycle  266   Maximum change:  0.00030360
+ Cycle  267   Maximum change:  0.00029682
+ Cycle  268   Maximum change:  0.00029018
+ Cycle  269   Maximum change:  0.00028370
+ Cycle  270   Maximum change:  0.00027735
+ Cycle  271   Maximum change:  0.00027115
+ Cycle  272   Maximum change:  0.00026509
+ Cycle  273   Maximum change:  0.00025916
+ Cycle  274   Maximum change:  0.00025336
+ Cycle  275   Maximum change:  0.00024769
+ Cycle  276   Maximum change:  0.00024215
+ Cycle  277   Maximum change:  0.00023673
+ Cycle  278   Maximum change:  0.00023143
+ Cycle  279   Maximum change:  0.00022625
+ Cycle  280   Maximum change:  0.00022118
+ Cycle  281   Maximum change:  0.00021623
+ Cycle  282   Maximum change:  0.00021139
+ Cycle  283   Maximum change:  0.00020665
+ Cycle  284   Maximum change:  0.00020203
+ Cycle  285   Maximum change:  0.00019750
+ Cycle  286   Maximum change:  0.00019308
+ Cycle  287   Maximum change:  0.00018875
+ Cycle  288   Maximum change:  0.00018452
+ Cycle  289   Maximum change:  0.00018039
+ Cycle  290   Maximum change:  0.00017634
+ Cycle  291   Maximum change:  0.00017239
+ Cycle  292   Maximum change:  0.00016853
+ Cycle  293   Maximum change:  0.00016475
+ Cycle  294   Maximum change:  0.00016105
+ Cycle  295   Maximum change:  0.00015744
+ Cycle  296   Maximum change:  0.00015391
+ Cycle  297   Maximum change:  0.00015046
+ Cycle  298   Maximum change:  0.00014709
+ Cycle  299   Maximum change:  0.00014379
+ Cycle  300   Maximum change:  0.00014056
+ Cycle  301   Maximum change:  0.00013741
+ Cycle  302   Maximum change:  0.00013433
+ Cycle  303   Maximum change:  0.00013131
+ Cycle  304   Maximum change:  0.00012837
+ Cycle  305   Maximum change:  0.00012549
+ Cycle  306   Maximum change:  0.00012267
+ Cycle  307   Maximum change:  0.00011992
+ Cycle  308   Maximum change:  0.00011723
+ Cycle  309   Maximum change:  0.00011460
+ Cycle  310   Maximum change:  0.00011202
+ Cycle  311   Maximum change:  0.00010951
+ Cycle  312   Maximum change:  0.00010705
+ Cycle  313   Maximum change:  0.00010465
+ Cycle  314   Maximum change:  0.00010230
+ Cycle  315   Maximum change:  0.00010000
+
+ All atomic shell alphas have converged to criterion of  0.000100
+ Sum of all raw charges:   -0.00012540
+ 
+ Final atomic charges:
+ Atom    1(O ):     0.09765044
+ Atom    2(H ):    -0.04888792
+ Atom    3(H ):    -0.04888792
+  
+  Atomic volumes, defined as Int(r^3*rho), in au
+    1   20.293122
+    2    6.383041
+    3    6.383041
+  
+  Bond order matrix, only values larger than 0.05 are printed
+    1    2      0.4871
+    1    3      0.4871
+    2    3      0.0666
+ 
+ Alpha matrix of each shell (Bohr^-2)
+    1(O ) Shell 1:
+              311.685361   -0.000000    0.000000
+               -0.000000  320.529946   -0.000000
+                0.000000   -0.000000  317.260938
+    1(O ) Shell 2:
+                6.193165   -0.000000   -0.000000
+               -0.000000    7.389675    0.000000
+               -0.000000    0.000000    6.946592
+    2(H ) Shell 1:
+                6.661707   -0.000000   -0.000000
+               -0.000000    5.467997    0.978341
+               -0.000000    0.978341    6.238232
+    3(H ) Shell 1:
+                6.661707   -0.000000   -0.000000
+               -0.000000    5.467997   -0.978341
+               -0.000000   -0.978341    6.238232
+ 
+ Beta vector of each shell (Bohr^-1)
+    1(O ) Shell 1:    0.000000   -0.008772    0.000000
+    1(O ) Shell 2:    0.000000   -0.084029    0.000000
+    2(H ) Shell 1:   -0.596778   -0.000000   -0.022771
+    3(H ) Shell 1:    0.596778    0.000000   -0.022771
+ 
+ (betaT alpha-1 beta) of each shell
+    1(O ) Shell 1:    0.000000
+    1(O ) Shell 2:    0.001016
+    2(H ) Shell 1:    0.074245
+    3(H ) Shell 1:    0.074245
+
+ Calculation took up wall clock time        16 s
+
+ If outputting atom coordinates with charges to H2O.chg in current folder? (y/n)
+ Calculating electric dipole, quadruple, octopole and Hexadecapole moment integral matrix...
+ 
+ MBIS dS-Info =      0.04260899
+  
+  MBIS multipole moments up to rank 4
+  
+  Using    normalized charges in the reconstruction of molecular multipole moments
+  
+  Atomic charges, un-normalized, normalized, Ss being the sum
+O      0.09765053     0.09769233
+H     -0.04888797    -0.04884617
+H     -0.04888797    -0.04884617
+Ss    -0.00012541    -0.00000000
+  Atomic dipoles, in order x, y, z
+O     -0.00000000    -0.00000000    -0.30434241
+H     -0.00000000     0.47396944    -0.30470862
+H     -0.00000000    -0.47396944    -0.30470862
+  Atomic quadrupoles, Cartesian form, in order xx, xy, xz, yy, yz, zz
+O     -3.97572519    -0.00000000    -0.00000000    -3.38817511     0.00000000    -3.60552490
+H     -0.66550764    -0.00000000    -0.00000000    -1.16282841     0.32978841    -0.86202093
+H     -0.66550764    -0.00000000    -0.00000000    -1.16282841    -0.32978841    -0.86202093
+  Atomic quadrupoles, Traceless form
+O     -0.47887518    -0.00000000    -0.00000000     0.40244993     0.00000000     0.07642525
+H      0.34691702    -0.00000000    -0.00000000    -0.39906413     0.49468261     0.05214710
+H      0.34691702    -0.00000000    -0.00000000    -0.39906413    -0.49468261     0.05214710
+ Atomic octupoles, Cartesian form, in order: xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz
+O     0.0000   -0.0000   -0.2088   -0.0000    0.0000   -0.0000   -0.0000   -0.0696   -0.0000   -0.5590
+H     0.0000    0.4173   -0.2567    0.0000    0.0000   -0.0000    1.9186   -0.6543    0.6792   -0.9191
+H    -0.0000   -0.4173   -0.2567   -0.0000   -0.0000   -0.0000   -1.9186   -0.6543   -0.6792   -0.9191
+  Atomic octupoles, Traceless form
+O     0.0000    0.0000   -0.1032   -0.0000    0.0000   -0.0000    0.0000    0.2446   -0.0000   -0.1415
+H    -0.0000   -0.4644    0.2732    0.0000    0.0000   -0.0000    0.2739   -0.7206    0.1904    0.4474
+H     0.0000    0.4644    0.2732   -0.0000   -0.0000    0.0000   -0.2739   -0.7206   -0.1904    0.4474
+ Atomic hexadecapoles, Cartesian form, in order: xxxx, xxxy, xxxz, xxyy, xxyz, xxzz, xyyy, xyyz, xyzz, xzzz, yyyy, yyyz, yyzz, yzzz, zzzz
+O   -10.1517   -0.0000   -0.0000   -3.0266    0.0000   -3.1592   -0.0000   -0.0000   -0.0000   -0.0000   -7.9497    0.0000   -2.7217    0.0000   -8.7547
+H    -1.7279   -0.0000   -0.0000   -1.1371    0.3376   -0.7910   -0.0000   -0.0000   -0.0000   -0.0000   -6.1935    1.5988   -1.7003    1.2489   -3.1384
+H    -1.7279   -0.0000   -0.0000   -1.1371   -0.3376   -0.7910   -0.0000   -0.0000   -0.0000   -0.0000   -6.1935   -1.5988   -1.7003   -1.2489   -3.1384
+  Atomic hexadecapoles, Traceless form
+O     0.1003   -0.0000   -0.0000   -0.0531    0.0000   -0.0472    0.0000   -0.0000    0.0000    0.0000   -0.1642    0.0000    0.2173   -0.0000   -0.1701
+H    -0.7183    0.0000   -0.0000    0.6649   -0.5138    0.0535   -0.0000   -0.0000    0.0000    0.0000   -0.0994    1.0223   -0.5654   -0.5085    0.5119
+H    -0.7183    0.0000    0.0000    0.6649    0.5138    0.0535   -0.0000   -0.0000   -0.0000    0.0000   -0.0994   -1.0223   -0.5654    0.5085    0.5119
+  
+  Atomic to molecular condensed quantities:
+  Molecular monopole     -0.00000000
+  Dipole contributions: Atomic rank 0, 1, sum, exact
+    0     0.00000000     0.00000000     0.11002958
+    1    -0.00000000    -0.00000000    -0.91375966
+    2    -0.00000000    -0.00000000    -0.80373008
+    9    -0.00000000     0.00000000    -0.80372310
+  Cartesian Quadrupole contributions: Atomic rank 0, 1, 2, sum, exact
+    0    -0.00000000    -0.00000000    -0.00000000    -0.20116396     0.00000000    -0.07435491
+    1     0.00000000     0.00000000     0.00000000     2.72054043     0.00000000     0.96109493
+    2    -5.30674048    -0.00000000    -0.00000000    -5.71383193    -0.00000000    -5.32956675
+    3    -5.30674048     0.00000000     0.00000000    -3.19445547     0.00000000    -4.44282673
+    9    -5.30677807     0.00000000     0.00000000    -3.19458747     0.00000000    -4.44291827
+  Traceless Quadrupole contributions: Atomic rank 0, 1, 2, sum, exact
+    0     0.13775943    -0.00000000    -0.00000000    -0.16398650     0.00000000     0.02622707
+    1    -1.84081769     0.00000000     0.00000000     2.23999295     0.00000000    -0.39917530
+    2     0.21495910    -0.00000000    -0.00000000    -0.39567809    -0.00000000     0.18071968
+    3    -1.48809915     0.00000000     0.00000000     1.68032837     0.00000000    -0.19222854
+    9    -1.48802520     0.00000000     0.00000000     1.68026070     0.00000000    -0.19223551
+  Cartesian Octupole contributions: Atomic rank 0, 1, 2, 3, sum, exact
+    0     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.181     0.000     0.073
+    1    -0.000    -0.000    -0.000    -0.000    -0.000    -0.000    -0.000    -3.706    -0.000    -1.531
+    2     0.000     0.000     0.304     0.000     0.000     0.000     0.000     3.225     0.000     2.224
+    3    -0.000    -0.000    -0.722    -0.000    -0.000    -0.000    -0.000    -1.378    -0.000    -2.397
+    4     0.000     0.000    -0.418    -0.000    -0.000    -0.000     0.000    -1.678    -0.000    -1.631
+    9     0.000    -0.000    -0.418    -0.000    -0.000     0.000    -0.000    -1.678     0.000    -1.631
+  Traceless Octupole contributions: Atomic rank 0, 1, 2, 3, sum, exact
+    0    -0.000     0.000    -0.127     0.000     0.000     0.000    -0.000     0.326    -0.000    -0.199
+    1     0.000     0.000     2.618    -0.000    -0.000    -0.000    -0.000    -6.647    -0.000     4.029
+    2    -0.000    -0.000    -2.117     0.000     0.000     0.000     0.000     5.187    -0.000    -3.070
+    3     0.000     0.000     0.443    -0.000    -0.000    -0.000    -0.000    -1.197    -0.000     0.753
+    4     0.000    -0.000     0.818    -0.000    -0.000    -0.000     0.000    -2.331    -0.000     1.513
+    9     0.000    -0.000     0.818    -0.000    -0.000    -0.000    -0.000    -2.330     0.000     1.513
+ Cartesian Hexdecapole contributions: Atomic rank 0, 1, 2, 3, 4, sum, exact
+    0      0.00      0.00      0.00     -0.00     -0.00     -0.00     -0.00     -0.00     -0.00     -0.00     -0.41      0.00     -0.16      0.00     -0.06
+    1      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00     11.20      0.00      4.47      0.00      1.77
+    2     -0.00     -0.00     -0.00     -2.74     -0.00     -1.28     -0.00     -0.00     -0.00     -0.00    -28.73     -0.00     -9.02     -0.00     -9.50
+    3      0.00      0.00      0.00      2.39      0.00      0.83      0.00      0.00      0.00      0.00     22.03      0.00      6.23      0.00      6.12
+    4    -13.61     -0.00     -0.00     -5.30     -0.00     -4.74     -0.00     -0.00     -0.00     -0.00    -20.34     -0.00     -6.12     -0.00    -15.03
+    5    -13.61     -0.00     -0.00     -5.65     -0.00     -5.19     -0.00      0.00     -0.00     -0.00    -16.26     -0.00     -4.61      0.00    -16.70
+    9    -13.61     -0.00     -0.00     -5.65     -0.00     -5.19     -0.00      0.00     -0.00     -0.00    -16.26      0.00     -4.61     -0.00    -16.70
+ Traceless Hexdecapole contributions: Atomic rank 0, 1, 2, 3, 4, sum, exact
+    0     -0.30      0.00      0.00      0.26     -0.00      0.04     -0.00     -0.00     -0.00      0.00      0.05      0.00     -0.31      0.00      0.27
+    1      8.22     -0.00     -0.00     -7.06     -0.00     -1.16      0.00      0.00      0.00     -0.00     -1.54      0.00      8.60     -0.00     -7.44
+    2     -9.03      0.00      0.00      7.79      0.00      1.24     -0.00     -0.00     -0.00      0.00      2.03     -0.00     -9.82      0.00      8.58
+    3      5.55     -0.00     -0.00     -4.81     -0.00     -0.73      0.00      0.00      0.00     -0.00     -0.92      0.00      5.73     -0.00     -4.99
+    4     -1.34      0.00      0.00      1.28      0.00      0.06     -0.00     -0.00      0.00      0.00     -0.36     -0.00     -0.91      0.00      0.85
+    5      3.09     -0.00     -0.00     -2.54      0.00     -0.55      0.00      0.00      0.00     -0.00     -0.74     -0.00      3.28      0.00     -2.72
+    9      3.09     -0.00     -0.00     -2.54      0.00     -0.55      0.00      0.00      0.00     -0.00     -0.74      0.00      3.28     -0.00     -2.72
+ Output atomic multipoles to H2O.aembis_mpl in current folder? (y/n)
+ Atomic multipoles have been saved to H2O.aembis_mpl in current folder
+ First (unormalized) charges, then dipoles (x,y,z), then Cartesian quadrupoles (xx,xy,xz,yy,yz,zz), then Traceless quadrupoles
+  then Cartesian octupole (xxx,xxy,xxz,xyy,xyz,xzz,yyy,yyz,yzz,zzz), then Traceless octupole
+  then Cartesian hexadecapole (xxxx,xxxy,xxxz,xxyy,xxyz,xxzz,xyyy,xyyz,xyzz,xzzz,yyyy,yyyz,yyzz,yzzz,zzzz), then Traceless hexadecapole, units are au
+ Then the atom to molecule condensed quantities
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 5 Mulliken atom & basis function population analysis
+ 6 Lowdin atom & basis function population analysis
+ 7 Modified Mulliken atom population defined by Ros & Schuit (SCPA)
+ 8 Modified Mulliken atom population defined by Stout & Politzer
+ 9 Modified Mulliken atom population defined by Bickelhaupt
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

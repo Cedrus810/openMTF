@@ -1,0 +1,53 @@
+ Generating bonding relationship...
+ Note: If distance between two atoms is smaller than sum of their covalent radii multiplied by 1.150, then they are regarded as bonded
+ 
+ Determined parameters:
+    1(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    2(N )  numbond= 3   a=  12.320   b=  11.200   c=   1.340
+    3(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    4(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    5(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    6(N )  numbond= 3   a=  12.320   b=  11.200   c=   1.340
+    7(O )  numbond= 1   a=  17.070   b=  13.790   c=   0.470
+    8(O )  numbond= 1   a=  17.070   b=  13.790   c=   0.470
+    9(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+   10(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+   11(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+   12(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+ 
+ Note: If you want to manually set initial charges, you can prepare PEOEinit.txt in current folder, see Section 3.9.17 of manual
+ 
+ All initial charges are zero
+ 
+ Note: If you want to print atomic charges, amount of charge transfers and atomic electronegativity in each cycle, set "outmedinfo" in settings.ini to 1
+ 
+ Max cycles: 50  Charge convergence criterion: 0.00010  Damping factor: 0.500
+ 
+ Cycle    1    Maximum change of charges:    0.390928
+ Cycle    2    Maximum change of charges:    0.054531
+ Cycle    3    Maximum change of charges:    0.015495
+ Cycle    4    Maximum change of charges:    0.007357
+ Cycle    5    Maximum change of charges:    0.003586
+ Cycle    6    Maximum change of charges:    0.001770
+ Cycle    7    Maximum change of charges:    0.000879
+ Cycle    8    Maximum change of charges:    0.000438
+ Cycle    9    Maximum change of charges:    0.000219
+ Cycle   10    Maximum change of charges:    0.000109
+ Cycle   11    Maximum change of charges:    0.000055
+ Convergence succeeded after  11 cycles
+ 
+    Atom        Charge
+     1(C )    0.30855482
+     2(N )   -0.23544798
+     3(C )    0.24456087
+     4(C )    0.01510840
+     5(C )    0.00228460
+     6(N )   -0.27534809
+     7(O )   -0.25347317
+     8(O )   -0.27203773
+     9(H )    0.16058807
+    10(H )    0.06920568
+    11(H )    0.07928254
+    12(H )    0.15672199
+ 
+ Total charge:    0.000000

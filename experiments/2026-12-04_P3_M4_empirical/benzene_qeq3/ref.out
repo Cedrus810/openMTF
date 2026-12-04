@@ -1,0 +1,203 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 07:28:41 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+
+ Warning: You should set OMP_STACKSIZE environment variable as mentioned in Section 2.1.2 of Multiwfn manual!
+ 
+ Please wait...
+ Loading various information of the wavefunction
+ The highest angular moment basis functions is D
+ Loading basis set definition...
+ Loading orbitals...
+ Converting basis function information to GTF information...
+ Generating density matrix based on SCF orbitals...
+ Generating overlap matrix...
+ 
+ Total/Alpha/Beta electrons:     42.0000     21.0000     21.0000
+ Net charge:     0.00000      Expected multiplicity:    1
+ Atoms:     12,  Basis functions:    102,  GTFs:    192
+ Total energy:    -232.248039695256 Hartree,   Virial ratio:  2.01044058
+ This is a restricted single-determinant wavefunction
+ Orbitals from 1 to    21 are occupied
+ Title line of this file: Title Card Required
+
+ Loaded /home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples/benzene.fch successfully!
+ 
+ Formula: H6 C6      Total atoms:      12
+ Molecule weight:        78.11206 Da
+ Point group: D6h
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ NOTE: There is a review comprehensively introducing various atomic charges:
+ Tian Lu, Qinxue Chen, Partial Charges, In Exploring Chemical Concepts Through T
+ heory and Computation. WILEY-VCH GmbH: Weinheim (2024); pp. 161-187. DOI: 10.10
+ 02/9783527843435.ch6
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 5 Mulliken atom & basis function population analysis
+ 6 Lowdin atom & basis function population analysis
+ 7 Modified Mulliken atom population defined by Ros & Schuit (SCPA)
+ 8 Modified Mulliken atom population defined by Stout & Politzer
+ 9 Modified Mulliken atom population defined by Bickelhaupt
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ 
+ Citation of QEq method:  A. K. Rappe, W. A. Goddard III, J. Phys. Chem., 95, 3358-3363 (1991)
+ Citation of EQEq method: C. E. Wilmer, K. C. Kim, R. Q. Snurr, J. Phys. Chem. Lett., 3, 2506-2511 (2012)
+ 
+       --------------- Charge Equilibration (QEq / EQEq) ---------------
+ -1 Return
+  0 Set net charge of system, current:   0.000
+  1 Start QEq calculation
+  2 Choose QEq implementation, current: Original QEq (Rappe & Goddard, 1991)
+  3 Start EQEq calculation (Wilmer, Kim & Snurr, 2012)
+ Select QEq implementation:
+ 1 Original QEq (Rappe & Goddard, J. Phys. Chem. 1991, 95, 3358) [Default]
+ 2 QEq^HF (Rappe & Goddard 1991, HF ESP-fitted H parameters, eq. 24)
+ 3 Gaussian =OldQEq (Rappe & Goddard 1991, G09 Rev. C / G16 OldQEq style)
+ 
+       --------------- Charge Equilibration (QEq / EQEq) ---------------
+ -1 Return
+  0 Set net charge of system, current:   0.000
+  1 Start QEq calculation
+  2 Choose QEq implementation, current: Gaussian =OldQEq (G09 Rev. C / G16 OldQE
+ q style)
+  3 Start EQEq calculation (Wilmer, Kim & Snurr, 2012)
+ Calculating QEq charges...
+ Hydrogen SCF converged after   8 cycles
+ 
+    Atom        QEq charge
+     1(C )    -0.10535311
+     2(C )    -0.10535311
+     3(C )    -0.10535311
+     4(C )    -0.10535311
+     5(C )    -0.10535311
+     6(C )    -0.10535311
+     7(H )     0.10535311
+     8(H )     0.10535311
+     9(H )     0.10535311
+    10(H )     0.10535311
+    11(H )     0.10535311
+    12(H )     0.10535311
+
+ Sum of atomic charges:   -0.00000000
+ Equilibrated electronegativity:    4.673577 eV
+ Dipole moment (X/Y/Z):    0.0000   -0.0000   -0.0000 Debye   Total:    0.0000 Debye
+
+ If outputting atom coordinates with charges to benzene.chg in current folder? (y/n)
+ Result have been saved to benzene.chg in current folder
+ Columns 1 to 5 are name,X,Y,Z,charge respectively, coordinates are in Angstrom
+ 
+       --------------- Charge Equilibration (QEq / EQEq) ---------------
+ -1 Return
+  0 Set net charge of system, current:   0.000
+  1 Start QEq calculation
+  2 Choose QEq implementation, current: Gaussian =OldQEq (G09 Rev. C / G16 OldQE
+ q style)
+  3 Start EQEq calculation (Wilmer, Kim & Snurr, 2012)
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 5 Mulliken atom & basis function population analysis
+ 6 Lowdin atom & basis function population analysis
+ 7 Modified Mulliken atom population defined by Ros & Schuit (SCPA)
+ 8 Modified Mulliken atom population defined by Stout & Politzer
+ 9 Modified Mulliken atom population defined by Bickelhaupt
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

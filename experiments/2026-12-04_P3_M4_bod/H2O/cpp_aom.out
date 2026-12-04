@@ -1,0 +1,10 @@
+ Note: The highest    20 virtual orbitals will not be taken into account
+ Allocating memory...
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Please wait...
+ 
+ Error of AOM is    0.00001059
+ Maximum diagonal deviation to 1:     0.000012 at orbital     4
+ Maximum nondiagonal deviation to 0:  0.000005 between orbitals     2     4
+ Exporting AOM.txt in current folder...
+ Done, atomic overlap matrices have been exported to AOM.txt in current folder

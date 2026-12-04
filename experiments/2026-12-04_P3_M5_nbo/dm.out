@@ -1,0 +1,200 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 09:18:23 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+
+ Warning: You should set OMP_STACKSIZE environment variable as mentioned in Section 2.1.2 of Multiwfn manual!
+ 
+ Please wait...
+ Trying to load geometry from this file...
+ Geometry (final, input orientation) has been loaded from this file
+ Number of alpha/beta/total electrons:       8       8      16
+
+ Loaded H2CO_DMNAO.out successfully!
+ 
+ Formula: H2 C1 O1      Total atoms:       4
+ Molecule weight:        30.02602 Da
+ Point group: C2v
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ 
+            ================ Bond order analysis ===============
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ This is a closed shell calculation
+ The number of atoms:         4
+ The number of NAOs:         34
+ 
+ Input atom indices, e.g. 3,4,7,8,10   (number of centers is arbitrary)
+ Note: The input order must be in consistency with atomic connectivity. You can also input e.g. 4-10 if the indices are contiguous
+ Input 0 can exit
+ The Wiberg bond order:    0.9292730200
+ 
+ Input atom indices, e.g. 3,4,7,8,10   (number of centers is arbitrary)
+ Note: The input order must be in consistency with atomic connectivity. You can also input e.g. 4-10 if the indices are contiguous
+ Input 0 can exit
+ The multicenter bond order:   -0.0009786494
+ The normalized multicenter bond order:   -0.0992831859
+ 
+ Input atom indices, e.g. 3,4,7,8,10   (number of centers is arbitrary)
+ Note: The input order must be in consistency with atomic connectivity. You can also input e.g. 4-10 if the indices are contiguous
+ Input 0 can exit
+ The multicenter bond order:    0.0032353626
+ The normalized multicenter bond order:    0.1479020927
+ 
+ Input atom indices, e.g. 3,4,7,8,10   (number of centers is arbitrary)
+ Note: The input order must be in consistency with atomic connectivity. You can also input e.g. 4-10 if the indices are contiguous
+ Input 0 can exit
+ The multicenter bond order:   -0.0023192212
+ The normalized multicenter bond order:   -0.2194499790
+ 
+ Input atom indices, e.g. 3,4,7,8,10   (number of centers is arbitrary)
+ Note: The input order must be in consistency with atomic connectivity. You can also input e.g. 4-10 if the indices are contiguous
+ Input 0 can exit
+ 
+            ================ Bond order analysis ===============
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ This is a closed shell calculation
+ The number of atoms:         4
+ The number of NAOs:         34
+ Note: The threshold for printing contribution is controlled by "bndordthres" in settings.ini
+ 
+ Input two atom indices to decompose their bond order, e.g. 3,4
+ To decompose bond order between two fragments, input -1
+ Input 0 can exit
+ Contribution from NAO pairs that larger than printing threshold:
+  Contri.  NAO   Center   NAO type             NAO   Center   NAO type
+  0.3307     2    1(C )  Val( 2s) s      ---    16    2(H )  Val( 1s) s      
+  0.4527     7    1(C )  Val( 2p) py     ---    16    2(H )  Val( 1s) s      
+  0.1436     9    1(C )  Val( 2p) pz     ---    16    2(H )  Val( 1s) s      
+ 
+ Contribution from NAO shell pairs that larger than printing threshold:
+  Contri. Shell  Center   Type        Shell  Center   Type
+  0.3307     2    1(C )     2s   ---     1    2(H )     1s
+  0.5962     5    1(C )     2p   ---     1    2(H )     1s
+
+ Total Wiberg bond order:  0.9293
+ 
+ Input two atom indices to decompose their bond order, e.g. 3,4
+ To decompose bond order between two fragments, input -1
+ Input 0 can exit
+ Contribution from NAO pairs that larger than printing threshold:
+  Contri.  NAO   Center   NAO type             NAO   Center   NAO type
+  0.3307     2    1(C )  Val( 2s) s      ---    18    3(H )  Val( 1s) s      
+  0.4527     7    1(C )  Val( 2p) py     ---    18    3(H )  Val( 1s) s      
+  0.1436     9    1(C )  Val( 2p) pz     ---    18    3(H )  Val( 1s) s      
+ 
+ Contribution from NAO shell pairs that larger than printing threshold:
+  Contri. Shell  Center   Type        Shell  Center   Type
+  0.3307     2    1(C )     2s   ---     1    3(H )     1s
+  0.5962     5    1(C )     2p   ---     1    3(H )     1s
+
+ Total Wiberg bond order:  0.9293
+ 
+ Input two atom indices to decompose their bond order, e.g. 3,4
+ To decompose bond order between two fragments, input -1
+ Input 0 can exit
+ 
+            ================ Bond order analysis ===============
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

@@ -1,0 +1,36 @@
+ Citation of VDD method: J. Comput. Chem., 25, 189-210 (2004)
+ Radial grids:   75    Angular grids:  434   Total:     32550
+ Calculating, please wait...
+ 
+ VDD charge of atom     1(C ) is -0.06084058
+ VDD charge of atom     2(C ) is -0.06175355
+ VDD charge of atom     3(C ) is -0.06175355
+ VDD charge of atom     4(C ) is -0.06084058
+ VDD charge of atom     5(C ) is -0.06175355
+ VDD charge of atom     6(C ) is -0.06175355
+ VDD charge of atom     7(H ) is  0.05733550
+ VDD charge of atom     8(H ) is  0.05970820
+ VDD charge of atom     9(H ) is  0.05970820
+ VDD charge of atom    10(H ) is  0.05733550
+ VDD charge of atom    11(H ) is  0.05970820
+ VDD charge of atom    12(H ) is  0.05970820
+ Summing up all charges:    -0.01519156
+ 
+ Total dipole moment from atomic charges:    0.000000 a.u.
+ X/Y/Z of dipole moment vector:   -0.000000   -0.000000   -0.000000 a.u.
+ 
+ Normalize sum of atomic populations to actual number of electrons...
+ 
+ Final atomic charges:
+ Atom    1(C ):    -0.05864914
+ Atom    2(C ):    -0.05956179
+ Atom    3(C ):    -0.05956179
+ Atom    4(C ):    -0.05864914
+ Atom    5(C ):    -0.05956179
+ Atom    6(C ):    -0.05956179
+ Atom    7(H ):     0.05767634
+ Atom    8(H ):     0.06004819
+ Atom    9(H ):     0.06004819
+ Atom   10(H ):     0.05767634
+ Atom   11(H ):     0.06004819
+ Atom   12(H ):     0.06004819

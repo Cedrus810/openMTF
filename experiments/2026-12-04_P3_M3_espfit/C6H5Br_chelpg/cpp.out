@@ -1,0 +1,31 @@
+ Atomic radii used:
+ Element:H      vdW radius (Angstrom): 1.450
+ Element:C      vdW radius (Angstrom): 1.500
+ 
+ vdW radius used in fitting for Br is missing, input it in Angstrom, e.g. 1.7
+ Radius of Br has been set to  1.7454 Angstrom
+ 
+ Number of CHELPG fitting points used:      9675
+ Calculating ESP at fitting points, please wait...
+ 
+ 
+   Center       Charge
+     1(C )  -0.0856244853
+     2(C )  -0.0597427656
+     3(C )   0.0777730383
+     4(C )  -0.0560979039
+     5(C )  -0.0923319315
+     6(C )  -0.0855835286
+     7(H )   0.0942818504
+     8(H )   0.0667703880
+     9(H )   0.0659772676
+    10(H )   0.0969169743
+    11(H )   0.0838573550
+    12(Br)  -0.1061962585
+ Sum of charges:   0.0000000000
+ 
+ Dipole moment from fitted atomic charges (a.u.):
+ X=    0.000000   Y=   -0.000558   Z=   -0.678302   Norm=    0.678302
+ 
+ Fitting error:
+ RMSE:    0.006086 a.u.   RRMSE:    0.608697

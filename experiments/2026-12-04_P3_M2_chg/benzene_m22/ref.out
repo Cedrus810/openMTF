@@ -1,0 +1,432 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 07:16:16 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+ 
+ Please wait...
+ Loading various information of the wavefunction
+ The highest angular moment basis functions is D
+ Loading basis set definition...
+ Loading orbitals...
+ Converting basis function information to GTF information...
+ Generating density matrix based on SCF orbitals...
+ Generating overlap matrix...
+ 
+ Total/Alpha/Beta electrons:     42.0000     21.0000     21.0000
+ Net charge:     0.00000      Expected multiplicity:    1
+ Atoms:     12,  Basis functions:    102,  GTFs:    192
+ Total energy:    -232.248039695256 Hartree,   Virial ratio:  2.01044058
+ This is a restricted single-determinant wavefunction
+ Orbitals from 1 to    21 are occupied
+ Title line of this file: Title Card Required
+
+ Loaded /home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples/benzene.fch successfully!
+ 
+ Formula: H6 C6      Total atoms:      12
+ Molecule weight:        78.11206 Da
+ Point group: D6h
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ NOTE: There is a review comprehensively introducing various atomic charges:
+ Tian Lu, Qinxue Chen, Partial Charges, In Exploring Chemical Concepts Through T
+ heory and Computation. WILEY-VCH GmbH: Weinheim (2024); pp. 161-187. DOI: 10.10
+ 02/9783527843435.ch6
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 5 Mulliken atom & basis function population analysis
+ 6 Lowdin atom & basis function population analysis
+ 7 Modified Mulliken atom population defined by Ros & Schuit (SCPA)
+ 8 Modified Mulliken atom population defined by Stout & Politzer
+ 9 Modified Mulliken atom population defined by Bickelhaupt
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ Please choose integration grid for MBIS calculation:
+-1: Poor quality, radial & spheric grid:        20  110
+ 0: Standard quality, radial & spheric grid:    30  302
+ 1: Fine quality, radial & spheric grid:        60  434
+ 2: Ultrafine quality, radial & spheric grid:   90  974
+ 
+                     =============== EMBIS ===============
+ -5 Toggle convergence between charge and shell, current: charge
+ -4 Toggle if reducing cost by ignoring atoms far from grid, current: Yes
+ -3 Toggle initial EMBIS parameters, default or MBIS parameters, current: default
+ -2 Toggle if outputting population and width of shells, current: No
+ -1 Toggle if outputting atomic charges during iterations, current: No
+ 0 Return
+ 1 Start calculation!
+ 2 Set the maximum number of iterations, current: 200
+ 3 Set convergence criterion of atomic charges, current:  0.000100
+ Radial grids:  30  Angular grids:  302  Total:   9060  After pruning:   7248
+ Calculating atomic contribution to electron density of present system on grid points...
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [####----------------------------------------------]     8.3 %     \ Progress: [########------------------------------------------]    16.7 %     | Progress: [############--------------------------------------]    25.0 %     / Progress: [################----------------------------------]    33.3 %     - Progress: [####################------------------------------]    41.7 %     \ Progress: [#########################-------------------------]    50.0 %     | Progress: [#############################---------------------]    58.3 %     / Progress: [#################################-----------------]    66.7 %     - Progress: [#####################################-------------]    75.0 %     \ Progress: [#########################################---------]    83.3 %     | Progress: [#############################################-----]    91.7 %     / Progress: [##################################################]   100.0 %     - 
+ 
+ Performing EMBIS iterations to refine atomic spaces...
+ Cycle    1
+ Cycle    2   Maximum change:  0.00937149
+ Cycle    3   Maximum change:  0.02457844
+ Cycle    4   Maximum change:  0.02190095
+ Cycle    5   Maximum change:  0.01749588
+ Cycle    6   Maximum change:  0.01423517
+ Cycle    7   Maximum change:  0.01180240
+ Cycle    8   Maximum change:  0.00986810
+ Cycle    9   Maximum change:  0.00827033
+ Cycle   10   Maximum change:  0.00693164
+ Cycle   11   Maximum change:  0.00580727
+ Cycle   12   Maximum change:  0.00486464
+ Cycle   13   Maximum change:  0.00407645
+ Cycle   14   Maximum change:  0.00341884
+ Cycle   15   Maximum change:  0.00287096
+ Cycle   16   Maximum change:  0.00241474
+ Cycle   17   Maximum change:  0.00203477
+ Cycle   18   Maximum change:  0.00171806
+ Cycle   19   Maximum change:  0.00145372
+ Cycle   20   Maximum change:  0.00123273
+ Cycle   21   Maximum change:  0.00104762
+ Cycle   22   Maximum change:  0.00089222
+ Cycle   23   Maximum change:  0.00076146
+ Cycle   24   Maximum change:  0.00065117
+ Cycle   25   Maximum change:  0.00055793
+ Cycle   26   Maximum change:  0.00047891
+ Cycle   27   Maximum change:  0.00041178
+ Cycle   28   Maximum change:  0.00035463
+ Cycle   29   Maximum change:  0.00030586
+ Cycle   30   Maximum change:  0.00026416
+ Cycle   31   Maximum change:  0.00022843
+ Cycle   32   Maximum change:  0.00019776
+ Cycle   33   Maximum change:  0.00017139
+ Cycle   34   Maximum change:  0.00014868
+ Cycle   35   Maximum change:  0.00012910
+ Cycle   36   Maximum change:  0.00011218
+
+ All atomic charges have converged to criterion of  0.000100
+ Sum of all raw charges:   -0.00070755
+ 
+ Final atomic charges:
+ Atom    1(C ):    -0.14246801
+ Atom    2(C ):    -0.14254039
+ Atom    3(C ):    -0.14254039
+ Atom    4(C ):    -0.14246801
+ Atom    5(C ):    -0.14254039
+ Atom    6(C ):    -0.14254039
+ Atom    7(H ):     0.14239289
+ Atom    8(H ):     0.14240106
+ Atom    9(H ):     0.14240106
+ Atom   10(H ):     0.14239289
+ Atom   11(H ):     0.14240106
+ Atom   12(H ):     0.14240106
+  
+  Atomic volumes, defined as Int(r^3*rho), in au
+    1   34.364288
+    2   34.364471
+    3   34.364471
+    4   34.364288
+    5   34.364471
+    6   34.364471
+    7    2.647651
+    8    2.647833
+    9    2.647833
+   10    2.647651
+   11    2.647833
+   12    2.647833
+  
+  Bond order matrix, only values larger than 0.05 are printed
+    1    2      0.5414
+    1    6      0.5414
+    1    7      0.2767
+    2    3      0.5414
+    2    8      0.2767
+    3    4      0.5414
+    3    9      0.2767
+    4    5      0.5414
+    4   10      0.2767
+    5    6      0.5414
+    5   11      0.2767
+    6   12      0.2767
+
+ Calculation took up wall clock time        15 s
+
+ If outputting atom coordinates with charges to benzene.chg in current folder? (y/n)
+ Result have been saved to benzene.chg in current folder
+ Columns 1 to 5 are name,X,Y,Z,charge respectively, coordinates are in Angstrom
+ Calculating electric dipole, quadruple, octopole and Hexadecapole moment integral matrix...
+ 
+ MBIS dS-Info =      0.44848464
+  
+  MBIS multipole moments up to rank 4
+  
+  Using    normalized charges in the reconstruction of molecular multipole moments
+  
+  Atomic charges, un-normalized, normalized, Ss being the sum
+C     -0.14246798    -0.14240899
+C     -0.14254045    -0.14248147
+C     -0.14254045    -0.14248147
+C     -0.14246798    -0.14240899
+C     -0.14254045    -0.14248147
+C     -0.14254045    -0.14248147
+H      0.14239287     0.14245186
+H      0.14240104     0.14246003
+H      0.14240104     0.14246003
+H      0.14239287     0.14245186
+H      0.14240104     0.14246003
+H      0.14240104     0.14246003
+Ss    -0.00070786     0.00000000
+  Atomic dipoles, in order x, y, z
+C     -0.00000000     0.03210932     0.00000000
+C      0.02779521     0.01605188     0.00000000
+C      0.02779521    -0.01605188    -0.00000000
+C     -0.00000000    -0.03210932     0.00000000
+C     -0.02779521    -0.01605188    -0.00000000
+C     -0.02779521     0.01605188     0.00000000
+H      0.00000000     0.04890900     0.00000000
+H      0.04234681     0.02445908     0.00000000
+H      0.04234681    -0.02445908    -0.00000000
+H     -0.00000000    -0.04890900    -0.00000000
+H     -0.04234681    -0.02445908    -0.00000000
+H     -0.04234681     0.02445908    -0.00000000
+  Atomic quadrupoles, Cartesian form, in order xx, xy, xz, yy, yz, zz
+C     -5.09963237    -0.00000000     0.00000000    -4.57533081    -0.00000000    -4.28197020
+C     -4.70670101     0.22691078     0.00000000    -4.96858745     0.00000000    -4.28189980
+C     -4.70670101    -0.22691078     0.00000000    -4.96858745     0.00000000    -4.28189980
+C     -5.09963237     0.00000000    -0.00000000    -4.57533081     0.00000000    -4.28197020
+C     -4.70670101     0.22691078     0.00000000    -4.96858745    -0.00000000    -4.28189980
+C     -4.70670101    -0.22691078     0.00000000    -4.96858745    -0.00000000    -4.28189980
+H     -0.41583278    -0.00000000     0.00000000    -0.51287428     0.00000000    -0.50839861
+H     -0.48862789    -0.04197366     0.00000000    -0.44013799    -0.00000000    -0.50840304
+H     -0.48862789     0.04197366    -0.00000000    -0.44013799    -0.00000000    -0.50840304
+H     -0.41583278     0.00000000     0.00000000    -0.51287428     0.00000000    -0.50839861
+H     -0.48862789    -0.04197366     0.00000000    -0.44013799     0.00000000    -0.50840304
+H     -0.48862789     0.04197366     0.00000000    -0.44013799     0.00000000    -0.50840304
+  Atomic quadrupoles, Traceless form
+C     -0.67098205    -0.00000000     0.00000000     0.11547030    -0.00000000     0.55551121
+C     -0.08145721     0.34036616     0.00000000    -0.47428687     0.00000000     0.55574460
+C     -0.08145721    -0.34036616     0.00000000    -0.47428687     0.00000000     0.55574460
+C     -0.67098205     0.00000000    -0.00000000     0.11547030     0.00000000     0.55551121
+C     -0.08145721     0.34036616     0.00000000    -0.47428687    -0.00000000     0.55574460
+C     -0.08145721    -0.34036616     0.00000000    -0.47428687    -0.00000000     0.55574460
+H      0.09480366    -0.00000000     0.00000000    -0.05075859     0.00000000    -0.04404508
+H     -0.01435736    -0.06296049     0.00000000     0.05837749    -0.00000000    -0.04402009
+H     -0.01435736     0.06296049    -0.00000000     0.05837749    -0.00000000    -0.04402009
+H      0.09480366     0.00000000     0.00000000    -0.05075859     0.00000000    -0.04404508
+H     -0.01435736    -0.06296049     0.00000000     0.05837749     0.00000000    -0.04402009
+H     -0.01435736     0.06296049     0.00000000     0.05837749     0.00000000    -0.04402009
+ Atomic octupoles, Cartesian form, in order: xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz
+C    -0.0000    0.4760    0.0000   -0.0000   -0.0000   -0.0000   -0.0747    0.0000    0.1238    0.0000
+C     0.2604   -0.3255    0.0000    0.0868    0.0000    0.1075    0.5261    0.0000    0.0619   -0.0000
+C     0.2604    0.3255    0.0000    0.0868    0.0000    0.1075   -0.5261    0.0000   -0.0619    0.0000
+C    -0.0000   -0.4760    0.0000   -0.0000   -0.0000   -0.0000    0.0747    0.0000   -0.1238    0.0000
+C    -0.2604    0.3255   -0.0000   -0.0868    0.0000   -0.1075   -0.5261   -0.0000   -0.0619    0.0000
+C    -0.2604   -0.3255   -0.0000   -0.0868   -0.0000   -0.1075    0.5261    0.0000    0.0619    0.0000
+H    -0.0000    0.0065    0.0000   -0.0000    0.0000   -0.0000    0.0345    0.0000    0.0221    0.0000
+H     0.0266    0.0089   -0.0000    0.0089    0.0000    0.0192    0.0117   -0.0000    0.0111   -0.0000
+H     0.0266   -0.0089   -0.0000    0.0089    0.0000    0.0192   -0.0117    0.0000   -0.0111   -0.0000
+H    -0.0000   -0.0065   -0.0000   -0.0000    0.0000   -0.0000   -0.0345   -0.0000   -0.0221   -0.0000
+H    -0.0266   -0.0089   -0.0000   -0.0089    0.0000   -0.0192   -0.0117    0.0000   -0.0111   -0.0000
+H    -0.0266    0.0089   -0.0000   -0.0089   -0.0000   -0.0192    0.0117   -0.0000    0.0111    0.0000
+  Atomic octupoles, Traceless form
+C     0.0000    0.9274   -0.0000    0.0000   -0.0000   -0.0000   -0.9745   -0.0000    0.0471    0.0000
+C    -0.0311   -0.9449    0.0000   -0.0103    0.0000    0.0414    0.9215    0.0000    0.0234   -0.0000
+C    -0.0311    0.9449   -0.0000   -0.0103    0.0000    0.0414   -0.9215   -0.0000   -0.0234    0.0000
+C     0.0000   -0.9274   -0.0000    0.0000   -0.0000   -0.0000    0.9745   -0.0000   -0.0471    0.0000
+C     0.0311    0.9449   -0.0000    0.0103    0.0000   -0.0414   -0.9215   -0.0000   -0.0234    0.0000
+C     0.0311   -0.9449   -0.0000    0.0103   -0.0000   -0.0414    0.9215    0.0000    0.0234    0.0000
+H    -0.0000   -0.0153    0.0000    0.0000    0.0000   -0.0000   -0.0085   -0.0000    0.0237    0.0000
+H    -0.0154    0.0064   -0.0000   -0.0052    0.0000    0.0205   -0.0183    0.0000    0.0119    0.0000
+H    -0.0154   -0.0064    0.0000   -0.0052    0.0000    0.0205    0.0183    0.0000   -0.0119   -0.0000
+H    -0.0000    0.0153    0.0000    0.0000    0.0000   -0.0000    0.0085   -0.0000   -0.0237    0.0000
+H     0.0154   -0.0064   -0.0000    0.0052    0.0000   -0.0205    0.0183    0.0000   -0.0119   -0.0000
+H     0.0154    0.0064   -0.0000    0.0052   -0.0000   -0.0205   -0.0183   -0.0000    0.0119    0.0000
+ Atomic hexadecapoles, Cartesian form, in order: xxxx, xxxy, xxxz, xxyy, xxyz, xxzz, xyyy, xyyz, xyzz, xzzz, yyyy, yyyz, yyzz, yzzz, zzzz
+C   -25.0600   -0.0000    0.0000   -7.2853    0.0000   -6.7572   -0.0000    0.0000   -0.0000    0.0000  -20.1060   -0.0000   -5.9458   -0.0000  -16.4662
+C   -21.0736    0.9143   -0.0000   -7.5584   -0.0000   -6.1477    1.2294    0.0000    0.3509   -0.0000  -23.5476    0.0000   -6.5540   -0.0000  -16.4646
+C   -21.0736   -0.9143    0.0000   -7.5584   -0.0000   -6.1477   -1.2294   -0.0000   -0.3509   -0.0000  -23.5476    0.0000   -6.5540    0.0000  -16.4646
+C   -25.0600    0.0000    0.0000   -7.2853   -0.0000   -6.7572    0.0000   -0.0000    0.0000    0.0000  -20.1060   -0.0000   -5.9458   -0.0000  -16.4662
+C   -21.0736    0.9143    0.0000   -7.5584    0.0000   -6.1477    1.2294    0.0000    0.3509    0.0000  -23.5476    0.0000   -6.5540   -0.0000  -16.4646
+C   -21.0736   -0.9143    0.0000   -7.5584   -0.0000   -6.1477   -1.2294    0.0000   -0.3509    0.0000  -23.5476   -0.0000   -6.5540   -0.0000  -16.4646
+H    -0.8369   -0.0000   -0.0000   -0.3750    0.0000   -0.3419   -0.0000    0.0000    0.0000    0.0000   -1.3798    0.0000   -0.4535    0.0000   -1.2836
+H    -1.2504   -0.1138   -0.0000   -0.3688    0.0000   -0.4256   -0.1211    0.0000   -0.0483    0.0000   -0.9791   -0.0000   -0.3698   -0.0000   -1.2836
+H    -1.2504    0.1138   -0.0000   -0.3688   -0.0000   -0.4256    0.1211    0.0000    0.0483    0.0000   -0.9791    0.0000   -0.3698    0.0000   -1.2836
+H    -0.8369    0.0000   -0.0000   -0.3750    0.0000   -0.3419    0.0000   -0.0000    0.0000   -0.0000   -1.3798    0.0000   -0.4535   -0.0000   -1.2836
+H    -1.2504   -0.1138   -0.0000   -0.3688   -0.0000   -0.4256   -0.1211    0.0000   -0.0483   -0.0000   -0.9791   -0.0000   -0.3698    0.0000   -1.2836
+H    -1.2504    0.1138    0.0000   -0.3688   -0.0000   -0.4256    0.1211   -0.0000    0.0483    0.0000   -0.9791    0.0000   -0.3698   -0.0000   -1.2836
+  Atomic hexadecapoles, Traceless form
+C    -1.1066   -0.0000    0.0000    0.7005    0.0000    0.4060    0.0000    0.0000    0.0000   -0.0000   -1.0531   -0.0000    0.3526   -0.0000   -0.7586
+C     0.1248   -0.6772   -0.0000   -0.4941   -0.0000    0.3693    0.7013    0.0000   -0.0241   -0.0000    0.1020    0.0000    0.3921   -0.0000   -0.7614
+C     0.1248    0.6772    0.0000   -0.4941   -0.0000    0.3693   -0.7013   -0.0000    0.0241   -0.0000    0.1020    0.0000    0.3921   -0.0000   -0.7614
+C    -1.1066    0.0000    0.0000    0.7005    0.0000    0.4060   -0.0000   -0.0000   -0.0000   -0.0000   -1.0531    0.0000    0.3526   -0.0000   -0.7586
+C     0.1248   -0.6772   -0.0000   -0.4941   -0.0000    0.3693    0.7013   -0.0000   -0.0241    0.0000    0.1020    0.0000    0.3921   -0.0000   -0.7614
+C     0.1248    0.6772   -0.0000   -0.4941    0.0000    0.3693   -0.7013   -0.0000    0.0241    0.0000    0.1020    0.0000    0.3921   -0.0000   -0.7614
+H    -0.0253   -0.0000   -0.0000   -0.0194    0.0000    0.0447   -0.0000    0.0000    0.0000    0.0000    0.0542    0.0000   -0.0348   -0.0000   -0.0100
+H     0.0072    0.0330   -0.0000    0.0078    0.0000   -0.0150    0.0014    0.0000   -0.0344    0.0000   -0.0328   -0.0000    0.0250   -0.0000   -0.0100
+H     0.0072   -0.0330   -0.0000    0.0078   -0.0000   -0.0150   -0.0014    0.0000    0.0344   -0.0000   -0.0328   -0.0000    0.0250    0.0000   -0.0100
+H    -0.0253    0.0000    0.0000   -0.0194    0.0000    0.0447    0.0000   -0.0000   -0.0000   -0.0000    0.0542    0.0000   -0.0348   -0.0000   -0.0100
+H     0.0072    0.0330    0.0000    0.0078   -0.0000   -0.0150    0.0014    0.0000   -0.0344   -0.0000   -0.0328   -0.0000    0.0250    0.0000   -0.0100
+H     0.0072   -0.0330    0.0000    0.0078   -0.0000   -0.0150   -0.0014   -0.0000    0.0344   -0.0000   -0.0328    0.0000    0.0250   -0.0000   -0.0100
+  
+  Atomic to molecular condensed quantities:
+  Molecular monopole      0.00000000
+  Dipole contributions: Atomic rank 0, 1, sum, exact
+    0     0.00000000     0.00000000    -0.00000000
+    1    -0.00000000     0.00000000     0.00000000
+    2    -0.00000000     0.00000000     0.00000000
+    9     0.00000000     0.00000000    -0.00000000
+  Cartesian Quadrupole contributions: Atomic rank 0, 1, 2, sum, exact
+    0     6.52717385     0.00000000     0.00000000     6.52781739     0.00000000     0.00000000
+    1     1.89070671    -0.00000000     0.00000000     1.89130230     0.00000000     0.00000000
+    2   -31.81224589    -0.00000000     0.00000000   -31.81131193    -0.00000000   -28.74194899
+    3   -23.39436533    -0.00000000     0.00000000   -23.39219223     0.00000000   -28.74194899
+    9   -23.39260587     0.00000000    -0.00000000   -23.39260593     0.00000000   -28.74194272
+  Traceless Quadrupole contributions: Atomic rank 0, 1, 2, sum, exact
+    0     3.26326539     0.00000000     0.00000000     3.26423070     0.00000000    -6.52749538
+    1     0.94505550    -0.00000000     0.00000000     0.94594889     0.00000000    -1.89100456
+    2    -1.53561431    -0.00000000     0.00000000    -1.53421337    -0.00000000     3.06983103
+    3     2.67270372    -0.00000000     0.00000000     2.67596336     0.00000000    -5.34867178
+    9     2.67466845     0.00000000    -0.00000000     2.67466837     0.00000000    -5.34933682
+  Cartesian Octupole contributions: Atomic rank 0, 1, 2, 3, sum, exact
+    0     0.000     0.000    -0.000     0.000     0.000     0.000     0.000    -0.000     0.000     0.000
+    1    -0.000     0.000     0.000    -0.000    -0.000    -0.000    -0.000     0.000    -0.000     0.000
+    2     0.000    -0.000    -0.000     0.000     0.000     0.000     0.000    -0.000     0.000     0.000
+    3    -0.000     0.000    -0.000    -0.000     0.000    -0.000    -0.000     0.000     0.000     0.000
+    4     0.000     0.000    -0.000     0.000    -0.000    -0.000    -0.000     0.000     0.000     0.000
+    9     0.000    -0.000    -0.000    -0.000    -0.000     0.000    -0.000     0.000     0.000    -0.000
+  Traceless Octupole contributions: Atomic rank 0, 1, 2, 3, sum, exact
+    0     0.000     0.000    -0.000     0.000     0.000     0.000     0.000    -0.000     0.000     0.000
+    1     0.000     0.000    -0.000    -0.000    -0.000     0.000    -0.000     0.000     0.000    -0.000
+    2    -0.000    -0.000    -0.000     0.000     0.000    -0.000    -0.000    -0.000     0.000     0.000
+    3     0.000     0.000    -0.000     0.000     0.000    -0.000    -0.000    -0.000     0.000     0.000
+    4     0.000     0.000    -0.000     0.000    -0.000    -0.000    -0.000     0.000     0.000     0.000
+    9     0.000     0.000    -0.000    -0.000    -0.000    -0.000    -0.000     0.000     0.000     0.000
+ Cartesian Hexdecapole contributions: Atomic rank 0, 1, 2, 3, 4, sum, exact
+    0    142.82      0.00      0.00     47.61      0.00      0.00      0.00      0.00     -0.00      0.00    142.82      0.00      0.00      0.00      0.00
+    1     51.40     -0.00      0.00     17.14      0.00      0.00     -0.00      0.00      0.00      0.00     51.41      0.00      0.00      0.00      0.00
+    2   -784.20      0.00      0.00   -261.39     -0.00   -123.16      0.00      0.00      0.00      0.00   -784.17      0.00   -123.16     -0.00      0.00
+    3     11.25     -0.00      0.00      3.75      0.00      2.59     -0.00      0.00     -0.00     -0.00     11.26      0.00      2.58     -0.00     -0.00
+    4   -141.09     -0.00      0.00    -47.03      0.00    -40.49     -0.00      0.00     -0.00      0.00   -141.08      0.00    -40.49     -0.00   -106.49
+    5   -719.83     -0.00      0.00   -239.93      0.00   -161.07     -0.00      0.00      0.00      0.00   -719.76      0.00   -161.07     -0.00   -106.49
+    9   -719.76     -0.00      0.00   -239.92      0.00   -161.07      0.00      0.00      0.00     -0.00   -719.76     -0.00   -161.07      0.00   -106.50
+ Traceless Hexdecapole contributions: Atomic rank 0, 1, 2, 3, 4, sum, exact
+    0     53.56      0.00      0.00     17.85      0.00    -71.41      0.00      0.00     -0.00     -0.00     53.56      0.00    -71.41     -0.00    142.82
+    1     19.27     -0.00      0.00      6.43      0.00    -25.70      0.00      0.00      0.00     -0.00     19.28     -0.00    -25.71     -0.00     51.40
+    2    -16.98     -0.00      0.00     -5.64     -0.00     22.61      0.00     -0.00      0.00     -0.00    -16.95      0.00     22.59      0.00    -45.20
+    3     -1.61      0.00      0.00     -0.53      0.00      2.14     -0.00     -0.00     -0.00     -0.00     -1.59      0.00      2.12     -0.00     -4.26
+    4     -1.74      0.00      0.00     -0.58      0.00      2.32     -0.00     -0.00     -0.00     -0.00     -1.72      0.00      2.30     -0.00     -4.62
+    5     52.50     -0.00      0.00     17.53      0.00    -70.03      0.00      0.00      0.00     -0.00     52.57      0.00    -70.10     -0.00    140.13
+    9     52.57     -0.00      0.00     17.52      0.00    -70.09      0.00      0.00      0.00     -0.00     52.57     -0.00    -70.09      0.00    140.18
+ Output atomic multipoles to benzene.embis_mpl in current folder? (y/n)
+  
+ Proceed to decompose with multipole constraints?
+  0: No
+ 10: Constrain Molecular Dipole                                               by Atomic Charges
+ 20: Constrain Molecular Dipole, Traceless Quadrupole                         by Atomic Charges
+ 21: Constrain Molecular Dipole, Traceless Quadrupole                         by Atomic Charges, Dipoles
+ 30: Constrain Molecular Dipole, Traceless Quadrupole, Octupole               by Atomic Charges
+ 31: Constrain Molecular Dipole, Traceless Quadrupole, Octupole               by Atomic Charges, Dipoles
+ 32: Constrain Molecular Dipole, Traceless Quadrupole, Octupole               by Atomic Charges, Dipoles, Quadrupoles
+ 40: Constrain Molecular Dipole, Traceless Quadrupole, Octupole, Hexadecapole by Atomic Charges
+ 41: Constrain Molecular Dipole, Traceless Quadrupole, Octupole, Hexadecapole by Atomic Charges, Dipoles
+ 42: Constrain Molecular Dipole, Traceless Quadrupole, Octupole, Hexadecapole by Atomic Charges, Dipoles, Quadrupoles
+ 43: Constrain Molecular Dipole, Traceless Quadrupole, Octupole, Hexadecapole by Atomic Charges, Dipoles, Quadrupoles, Octupoles
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 5 Mulliken atom & basis function population analysis
+ 6 Lowdin atom & basis function population analysis
+ 7 Modified Mulliken atom population defined by Ros & Schuit (SCPA)
+ 8 Modified Mulliken atom population defined by Stout & Politzer
+ 9 Modified Mulliken atom population defined by Bickelhaupt
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

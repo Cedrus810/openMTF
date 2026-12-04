@@ -1,0 +1,6 @@
+ Solved directly in 1 step
+     1(O )    -0.00000000
+     2(O )    -0.00000000
+ Sum of atomic charges:   -0.00000000
+ Equilibrated electronegativity:    7.539555 eV
+ Dipole moment (X/Y/Z):   -0.0000    0.0000   -0.0000 Debye   Total:    0.0000 Debye

@@ -1,0 +1,10 @@
+ Note: The highest    61 alpha virtual orbitals will not be taken into account
+       The highest    63 beta virtual orbitals will not be taken into account
+ Allocating memory...
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Please wait...
+ 
+ Error of alpha AOM is    0.00016275
+ Error of Beta AOM is     0.00009538
+ Exporting AOM.txt in current folder...
+ Done, atomic overlap matrices have been exported to AOM.txt in current folder

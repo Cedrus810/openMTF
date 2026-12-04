@@ -1,0 +1,18 @@
+ Note: The highest    27 virtual orbitals will not be taken into account
+ Allocating memory...
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Please wait...
+ 
+ Error of AOM is    0.00006947
+ Maximum diagonal deviation to 1:     0.000040 at orbital     9
+ Maximum nondiagonal deviation to 0:  0.000020 between orbitals     9    12
+ 
+ Calculating LI and DI from AOM...
+ The total bond order >=  0.050000
+#    1:         1(C )    2(H )    0.88781441
+#    2:         1(C )    3(H )    0.88786617
+#    3:         1(C )    4(H )    0.88786617
+#    4:         1(C )    5(Cl)    1.26961915
+#    5:         2(H )    5(Cl)    0.08177887
+#    6:         3(H )    5(Cl)    0.08177891
+#    7:         4(H )    5(Cl)    0.08177891

@@ -1,0 +1,5 @@
+ EEM charge of atom       1(O ):   0.0000000000
+ EEM charge of atom       2(O ):   0.0000000000
+ Sum of atomic charges:    0.00000000
+ Electronegativity:    2.949600
+ Dipole moment (X/Y/Z):    0.0000    0.0000    0.0000 Debye   Total:    0.0000 Debye

@@ -1,0 +1,7 @@
+    1(O )  numbond= 1   a=  17.070   b=  13.790   c=   0.470
+    2(O )  numbond= 1   a=  17.070   b=  13.790   c=   0.470
+ Cycle    1    Maximum change of charges:    0.000000
+ Convergence succeeded after   1 cycles
+     1(O )    0.00000000
+     2(O )    0.00000000
+ Total charge:    0.000000

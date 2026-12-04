@@ -1,0 +1,16 @@
+ethane_resp|ethane.wfn|--method 18
+ethane_one|ethane.wfn|--method 18 --resp-one-stage
+C2H5F_resp|C2H5F.wfn|--method 18
+C2H5F_one|C2H5F.wfn|--method 18 --resp-one-stage
+CH3NH2_resp|CH3NH2.wfn|--method 18
+CH3NH2_one|CH3NH2.wfn|--method 18 --resp-one-stage
+acetic_acid_resp|acetic_acid.wfn|--method 18
+acetic_acid_one|acetic_acid.wfn|--method 18 --resp-one-stage
+H2O_resp|H2O.fch|--method 18
+H2O_one|H2O.fch|--method 18 --resp-one-stage
+benzene_resp|benzene.fch|--method 18
+benzene_one|benzene.fch|--method 18 --resp-one-stage
+C2H5F_chelpg|C2H5F.wfn|--method 18 --resp-grid 2
+C2H5F_noeqv|C2H5F.wfn|--method 18 --resp-one-stage --resp-eqv 0
+C2H5F_eqvfile|C2H5F.wfn|--method 18 --resp-one-stage --resp-eqv-file eqv.txt
+C2H5F_cons|C2H5F.wfn|--method 18 --resp-chgcons-file cons.txt

@@ -1,0 +1,17 @@
+ Oxidation state of atom   1(O ) :  4
+ Oxidation state of atom   2(O ) :  4
+ The sum of oxidation states:     8
+ Oxidation state of atom   1(O ) : -8
+ Oxidation state of atom   2(O ) : -8
+ The sum of oxidation states:   -16
+ Oxidation state of atom   1(O ) : -3
+ Oxidation state of atom   2(O ) :  3
+ The sum of oxidation states:     0
+ Oxidation state of atom   1(O ) :  4
+ Oxidation state of atom   2(O ) :  4
+ The sum of oxidation states:     8
+ Oxidation state of the fragment:   0
+ Oxidation state of atom   1(O ) : -3
+ Oxidation state of atom   2(O ) :  3
+ The sum of oxidation states:     0
+ Oxidation state of the fragment:   0

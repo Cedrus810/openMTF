@@ -1,0 +1,20 @@
+ 
+ Citation of Laplacian bond order (LBO):
+ Tian Lu and Feiwu Chen, Bond Order Analysis Based on the Laplacian of Electron Density in Fuzzy Overlap Space, J. Phys. Chem. A, 117, 3100-3108 (2013)
+ 
+ Radial points:   45    Angular points:  302   Total:     13590 per center
+ Please wait...
+ 
+ The bond orders >=  0.050000
+ #    1:    1(C )    2(C ):  1.470322
+ #    2:    1(C )    6(C ):  1.502500
+ #    3:    1(C )    7(H ):  0.863267
+ #    4:    2(C )    3(C ):  1.472625
+ #    5:    2(C )    8(H ):  0.865525
+ #    6:    3(C )    4(C ):  1.472625
+ #    7:    3(C )   12(Br):  0.327081
+ #    8:    4(C )    5(C ):  1.470322
+ #    9:    4(C )    9(H ):  0.865525
+ #   10:    5(C )    6(C ):  1.502500
+ #   11:    5(C )   10(H ):  0.863267
+ #   12:    6(C )   11(H ):  0.864849

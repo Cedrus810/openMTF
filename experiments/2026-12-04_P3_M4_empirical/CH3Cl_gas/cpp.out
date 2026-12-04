@@ -1,0 +1,38 @@
+ Generating bonding relationship...
+ Note: If distance between two atoms is smaller than sum of their covalent radii multiplied by 1.150, then they are regarded as bonded
+ 
+ Determined parameters:
+    1(C )  numbond= 4   a=   7.980   b=   9.180   c=   1.880
+    2(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+    3(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+    4(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+    5(Cl)  numbond= 1   a=  11.000   b=   9.690   c=   1.350
+ 
+ Note: If you want to manually set initial charges, you can prepare PEOEinit.txt in current folder, see Section 3.9.17 of manual
+ 
+ All initial charges are zero
+ 
+ Note: If you want to print atomic charges, amount of charge transfers and atomic electronegativity in each cycle, set "outmedinfo" in settings.ini to 1
+ 
+ Max cycles: 50  Charge convergence criterion: 0.00010  Damping factor: 0.500
+ 
+ Cycle    1    Maximum change of charges:    0.079307
+ Cycle    2    Maximum change of charges:    0.027422
+ Cycle    3    Maximum change of charges:    0.012293
+ Cycle    4    Maximum change of charges:    0.005819
+ Cycle    5    Maximum change of charges:    0.002831
+ Cycle    6    Maximum change of charges:    0.001397
+ Cycle    7    Maximum change of charges:    0.000694
+ Cycle    8    Maximum change of charges:    0.000346
+ Cycle    9    Maximum change of charges:    0.000173
+ Cycle   10    Maximum change of charges:    0.000086
+ Convergence succeeded after  10 cycles
+ 
+    Atom        Charge
+     1(C )    0.01084723
+     2(H )    0.03983960
+     3(H )    0.03983960
+     4(H )    0.03983960
+     5(Cl)   -0.13036602
+ 
+ Total charge:    0.000000

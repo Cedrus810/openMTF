@@ -1,0 +1,30 @@
+ Element:H      vdW radius (Angstrom): 1.450
+ Element:C      vdW radius (Angstrom): 1.500
+ Element:F      vdW radius (Angstrom): 1.700
+ Number of CHELPG fitting points used:      6983
+ Convergence criterion:  0.0000010000
+ Hyperbolic restraint strength (a): 0.000500    Tightness (b): 0.100000
+ Iter:   1   Maximum charge variation:    0.4583123039
+ Iter:   2   Maximum charge variation:    0.0245193294
+ Iter:   3   Maximum charge variation:    0.0005005257
+ Iter:   4   Maximum charge variation:    0.0000106930
+ Iter:   5   Maximum charge variation:    0.0000002230
+ Constraint   1:    2(H )    3(H )    4(H )
+ Constraint   2:    6(H )    7(H )
+ Convergence criterion:  0.0000010000
+ Hyperbolic restraint strength (a): 0.001000    Tightness (b): 0.100000
+ Iter:   1   Maximum charge variation:    0.5281386244
+ Iter:   2   Maximum charge variation:    0.0260756448
+ Iter:   3   Maximum charge variation:    0.0008298449
+ Iter:   4   Maximum charge variation:    0.0000241946
+ Iter:   5   Maximum charge variation:    0.0000007034
+     1(C )  -0.3005089916
+     2(H )   0.0757498472
+     3(H )   0.0757498472
+     4(H )   0.0757498472
+     5(C )   0.5368451728
+     6(H )  -0.0532831004
+     7(H )  -0.0532831004
+     8(F )  -0.3570195219
+ Sum of charges:  -0.0000000000
+ RMSE:    0.001697   RRMSE:    0.130315

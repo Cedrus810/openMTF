@@ -1,0 +1,307 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-03  Time: 21:16:36 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+ 
+ Please wait...
+ Loading various information of the wavefunction
+ The highest angular moment basis functions is P
+ Loading basis set definition...
+ Loading orbitals...
+ Converting basis function information to GTF information...
+ Generating density matrix based on SCF orbitals...
+ Generating overlap matrix...
+ 
+ Total/Alpha/Beta electrons:      2.0000      1.0000      1.0000
+ Net charge:     0.00000      Expected multiplicity:    1
+ Atoms:      2,  Basis functions:     12,  GTFs:     16
+ Total energy:      -1.132558759036 Hartree,   Virial ratio:  2.00335918
+ This is a restricted single-determinant wavefunction
+ Orbitals from 1 to     1 are occupied
+ Title line of this file: test
+
+ Loaded /home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples/H2.fch successfully!
+ 
+ Formula: H2      Total atoms:       2
+ Molecule weight:         2.01588 Da
+ Point group: Dih
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ NOTE: There is a review comprehensively introducing various atomic charges:
+ Tian Lu, Qinxue Chen, Partial Charges, In Exploring Chemical Concepts Through T
+ heory and Computation. WILEY-VCH GmbH: Weinheim (2024); pp. 161-187. DOI: 10.10
+ 02/9783527843435.ch6
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 5 Mulliken atom & basis function population analysis
+ 6 Lowdin atom & basis function population analysis
+ 7 Modified Mulliken atom population defined by Ros & Schuit (SCPA)
+ 8 Modified Mulliken atom population defined by Stout & Politzer
+ 9 Modified Mulliken atom population defined by Bickelhaupt
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ Please choose integration grid for MBIS calculation:
+-1: Poor quality, radial & spheric grid:        20  110
+ 0: Standard quality, radial & spheric grid:    30  302
+ 1: Fine quality, radial & spheric grid:        60  434
+ 2: Ultrafine quality, radial & spheric grid:   90  974
+ 
+                    =============== (c)MBIS ===============
+ -5 Toggle convergence between charge and shell, current: charge
+ -4 Toggle if reducing cost by ignoring atoms far from grid, current: Yes
+ -2 Toggle if outputting population and width of shells, current: No
+ -1 Toggle if outputting atomic charges during iterations, current: No
+ 0 Return
+ 1 Start calculation!
+ 2 Set the maximum number of iterations, current: 100
+ 3 Set convergence criterion of atomic charges, current:  0.000100
+ Radial grids:  30  Angular grids:  302  Total:   9060  After pruning:   7248
+ Calculating atomic contribution to electron density of present system on grid points...
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [#########################-------------------------]    50.0 %     \ Progress: [##################################################]   100.0 %     | 
+ 
+ Performing MBIS iterations to refine atomic spaces...
+ Cycle    1
+
+ All atomic charges have converged to criterion of  0.000100
+ Sum of all raw charges:    0.00000114
+ 
+ Final atomic charges:
+ Atom    1(H ):     0.00000057
+ Atom    2(H ):     0.00000057
+  
+  Atomic volumes, defined as Int(r^3*rho), in au
+    1    5.004915
+    2    5.004915
+  
+  Bond order matrix, only values larger than 0.05 are printed
+    1    2      0.3157
+
+ Calculation took up wall clock time         0 s
+
+ If outputting atom coordinates with charges to H2.chg in current folder? (y/n)
+ Calculating electric dipole, quadruple, octopole and Hexadecapole moment integral matrix...
+ 
+ MBIS dS-Info =      0.09031722
+  
+  MBIS multipole moments up to rank 4
+  
+  Using    normalized charges in the reconstruction of molecular multipole moments
+  
+  Atomic charges, un-normalized, normalized, Ss being the sum
+H      0.00000060     0.00000000
+H      0.00000060     0.00000000
+Ss     0.00000119     0.00000000
+  Atomic dipoles, in order x, y, z
+H      0.00000000     0.00000000     0.00000000
+H      0.00000000     0.00000000     0.00000000
+  Atomic quadrupoles, Cartesian form, in order xx, xy, xz, yy, yz, zz
+H      0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+H      0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+  Atomic quadrupoles, Traceless form
+H      0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+H      0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+ Atomic octupoles, Cartesian form, in order: xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz
+H     0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+H     0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+  Atomic octupoles, Traceless form
+H     0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+H     0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+ Atomic hexadecapoles, Cartesian form, in order: xxxx, xxxy, xxxz, xxyy, xxyz, xxzz, xyyy, xyyz, xyzz, xzzz, yyyy, yyyz, yyzz, yzzz, zzzz
+H     0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+H     0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+  Atomic hexadecapoles, Traceless form
+H     0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+H     0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+  
+  Atomic to molecular condensed quantities:
+  Molecular monopole      0.00000000
+  Dipole contributions: Atomic rank 0, 1, sum, exact
+    0     0.00000000     0.00000000     0.00000000
+    1     0.00000000     0.00000000     0.00000000
+    2     0.00000000     0.00000000     0.00000000
+    9    -0.00000000     0.00000000    -0.00000000
+  Cartesian Quadrupole contributions: Atomic rank 0, 1, 2, sum, exact
+    0     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    1     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    2     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    3     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    9    -1.53849653     0.00000000    -0.00000000    -1.53849653     0.00000000    -1.11406812
+  Traceless Quadrupole contributions: Atomic rank 0, 1, 2, sum, exact
+    0     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    1     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    2     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    3     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    9    -0.21221421     0.00000000    -0.00000000    -0.21221421     0.00000000     0.42442841
+  Cartesian Octupole contributions: Atomic rank 0, 1, 2, 3, sum, exact
+    0     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    1     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    2     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    3     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    4     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    9    -0.000     0.000     0.000    -0.000     0.000    -0.000     0.000     0.000     0.000     0.000
+  Traceless Octupole contributions: Atomic rank 0, 1, 2, 3, sum, exact
+    0     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    1     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    2     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    3     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    4     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    9     0.000     0.000    -0.000    -0.000     0.000    -0.000     0.000    -0.000     0.000     0.000
+ Cartesian Hexdecapole contributions: Atomic rank 0, 1, 2, 3, 4, sum, exact
+    0      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    1      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    2      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    3      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    4      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    5      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    9     -5.45      0.00      0.00     -1.82      0.00     -2.23      0.00      0.00      0.00      0.00     -5.45      0.00     -2.23      0.00     -7.68
+ Traceless Hexdecapole contributions: Atomic rank 0, 1, 2, 3, 4, sum, exact
+    0      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    1      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    2      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    3      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    4      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    5      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    9      0.10      0.00     -0.00      0.03      0.00     -0.13      0.00      0.00      0.00      0.00      0.10      0.00     -0.13      0.00      0.26
+ Output atomic multipoles to H2.mbis_mpl in current folder? (y/n)
+ Proceed to double numerical integration to get Vne and Vee (warning: expensive!)? 0=no, 1=yes
+ 
+ Population and Alpha of each shell
+    1(H ):    1.000000    2.000000
+    2(H ):    1.000000    2.000000
+ Radial grids:  30  Angular grids:  302  Total:   9060  After pruning:   7248
+ Calculating atomic contribution to electron density of present system on grid points...
+ Progress: [--------------------------------------------------]     0.0 %     / Progress: [#########################-------------------------]    50.0 %     - Progress: [##################################################]   100.0 %     \ 
+
+ Calculation took up wall clock time         0 s
+ Integrated number of electrons       =      1.99999886
+  
+ Vnn interactions, total              =      0.72016578
+  
+ Vne interactions, total              =     -3.64154356
+  
+ Jee interactions, total              =      1.31533941
+  
+ Atom-atom interactions, total kJ/mol =     -161.603
+     Center-1  Center-2                        Vaa
+         1         2                        -161.603
+
+ Calculation took up wall clock time        39 s
+  
+ Proceed to decompose with multipole constraints?
+-10: skip and continue to plot density
+  0: No
+ 10: Constrain Molecular Dipole                                               by Atomic Charges
+ 20: Constrain Molecular Dipole, Traceless Quadrupole                         by Atomic Charges
+ 21: Constrain Molecular Dipole, Traceless Quadrupole                         by Atomic Charges, Dipoles
+ 30: Constrain Molecular Dipole, Traceless Quadrupole, Octupole               by Atomic Charges
+ 31: Constrain Molecular Dipole, Traceless Quadrupole, Octupole               by Atomic Charges, Dipoles
+ 32: Constrain Molecular Dipole, Traceless Quadrupole, Octupole               by Atomic Charges, Dipoles, Quadrupoles
+ 40: Constrain Molecular Dipole, Traceless Quadrupole, Octupole, Hexadecapole by Atomic Charges
+ 41: Constrain Molecular Dipole, Traceless Quadrupole, Octupole, Hexadecapole by Atomic Charges, Dipoles
+ 42: Constrain Molecular Dipole, Traceless Quadrupole, Octupole, Hexadecapole by Atomic Charges, Dipoles, Quadrupoles
+ 43: Constrain Molecular Dipole, Traceless Quadrupole, Octupole, Hexadecapole by Atomic Charges, Dipoles, Quadrupoles, Octupoles
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 5 Mulliken atom & basis function population analysis
+ 6 Lowdin atom & basis function population analysis
+ 7 Modified Mulliken atom population defined by Ros & Schuit (SCPA)
+ 8 Modified Mulliken atom population defined by Stout & Politzer
+ 9 Modified Mulliken atom population defined by Bickelhaupt
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

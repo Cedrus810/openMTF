@@ -1,0 +1,56 @@
+benzene_eem2|benzene.fch|--method 17
+benzene_eem4|benzene.fch|--method 17 --eem-set 4
+benzene_qeq1|benzene.fch|--method 24
+benzene_qeq2|benzene.fch|--method 24 --qeq-variant 2
+benzene_qeq3|benzene.fch|--method 24 --qeq-variant 3
+benzene_eqeq|benzene.fch|--method 24 --eqeq
+benzene_gas|benzene.fch|--method 19
+H2O_eem2|H2O.fch|--method 17
+H2O_eem4|H2O.fch|--method 17 --eem-set 4
+H2O_qeq1|H2O.fch|--method 24
+H2O_qeq2|H2O.fch|--method 24 --qeq-variant 2
+H2O_qeq3|H2O.fch|--method 24 --qeq-variant 3
+H2O_eqeq|H2O.fch|--method 24 --eqeq
+H2O_gas|H2O.fch|--method 19
+CH3Cl_eem2|CH3Cl.fchk|--method 17
+CH3Cl_eem4|CH3Cl.fchk|--method 17 --eem-set 4
+CH3Cl_qeq1|CH3Cl.fchk|--method 24
+CH3Cl_qeq2|CH3Cl.fchk|--method 24 --qeq-variant 2
+CH3Cl_qeq3|CH3Cl.fchk|--method 24 --qeq-variant 3
+CH3Cl_eqeq|CH3Cl.fchk|--method 24 --eqeq
+CH3Cl_gas|CH3Cl.fchk|--method 19
+acetic_acid_eem2|acetic_acid.wfn|--method 17
+acetic_acid_eem4|acetic_acid.wfn|--method 17 --eem-set 4
+acetic_acid_qeq1|acetic_acid.wfn|--method 24
+acetic_acid_qeq2|acetic_acid.wfn|--method 24 --qeq-variant 2
+acetic_acid_qeq3|acetic_acid.wfn|--method 24 --qeq-variant 3
+acetic_acid_eqeq|acetic_acid.wfn|--method 24 --eqeq
+acetic_acid_gas|acetic_acid.wfn|--method 19
+uracil_eem2|uracil.wfn|--method 17
+uracil_eem4|uracil.wfn|--method 17 --eem-set 4
+uracil_qeq1|uracil.wfn|--method 24
+uracil_qeq2|uracil.wfn|--method 24 --qeq-variant 2
+uracil_qeq3|uracil.wfn|--method 24 --qeq-variant 3
+uracil_eqeq|uracil.wfn|--method 24 --eqeq
+uracil_gas|uracil.wfn|--method 19
+CH3NH2_eem2|CH3NH2.wfn|--method 17
+CH3NH2_eem4|CH3NH2.wfn|--method 17 --eem-set 4
+CH3NH2_qeq1|CH3NH2.wfn|--method 24
+CH3NH2_qeq2|CH3NH2.wfn|--method 24 --qeq-variant 2
+CH3NH2_qeq3|CH3NH2.wfn|--method 24 --qeq-variant 3
+CH3NH2_eqeq|CH3NH2.wfn|--method 24 --eqeq
+CH3NH2_gas|CH3NH2.wfn|--method 19
+O2_eem2|O2.fch|--method 17
+O2_eem4|O2.fch|--method 17 --eem-set 4
+O2_qeq1|O2.fch|--method 24
+O2_qeq2|O2.fch|--method 24 --qeq-variant 2
+O2_qeq3|O2.fch|--method 24 --qeq-variant 3
+O2_eqeq|O2.fch|--method 24 --eqeq
+O2_gas|O2.fch|--method 19
+C6H5Br_eem2|C6H5Br.mwfn|--method 17
+C6H5Br_eem4|C6H5Br.mwfn|--method 17 --eem-set 4
+C6H5Br_qeq1|C6H5Br.mwfn|--method 24
+C6H5Br_qeq2|C6H5Br.mwfn|--method 24 --qeq-variant 2
+C6H5Br_qeq3|C6H5Br.mwfn|--method 24 --qeq-variant 3
+C6H5Br_eqeq|C6H5Br.mwfn|--method 24 --eqeq
+C6H5Br_gas|C6H5Br.mwfn|--method 19

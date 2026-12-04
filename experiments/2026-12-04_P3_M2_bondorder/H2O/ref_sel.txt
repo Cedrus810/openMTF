@@ -1,0 +1,16 @@
+ Note: The highest    20 virtual orbitals will not be taken into account
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Error of AOM is    0.00001059
+ Maximum diagonal deviation to 1:     0.000012 at orbital     4
+ Maximum nondiagonal deviation to 0:  0.000005 between orbitals     2     4
+ The total bond order >=  0.050000
+#    1:         1(O )    2(H )    0.95978017
+#    2:         1(O )    3(H )    0.95978017
+ Radial points:   45    Angular points:  302   Total:     13590 per center
+ The bond orders >=  0.050000
+ #    1:    1(O )    2(H ):  0.638425
+ #    2:    1(O )    3(H ):  0.638425
+ Radial points:   40    Angular points:  170   Total:      6800 per center
+    1(O )    2(H )  Dist:  0.9653   Int(dg_pair): 0.40373   IBSI: 0.76459
+    1(O )    3(H )  Dist:  0.9653   Int(dg_pair): 0.40373   IBSI: 0.76459
+    2(H )    3(H )  Dist:  1.5187   Int(dg_pair): 0.08731   IBSI: 0.06680

@@ -1,0 +1,384 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 09:18:24 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+
+ Warning: You should set OMP_STACKSIZE environment variable as mentioned in Section 2.1.2 of Multiwfn manual!
+ 
+ Please wait...
+ Trying to load geometry from this file...
+ Geometry (final, input orientation) has been loaded from this file
+ Number of alpha/beta/total electrons:       5       5      10
+
+ Loaded H2O_NAOMO.out successfully!
+ 
+ Formula: H2 O1      Total atoms:       3
+ Molecule weight:        18.01529 Da
+ Point group: C2v
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+
+ If this module is used in your work, please cite the following paper together with Multiwfn original paper (J. Comput. Chem., 33, 580 (2012) and J. Chem. Phys., 161, 082503 (2024)), as the methods employed in this module are comprehensively described in this paper:
+ Tian Lu, Feiwu Chen, Acta Chimica Sinica, 69, 2393-2406 (2011) http://sioc-journal.cn/Jwk_hxxb/CN/abstract/abstract340458.shtml
+ 
+        ================ Orbital composition analysis ===============
+ -10 Return
+ 7 Orbital composition analysis by natural atomic orbital (NAO) method
+ This is a closed shell calculation
+ The number of atoms:         3
+ The number of NAOs:         19
+ The number of MOs:        19
+ 
+ ------- Orbital composition analysis based on natural atomic orbitals -------
+ -10 Return
+ -1 Define fragment for option 1
+  0 Show composition of an orbital
+  1 Show fragment contribution to a batch of orbitals
+  2 Select output mode for option 0, current: Non-Rydberg terms with contribution >  0.50%
+ 0 Show all NAOs/shells
+ 1 Show non-Rydberg NAOs/shells
+ 2 Show NAOs/shells whose contributions are larger than specific criterion
+ 3 Show non-Rydberg NAOs/shells whose contributions are larger than specific criterion
+ 
+ ------- Orbital composition analysis based on natural atomic orbitals -------
+ -10 Return
+ -1 Define fragment for option 1
+  0 Show composition of an orbital
+  1 Show fragment contribution to a batch of orbitals
+  2 Select output mode for option 0, current: All terms
+ Input the index of the orbital to be analyzed, e.g. 5
+ Input 0 can return
+ 
+    NAO#   Center   Label      Type    Composition
+       1    1(O )    s        Cor( 1s)    99.162 %
+       2    1(O )    s        Val( 2s)     0.717 %
+       3    1(O )    s        Ryd( 3s)     0.000 %
+       4    1(O )    s        Ryd( 4s)     0.000 %
+       5    1(O )    px       Val( 2p)     0.000 %
+       6    1(O )    px       Ryd( 3p)     0.000 %
+       7    1(O )    py       Val( 2p)     0.000 %
+       8    1(O )    py       Ryd( 3p)     0.000 %
+       9    1(O )    pz       Val( 2p)     0.001 %
+      10    1(O )    pz       Ryd( 3p)     0.000 %
+      11    1(O )    dxy      Ryd( 3d)     0.000 %
+      12    1(O )    dxz      Ryd( 3d)     0.000 %
+      13    1(O )    dyz      Ryd( 3d)     0.000 %
+      14    1(O )    dx2y2    Ryd( 3d)     0.000 %
+      15    1(O )    dz2      Ryd( 3d)     0.000 %
+      16    2(H )    s        Val( 1s)     0.060 %
+      17    2(H )    s        Ryd( 2s)     0.001 %
+      18    3(H )    s        Val( 1s)     0.060 %
+      19    3(H )    s        Ryd( 2s)     0.001 %
+ 
+ Condensed NAO terms to shells:
+   Atom:     1(O )  Shell:     1( 1s Cor)    99.162 %
+   Atom:     1(O )  Shell:     2( 2s Val)     0.717 %
+   Atom:     1(O )  Shell:     3( 3s Ryd)     0.000 %
+   Atom:     1(O )  Shell:     4( 4s Ryd)     0.000 %
+   Atom:     1(O )  Shell:     5( 2p Val)     0.001 %
+   Atom:     1(O )  Shell:     6( 3p Ryd)     0.000 %
+   Atom:     1(O )  Shell:     7( 3d Ryd)     0.000 %
+   Atom:     2(H )  Shell:     8( 1s Val)     0.060 %
+   Atom:     2(H )  Shell:     9( 2s Ryd)     0.001 %
+   Atom:     3(H )  Shell:    10( 1s Val)     0.060 %
+   Atom:     3(H )  Shell:    11( 2s Ryd)     0.001 %
+ 
+ Composition of different types of shells (%):
+ s: 100.000  p:   0.001  d:   0.000  f:   0.000  g:   0.000  h:   0.000
+ 
+ Condensed NAO terms to atoms:
+   Center   Composition
+     1(O )    99.880 %
+     2(H )     0.060 %
+     3(H )     0.060 %
+ 
+ Core composition:       99.162 %
+ Valence composition:     0.837 %
+ Rydberg composition:     0.002 %
+ 
+ Orbital delocalization index:   99.76
+ 
+ Input the index of the orbital to be analyzed, e.g. 5
+ Input 0 can return
+ 
+    NAO#   Center   Label      Type    Composition
+       1    1(O )    s        Cor( 1s)     0.803 %
+       2    1(O )    s        Val( 2s)    78.040 %
+       3    1(O )    s        Ryd( 3s)     0.007 %
+       4    1(O )    s        Ryd( 4s)     0.000 %
+       5    1(O )    px       Val( 2p)     0.000 %
+       6    1(O )    px       Ryd( 3p)     0.000 %
+       7    1(O )    py       Val( 2p)     0.000 %
+       8    1(O )    py       Ryd( 3p)     0.000 %
+       9    1(O )    pz       Val( 2p)     2.512 %
+      10    1(O )    pz       Ryd( 3p)     0.000 %
+      11    1(O )    dxy      Ryd( 3d)     0.000 %
+      12    1(O )    dxz      Ryd( 3d)     0.000 %
+      13    1(O )    dyz      Ryd( 3d)     0.000 %
+      14    1(O )    dx2y2    Ryd( 3d)     0.031 %
+      15    1(O )    dz2      Ryd( 3d)     0.003 %
+      16    2(H )    s        Val( 1s)     9.278 %
+      17    2(H )    s        Ryd( 2s)     0.027 %
+      18    3(H )    s        Val( 1s)     9.278 %
+      19    3(H )    s        Ryd( 2s)     0.027 %
+ 
+ Condensed NAO terms to shells:
+   Atom:     1(O )  Shell:     1( 1s Cor)     0.803 %
+   Atom:     1(O )  Shell:     2( 2s Val)    78.040 %
+   Atom:     1(O )  Shell:     3( 3s Ryd)     0.007 %
+   Atom:     1(O )  Shell:     4( 4s Ryd)     0.000 %
+   Atom:     1(O )  Shell:     5( 2p Val)     2.512 %
+   Atom:     1(O )  Shell:     6( 3p Ryd)     0.000 %
+   Atom:     1(O )  Shell:     7( 3d Ryd)     0.034 %
+   Atom:     2(H )  Shell:     8( 1s Val)     9.278 %
+   Atom:     2(H )  Shell:     9( 2s Ryd)     0.027 %
+   Atom:     3(H )  Shell:    10( 1s Val)     9.278 %
+   Atom:     3(H )  Shell:    11( 2s Ryd)     0.027 %
+ 
+ Composition of different types of shells (%):
+ s:  97.460  p:   2.512  d:   0.034  f:   0.000  g:   0.000  h:   0.000
+ 
+ Condensed NAO terms to atoms:
+   Center   Composition
+     1(O )    81.395 %
+     2(H )     9.305 %
+     3(H )     9.305 %
+ 
+ Core composition:        0.803 %
+ Valence composition:    99.108 %
+ Rydberg composition:     0.095 %
+ 
+ Orbital delocalization index:   67.98
+ 
+ Input the index of the orbital to be analyzed, e.g. 5
+ Input 0 can return
+ 
+    NAO#   Center   Label      Type    Composition
+       1    1(O )    s        Cor( 1s)     0.000 %
+       2    1(O )    s        Val( 2s)     0.000 %
+       3    1(O )    s        Ryd( 3s)     0.000 %
+       4    1(O )    s        Ryd( 4s)     0.000 %
+       5    1(O )    px       Val( 2p)     0.000 %
+       6    1(O )    px       Ryd( 3p)     0.000 %
+       7    1(O )    py       Val( 2p)    73.171 %
+       8    1(O )    py       Ryd( 3p)     0.112 %
+       9    1(O )    pz       Val( 2p)     0.000 %
+      10    1(O )    pz       Ryd( 3p)     0.000 %
+      11    1(O )    dxy      Ryd( 3d)     0.000 %
+      12    1(O )    dxz      Ryd( 3d)     0.000 %
+      13    1(O )    dyz      Ryd( 3d)     0.151 %
+      14    1(O )    dx2y2    Ryd( 3d)     0.000 %
+      15    1(O )    dz2      Ryd( 3d)     0.000 %
+      16    2(H )    s        Val( 1s)    13.279 %
+      17    2(H )    s        Ryd( 2s)     0.009 %
+      18    3(H )    s        Val( 1s)    13.279 %
+      19    3(H )    s        Ryd( 2s)     0.009 %
+ 
+ Condensed NAO terms to shells:
+   Atom:     1(O )  Shell:     1( 1s Cor)     0.000 %
+   Atom:     1(O )  Shell:     2( 2s Val)     0.000 %
+   Atom:     1(O )  Shell:     3( 3s Ryd)     0.000 %
+   Atom:     1(O )  Shell:     4( 4s Ryd)     0.000 %
+   Atom:     1(O )  Shell:     5( 2p Val)    73.171 %
+   Atom:     1(O )  Shell:     6( 3p Ryd)     0.112 %
+   Atom:     1(O )  Shell:     7( 3d Ryd)     0.151 %
+   Atom:     2(H )  Shell:     8( 1s Val)    13.279 %
+   Atom:     2(H )  Shell:     9( 2s Ryd)     0.009 %
+   Atom:     3(H )  Shell:    10( 1s Val)    13.279 %
+   Atom:     3(H )  Shell:    11( 2s Ryd)     0.009 %
+ 
+ Composition of different types of shells (%):
+ s:  26.576  p:  73.282  d:   0.151  f:   0.000  g:   0.000  h:   0.000
+ 
+ Condensed NAO terms to atoms:
+   Center   Composition
+     1(O )    73.433 %
+     2(H )    13.288 %
+     3(H )    13.288 %
+ 
+ Core composition:        0.000 %
+ Valence composition:    99.728 %
+ Rydberg composition:     0.280 %
+ 
+ Orbital delocalization index:   57.46
+ 
+ Input the index of the orbital to be analyzed, e.g. 5
+ Input 0 can return
+ 
+    NAO#   Center   Label      Type    Composition
+       1    1(O )    s        Cor( 1s)     0.031 %
+       2    1(O )    s        Val( 2s)     8.573 %
+       3    1(O )    s        Ryd( 3s)     0.061 %
+       4    1(O )    s        Ryd( 4s)     0.000 %
+       5    1(O )    px       Val( 2p)     0.000 %
+       6    1(O )    px       Ryd( 3p)     0.000 %
+       7    1(O )    py       Val( 2p)     0.000 %
+       8    1(O )    py       Ryd( 3p)     0.000 %
+       9    1(O )    pz       Val( 2p)    84.089 %
+      10    1(O )    pz       Ryd( 3p)     0.015 %
+      11    1(O )    dxy      Ryd( 3d)     0.000 %
+      12    1(O )    dxz      Ryd( 3d)     0.000 %
+      13    1(O )    dyz      Ryd( 3d)     0.000 %
+      14    1(O )    dx2y2    Ryd( 3d)     0.006 %
+      15    1(O )    dz2      Ryd( 3d)     0.124 %
+      16    2(H )    s        Val( 1s)     3.542 %
+      17    2(H )    s        Ryd( 2s)     0.006 %
+      18    3(H )    s        Val( 1s)     3.542 %
+      19    3(H )    s        Ryd( 2s)     0.006 %
+ 
+ Condensed NAO terms to shells:
+   Atom:     1(O )  Shell:     1( 1s Cor)     0.031 %
+   Atom:     1(O )  Shell:     2( 2s Val)     8.573 %
+   Atom:     1(O )  Shell:     3( 3s Ryd)     0.061 %
+   Atom:     1(O )  Shell:     4( 4s Ryd)     0.000 %
+   Atom:     1(O )  Shell:     5( 2p Val)    84.089 %
+   Atom:     1(O )  Shell:     6( 3p Ryd)     0.015 %
+   Atom:     1(O )  Shell:     7( 3d Ryd)     0.130 %
+   Atom:     2(H )  Shell:     8( 1s Val)     3.542 %
+   Atom:     2(H )  Shell:     9( 2s Ryd)     0.006 %
+   Atom:     3(H )  Shell:    10( 1s Val)     3.542 %
+   Atom:     3(H )  Shell:    11( 2s Ryd)     0.006 %
+ 
+ Composition of different types of shells (%):
+ s:  15.761  p:  84.104  d:   0.130  f:   0.000  g:   0.000  h:   0.000
+ 
+ Condensed NAO terms to atoms:
+   Center   Composition
+     1(O )    92.899 %
+     2(H )     3.548 %
+     3(H )     3.548 %
+ 
+ Core composition:        0.031 %
+ Valence composition:    99.746 %
+ Rydberg composition:     0.218 %
+ 
+ Orbital delocalization index:   86.55
+ 
+ Input the index of the orbital to be analyzed, e.g. 5
+ Input 0 can return
+ 
+    NAO#   Center   Label      Type    Composition
+       1    1(O )    s        Cor( 1s)     0.000 %
+       2    1(O )    s        Val( 2s)     0.000 %
+       3    1(O )    s        Ryd( 3s)     0.000 %
+       4    1(O )    s        Ryd( 4s)     0.000 %
+       5    1(O )    px       Val( 2p)    99.860 %
+       6    1(O )    px       Ryd( 3p)     0.030 %
+       7    1(O )    py       Val( 2p)     0.000 %
+       8    1(O )    py       Ryd( 3p)     0.000 %
+       9    1(O )    pz       Val( 2p)     0.000 %
+      10    1(O )    pz       Ryd( 3p)     0.000 %
+      11    1(O )    dxy      Ryd( 3d)     0.000 %
+      12    1(O )    dxz      Ryd( 3d)     0.117 %
+      13    1(O )    dyz      Ryd( 3d)     0.000 %
+      14    1(O )    dx2y2    Ryd( 3d)     0.000 %
+      15    1(O )    dz2      Ryd( 3d)     0.000 %
+      16    2(H )    s        Val( 1s)     0.000 %
+      17    2(H )    s        Ryd( 2s)     0.000 %
+      18    3(H )    s        Val( 1s)     0.000 %
+      19    3(H )    s        Ryd( 2s)     0.000 %
+ 
+ Condensed NAO terms to shells:
+   Atom:     1(O )  Shell:     1( 1s Cor)     0.000 %
+   Atom:     1(O )  Shell:     2( 2s Val)     0.000 %
+   Atom:     1(O )  Shell:     3( 3s Ryd)     0.000 %
+   Atom:     1(O )  Shell:     4( 4s Ryd)     0.000 %
+   Atom:     1(O )  Shell:     5( 2p Val)    99.860 %
+   Atom:     1(O )  Shell:     6( 3p Ryd)     0.030 %
+   Atom:     1(O )  Shell:     7( 3d Ryd)     0.117 %
+   Atom:     2(H )  Shell:     8( 1s Val)     0.000 %
+   Atom:     2(H )  Shell:     9( 2s Ryd)     0.000 %
+   Atom:     3(H )  Shell:    10( 1s Val)     0.000 %
+   Atom:     3(H )  Shell:    11( 2s Ryd)     0.000 %
+ 
+ Composition of different types of shells (%):
+ s:   0.000  p:  99.890  d:   0.117  f:   0.000  g:   0.000  h:   0.000
+ 
+ Condensed NAO terms to atoms:
+   Center   Composition
+     1(O )   100.007 %
+     2(H )     0.000 %
+     3(H )     0.000 %
+ 
+ Core composition:        0.000 %
+ Valence composition:    99.860 %
+ Rydberg composition:     0.147 %
+ 
+ Orbital delocalization index:  100.01
+ 
+ Input the index of the orbital to be analyzed, e.g. 5
+ Input 0 can return
+ 
+ ------- Orbital composition analysis based on natural atomic orbitals -------
+ -10 Return
+ -1 Define fragment for option 1
+  0 Show composition of an orbital
+  1 Show fragment contribution to a batch of orbitals
+  2 Select output mode for option 0, current: All terms
+
+ If this module is used in your work, please cite the following paper together with Multiwfn original paper (J. Comput. Chem., 33, 580 (2012) and J. Chem. Phys., 161, 082503 (2024)), as the methods employed in this module are comprehensively described in this paper:
+ Tian Lu, Feiwu Chen, Acta Chimica Sinica, 69, 2393-2406 (2011) http://sioc-journal.cn/Jwk_hxxb/CN/abstract/abstract340458.shtml
+ 
+        ================ Orbital composition analysis ===============
+ -10 Return
+ 7 Orbital composition analysis by natural atomic orbital (NAO) method
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

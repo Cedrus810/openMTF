@@ -1,0 +1,21 @@
+ Generating bonding relationship...
+ Note: If distance between two atoms is smaller than sum of their covalent radii multiplied by 1.150, then they are regarded as bonded
+ Parameters have been set to those fitted to MK charges at B3LYP/6-31G*, see J. Comput. Chem., 30, 1174 (2009)
+ Calculating...
+ 
+ EEM charge of atom       1(C ):   0.5414241015
+ EEM charge of atom       2(N ):  -0.5621592750
+ EEM charge of atom       3(C ):   0.4133269582
+ EEM charge of atom       4(C ):  -0.0861545987
+ EEM charge of atom       5(C ):   0.0920142917
+ EEM charge of atom       6(N ):  -0.5564494698
+ EEM charge of atom       7(O ):  -0.4858101451
+ EEM charge of atom       8(O ):  -0.4805546017
+ EEM charge of atom       9(H ):   0.3806814337
+ EEM charge of atom      10(H ):   0.2115045089
+ EEM charge of atom      11(H ):   0.1812079187
+ EEM charge of atom      12(H ):   0.3509688777
+ 
+ Sum of atomic charges:   -0.00000000
+ Electronegativity:    2.520227
+ Dipole moment (X/Y/Z):   -0.5469    6.1836    0.0019 Debye   Total:    6.2077 Debye

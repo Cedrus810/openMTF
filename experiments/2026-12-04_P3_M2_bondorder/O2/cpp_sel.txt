@@ -1,0 +1,12 @@
+ Note: The highest    21 alpha virtual orbitals will not be taken into account
+       The highest    23 beta virtual orbitals will not be taken into account
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Error of alpha AOM is    0.00001091
+ Error of Beta AOM is     0.00000950
+ The total bond order >=  0.050000
+ #    1:    1(O )    2(O ) Alpha:   0.920256 Beta:  1.557759 Total:  2.478015
+ Radial points:   45    Angular points:  302   Total:     13590 per center
+ The bond orders >=  0.050000
+ #    1:    1(O )    2(O ):  0.621689
+ Radial points:   40    Angular points:  170   Total:      6800 per center
+    1(O )    2(O )  Dist:  1.2146   Int(dg_pair): 1.03141   IBSI: 1.23382

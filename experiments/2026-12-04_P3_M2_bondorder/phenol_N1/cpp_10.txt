@@ -1,0 +1,60 @@
+ 
+ Note: The current reference value corresponds to H2 in experimental structure (0.74144 Ang) with density generated at B3LYP/6-311G** level
+ Radial points:   40    Angular points:  170   Total:      6800 per center
+ 
+ Note: "Dist" is distance between the two atoms in Angstrom, Int(dg_pair) is the integral in the numerator of the IBSI formule (atomic pair delta-g index)
+ 
+    1(C )    2(C )  Dist:  1.3977   Int(dg_pair): 0.89044   IBSI: 0.80437
+    1(C )    3(C )  Dist:  2.4264   Int(dg_pair): 0.17727   IBSI: 0.05314
+    1(C )    4(C )  Dist:  2.7986   Int(dg_pair): 0.09139   IBSI: 0.02059
+    1(C )    5(C )  Dist:  2.4234   Int(dg_pair): 0.17779   IBSI: 0.05342
+    1(C )    6(C )  Dist:  1.3953   Int(dg_pair): 0.89215   IBSI: 0.80873
+    1(C )    7(H )  Dist:  1.0861   Int(dg_pair): 0.45288   IBSI: 0.67751
+    1(C )    8(H )  Dist:  2.1573   Int(dg_pair): 0.12035   IBSI: 0.04563
+    1(C )    9(H )  Dist:  3.4179   Int(dg_pair): 0.01954   IBSI: 0.00295
+    1(C )   10(H )  Dist:  3.4107   Int(dg_pair): 0.01974   IBSI: 0.00300
+    1(C )   11(H )  Dist:  2.1571   Int(dg_pair): 0.12050   IBSI: 0.04570
+    2(C )    3(C )  Dist:  1.3932   Int(dg_pair): 0.86228   IBSI: 0.78397
+    2(C )    4(C )  Dist:  2.4127   Int(dg_pair): 0.18019   IBSI: 0.05463
+    2(C )    5(C )  Dist:  2.7880   Int(dg_pair): 0.09180   IBSI: 0.02084
+    2(C )    6(C )  Dist:  2.4101   Int(dg_pair): 0.18019   IBSI: 0.05474
+    2(C )    7(H )  Dist:  2.1608   Int(dg_pair): 0.11649   IBSI: 0.04403
+    2(C )    8(H )  Dist:  1.0871   Int(dg_pair): 0.45646   IBSI: 0.68160
+    2(C )    9(H )  Dist:  2.1682   Int(dg_pair): 0.11594   IBSI: 0.04352
+    2(C )   11(H )  Dist:  3.3990   Int(dg_pair): 0.02036   IBSI: 0.00311
+    3(C )    4(C )  Dist:  1.3990   Int(dg_pair): 0.87397   IBSI: 0.78800
+    3(C )    5(C )  Dist:  2.4245   Int(dg_pair): 0.17089   IBSI: 0.05131
+    3(C )    6(C )  Dist:  2.7933   Int(dg_pair): 0.09140   IBSI: 0.02067
+    3(C )    7(H )  Dist:  3.4102   Int(dg_pair): 0.02011   IBSI: 0.00305
+    3(C )    8(H )  Dist:  2.1454   Int(dg_pair): 0.11832   IBSI: 0.04537
+    3(C )    9(H )  Dist:  1.0855   Int(dg_pair): 0.45675   IBSI: 0.68406
+    3(C )   10(H )  Dist:  3.4105   Int(dg_pair): 0.01973   IBSI: 0.00299
+    3(C )   12(O )  Dist:  2.3638   Int(dg_pair): 0.15122   IBSI: 0.04776
+    3(C )   13(H )  Dist:  3.1736   Int(dg_pair): 0.02108   IBSI: 0.00369
+    4(C )    5(C )  Dist:  1.3991   Int(dg_pair): 0.88182   IBSI: 0.79505
+    4(C )    6(C )  Dist:  2.4172   Int(dg_pair): 0.17909   IBSI: 0.05409
+    4(C )    8(H )  Dist:  3.3948   Int(dg_pair): 0.02016   IBSI: 0.00309
+    4(C )    9(H )  Dist:  2.1457   Int(dg_pair): 0.12056   IBSI: 0.04621
+    4(C )   10(H )  Dist:  2.1595   Int(dg_pair): 0.12231   IBSI: 0.04628
+    4(C )   11(H )  Dist:  3.3987   Int(dg_pair): 0.02009   IBSI: 0.00307
+    4(C )   12(O )  Dist:  1.3688   Int(dg_pair): 0.69046   IBSI: 0.65034
+    4(C )   13(H )  Dist:  1.9166   Int(dg_pair): 0.11230   IBSI: 0.05395
+    5(C )    6(C )  Dist:  1.3957   Int(dg_pair): 0.85827   IBSI: 0.77756
+    5(C )    7(H )  Dist:  3.4080   Int(dg_pair): 0.02017   IBSI: 0.00306
+    5(C )    9(H )  Dist:  3.4002   Int(dg_pair): 0.01984   IBSI: 0.00303
+    5(C )   10(H )  Dist:  1.0891   Int(dg_pair): 0.45749   IBSI: 0.68071
+    5(C )   11(H )  Dist:  2.1482   Int(dg_pair): 0.11821   IBSI: 0.04520
+    5(C )   12(O )  Dist:  2.4278   Int(dg_pair): 0.14087   IBSI: 0.04218
+    5(C )   13(H )  Dist:  2.4503   Int(dg_pair): 0.05158   IBSI: 0.01516
+    6(C )    7(H )  Dist:  2.1579   Int(dg_pair): 0.11693   IBSI: 0.04431
+    6(C )    8(H )  Dist:  3.3974   Int(dg_pair): 0.02039   IBSI: 0.00312
+    6(C )   10(H )  Dist:  2.1608   Int(dg_pair): 0.11667   IBSI: 0.04410
+    6(C )   11(H )  Dist:  1.0871   Int(dg_pair): 0.45695   IBSI: 0.68242
+    7(H )    8(H )  Dist:  2.4904   Int(dg_pair): 0.03152   IBSI: 0.00897
+    7(H )   11(H )  Dist:  2.4900   Int(dg_pair): 0.03153   IBSI: 0.00898
+    8(H )    9(H )  Dist:  2.4920   Int(dg_pair): 0.03063   IBSI: 0.00870
+    9(H )   12(O )  Dist:  2.5655   Int(dg_pair): 0.04120   IBSI: 0.01105
+   10(H )   11(H )  Dist:  2.4776   Int(dg_pair): 0.03110   IBSI: 0.00894
+   10(H )   12(O )  Dist:  2.6879   Int(dg_pair): 0.03532   IBSI: 0.00863
+   10(H )   13(H )  Dist:  2.2904   Int(dg_pair): 0.02827   IBSI: 0.00951
+   12(O )   13(H )  Dist:  0.9699   Int(dg_pair): 0.38760   IBSI: 0.72714

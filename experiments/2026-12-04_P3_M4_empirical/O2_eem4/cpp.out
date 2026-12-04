@@ -1,0 +1,11 @@
+ Generating bonding relationship...
+ Note: If distance between two atoms is smaller than sum of their covalent radii multiplied by 1.150, then they are regarded as bonded
+ Parameters have been set to those fitted to NPA charges at B3LYP/6-311G*, they were extracted from SI of J. Cheminform., 8, 57 (2016)
+ Calculating...
+ 
+ EEM charge of atom       1(O ):   0.0000000000
+ EEM charge of atom       2(O ):   0.0000000000
+ 
+ Sum of atomic charges:    0.00000000
+ Electronegativity:    2.949600
+ Dipole moment (X/Y/Z):    0.0000    0.0000    0.0000 Debye   Total:    0.0000 Debye

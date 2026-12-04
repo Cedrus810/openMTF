@@ -1,0 +1,2 @@
+ Atomic multipoles have been saved to H2O.mbis_mpl in current folder
+ Atomic multipoles have been saved to H2O.cmbis_mpl in current folder

@@ -1,0 +1,407 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 07:08:52 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+ 
+ Please wait...
+ Loading various information of the wavefunction
+ Loading basis and primitive shell information...
+ The highest angular moment basis functions is D
+ Loading orbitals...
+ Converting basis function information to GTF information...
+ Back converting basis function information from Cartesian to spherical type...
+ Generating density matrix based on orbitals and occupation ...
+ Generating overlap matrix...
+ 
+ Total/Alpha/Beta electrons:     86.0000     43.0000     43.0000
+ Net charge:     0.00000      Expected multiplicity:    1
+ Atoms:     21,  Basis functions:    182,  GTFs:    372
+ Total energy:    -510.510130000000 Hartree,   Virial ratio:  2.12186534
+ This is a restricted single-determinant wavefunction
+ Orbitals from 1 to    43 are occupied
+ Loading electron density functions (EDF) information from built-in EDF library
+ (The library is available at https://github.com/zorkzou/Molden2AIM)
+ Fe(    6)      Core electrons: 10     EDF primitive GTFs: 27
+ The number of total inner-core electrons:    10
+ The number of total EDF primitive GTFs:    27
+ Loading EDF library finished!
+
+ Loaded /home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples/ferrocene.mwfn successfully!
+ 
+ Formula: H10 C10 Fe1      Total atoms:      21
+ Molecule weight:       186.03191 Da
+ Point group: D5d
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ 
+            ================ Bond order analysis ===============
+ -1 Define fragments 1 and 2 for options 1,3,4,7,8,10 (to be defined)
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ Note: The highest   139 virtual orbitals will not be taken into account
+ Allocating memory...
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Please wait...
+ 
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [##------------------------------------------------]     4.8 %     \ Progress: [####----------------------------------------------]     9.5 %     | Progress: [#######-------------------------------------------]    14.3 %     / Progress: [#########-----------------------------------------]    19.0 %     - Progress: [###########---------------------------------------]    23.8 %     \ Progress: [##############------------------------------------]    28.6 %     | Progress: [################----------------------------------]    33.3 %     / Progress: [###################-------------------------------]    38.1 %     - Progress: [#####################-----------------------------]    42.9 %     \ Progress: [#######################---------------------------]    47.6 %     | Progress: [##########################------------------------]    52.4 %     / Progress: [############################----------------------]    57.1 %     - Progress: [##############################--------------------]    61.9 %     \ Progress: [#################################-----------------]    66.7 %     | Progress: [###################################---------------]    71.4 %     / Progress: [######################################------------]    76.2 %     - Progress: [########################################----------]    81.0 %     \ Progress: [##########################################--------]    85.7 %     | Progress: [#############################################-----]    90.5 %     / Progress: [###############################################---]    95.2 %     - Progress: [##################################################]   100.0 %     \ 
+ Calculation took up       1 seconds wall clock time
+ Error of AOM is    0.00056913
+ Maximum diagonal deviation to 1:     0.000253 at orbital    30
+ Maximum nondiagonal deviation to 0:  0.000192 between orbitals    15    25
+ 
+ Calculating LI and DI from AOM...
+ 
+ The total bond order >=  0.050000
+#    1:         1(C )    2(C )    0.08122958
+#    2:         1(C )    3(C )    1.13958420
+#    3:         1(C )    6(Fe)    0.72875725
+#    4:         1(C )    7(C )    1.13938517
+#    5:         1(C )    8(C )    0.08121204
+#    6:         1(C )    9(H )    0.86346220
+#    7:         2(C )    3(C )    0.08122631
+#    8:         2(C )    6(Fe)    0.72842425
+#    9:         2(C )    7(C )    1.13938652
+#   10:         2(C )    8(C )    1.13943911
+#   11:         2(C )   10(H )    0.86381856
+#   12:         3(C )    6(Fe)    0.72889483
+#   13:         3(C )    7(C )    0.08121324
+#   14:         3(C )    8(C )    1.13929431
+#   15:         3(C )   11(H )    0.86345775
+#   16:         4(H )    7(C )    0.86398014
+#   17:         5(H )    8(C )    0.86398364
+#   18:         6(Fe)    7(C )    0.72900159
+#   19:         6(Fe)    8(C )    0.72905088
+#   20:         6(Fe)   12(C )    0.72875725
+#   21:         6(Fe)   13(C )    0.72842425
+#   22:         6(Fe)   14(C )    0.72889483
+#   23:         6(Fe)   15(C )    0.72900159
+#   24:         6(Fe)   16(C )    0.72905088
+#   25:         7(C )    8(C )    0.08127582
+#   26:        12(C )   13(C )    0.08122958
+#   27:        12(C )   14(C )    1.13958420
+#   28:        12(C )   15(C )    1.13938517
+#   29:        12(C )   16(C )    0.08121204
+#   30:        12(C )   17(H )    0.86346220
+#   31:        13(C )   14(C )    0.08122631
+#   32:        13(C )   15(C )    1.13938652
+#   33:        13(C )   16(C )    1.13943911
+#   34:        13(C )   18(H )    0.86381856
+#   35:        14(C )   15(C )    0.08121324
+#   36:        14(C )   16(C )    1.13929431
+#   37:        14(C )   19(H )    0.86345775
+#   38:        15(C )   16(C )    0.08127582
+#   39:        15(C )   20(H )    0.86398014
+#   40:        16(C )   21(H )    0.86398364
+ 
+ If outputting bond order matrix to bndmat.txt in current folder? (y/n)
+ 
+            ================ Bond order analysis ===============
+ -1 Define fragments 1 and 2 for options 1,3,4,7,8,10 (to be defined)
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+
+ Citation of Laplacian bond order (LBO):
+ Tian Lu and Feiwu Chen, Bond Order Analysis Based on the Laplacian of Electron Density in Fuzzy Overlap Space, J. Phys. Chem. A, 117, 3100-3108 (2013)
+
+ Radial points:   45    Angular points:  302   Total:     13590 per center
+ Please wait...
+ 
+ Progress: [--------------------------------------------------]     0.0 %     | Progress: [##------------------------------------------------]     4.8 %     / Progress: [####----------------------------------------------]     9.5 %     - Progress: [#######-------------------------------------------]    14.3 %     \ Progress: [#########-----------------------------------------]    19.0 %     | Progress: [###########---------------------------------------]    23.8 %     / Progress: [##############------------------------------------]    28.6 %     - Progress: [################----------------------------------]    33.3 %     \ Progress: [###################-------------------------------]    38.1 %     | Progress: [#####################-----------------------------]    42.9 %     / Progress: [#######################---------------------------]    47.6 %     - Progress: [##########################------------------------]    52.4 %     \ Progress: [############################----------------------]    57.1 %     | Progress: [##############################--------------------]    61.9 %     / Progress: [#################################-----------------]    66.7 %     - Progress: [###################################---------------]    71.4 %     \ Progress: [######################################------------]    76.2 %     | Progress: [########################################----------]    81.0 %     / Progress: [##########################################--------]    85.7 %     - Progress: [#############################################-----]    90.5 %     \ Progress: [###############################################---]    95.2 %     | Progress: [##################################################]   100.0 %     / 
+ Calculation took up      22 seconds wall clock time
+ 
+ The bond orders >=  0.050000
+ #    1:    1(C )    3(C ):  1.266173
+ #    2:    1(C )    6(Fe):  0.130358
+ #    3:    1(C )    7(C ):  1.266746
+ #    4:    1(C )    9(H ):  0.796892
+ #    5:    2(C )    6(Fe):  0.130722
+ #    6:    2(C )    7(C ):  1.266490
+ #    7:    2(C )    8(C ):  1.266722
+ #    8:    2(C )   10(H ):  0.799345
+ #    9:    3(C )    6(Fe):  0.130564
+ #   10:    3(C )    8(C ):  1.266694
+ #   11:    3(C )   11(H ):  0.796977
+ #   12:    4(H )    7(C ):  0.801041
+ #   13:    5(H )    8(C ):  0.801187
+ #   14:    6(Fe)    7(C ):  0.130995
+ #   15:    6(Fe)    8(C ):  0.131044
+ #   16:    6(Fe)   12(C ):  0.130358
+ #   17:    6(Fe)   13(C ):  0.130722
+ #   18:    6(Fe)   14(C ):  0.130564
+ #   19:    6(Fe)   15(C ):  0.130995
+ #   20:    6(Fe)   16(C ):  0.131044
+ #   21:   12(C )   14(C ):  1.266173
+ #   22:   12(C )   15(C ):  1.266746
+ #   23:   12(C )   17(H ):  0.796892
+ #   24:   13(C )   15(C ):  1.266490
+ #   25:   13(C )   16(C ):  1.266722
+ #   26:   13(C )   18(H ):  0.799345
+ #   27:   14(C )   16(C ):  1.266694
+ #   28:   14(C )   19(H ):  0.796977
+ #   29:   15(C )   20(H ):  0.801041
+ #   30:   16(C )   21(H ):  0.801187
+ 
+ If outputting bond order matrix to bndmat.txt in current folder? (y/n)
+ 
+            ================ Bond order analysis ===============
+ -1 Define fragments 1 and 2 for options 1,3,4,7,8,10 (to be defined)
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ 
+ Note: The current reference value corresponds to H2 in experimental structure (0.74144 Ang) with density generated at B3LYP/6-311G** level
+ 
+            ---------- Intrinsic bond strength index (IBSI) ----------
+ 0 Return
+ 1 Start calculation
+ 2 Set type of IGM, current: IGM based on Hirshfeld partition of electron density (IGMH)
+ 3 Input the range of the atoms to be taken into account, current: all
+ 4 Set H2 reference value, current:  0.566653
+ 5 Set distance threshold for printing result, current: < 3.500 Angstrom
+ Please select grid for integrating the delta-g_pair functions
+ Note: Option 1 is deprecated since numerical accuracy is too low for IGMH
+ 1 Medium quality (radial=30, angular=110. Cost=1.0 x)
+ 2 High quality (radial=40, angular=170. Cost=2.1 x)
+ 3 Ultrafine quality (radial=60, angular=302. Cost=5.5 x)
+ 4 Perfect quality (radial=75, angular=434. Cost=9.9 x)
+ 5 Use "radpot" and "sphpot" defined in settings.ini
+ Radial points:   40    Angular points:  170   Total:      6800 per center
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [##------------------------------------------------]     4.8 %     \ Progress: [####----------------------------------------------]     9.5 %     | Progress: [#######-------------------------------------------]    14.3 %     / Progress: [#########-----------------------------------------]    19.0 %     - Progress: [###########---------------------------------------]    23.8 %     \ Progress: [##############------------------------------------]    28.6 %     | Progress: [################----------------------------------]    33.3 %     / Progress: [###################-------------------------------]    38.1 %     - Progress: [#####################-----------------------------]    42.9 %     \ Progress: [#######################---------------------------]    47.6 %     | Progress: [##########################------------------------]    52.4 %     / Progress: [############################----------------------]    57.1 %     - Progress: [##############################--------------------]    61.9 %     \ Progress: [#################################-----------------]    66.7 %     | Progress: [###################################---------------]    71.4 %     / Progress: [######################################------------]    76.2 %     - Progress: [########################################----------]    81.0 %     \ Progress: [##########################################--------]    85.7 %     | Progress: [#############################################-----]    90.5 %     / Progress: [###############################################---]    95.2 %     - Progress: [##################################################]   100.0 %     \ 
+ Calculation took up wall clock time        19 s
+ 
+ Note: "Dist" is distance between the two atoms in Angstrom, Int(dg_pair) is the integral in the numerator of the IBSI formule (atomic pair delta-g index)
+ 
+    1(C )    2(C )  Dist:  2.3114   Int(dg_pair): 0.23397   IBSI: 0.07729
+    1(C )    3(C )  Dist:  1.4284   Int(dg_pair): 0.90208   IBSI: 0.78026
+    1(C )    4(H )  Dist:  2.2431   Int(dg_pair): 0.10349   IBSI: 0.03630
+    1(C )    5(H )  Dist:  3.3576   Int(dg_pair): 0.02212   IBSI: 0.00346
+    1(C )    6(Fe)  Dist:  2.0732   Int(dg_pair): 0.34902   IBSI: 0.14330
+    1(C )    7(C )  Dist:  1.4285   Int(dg_pair): 0.90237   IBSI: 0.78037
+    1(C )    8(C )  Dist:  2.3113   Int(dg_pair): 0.23391   IBSI: 0.07728
+    1(C )    9(H )  Dist:  1.0830   Int(dg_pair): 0.44796   IBSI: 0.67402
+    1(C )   10(H )  Dist:  3.3578   Int(dg_pair): 0.02211   IBSI: 0.00346
+    1(C )   11(H )  Dist:  2.2428   Int(dg_pair): 0.10351   IBSI: 0.03632
+    1(C )   13(C )  Dist:  3.4415   Int(dg_pair): 0.03843   IBSI: 0.00573
+    1(C )   16(C )  Dist:  3.4415   Int(dg_pair): 0.03822   IBSI: 0.00569
+    2(C )    3(C )  Dist:  2.3113   Int(dg_pair): 0.23399   IBSI: 0.07730
+    2(C )    4(H )  Dist:  2.2430   Int(dg_pair): 0.10348   IBSI: 0.03630
+    2(C )    5(H )  Dist:  2.2429   Int(dg_pair): 0.10349   IBSI: 0.03631
+    2(C )    6(Fe)  Dist:  2.0725   Int(dg_pair): 0.34869   IBSI: 0.14327
+    2(C )    7(C )  Dist:  1.4284   Int(dg_pair): 0.89359   IBSI: 0.77286
+    2(C )    8(C )  Dist:  1.4284   Int(dg_pair): 0.89366   IBSI: 0.77298
+    2(C )    9(H )  Dist:  3.3579   Int(dg_pair): 0.02212   IBSI: 0.00346
+    2(C )   10(H )  Dist:  1.0829   Int(dg_pair): 0.44889   IBSI: 0.67553
+    2(C )   11(H )  Dist:  3.3578   Int(dg_pair): 0.02212   IBSI: 0.00346
+    2(C )   12(C )  Dist:  3.4415   Int(dg_pair): 0.03843   IBSI: 0.00573
+    2(C )   14(C )  Dist:  3.4413   Int(dg_pair): 0.03845   IBSI: 0.00573
+    3(C )    4(H )  Dist:  3.3577   Int(dg_pair): 0.02212   IBSI: 0.00346
+    3(C )    5(H )  Dist:  2.2431   Int(dg_pair): 0.10350   IBSI: 0.03630
+    3(C )    6(Fe)  Dist:  2.0730   Int(dg_pair): 0.34911   IBSI: 0.14337
+    3(C )    7(C )  Dist:  2.3112   Int(dg_pair): 0.23393   IBSI: 0.07728
+    3(C )    8(C )  Dist:  1.4285   Int(dg_pair): 0.90238   IBSI: 0.78039
+    3(C )    9(H )  Dist:  2.2429   Int(dg_pair): 0.10350   IBSI: 0.03631
+    3(C )   10(H )  Dist:  3.3577   Int(dg_pair): 0.02211   IBSI: 0.00346
+    3(C )   11(H )  Dist:  1.0830   Int(dg_pair): 0.44797   IBSI: 0.67408
+    3(C )   13(C )  Dist:  3.4413   Int(dg_pair): 0.03845   IBSI: 0.00573
+    3(C )   15(C )  Dist:  3.4414   Int(dg_pair): 0.03823   IBSI: 0.00570
+    4(H )    6(Fe)  Dist:  2.8294   Int(dg_pair): 0.06424   IBSI: 0.01416
+    4(H )    7(C )  Dist:  1.0830   Int(dg_pair): 0.44858   IBSI: 0.67498
+    4(H )    8(C )  Dist:  3.3576   Int(dg_pair): 0.02214   IBSI: 0.00347
+    4(H )    9(H )  Dist:  2.7015   Int(dg_pair): 0.02358   IBSI: 0.00570
+    4(H )   10(H )  Dist:  2.7010   Int(dg_pair): 0.02356   IBSI: 0.00570
+    5(H )    6(Fe)  Dist:  2.8292   Int(dg_pair): 0.06426   IBSI: 0.01417
+    5(H )    7(C )  Dist:  3.3575   Int(dg_pair): 0.02214   IBSI: 0.00347
+    5(H )    8(C )  Dist:  1.0829   Int(dg_pair): 0.44859   IBSI: 0.67508
+    5(H )   10(H )  Dist:  2.7009   Int(dg_pair): 0.02356   IBSI: 0.00570
+    5(H )   11(H )  Dist:  2.7015   Int(dg_pair): 0.02358   IBSI: 0.00570
+    6(Fe)    7(C )  Dist:  2.0725   Int(dg_pair): 0.34970   IBSI: 0.14368
+    6(Fe)    8(C )  Dist:  2.0724   Int(dg_pair): 0.34975   IBSI: 0.14371
+    6(Fe)    9(H )  Dist:  2.8305   Int(dg_pair): 0.06431   IBSI: 0.01416
+    6(Fe)   10(H )  Dist:  2.8298   Int(dg_pair): 0.06431   IBSI: 0.01417
+    6(Fe)   11(H )  Dist:  2.8302   Int(dg_pair): 0.06433   IBSI: 0.01417
+    6(Fe)   12(C )  Dist:  2.0732   Int(dg_pair): 0.34902   IBSI: 0.14330
+    6(Fe)   13(C )  Dist:  2.0725   Int(dg_pair): 0.34869   IBSI: 0.14327
+    6(Fe)   14(C )  Dist:  2.0730   Int(dg_pair): 0.34911   IBSI: 0.14337
+    6(Fe)   15(C )  Dist:  2.0725   Int(dg_pair): 0.34970   IBSI: 0.14368
+    6(Fe)   16(C )  Dist:  2.0724   Int(dg_pair): 0.34975   IBSI: 0.14371
+    6(Fe)   17(H )  Dist:  2.8305   Int(dg_pair): 0.06431   IBSI: 0.01416
+    6(Fe)   18(H )  Dist:  2.8298   Int(dg_pair): 0.06431   IBSI: 0.01417
+    6(Fe)   19(H )  Dist:  2.8302   Int(dg_pair): 0.06433   IBSI: 0.01417
+    6(Fe)   20(H )  Dist:  2.8294   Int(dg_pair): 0.06424   IBSI: 0.01416
+    6(Fe)   21(H )  Dist:  2.8292   Int(dg_pair): 0.06426   IBSI: 0.01417
+    7(C )    8(C )  Dist:  2.3111   Int(dg_pair): 0.23493   IBSI: 0.07762
+    7(C )    9(H )  Dist:  2.2433   Int(dg_pair): 0.10344   IBSI: 0.03627
+    7(C )   10(H )  Dist:  2.2430   Int(dg_pair): 0.10343   IBSI: 0.03628
+    7(C )   11(H )  Dist:  3.3576   Int(dg_pair): 0.02212   IBSI: 0.00346
+    7(C )   14(C )  Dist:  3.4414   Int(dg_pair): 0.03823   IBSI: 0.00570
+    7(C )   16(C )  Dist:  3.4407   Int(dg_pair): 0.03855   IBSI: 0.00575
+    8(C )    9(H )  Dist:  3.3577   Int(dg_pair): 0.02212   IBSI: 0.00346
+    8(C )   10(H )  Dist:  2.2429   Int(dg_pair): 0.10344   IBSI: 0.03629
+    8(C )   11(H )  Dist:  2.2433   Int(dg_pair): 0.10345   IBSI: 0.03628
+    8(C )   12(C )  Dist:  3.4415   Int(dg_pair): 0.03822   IBSI: 0.00569
+    8(C )   15(C )  Dist:  3.4407   Int(dg_pair): 0.03855   IBSI: 0.00575
+    9(H )   11(H )  Dist:  2.7006   Int(dg_pair): 0.02361   IBSI: 0.00571
+   12(C )   13(C )  Dist:  2.3114   Int(dg_pair): 0.23397   IBSI: 0.07729
+   12(C )   14(C )  Dist:  1.4284   Int(dg_pair): 0.90208   IBSI: 0.78026
+   12(C )   15(C )  Dist:  1.4285   Int(dg_pair): 0.90237   IBSI: 0.78037
+   12(C )   16(C )  Dist:  2.3113   Int(dg_pair): 0.23391   IBSI: 0.07728
+   12(C )   17(H )  Dist:  1.0830   Int(dg_pair): 0.44796   IBSI: 0.67402
+   12(C )   18(H )  Dist:  3.3578   Int(dg_pair): 0.02211   IBSI: 0.00346
+   12(C )   19(H )  Dist:  2.2428   Int(dg_pair): 0.10351   IBSI: 0.03632
+   12(C )   20(H )  Dist:  2.2431   Int(dg_pair): 0.10349   IBSI: 0.03630
+   12(C )   21(H )  Dist:  3.3576   Int(dg_pair): 0.02212   IBSI: 0.00346
+   13(C )   14(C )  Dist:  2.3113   Int(dg_pair): 0.23399   IBSI: 0.07730
+   13(C )   15(C )  Dist:  1.4284   Int(dg_pair): 0.89359   IBSI: 0.77286
+   13(C )   16(C )  Dist:  1.4284   Int(dg_pair): 0.89366   IBSI: 0.77298
+   13(C )   17(H )  Dist:  3.3579   Int(dg_pair): 0.02212   IBSI: 0.00346
+   13(C )   18(H )  Dist:  1.0829   Int(dg_pair): 0.44889   IBSI: 0.67553
+   13(C )   19(H )  Dist:  3.3578   Int(dg_pair): 0.02212   IBSI: 0.00346
+   13(C )   20(H )  Dist:  2.2430   Int(dg_pair): 0.10348   IBSI: 0.03630
+   13(C )   21(H )  Dist:  2.2429   Int(dg_pair): 0.10349   IBSI: 0.03631
+   14(C )   15(C )  Dist:  2.3112   Int(dg_pair): 0.23393   IBSI: 0.07728
+   14(C )   16(C )  Dist:  1.4285   Int(dg_pair): 0.90238   IBSI: 0.78039
+   14(C )   17(H )  Dist:  2.2429   Int(dg_pair): 0.10350   IBSI: 0.03631
+   14(C )   18(H )  Dist:  3.3577   Int(dg_pair): 0.02211   IBSI: 0.00346
+   14(C )   19(H )  Dist:  1.0830   Int(dg_pair): 0.44797   IBSI: 0.67408
+   14(C )   20(H )  Dist:  3.3577   Int(dg_pair): 0.02212   IBSI: 0.00346
+   14(C )   21(H )  Dist:  2.2431   Int(dg_pair): 0.10350   IBSI: 0.03630
+   15(C )   16(C )  Dist:  2.3111   Int(dg_pair): 0.23493   IBSI: 0.07762
+   15(C )   17(H )  Dist:  2.2433   Int(dg_pair): 0.10344   IBSI: 0.03627
+   15(C )   18(H )  Dist:  2.2430   Int(dg_pair): 0.10343   IBSI: 0.03628
+   15(C )   19(H )  Dist:  3.3576   Int(dg_pair): 0.02212   IBSI: 0.00346
+   15(C )   20(H )  Dist:  1.0830   Int(dg_pair): 0.44858   IBSI: 0.67498
+   15(C )   21(H )  Dist:  3.3575   Int(dg_pair): 0.02214   IBSI: 0.00347
+   16(C )   17(H )  Dist:  3.3577   Int(dg_pair): 0.02212   IBSI: 0.00346
+   16(C )   18(H )  Dist:  2.2429   Int(dg_pair): 0.10344   IBSI: 0.03629
+   16(C )   19(H )  Dist:  2.2433   Int(dg_pair): 0.10345   IBSI: 0.03628
+   16(C )   20(H )  Dist:  3.3576   Int(dg_pair): 0.02214   IBSI: 0.00347
+   16(C )   21(H )  Dist:  1.0829   Int(dg_pair): 0.44859   IBSI: 0.67508
+   17(H )   19(H )  Dist:  2.7006   Int(dg_pair): 0.02361   IBSI: 0.00571
+   17(H )   20(H )  Dist:  2.7015   Int(dg_pair): 0.02358   IBSI: 0.00570
+   18(H )   20(H )  Dist:  2.7010   Int(dg_pair): 0.02356   IBSI: 0.00570
+   18(H )   21(H )  Dist:  2.7009   Int(dg_pair): 0.02356   IBSI: 0.00570
+   19(H )   21(H )  Dist:  2.7015   Int(dg_pair): 0.02358   IBSI: 0.00570
+ 
+            ---------- Intrinsic bond strength index (IBSI) ----------
+ 0 Return
+ 1 Start calculation
+ 2 Set type of IGM, current: IGM based on Hirshfeld partition of electron density (IGMH)
+ 3 Input the range of the atoms to be taken into account, current: all
+ 4 Set H2 reference value, current:  0.566653
+ 5 Set distance threshold for printing result, current: < 3.500 Angstrom
+ 
+            ================ Bond order analysis ===============
+ -1 Define fragments 1 and 2 for options 1,3,4,7,8,10 (to be defined)
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

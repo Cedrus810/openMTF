@@ -146,3 +146,59 @@ pattern = '''^ The m(?:in|ax)imum of data:\s*(\S+)'''
 name = "intpt_header"
 kind = "num"
 pattern = '''^ Radial points:\s*(\d+)\s+Angular points:\s*(\d+)\s+Total:\s*(\d+)'''
+
+# ---------------- P3-R M1 (2026-12-03) ----------------
+[[p3m1]]
+name = "charge_atom"
+kind = "num"
+pattern = '''^\s*Atom\s+\d+\([A-Za-z]{1,2}\s*\)\s+(?:Population:\s*)?[-+]?\d+\.\d+.*$'''
+
+[[p3m1]]
+name = "charge_open"
+kind = "num"
+pattern = '''^\s*\d+\([A-Za-z]{1,2}\s*\)\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s*$'''
+
+[[p3m1]]
+name = "basis_population"
+kind = "num"
+pattern = '''^\s*\d+\s+(?:S|P|X|Y|Z|XX|YY|ZZ|XY|XZ|YZ|D|F|G|H)\s+\d+\([A-Za-z]{1,2}\s*\)\s+\d+\s+[-+]?\d+\.\d+(?:\s+[-+]?\d+\.\d+)*\s*$'''
+
+[[p3m1]]
+name = "shell_population"
+kind = "num"
+pattern = '''^\s*Shell\s+\d+\s+Type:\s*\w+\s+in atom\s+\d+\([A-Za-z]{1,2}\s*\)\s*:\s*[-+]?\d+\.\d+'''
+
+[[p3m1]]
+name = "orb_atom"
+kind = "num"
+pattern = '''^\s*Atom\s+\d+\([A-Za-z]{1,2}\s*\)\s*:\s*[-+]?\d+\.\d+\s*%'''
+
+[[p3m1]]
+name = "bond_order"
+kind = "num"
+pattern = '''^\s*#\s*\d+:\s+\d+\([A-Za-z]{1,2}\s*\)\s+\d+\([A-Za-z]{1,2}\s*\).*$'''
+
+[[p3m1]]
+name = "valence"
+kind = "num"
+pattern = '''^\s*Atom\s+\d+\([A-Za-z]{1,2}\s*\)\s*:\s*[-+]?\d+\.\d+\s+[-+]?\d+\.\d+'''
+
+[[p3m1]]
+name = "mcbo"
+kind = "num"
+pattern = '''^ The multicenter bond order:\s*(\S+)'''
+
+[[p3m1]]
+name = "av1245"
+kind = "num"
+pattern = '''^ AV(?:1245|min) times 1000 for the selected atoms is\s*(\S+)'''
+
+[[p3m1]]
+name = "perturbation"
+kind = "num"
+pattern = '''^\s*\d+\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s*$'''
+
+[[p3m1]]
+name = "decomposition"
+kind = "num"
+pattern = '''^ Orbital\s+\d+ Occ:\s*[-+]?\d+\.\d+ Energy:\s*[-+]?\d+\.\d+ contributes\s*[-+]?\d+\.\d+'''

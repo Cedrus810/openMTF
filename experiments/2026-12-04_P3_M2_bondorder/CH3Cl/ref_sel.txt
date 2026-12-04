@@ -1,0 +1,30 @@
+ Note: The highest    27 virtual orbitals will not be taken into account
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Error of AOM is    0.00006947
+ Maximum diagonal deviation to 1:     0.000040 at orbital     9
+ Maximum nondiagonal deviation to 0:  0.000020 between orbitals     9    12
+ The total bond order >=  0.050000
+#    1:         1(C )    2(H )    0.88781441
+#    2:         1(C )    3(H )    0.88786617
+#    3:         1(C )    4(H )    0.88786617
+#    4:         1(C )    5(Cl)    1.26961915
+#    5:         2(H )    5(Cl)    0.08177887
+#    6:         3(H )    5(Cl)    0.08177891
+#    7:         4(H )    5(Cl)    0.08177891
+ Radial points:   45    Angular points:  302   Total:     13590 per center
+ The bond orders >=  0.050000
+ #    1:    1(C )    2(H ):  0.826834
+ #    2:    1(C )    3(H ):  0.828962
+ #    3:    1(C )    4(H ):  0.828962
+ #    4:    1(C )    5(Cl):  0.419510
+ Radial points:   40    Angular points:  170   Total:      6800 per center
+    1(C )    2(H )  Dist:  1.0903   Int(dg_pair): 0.45077   IBSI: 0.66915
+    1(C )    3(H )  Dist:  1.0903   Int(dg_pair): 0.45039   IBSI: 0.66859
+    1(C )    4(H )  Dist:  1.0903   Int(dg_pair): 0.45039   IBSI: 0.66859
+    1(C )    5(Cl)  Dist:  1.8035   Int(dg_pair): 0.58945   IBSI: 0.31982
+    2(H )    3(H )  Dist:  1.7908   Int(dg_pair): 0.08611   IBSI: 0.04739
+    2(H )    4(H )  Dist:  1.7908   Int(dg_pair): 0.08611   IBSI: 0.04739
+    2(H )    5(Cl)  Dist:  2.3854   Int(dg_pair): 0.09861   IBSI: 0.03058
+    3(H )    4(H )  Dist:  1.7908   Int(dg_pair): 0.08612   IBSI: 0.04739
+    3(H )    5(Cl)  Dist:  2.3854   Int(dg_pair): 0.09854   IBSI: 0.03056
+    4(H )    5(Cl)  Dist:  2.3854   Int(dg_pair): 0.09854   IBSI: 0.03056

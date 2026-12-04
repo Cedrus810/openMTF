@@ -1,0 +1,32 @@
+Lowdin population analysis
+Population of basis functions:
+  Basis Type    Atom    Shell   Population
+     1   S      1(O)    1      1.97626
+     2   S      1(O)    2      0.69390
+     3   X      1(O)    3      1.12144
+     4   Y      1(O)    3      0.72346
+     5   Z      1(O)    3      0.87594
+     6   S      1(O)    4      0.48125
+     7   X      1(O)    5      0.81321
+     8   Y      1(O)    5      0.53582
+     9   Z      1(O)    5      0.68546
+    10   XX     1(O)    6      0.16326
+    11   YY     1(O)    6      0.18022
+    12   ZZ     1(O)    6      0.16648
+    13   XY     1(O)    6      0.00000
+    14   XZ     1(O)    6      0.00100
+    15   YZ     1(O)    6      0.02100
+    16   S      2(H)    7      0.44673
+    17   S      2(H)    8      0.23321
+    18   X      2(H)    9      0.03218
+    19   Y      2(H)    9      0.03637
+    20   Z      2(H)    9      0.03217
+    21   S      3(H)   10      0.44673
+    22   S      3(H)   11      0.23321
+    23   X      3(H)   12      0.03218
+    24   Y      3(H)   12      0.03637
+    25   Z      3(H)   12      0.03217
+ Atom 1(O)    Population: 8.43868478    Net charge: -0.43868478
+ Atom 2(H)    Population: 0.78065761    Net charge: 0.21934239
+ Atom 3(H)    Population: 0.78065761    Net charge: 0.21934239
+ Total net charge: -0.00000001

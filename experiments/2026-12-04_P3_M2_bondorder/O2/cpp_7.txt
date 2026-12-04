@@ -1,0 +1,12 @@
+ Note: The highest    21 alpha virtual orbitals will not be taken into account
+       The highest    23 beta virtual orbitals will not be taken into account
+ Allocating memory...
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Please wait...
+ 
+ Error of alpha AOM is    0.00001091
+ Error of Beta AOM is     0.00000950
+ 
+ Calculating LI and DI from AOM...
+ The total bond order >=  0.050000
+ #    1:    1(O )    2(O ) Alpha:   0.920256 Beta:  1.557759 Total:  2.478015

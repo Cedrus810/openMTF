@@ -1,0 +1,31 @@
+ Element:H      vdW radius (Angstrom): 1.200
+ Element:C      vdW radius (Angstrom): 1.500
+ Element:F      vdW radius (Angstrom): 1.350
+ Number of MK fitting points used:      5939
+ Convergence criterion:  0.0000010000
+ Hyperbolic restraint strength (a): 0.000500    Tightness (b): 0.100000
+ Iter:   1   Maximum charge variation:    0.4553451871
+ Iter:   2   Maximum charge variation:    0.0321972900
+ Iter:   3   Maximum charge variation:    0.0009737888
+ Iter:   4   Maximum charge variation:    0.0000270894
+ Iter:   5   Maximum charge variation:    0.0000007399
+ Constraint   1:    2(H )    3(H )    4(H )
+ Constraint   2:    6(H )    7(H )
+ Convergence criterion:  0.0000010000
+ Hyperbolic restraint strength (a): 0.001000    Tightness (b): 0.100000
+ Iter:   1   Maximum charge variation:    0.5348660252
+ Iter:   2   Maximum charge variation:    0.0348734970
+ Iter:   3   Maximum charge variation:    0.0013496809
+ Iter:   4   Maximum charge variation:    0.0000469808
+ Iter:   5   Maximum charge variation:    0.0000016289
+ Iter:   6   Maximum charge variation:    0.0000000565
+     1(C )  -0.3267228502
+     2(H )   0.0823662068
+     3(H )   0.0823662068
+     4(H )   0.0823662068
+     5(C )   0.5456059526
+     6(H )  -0.0565284837
+     7(H )  -0.0565284837
+     8(F )  -0.3529247555
+ Sum of charges:  -0.0000000000
+ RMSE:    0.001644   RRMSE:    0.129016

@@ -1,0 +1,23 @@
+ 
+ Citation of QEq method:  A. K. Rappe, W. A. Goddard III, J. Phys. Chem., 95, 3358-3363 (1991)
+ Citation of EQEq method: C. E. Wilmer, K. C. Kim, R. Q. Snurr, J. Phys. Chem. Lett., 3, 2506-2511 (2012)
+ Calculating QEq charges...
+ Hydrogen SCF converged after   8 cycles
+ 
+    Atom        QEq charge
+     1(C )    -0.11728328
+     2(C )    -0.05627603
+     3(C )     0.20094686
+     4(C )    -0.05627603
+     5(C )    -0.11728328
+     6(C )    -0.09782305
+     7(H )     0.12868927
+     8(H )     0.15078392
+     9(H )     0.15078392
+    10(H )     0.12868927
+    11(H )     0.13109415
+    12(Br)    -0.44604571
+ 
+ Sum of atomic charges:   -0.00000000
+ Equilibrated electronegativity:    5.819345 eV
+ Dipole moment (X/Y/Z):    0.0000   -0.0000   -5.9565 Debye   Total:    5.9565 Debye

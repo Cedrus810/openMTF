@@ -1,0 +1,12 @@
+ Element:H      vdW radius (Angstrom): 1.450
+ Element:C      vdW radius (Angstrom): 1.500
+ Element:Cl     vdW radius (Angstrom): 2.000
+ Number of CHELPG fitting points used:      5257
+     1(C )  -0.1425850455
+     2(H )   0.1085322631
+     3(H )   0.1088312441
+     4(H )   0.1093941048
+     5(Cl)  -0.1841725665
+ Sum of charges:   0.0000000000
+ X=    0.000952   Y=   -0.001134   Z=   -0.841456   Norm=    0.841458
+ RMSE:    0.003076 a.u.   RRMSE:    0.222998

@@ -1,0 +1,30 @@
+ AOMs of the two atoms have been successfully loaded
+ 
+ Generating natural adaptive orbitals (NAdOs)...
+ Eigenvalues of NAdOs: (sum=   1.46878 )
+   0.91562   0.51007   0.10988   0.01627   0.00341   0.00062   0.00058
+   0.00000   0.00000   0.00000   0.00000  -0.00000  -0.00000  -0.00001
+  -0.00001  -0.00011  -0.00024  -0.00090  -0.00303  -0.01330  -0.07010
+ 
+ Note: Energies of NAdOs are not generated, they are simply set to zero
+ Loading atomic overlap matrix of     1(C )
+ Loading atomic overlap matrix of     2(C )
+ Loading atomic overlap matrix of     3(C )
+ Loading atomic overlap matrix of     4(C )
+ Loading atomic overlap matrix of     5(C )
+ Loading atomic overlap matrix of     6(C )
+ Loading atomic overlap matrix of     7(H )
+ Loading atomic overlap matrix of     8(H )
+ Loading atomic overlap matrix of     9(H )
+ Loading atomic overlap matrix of    10(H )
+ Loading atomic overlap matrix of    11(H )
+ Loading atomic overlap matrix of    12(H )
+ Fragment overlap matrices have been successfully constructed!
+ 
+ Generating natural adaptive orbitals (NAdOs)...
+ Eigenvalues of NAdOs: (sum=   5.54163 )
+   0.99917   0.97999   0.94260   0.93895   0.67579   0.61407   0.10061
+   0.09791   0.09343   0.04683   0.02936   0.01827   0.00215   0.00059
+   0.00058   0.00055   0.00055   0.00014   0.00010   0.00000   0.00000
+ 
+ Note: Energies of NAdOs are not generated, they are simply set to zero

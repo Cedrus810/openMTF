@@ -1,0 +1,74 @@
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Error of AOM is    0.00022598
+ Maximum diagonal deviation to 1:     0.000113 at orbital    14
+ Maximum nondiagonal deviation to 0:  0.000049 between orbitals    14    18
+ The total bond order >=  0.050000
+#    1:         1(Pt)    2(Cl)    1.32045586
+#    2:         1(Pt)    3(Cl)    1.32045586
+#    3:         1(Pt)    4(N )    1.04262298
+#    4:         1(Pt)    5(H )    0.05477154
+#    5:         1(Pt)    6(H )    0.05476426
+#    6:         1(Pt)    7(N )    1.04262298
+#    7:         1(Pt)    8(H )    0.05477154
+#    8:         1(Pt)    9(H )    0.05476426
+#    9:         1(Pt)   10(H )    0.05289249
+#   10:         1(Pt)   11(H )    0.05289249
+#   11:         2(Cl)    3(Cl)    0.08066061
+#   12:         2(Cl)    4(N )    0.08450027
+#   13:         2(Cl)    7(N )    0.06718984
+#   14:         2(Cl)   11(H )    0.07571076
+#   15:         3(Cl)    4(N )    0.06718984
+#   16:         3(Cl)    7(N )    0.08450027
+#   17:         3(Cl)   10(H )    0.07571076
+#   18:         4(N )    5(H )    0.87360699
+#   19:         4(N )    6(H )    0.87361503
+#   20:         4(N )   11(H )    0.81368076
+#   21:         7(N )    8(H )    0.87360699
+#   22:         7(N )    9(H )    0.87361503
+#   23:         7(N )   10(H )    0.81368076
+ Radial points:   45    Angular points:  302   Total:     13590 per center
+ The bond orders >=  0.050000
+ #    1:    1(Pt)    2(Cl):  0.236243
+ #    2:    1(Pt)    3(Cl):  0.236243
+ #    3:    1(Pt)    4(N ):  0.244918
+ #    4:    1(Pt)    7(N ):  0.244918
+ #    5:    4(N )    5(H ):  0.706158
+ #    6:    4(N )    6(H ):  0.706125
+ #    7:    4(N )   11(H ):  0.661365
+ #    8:    7(N )    8(H ):  0.706158
+ #    9:    7(N )    9(H ):  0.706125
+ #   10:    7(N )   10(H ):  0.661365
+ Radial points:   40    Angular points:  170   Total:      6800 per center
+    1(Pt)    2(Cl)  Dist:  2.4064   Int(dg_pair): 0.42210   IBSI: 0.12864
+    1(Pt)    3(Cl)  Dist:  2.4064   Int(dg_pair): 0.42210   IBSI: 0.12864
+    1(Pt)    4(N )  Dist:  2.1068   Int(dg_pair): 0.41187   IBSI: 0.16375
+    1(Pt)    5(H )  Dist:  2.6905   Int(dg_pair): 0.07236   IBSI: 0.01764
+    1(Pt)    6(H )  Dist:  2.6906   Int(dg_pair): 0.07235   IBSI: 0.01764
+    1(Pt)    7(N )  Dist:  2.1068   Int(dg_pair): 0.41187   IBSI: 0.16375
+    1(Pt)    8(H )  Dist:  2.6905   Int(dg_pair): 0.07236   IBSI: 0.01764
+    1(Pt)    9(H )  Dist:  2.6906   Int(dg_pair): 0.07235   IBSI: 0.01764
+    1(Pt)   10(H )  Dist:  2.5355   Int(dg_pair): 0.10178   IBSI: 0.02794
+    1(Pt)   11(H )  Dist:  2.5355   Int(dg_pair): 0.10178   IBSI: 0.02794
+    2(Cl)    4(N )  Dist:  2.9796   Int(dg_pair): 0.08814   IBSI: 0.01752
+    2(Cl)   11(H )  Dist:  2.4367   Int(dg_pair): 0.08482   IBSI: 0.02521
+    3(Cl)    7(N )  Dist:  2.9796   Int(dg_pair): 0.08814   IBSI: 0.01752
+    3(Cl)   10(H )  Dist:  2.4367   Int(dg_pair): 0.08482   IBSI: 0.02521
+    4(N )    5(H )  Dist:  1.0204   Int(dg_pair): 0.41541   IBSI: 0.70412
+    4(N )    6(H )  Dist:  1.0204   Int(dg_pair): 0.41541   IBSI: 0.70413
+    4(N )    7(N )  Dist:  3.2039   Int(dg_pair): 0.03544   IBSI: 0.00609
+    4(N )    8(H )  Dist:  3.4043   Int(dg_pair): 0.01214   IBSI: 0.00185
+    4(N )    9(H )  Dist:  3.4042   Int(dg_pair): 0.01214   IBSI: 0.00185
+    4(N )   11(H )  Dist:  1.0281   Int(dg_pair): 0.41605   IBSI: 0.69462
+    5(H )    6(H )  Dist:  1.6609   Int(dg_pair): 0.08338   IBSI: 0.05334
+    5(H )    7(N )  Dist:  3.4043   Int(dg_pair): 0.01214   IBSI: 0.00185
+    5(H )    9(H )  Dist:  3.2922   Int(dg_pair): 0.00773   IBSI: 0.00126
+    5(H )   11(H )  Dist:  1.6608   Int(dg_pair): 0.08304   IBSI: 0.05313
+    6(H )    7(N )  Dist:  3.4042   Int(dg_pair): 0.01214   IBSI: 0.00185
+    6(H )    8(H )  Dist:  3.2922   Int(dg_pair): 0.00773   IBSI: 0.00126
+    6(H )   11(H )  Dist:  1.6608   Int(dg_pair): 0.08304   IBSI: 0.05313
+    7(N )    8(H )  Dist:  1.0204   Int(dg_pair): 0.41541   IBSI: 0.70412
+    7(N )    9(H )  Dist:  1.0204   Int(dg_pair): 0.41541   IBSI: 0.70413
+    7(N )   10(H )  Dist:  1.0281   Int(dg_pair): 0.41605   IBSI: 0.69462
+    8(H )    9(H )  Dist:  1.6609   Int(dg_pair): 0.08338   IBSI: 0.05334
+    8(H )   10(H )  Dist:  1.6608   Int(dg_pair): 0.08304   IBSI: 0.05313
+    9(H )   10(H )  Dist:  1.6608   Int(dg_pair): 0.08304   IBSI: 0.05313

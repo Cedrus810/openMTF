@@ -1,0 +1,19 @@
+ Element:H      vdW radius (Angstrom): 1.200
+ Element:C      vdW radius (Angstrom): 1.500
+ Radius of Br has been set to  1.7454 Angstrom
+ Number of MK fitting points used:      9635
+     1(C )  -0.1681152938
+     2(C )  -0.0184401830
+     3(C )  -0.0068299970
+     4(C )  -0.0184401830
+     5(C )  -0.1681152938
+     6(C )  -0.0914296031
+     7(H )   0.1350881288
+     8(H )   0.0962884464
+     9(H )   0.0962884464
+    10(H )   0.1350881288
+    11(H )   0.1195086131
+    12(Br)  -0.1108912098
+ Sum of charges:   0.0000000000
+ X=    0.000000   Y=   -0.000000   Z=   -0.810203   Norm=    0.810203
+ RMSE:    0.002401 a.u.   RRMSE:    0.253523

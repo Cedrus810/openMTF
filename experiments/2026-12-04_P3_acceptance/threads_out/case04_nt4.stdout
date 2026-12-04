@@ -1,0 +1,32 @@
+ Radial grids:   30  Angular grids:  170  Total:   5100  After pruning:   4080
+ 
+ Performing Hirshfeld-I iteration to refine atomic spaces...
+ Cycle    1
+ Cycle    2   Maximum change:  0.044210
+ Cycle    3   Maximum change:  0.023968
+ Cycle    4   Maximum change:  0.013186
+ Cycle    5   Maximum change:  0.007313
+ Cycle    6   Maximum change:  0.004076
+ Cycle    7   Maximum change:  0.002278
+ Cycle    8   Maximum change:  0.001275
+ Cycle    9   Maximum change:  0.000715
+ Cycle   10   Maximum change:  0.000401
+ Cycle   11   Maximum change:  0.000226
+ All atomic charges have converged to criterion of  0.000200
+ Sum of all charges:   -0.00049726
+ 
+ Normalize sum of atomic populations to actual number of electrons...
+ 
+ Final atomic charges:
+ Atom    1(C ):    -0.09770289
+ Atom    2(C ):    -0.09748731
+ Atom    3(C ):    -0.09748731
+ Atom    4(C ):    -0.09770289
+ Atom    5(C ):    -0.09748731
+ Atom    6(C ):    -0.09748731
+ Atom    7(H ):     0.09758055
+ Atom    8(H ):     0.09754848
+ Atom    9(H ):     0.09754848
+ Atom   10(H ):     0.09758055
+ Atom   11(H ):     0.09754848
+ Atom   12(H ):     0.09754848

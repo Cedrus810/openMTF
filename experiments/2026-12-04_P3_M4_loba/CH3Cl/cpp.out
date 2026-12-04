@@ -1,0 +1,57 @@
+ Calculating atomic contributions to orbitals by Hirshfeld method...
+ 
+ Hint: If you want to make Multiwfn output attribution of LMOs, you can set "outmedinfo" in settings.ini to 1 before booting up Multiwfn
+ 
+ Oxidation state of atom   1(C ) :  4
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(Cl) : -1
+ The sum of oxidation states:     6
+ 
+ Calculating atomic contributions to orbitals by Hirshfeld method...
+ 
+ Hint: If you want to make Multiwfn output attribution of LMOs, you can set "outmedinfo" in settings.ini to 1 before booting up Multiwfn
+ 
+ Oxidation state of atom   1(C ) : -2
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(Cl) : -1
+ The sum of oxidation states:     0
+ 
+ Calculating atomic contributions to orbitals by Hirshfeld method...
+ 
+ Hint: If you want to make Multiwfn output attribution of LMOs, you can set "outmedinfo" in settings.ini to 1 before booting up Multiwfn
+ 
+ Oxidation state of atom   1(C ) : -2
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(Cl) : -1
+ The sum of oxidation states:     0
+ 
+ Calculating atomic contributions to orbitals by Hirshfeld method...
+ 
+ Hint: If you want to make Multiwfn output attribution of LMOs, you can set "outmedinfo" in settings.ini to 1 before booting up Multiwfn
+ 
+ Oxidation state of atom   1(C ) :  4
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(Cl) : -1
+ The sum of oxidation states:     6
+ Oxidation state of the fragment:   1
+ 
+ Calculating atomic contributions to orbitals by Hirshfeld method...
+ 
+ Hint: If you want to make Multiwfn output attribution of LMOs, you can set "outmedinfo" in settings.ini to 1 before booting up Multiwfn
+ 
+ Oxidation state of atom   1(C ) : -2
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(Cl) : -1
+ The sum of oxidation states:     0
+ Oxidation state of the fragment:  -1
+ 

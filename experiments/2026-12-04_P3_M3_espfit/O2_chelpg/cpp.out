@@ -1,0 +1,17 @@
+ Atomic radii used:
+ Element:O      vdW radius (Angstrom): 1.700
+ 
+ Number of CHELPG fitting points used:      3316
+ Calculating ESP at fitting points, please wait...
+ 
+ 
+   Center       Charge
+     1(O )  -0.0000410843
+     2(O )   0.0000410843
+ Sum of charges:   0.0000000000
+ 
+ Dipole moment from fitted atomic charges (a.u.):
+ X=    0.000000   Y=    0.000000   Z=   -0.000094   Norm=    0.000094
+ 
+ Fitting error:
+ RMSE:    0.001982 a.u.   RRMSE:    0.999999

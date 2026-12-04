@@ -1,0 +1,74 @@
+ Citation of ADCH: Tian Lu, Feiwu Chen, Atomic dipole moment corrected Hirshfeld population method, J. Theor. Comput. Chem., 11, 163 (2012)
+ 
+ Radial grids:   75    Angular grids:  434   Total:     32550
+ Calculating, please wait...
+ 
+ Hirshfeld charge of atom     1(C ) is -0.04352306
+ Hirshfeld charge of atom     2(C ) is -0.04346160
+ Hirshfeld charge of atom     3(C ) is -0.04346160
+ Hirshfeld charge of atom     4(C ) is -0.04352306
+ Hirshfeld charge of atom     5(C ) is -0.04346160
+ Hirshfeld charge of atom     6(C ) is -0.04346160
+ Hirshfeld charge of atom     7(H ) is  0.04346116
+ Hirshfeld charge of atom     8(H ) is  0.04347224
+ Hirshfeld charge of atom     9(H ) is  0.04347224
+ Hirshfeld charge of atom    10(H ) is  0.04346116
+ Hirshfeld charge of atom    11(H ) is  0.04347224
+ Hirshfeld charge of atom    12(H ) is  0.04347224
+ Summing up all charges:    -0.00008127
+ 
+ Total dipole moment from atomic charges:    0.000000 a.u.
+ X/Y/Z of dipole moment vector:    0.000000   -0.000000   -0.000000 a.u.
+ 
+ Atomic dipole moments (a.u.):
+ Atom     1(C ) in X/Y/Z:  -0.000000   0.062397  -0.000000 Norm:   0.062397
+ Atom     2(C ) in X/Y/Z:   0.054129   0.031122  -0.000000 Norm:   0.062438
+ Atom     3(C ) in X/Y/Z:   0.054129  -0.031122   0.000000 Norm:   0.062438
+ Atom     4(C ) in X/Y/Z:  -0.000000  -0.062397  -0.000000 Norm:   0.062397
+ Atom     5(C ) in X/Y/Z:  -0.054129  -0.031122  -0.000000 Norm:   0.062438
+ Atom     6(C ) in X/Y/Z:  -0.054129   0.031122  -0.000000 Norm:   0.062438
+ Atom     7(H ) in X/Y/Z:   0.000000   0.144413   0.000000 Norm:   0.144413
+ Atom     8(H ) in X/Y/Z:   0.125041   0.072182  -0.000000 Norm:   0.144380
+ Atom     9(H ) in X/Y/Z:   0.125041  -0.072182   0.000000 Norm:   0.144380
+ Atom    10(H ) in X/Y/Z:  -0.000000  -0.144413   0.000000 Norm:   0.144413
+ Atom    11(H ) in X/Y/Z:  -0.125041  -0.072182   0.000000 Norm:   0.144380
+ Atom    12(H ) in X/Y/Z:  -0.125041   0.072182   0.000000 Norm:   0.144380
+ Total atomic dipole moment:    0.000000 a.u.
+ X/Y/Z of total atomic dipole:    0.000000   -0.000000   -0.000000 a.u.
+ 
+ Calculating atomic dipole moment corrected charge...
+ 
+       ---------- Atomic dipole moment corrected (ADC) charges ----------
+ Atom:    1C   Corrected charge:   -0.126483  Before:   -0.043523
+ Atom:    2C   Corrected charge:   -0.126330  Before:   -0.043462
+ Atom:    3C   Corrected charge:   -0.126330  Before:   -0.043462
+ Atom:    4C   Corrected charge:   -0.126483  Before:   -0.043523
+ Atom:    5C   Corrected charge:   -0.126330  Before:   -0.043462
+ Atom:    6C   Corrected charge:   -0.126330  Before:   -0.043462
+ Atom:    7H   Corrected charge:    0.126362  Before:    0.043461
+ Atom:    8H   Corrected charge:    0.126370  Before:    0.043472
+ Atom:    9H   Corrected charge:    0.126370  Before:    0.043472
+ Atom:   10H   Corrected charge:    0.126362  Before:    0.043461
+ Atom:   11H   Corrected charge:    0.126370  Before:    0.043472
+ Atom:   12H   Corrected charge:    0.126370  Before:    0.043472
+ Summing up all corrected charges:  -0.0000813
+ Note: The values shown after "Corrected charge" are ADCH charges, the ones after "Before" are Hirshfeld charges
+ 
+ Total dipole from ADC charges (a.u.)   0.0000000  Error:   0.0000000
+ X/Y/Z of dipole moment from the charge (a.u.)    0.000000   -0.000000   -0.000000
+ 
+ Normalize sum of atomic populations to actual number of electrons...
+ 
+ Final atomic charges:
+ Atom    1(C ):    -0.12647095
+ Atom    2(C ):    -0.12631850
+ Atom    3(C ):    -0.12631850
+ Atom    4(C ):    -0.12647095
+ Atom    5(C ):    -0.12631850
+ Atom    6(C ):    -0.12631850
+ Atom    7(H ):     0.12636386
+ Atom    8(H ):     0.12637205
+ Atom    9(H ):     0.12637205
+ Atom   10(H ):     0.12636386
+ Atom   11(H ):     0.12637205
+ Atom   12(H ):     0.12637205

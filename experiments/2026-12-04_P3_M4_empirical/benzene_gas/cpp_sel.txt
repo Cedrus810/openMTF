@@ -1,0 +1,35 @@
+    1(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    2(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    3(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    4(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    5(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    6(C )  numbond= 3   a=   8.790   b=   9.320   c=   1.510
+    7(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+    8(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+    9(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+   10(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+   11(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+   12(H )  numbond= 1   a=   7.170   b=   6.240   c=  -0.560
+ Cycle    1    Maximum change of charges:    0.040460
+ Cycle    2    Maximum change of charges:    0.012411
+ Cycle    3    Maximum change of charges:    0.005015
+ Cycle    4    Maximum change of charges:    0.002267
+ Cycle    5    Maximum change of charges:    0.001079
+ Cycle    6    Maximum change of charges:    0.000527
+ Cycle    7    Maximum change of charges:    0.000260
+ Cycle    8    Maximum change of charges:    0.000129
+ Cycle    9    Maximum change of charges:    0.000064
+ Convergence succeeded after   9 cycles
+     1(C )   -0.06221225
+     2(C )   -0.06221225
+     3(C )   -0.06221225
+     4(C )   -0.06221225
+     5(C )   -0.06221225
+     6(C )   -0.06221225
+     7(H )    0.06221225
+     8(H )    0.06221225
+     9(H )    0.06221225
+    10(H )    0.06221225
+    11(H )    0.06221225
+    12(H )    0.06221225
+ Total charge:    0.000000

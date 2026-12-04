@@ -1,0 +1,17 @@
+Orbital: 21  Energy(a.u.): -0.246939  Occ: 2.000000  Type: Alpha&Beta
+  Basis Type    Atom    Shell      Local       Cross term        Total
+ Sum up all basis functions: 0.000000 %0.000000 %0.000000 %
+Composition of each atom:
+ Atom 1(C) :     4.25883 %
+ Atom 2(C) :    21.43960 %
+ Atom 3(C) :    21.43960 %
+ Atom 4(C) :     4.25883 %
+ Atom 5(C) :    21.43960 %
+ Atom 6(C) :    21.43960 %
+ Atom 7(H) :     0.13549 %
+ Atom 8(H) :     1.36324 %
+ Atom 9(H) :     1.36324 %
+ Atom 10(H) :     0.13549 %
+ Atom 11(H) :     1.36324 %
+ Atom 12(H) :     1.36324 %
+ Orbital delocalization index: 18.82

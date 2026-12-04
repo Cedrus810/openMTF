@@ -1,0 +1,21 @@
+ 
+ Note: The current reference value corresponds to H2 in experimental structure (0.74144 Ang) with density generated at B3LYP/6-311G** level
+ Radial points:   40    Angular points:  170   Total:      6800 per center
+ 
+ Note: "Dist" is distance between the two atoms in Angstrom, Int(dg_pair) is the integral in the numerator of the IBSI formule (atomic pair delta-g index)
+ 
+    1(C )    2(O )  Dist:  1.1290   Int(dg_pair): 1.03596   IBSI: 1.43440
+    1(C )    3(B )  Dist:  1.5204   Int(dg_pair): 0.54446   IBSI: 0.41563
+    1(C )    4(H )  Dist:  2.1691   Int(dg_pair): 0.13886   IBSI: 0.05209
+    1(C )    5(H )  Dist:  2.1691   Int(dg_pair): 0.13893   IBSI: 0.05211
+    1(C )    6(H )  Dist:  2.1691   Int(dg_pair): 0.13893   IBSI: 0.05211
+    2(O )    3(B )  Dist:  2.6494   Int(dg_pair): 0.11099   IBSI: 0.02790
+    2(O )    4(H )  Dist:  3.1794   Int(dg_pair): 0.01804   IBSI: 0.00315
+    2(O )    5(H )  Dist:  3.1794   Int(dg_pair): 0.01804   IBSI: 0.00315
+    2(O )    6(H )  Dist:  3.1794   Int(dg_pair): 0.01804   IBSI: 0.00315
+    3(B )    4(H )  Dist:  1.2066   Int(dg_pair): 0.41087   IBSI: 0.49807
+    3(B )    5(H )  Dist:  1.2066   Int(dg_pair): 0.41103   IBSI: 0.49827
+    3(B )    6(H )  Dist:  1.2066   Int(dg_pair): 0.41103   IBSI: 0.49827
+    4(H )    5(H )  Dist:  2.0205   Int(dg_pair): 0.08453   IBSI: 0.03654
+    4(H )    6(H )  Dist:  2.0205   Int(dg_pair): 0.08453   IBSI: 0.03654
+    5(H )    6(H )  Dist:  2.0205   Int(dg_pair): 0.08451   IBSI: 0.03653

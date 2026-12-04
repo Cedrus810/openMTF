@@ -1,0 +1,12 @@
+ Solved directly in 1 step
+     1(O )    -0.32678423
+     2(H )     0.17259791
+     3(C )     0.37676355
+     4(O )    -0.23933548
+     5(C )    -0.34625008
+     6(H )     0.11690007
+     7(H )     0.11685977
+     8(H )     0.12924849
+ Sum of atomic charges:    0.00000000
+ Equilibrated electronegativity:    6.451839 eV
+ Dipole moment (X/Y/Z):    2.4553   -1.0338   -0.0007 Debye   Total:    2.6641 Debye

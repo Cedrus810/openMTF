@@ -1,0 +1,286 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 07:08:52 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+ 
+ Please wait...
+ Loading electron density functions (EDF) information from built-in EDF library
+ (The library is available at https://github.com/zorkzou/Molden2AIM)
+ Pt(    1)      Core electrons: 60     EDF primitive GTFs: 36
+ Cl(    2)      Core electrons: 10     EDF primitive GTFs: 25
+ Cl(    3)      Core electrons: 10     EDF primitive GTFs: 25
+ The number of total inner-core electrons:    80
+ The number of total EDF primitive GTFs:    86
+ Loading EDF library finished!
+ 
+ Total energy:    -262.293974445558 Hartree,   Virial ratio:  2.62576040
+ Total/Alpha/Beta electrons:     52.0000     26.0000     26.0000
+ Net charge:     0.00000    Expected multiplicity:    1
+ The number of orbitals:    26,  Atoms:     11,  GTFs:    147
+ This is a restricted closed-shell single-determinant wavefunction
+ Title line of this file:  b3lyp/lanl2dz+6-31G* opted
+
+ Loaded /home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples/Pt(NH3)2Cl2.wfn successfully!
+ 
+ Formula: H6 N2 Cl2 Pt1      Total atoms:      11
+ Molecule weight:       300.05138 Da
+ Point group: C2v
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ 
+            ================ Bond order analysis ===============
+ -1 Define fragments 1 and 2 for options 1,3,4,7,8,10 (to be defined)
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ Allocating memory...
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Please wait...
+ 
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [####----------------------------------------------]     9.1 %     \ Progress: [#########-----------------------------------------]    18.2 %     | Progress: [#############-------------------------------------]    27.3 %     / Progress: [##################--------------------------------]    36.4 %     - Progress: [######################----------------------------]    45.5 %     \ Progress: [###########################-----------------------]    54.5 %     | Progress: [###############################-------------------]    63.6 %     / Progress: [####################################--------------]    72.7 %     - Progress: [########################################----------]    81.8 %     \ Progress: [#############################################-----]    90.9 %     | Progress: [##################################################]   100.0 %     / 
+ Calculation took up       0 seconds wall clock time
+ Error of AOM is    0.00022598
+ Maximum diagonal deviation to 1:     0.000113 at orbital    14
+ Maximum nondiagonal deviation to 0:  0.000049 between orbitals    14    18
+ 
+ Calculating LI and DI from AOM...
+ 
+ The total bond order >=  0.050000
+#    1:         1(Pt)    2(Cl)    1.32045586
+#    2:         1(Pt)    3(Cl)    1.32045586
+#    3:         1(Pt)    4(N )    1.04262298
+#    4:         1(Pt)    5(H )    0.05477154
+#    5:         1(Pt)    6(H )    0.05476426
+#    6:         1(Pt)    7(N )    1.04262298
+#    7:         1(Pt)    8(H )    0.05477154
+#    8:         1(Pt)    9(H )    0.05476426
+#    9:         1(Pt)   10(H )    0.05289249
+#   10:         1(Pt)   11(H )    0.05289249
+#   11:         2(Cl)    3(Cl)    0.08066061
+#   12:         2(Cl)    4(N )    0.08450027
+#   13:         2(Cl)    7(N )    0.06718984
+#   14:         2(Cl)   11(H )    0.07571076
+#   15:         3(Cl)    4(N )    0.06718984
+#   16:         3(Cl)    7(N )    0.08450027
+#   17:         3(Cl)   10(H )    0.07571076
+#   18:         4(N )    5(H )    0.87360699
+#   19:         4(N )    6(H )    0.87361503
+#   20:         4(N )   11(H )    0.81368076
+#   21:         7(N )    8(H )    0.87360699
+#   22:         7(N )    9(H )    0.87361503
+#   23:         7(N )   10(H )    0.81368076
+ 
+ If outputting bond order matrix to bndmat.txt in current folder? (y/n)
+ 
+            ================ Bond order analysis ===============
+ -1 Define fragments 1 and 2 for options 1,3,4,7,8,10 (to be defined)
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+
+ Citation of Laplacian bond order (LBO):
+ Tian Lu and Feiwu Chen, Bond Order Analysis Based on the Laplacian of Electron Density in Fuzzy Overlap Space, J. Phys. Chem. A, 117, 3100-3108 (2013)
+
+ Radial points:   45    Angular points:  302   Total:     13590 per center
+ Please wait...
+ 
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [####----------------------------------------------]     9.1 %     \ Progress: [#########-----------------------------------------]    18.2 %     | Progress: [#############-------------------------------------]    27.3 %     / Progress: [##################--------------------------------]    36.4 %     - Progress: [######################----------------------------]    45.5 %     \ Progress: [###########################-----------------------]    54.5 %     | Progress: [###############################-------------------]    63.6 %     / Progress: [####################################--------------]    72.7 %     - Progress: [########################################----------]    81.8 %     \ Progress: [#############################################-----]    90.9 %     | Progress: [##################################################]   100.0 %     / 
+ Calculation took up       2 seconds wall clock time
+ 
+ The bond orders >=  0.050000
+ #    1:    1(Pt)    2(Cl):  0.236243
+ #    2:    1(Pt)    3(Cl):  0.236243
+ #    3:    1(Pt)    4(N ):  0.244918
+ #    4:    1(Pt)    7(N ):  0.244918
+ #    5:    4(N )    5(H ):  0.706158
+ #    6:    4(N )    6(H ):  0.706125
+ #    7:    4(N )   11(H ):  0.661365
+ #    8:    7(N )    8(H ):  0.706158
+ #    9:    7(N )    9(H ):  0.706125
+ #   10:    7(N )   10(H ):  0.661365
+ 
+ If outputting bond order matrix to bndmat.txt in current folder? (y/n)
+ 
+            ================ Bond order analysis ===============
+ -1 Define fragments 1 and 2 for options 1,3,4,7,8,10 (to be defined)
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ 
+ Note: The current reference value corresponds to H2 in experimental structure (0.74144 Ang) with density generated at B3LYP/6-311G** level
+ 
+            ---------- Intrinsic bond strength index (IBSI) ----------
+ 0 Return
+ 1 Start calculation
+ 2 Set type of IGM, current: IGM based on Hirshfeld partition of electron density (IGMH)
+ 3 Input the range of the atoms to be taken into account, current: all
+ 4 Set H2 reference value, current:  0.566653
+ 5 Set distance threshold for printing result, current: < 3.500 Angstrom
+ Please select grid for integrating the delta-g_pair functions
+ Note: Option 1 is deprecated since numerical accuracy is too low for IGMH
+ 1 Medium quality (radial=30, angular=110. Cost=1.0 x)
+ 2 High quality (radial=40, angular=170. Cost=2.1 x)
+ 3 Ultrafine quality (radial=60, angular=302. Cost=5.5 x)
+ 4 Perfect quality (radial=75, angular=434. Cost=9.9 x)
+ 5 Use "radpot" and "sphpot" defined in settings.ini
+ Radial points:   40    Angular points:  170   Total:      6800 per center
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [####----------------------------------------------]     9.1 %     \ Progress: [#########-----------------------------------------]    18.2 %     | Progress: [#############-------------------------------------]    27.3 %     / Progress: [##################--------------------------------]    36.4 %     - Progress: [######################----------------------------]    45.5 %     \ Progress: [###########################-----------------------]    54.5 %     | Progress: [###############################-------------------]    63.6 %     / Progress: [####################################--------------]    72.7 %     - Progress: [########################################----------]    81.8 %     \ Progress: [#############################################-----]    90.9 %     | Progress: [##################################################]   100.0 %     / 
+ Calculation took up wall clock time         2 s
+ 
+ Note: "Dist" is distance between the two atoms in Angstrom, Int(dg_pair) is the integral in the numerator of the IBSI formule (atomic pair delta-g index)
+ 
+    1(Pt)    2(Cl)  Dist:  2.4064   Int(dg_pair): 0.42210   IBSI: 0.12864
+    1(Pt)    3(Cl)  Dist:  2.4064   Int(dg_pair): 0.42210   IBSI: 0.12864
+    1(Pt)    4(N )  Dist:  2.1068   Int(dg_pair): 0.41187   IBSI: 0.16375
+    1(Pt)    5(H )  Dist:  2.6905   Int(dg_pair): 0.07236   IBSI: 0.01764
+    1(Pt)    6(H )  Dist:  2.6906   Int(dg_pair): 0.07235   IBSI: 0.01764
+    1(Pt)    7(N )  Dist:  2.1068   Int(dg_pair): 0.41187   IBSI: 0.16375
+    1(Pt)    8(H )  Dist:  2.6905   Int(dg_pair): 0.07236   IBSI: 0.01764
+    1(Pt)    9(H )  Dist:  2.6906   Int(dg_pair): 0.07235   IBSI: 0.01764
+    1(Pt)   10(H )  Dist:  2.5355   Int(dg_pair): 0.10178   IBSI: 0.02794
+    1(Pt)   11(H )  Dist:  2.5355   Int(dg_pair): 0.10178   IBSI: 0.02794
+    2(Cl)    4(N )  Dist:  2.9796   Int(dg_pair): 0.08814   IBSI: 0.01752
+    2(Cl)   11(H )  Dist:  2.4367   Int(dg_pair): 0.08482   IBSI: 0.02521
+    3(Cl)    7(N )  Dist:  2.9796   Int(dg_pair): 0.08814   IBSI: 0.01752
+    3(Cl)   10(H )  Dist:  2.4367   Int(dg_pair): 0.08482   IBSI: 0.02521
+    4(N )    5(H )  Dist:  1.0204   Int(dg_pair): 0.41541   IBSI: 0.70412
+    4(N )    6(H )  Dist:  1.0204   Int(dg_pair): 0.41541   IBSI: 0.70413
+    4(N )    7(N )  Dist:  3.2039   Int(dg_pair): 0.03544   IBSI: 0.00609
+    4(N )    8(H )  Dist:  3.4043   Int(dg_pair): 0.01214   IBSI: 0.00185
+    4(N )    9(H )  Dist:  3.4042   Int(dg_pair): 0.01214   IBSI: 0.00185
+    4(N )   11(H )  Dist:  1.0281   Int(dg_pair): 0.41605   IBSI: 0.69462
+    5(H )    6(H )  Dist:  1.6609   Int(dg_pair): 0.08338   IBSI: 0.05334
+    5(H )    7(N )  Dist:  3.4043   Int(dg_pair): 0.01214   IBSI: 0.00185
+    5(H )    9(H )  Dist:  3.2922   Int(dg_pair): 0.00773   IBSI: 0.00126
+    5(H )   11(H )  Dist:  1.6608   Int(dg_pair): 0.08304   IBSI: 0.05313
+    6(H )    7(N )  Dist:  3.4042   Int(dg_pair): 0.01214   IBSI: 0.00185
+    6(H )    8(H )  Dist:  3.2922   Int(dg_pair): 0.00773   IBSI: 0.00126
+    6(H )   11(H )  Dist:  1.6608   Int(dg_pair): 0.08304   IBSI: 0.05313
+    7(N )    8(H )  Dist:  1.0204   Int(dg_pair): 0.41541   IBSI: 0.70412
+    7(N )    9(H )  Dist:  1.0204   Int(dg_pair): 0.41541   IBSI: 0.70413
+    7(N )   10(H )  Dist:  1.0281   Int(dg_pair): 0.41605   IBSI: 0.69462
+    8(H )    9(H )  Dist:  1.6609   Int(dg_pair): 0.08338   IBSI: 0.05334
+    8(H )   10(H )  Dist:  1.6608   Int(dg_pair): 0.08304   IBSI: 0.05313
+    9(H )   10(H )  Dist:  1.6608   Int(dg_pair): 0.08304   IBSI: 0.05313
+ 
+            ---------- Intrinsic bond strength index (IBSI) ----------
+ 0 Return
+ 1 Start calculation
+ 2 Set type of IGM, current: IGM based on Hirshfeld partition of electron density (IGMH)
+ 3 Input the range of the atoms to be taken into account, current: all
+ 4 Set H2 reference value, current:  0.566653
+ 5 Set distance threshold for printing result, current: < 3.500 Angstrom
+ 
+            ================ Bond order analysis ===============
+ -1 Define fragments 1 and 2 for options 1,3,4,7,8,10 (to be defined)
+ 0 Return
+ 1 Mayer bond order analysis
+ 2 Multicenter bond order analysis
+ -2 Multicenter bond order analysis in NAO basis
+ 3 Wiberg bond order analysis in Lowdin orthogonalized basis
+ 4 Mulliken bond order (Mulliken overlap population) analysis
+ 5 Decompose Mulliken bond order between two atoms to orbital contributions
+ 6 Orbital occupancy-perturbed Mayer bond order
+ 7 Fuzzy bond order analysis (FBO)
+ 8 Laplacian bond order (LBO)
+ 9 Decompose Wiberg bond order in NAO basis as atomic orbital pair contribution
+ 10 Intrinsic bond strength index (IBSI)
+ 11 AV1245 index (approximate multicenter bond order for large rings) and AVmin
+ 12 Delocalization index (DI) between AIM basins
+ 20 Bond order density (BOD) and natural adaptive orbital (NAdO) analyses
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

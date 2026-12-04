@@ -1,0 +1,22 @@
+ Oxidation state of atom   1(O ) : -2
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ The sum of oxidation states:     0
+ Oxidation state of atom   1(O ) : -2
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ The sum of oxidation states:     0
+ Oxidation state of atom   1(O ) : -2
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ The sum of oxidation states:     0
+ Oxidation state of atom   1(O ) : -2
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ The sum of oxidation states:     0
+ Oxidation state of the fragment:  -1
+ Oxidation state of atom   1(O ) : -2
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ The sum of oxidation states:     0
+ Oxidation state of the fragment:  -1

@@ -1,0 +1,9 @@
+ Element:H      vdW radius (Angstrom): 1.200
+ Element:O      vdW radius (Angstrom): 1.400
+ Number of MK fitting points used:      2159
+     1(O )  -0.7237281851
+     2(H )   0.3675155295
+     3(H )   0.3562126556
+ Sum of charges:   0.0000000000
+ X=   -0.000000   Y=    0.016219   Z=   -0.815125   Norm=    0.815287
+ RMSE:    0.002584 a.u.   RRMSE:    0.121266

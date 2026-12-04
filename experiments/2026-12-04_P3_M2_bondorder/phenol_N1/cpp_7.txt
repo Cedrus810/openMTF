@@ -1,0 +1,33 @@
+ Allocating memory...
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Please wait...
+ 
+ Error of alpha AOM is    0.00067947
+ Error of Beta AOM is     0.00068249
+ 
+ Calculating LI and DI from AOM...
+ The total bond order >=  0.050000
+ #    1:    1(C )    2(C ) Alpha:   0.782584 Beta:  0.726142 Total:  1.508726
+ #    2:    1(C )    3(C ) Alpha:   0.046461 Beta:  0.051202 Total:  0.097663
+ #    3:    1(C )    4(C ) Alpha:   0.040481 Beta:  0.045991 Total:  0.086472
+ #    4:    1(C )    5(C ) Alpha:   0.045324 Beta:  0.051393 Total:  0.096717
+ #    5:    1(C )    6(C ) Alpha:   0.773034 Beta:  0.731464 Total:  1.504499
+ #    6:    1(C )    7(H ) Alpha:   0.447677 Beta:  0.449779 Total:  0.897455
+ #    7:    2(C )    3(C ) Alpha:   0.631666 Beta:  0.729883 Total:  1.361549
+ #    8:    2(C )    4(C ) Alpha:   0.044432 Beta:  0.052703 Total:  0.097135
+ #    9:    2(C )    5(C ) Alpha:   0.023311 Beta:  0.049290 Total:  0.072601
+ #   10:    2(C )    6(C ) Alpha:   0.118121 Beta:  0.054120 Total:  0.172241
+ #   11:    2(C )    8(H ) Alpha:   0.457525 Beta:  0.447521 Total:  0.905046
+ #   12:    3(C )    4(C ) Alpha:   0.726957 Beta:  0.680315 Total:  1.407272
+ #   13:    3(C )    5(C ) Alpha:   0.097093 Beta:  0.045500 Total:  0.142593
+ #   14:    3(C )    6(C ) Alpha:   0.024282 Beta:  0.050099 Total:  0.074381
+ #   15:    3(C )    9(H ) Alpha:   0.449110 Beta:  0.439167 Total:  0.888277
+ #   16:    3(C )   12(O ) Alpha:   0.070331 Beta:  0.065460 Total:  0.135791
+ #   17:    4(C )    5(C ) Alpha:   0.735687 Beta:  0.694150 Total:  1.429837
+ #   18:    4(C )    6(C ) Alpha:   0.044690 Beta:  0.052330 Total:  0.097020
+ #   19:    4(C )   12(O ) Alpha:   0.658382 Beta:  0.654643 Total:  1.313024
+ #   20:    5(C )    6(C ) Alpha:   0.631404 Beta:  0.724921 Total:  1.356325
+ #   21:    5(C )   10(H ) Alpha:   0.453680 Beta:  0.443518 Total:  0.897198
+ #   22:    5(C )   12(O ) Alpha:   0.064495 Beta:  0.062141 Total:  0.126636
+ #   23:    6(C )   11(H ) Alpha:   0.458666 Beta:  0.447648 Total:  0.906314
+ #   24:   12(O )   13(H ) Alpha:   0.433160 Beta:  0.433516 Total:  0.866676

@@ -1,0 +1,12 @@
+ Hydrogen SCF converged after   9 cycles
+     1(O )    -0.61462011
+     2(H )     0.33790020
+     3(C )     0.57062428
+     4(O )    -0.37737490
+     5(C )    -0.32971032
+     6(H )     0.12411628
+     7(H )     0.12391400
+     8(H )     0.16515058
+ Sum of atomic charges:   -0.00000000
+ Equilibrated electronegativity:    6.263465 eV
+ Dipole moment (X/Y/Z):    4.3129   -1.5922   -0.0011 Debye   Total:    4.5974 Debye

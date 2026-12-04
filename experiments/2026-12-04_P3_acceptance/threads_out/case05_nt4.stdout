@@ -1,0 +1,39 @@
+ Radial grids:  30  Angular grids:  302  Total:   9060  After pruning:   7248
+ Calculating atomic contribution to electron density of present system on grid points...
+ 
+ Performing MBIS iterations to refine atomic spaces...
+ Cycle    1
+ Cycle    2   Maximum change:  0.00937149
+ Cycle    3   Maximum change:  0.03590381
+ Cycle    4   Maximum change:  0.03130638
+ Cycle    5   Maximum change:  0.02211949
+ Cycle    6   Maximum change:  0.01471053
+ Cycle    7   Maximum change:  0.00960009
+ Cycle    8   Maximum change:  0.00624272
+ Cycle    9   Maximum change:  0.00406907
+ Cycle   10   Maximum change:  0.00266440
+ Cycle   11   Maximum change:  0.00175388
+ Cycle   12   Maximum change:  0.00116081
+ Cycle   13   Maximum change:  0.00077241
+ Cycle   14   Maximum change:  0.00051664
+ Cycle   15   Maximum change:  0.00034729
+ Cycle   16   Maximum change:  0.00023456
+ Cycle   17   Maximum change:  0.00015914
+ Cycle   18   Maximum change:  0.00010843
+ 
+ All atomic charges have converged to criterion of  0.000100
+ Sum of all raw charges:   -0.00070755
+ 
+ Final atomic charges:
+ Atom    1(C ):    -0.12248600
+ Atom    2(C ):    -0.12245877
+ Atom    3(C ):    -0.12245877
+ Atom    4(C ):    -0.12248600
+ Atom    5(C ):    -0.12245877
+ Atom    6(C ):    -0.12245877
+ Atom    7(H ):     0.12238021
+ Atom    8(H ):     0.12233478
+ Atom    9(H ):     0.12233478
+ Atom   10(H ):     0.12238021
+ Atom   11(H ):     0.12233478
+ Atom   12(H ):     0.12233478

@@ -1,0 +1,241 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 14:32:39 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+ 
+ Please wait...
+ 
+ Total energy:    -229.081690572435 Hartree,   Virial ratio:  2.00881658
+ Total/Alpha/Beta electrons:     32.0000     16.0000     16.0000
+ Net charge:     0.00000    Expected multiplicity:    1
+ The number of orbitals:    16,  Atoms:      8,  GTFs:    140
+ This is a restricted closed-shell single-determinant wavefunction
+ Title line of this file:  b3lyp/6-31g** opt out=wfn
+
+ Loaded /home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples/acetic_acid.wfn successfully!
+ 
+ Formula: H4 C2 O2      Total atoms:       8
+ Molecule weight:        60.05204 Da
+ Point group: C1 
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ NOTE: There is a review comprehensively introducing various atomic charges:
+ Tian Lu, Qinxue Chen, Partial Charges, In Exploring Chemical Concepts Through T
+ heory and Computation. WILEY-VCH GmbH: Weinheim (2024); pp. 161-187. DOI: 10.10
+ 02/9783527843435.ch6
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ Input atomic indices to define the fragment. e.g. 1,3-6,8,10-11 means the atoms 1,3,4,5,6,8,10,11 will constitute the fragment
+ Done!
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Redefine fragment, current number of atoms:    3
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ 
+                      =============== MBIS ===============
+ -4 Toggle if reducing cost by ignoring atoms far from grid, current: Yes
+ -2 Toggle if outputting population and width of shells, current: No
+ -1 Toggle if outputting atomic charges during iterations, current: No
+ 0 Return
+ 1 Start calculation!
+ 2 Set the maximum number of iterations, current: 500
+ 3 Set convergence criterion of atomic charges, current:  0.000100
+ Radial grids:  30  Angular grids:  302  Total:   9060  After pruning:   7248
+ Calculating atomic contribution to electron density of present system on grid points...
+ Progress: [--------------------------------------------------]     0.0 %     - Progress: [######--------------------------------------------]    12.5 %     \ Progress: [############--------------------------------------]    25.0 %     | Progress: [##################--------------------------------]    37.5 %     / Progress: [#########################-------------------------]    50.0 %     - Progress: [###############################-------------------]    62.5 %     \ Progress: [#####################################-------------]    75.0 %     | Progress: [###########################################-------]    87.5 %     / Progress: [##################################################]   100.0 %     - 
+ 
+ Performing MBIS iterations to refine atomic spaces...
+ Cycle    1
+ Cycle    2   Maximum change:  0.59541300
+ Cycle    3   Maximum change:  0.09819814
+ Cycle    4   Maximum change:  0.08994279
+ Cycle    5   Maximum change:  0.07821188
+ Cycle    6   Maximum change:  0.06635877
+ Cycle    7   Maximum change:  0.05584643
+ Cycle    8   Maximum change:  0.04711367
+ Cycle    9   Maximum change:  0.03998685
+ Cycle   10   Maximum change:  0.03415330
+ Cycle   11   Maximum change:  0.02932983
+ Cycle   12   Maximum change:  0.02529637
+ Cycle   13   Maximum change:  0.02188942
+ Cycle   14   Maximum change:  0.01898796
+ Cycle   15   Maximum change:  0.01650121
+ Cycle   16   Maximum change:  0.01435960
+ Cycle   17   Maximum change:  0.01250858
+ Cycle   18   Maximum change:  0.01090447
+ Cycle   19   Maximum change:  0.00951157
+ Cycle   20   Maximum change:  0.00830030
+ Cycle   21   Maximum change:  0.00724581
+ Cycle   22   Maximum change:  0.00632704
+ Cycle   23   Maximum change:  0.00552602
+ Cycle   24   Maximum change:  0.00482731
+ Cycle   25   Maximum change:  0.00421760
+ Cycle   26   Maximum change:  0.00368539
+ Cycle   27   Maximum change:  0.00322070
+ Cycle   28   Maximum change:  0.00281488
+ Cycle   29   Maximum change:  0.00246041
+ Cycle   30   Maximum change:  0.00215075
+ Cycle   31   Maximum change:  0.00188018
+ Cycle   32   Maximum change:  0.00164376
+ Cycle   33   Maximum change:  0.00143714
+ Cycle   34   Maximum change:  0.00125656
+ Cycle   35   Maximum change:  0.00109872
+ Cycle   36   Maximum change:  0.00096075
+ Cycle   37   Maximum change:  0.00084013
+ Cycle   38   Maximum change:  0.00073468
+ Cycle   39   Maximum change:  0.00064248
+ Cycle   40   Maximum change:  0.00056187
+ Cycle   41   Maximum change:  0.00049139
+ Cycle   42   Maximum change:  0.00042976
+ Cycle   43   Maximum change:  0.00037586
+ Cycle   44   Maximum change:  0.00032874
+ Cycle   45   Maximum change:  0.00028752
+ Cycle   46   Maximum change:  0.00025148
+ Cycle   47   Maximum change:  0.00021995
+ Cycle   48   Maximum change:  0.00019239
+ Cycle   49   Maximum change:  0.00016827
+ Cycle   50   Maximum change:  0.00014719
+ Cycle   51   Maximum change:  0.00012874
+ Cycle   52   Maximum change:  0.00011261
+
+ All atomic charges have converged to criterion of  0.000100
+ Sum of all raw charges:   -0.00058570
+ 
+ Final atomic charges:
+ Atom    1(O ):    -0.62276182
+ Atom    2(H ):     0.44192583
+ Atom    3(C ):     0.81227387
+ Atom    4(O ):    -0.52967375
+ Atom    5(C ):    -0.61973038
+ Atom    6(H ):     0.16257428
+ Atom    7(H ):     0.16238363
+ Atom    8(H ):     0.19242264
+
+ Fragment charge:   -0.33713026
+ Fragment population:   20.33713026
+
+ Calculation took up wall clock time         1 s
+
+ If outputting atom coordinates with charges to acetic_acid.chg in current folder? (y/n)
+ Result have been saved to acetic_acid.chg in current folder
+ Columns 1 to 5 are name,X,Y,Z,charge respectively, coordinates are in Angstrom
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Redefine fragment, current number of atoms:    3
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)

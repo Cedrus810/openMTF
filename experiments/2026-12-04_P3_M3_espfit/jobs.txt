@@ -1,0 +1,16 @@
+H2O_chelpg|H2O.fch|--method 12
+H2O_mk|H2O.fch|--method 13
+benzene_chelpg|benzene.fch|--method 12
+benzene_mk|benzene.fch|--method 13
+CH3Cl_chelpg|CH3Cl.fchk|--method 12
+CH3Cl_mk|CH3Cl.fchk|--method 13
+O2_chelpg|O2.fch|--method 12
+O2_mk|O2.fch|--method 13
+C6H5Br_chelpg|C6H5Br.mwfn|--method 12
+C6H5Br_mk|C6H5Br.mwfn|--method 13
+H2O_mk_dens|H2O.fch|--method 13 --mk-density 10.0
+H2O_chelpg_spc|H2O.fch|--method 12 --chelpg-spacing 0.5 --chelpg-extension 6.5
+H2O_mk_ele|H2O.fch|--method 13 --esp-type 2
+H2O_chelpg_uff|H2O.fch|--method 12 --fit-radii 2
+H2O_mk_atoms|H2O.fch|--method 13 --atoms 1,2
+H2O_mk_layers|H2O.fch|--method 13 --mk-layers 1.2,1.5

@@ -1,0 +1,13 @@
+ 
+ Citation of QEq method:  A. K. Rappe, W. A. Goddard III, J. Phys. Chem., 95, 3358-3363 (1991)
+ Citation of EQEq method: C. E. Wilmer, K. C. Kim, R. Q. Snurr, J. Phys. Chem. Lett., 3, 2506-2511 (2012)
+ Calculating QEq charges...
+ Solved directly in 1 step
+ 
+    Atom        QEq charge
+     1(O )     0.00000000
+     2(O )     0.00000000
+ 
+ Sum of atomic charges:    0.00000000
+ Equilibrated electronegativity:    8.741000 eV
+ Dipole moment (X/Y/Z):    0.0000    0.0000    0.0000 Debye   Total:    0.0000 Debye

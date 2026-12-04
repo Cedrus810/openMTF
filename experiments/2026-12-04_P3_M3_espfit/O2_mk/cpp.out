@@ -1,0 +1,17 @@
+ Atomic radii used:
+ Element:O      vdW radius (Angstrom): 1.400
+ 
+ Number of MK fitting points used:      2680
+ Calculating ESP at fitting points, please wait...
+ 
+ 
+   Center       Charge
+     1(O )   0.0000000000
+     2(O )  -0.0000000000
+ Sum of charges:  -0.0000000000
+ 
+ Dipole moment from fitted atomic charges (a.u.):
+ X=   -0.000000   Y=    0.000000   Z=    0.000000   Norm=    0.000000
+ 
+ Fitting error:
+ RMSE:    0.001787 a.u.   RRMSE:    1.000000

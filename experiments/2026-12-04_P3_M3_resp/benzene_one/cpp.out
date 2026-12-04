@@ -1,0 +1,34 @@
+ Atomic radii used:
+ Element:H      vdW radius (Angstrom): 1.200
+ Element:C      vdW radius (Angstrom): 1.500
+ Number of MK fitting points used:      9026
+ Calculating ESP at fitting points, please wait...
+ 
+ 
+ No charge constraint is imposed in this stage
+ No atom equivalence constraint is imposed in this fitting stage
+ 
+ One-stage restrainted ESP fitting iteration has started
+ Convergence criterion:  0.0000010000
+ Hyperbolic restraint strength (a): 0.000500    Tightness (b): 0.100000
+ Iter:   1   Maximum charge variation:    0.1076648673
+ Iter:   2   Maximum charge variation:    0.0000538035
+ Iter:   3   Maximum charge variation:    0.0000010760
+ Iter:   4   Maximum charge variation:    0.0000000173
+ Successfully converged!
+ 
+   Center       Charge
+     1(C )  -0.1034250054
+     2(C )  -0.1060163155
+     3(C )  -0.1060163155
+     4(C )  -0.1034250054
+     5(C )  -0.1077160513
+     6(C )  -0.1077160513
+     7(H )   0.1051124760
+     8(H )   0.1055471553
+     9(H )   0.1055471553
+    10(H )   0.1051124760
+    11(H )   0.1064977408
+    12(H )   0.1064977408
+ Sum of charges:  -0.0000000000
+ RMSE:    0.001292   RRMSE:    0.132759

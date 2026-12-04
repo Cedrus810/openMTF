@@ -1,0 +1,9 @@
+ Radius of O  has been set to  1.4583 Angstrom
+ Radius of H  has been set to  1.2025 Angstrom
+ Number of CHELPG fitting points used:      4328
+     1(O )  -0.7271814336
+     2(H )   0.3637005150
+     3(H )   0.3634809185
+ Sum of charges:  -0.0000000000
+ X=   -0.000000   Y=    0.000315   Z=   -0.819015   Norm=    0.819015
+ RMSE:    0.003188 a.u.   RRMSE:    0.132195

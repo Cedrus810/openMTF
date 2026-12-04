@@ -1,0 +1,52 @@
+ Oxidation state of atom   1(C ) :  4
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(C ) :  4
+ Oxidation state of atom   6(H ) :  1
+ Oxidation state of atom   7(H ) :  1
+ Oxidation state of atom   8(O ) :  2
+ Oxidation state of atom   9(H ) :  1
+ The sum of oxidation states:    16
+ Oxidation state of atom   1(C ) : -3
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(C ) :  2
+ Oxidation state of atom   6(H ) :  1
+ Oxidation state of atom   7(H ) :  1
+ Oxidation state of atom   8(O ) : -2
+ Oxidation state of atom   9(H ) :  0
+ The sum of oxidation states:     2
+ Oxidation state of atom   1(C ) : -4
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(C ) :  1
+ Oxidation state of atom   6(H ) :  1
+ Oxidation state of atom   7(H ) :  1
+ Oxidation state of atom   8(O ) : -2
+ Oxidation state of atom   9(H ) :  0
+ The sum of oxidation states:     0
+ Oxidation state of atom   1(C ) :  4
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(C ) :  4
+ Oxidation state of atom   6(H ) :  1
+ Oxidation state of atom   7(H ) :  1
+ Oxidation state of atom   8(O ) :  2
+ Oxidation state of atom   9(H ) :  1
+ The sum of oxidation states:    16
+ Oxidation state of the fragment:   2
+ Oxidation state of atom   1(C ) : -4
+ Oxidation state of atom   2(H ) :  1
+ Oxidation state of atom   3(H ) :  1
+ Oxidation state of atom   4(H ) :  1
+ Oxidation state of atom   5(C ) :  1
+ Oxidation state of atom   6(H ) :  1
+ Oxidation state of atom   7(H ) :  1
+ Oxidation state of atom   8(O ) : -2
+ Oxidation state of atom   9(H ) :  0
+ The sum of oxidation states:     0
+ Oxidation state of the fragment:  -3

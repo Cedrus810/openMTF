@@ -1,0 +1,27 @@
+ Note: All orbitals are taken into account in AOM calculation
+ Allocating memory...
+ Radial points:   45    Angular points:  170   Total:      7650 per center
+ Please wait...
+ 
+ Error of AOM is    0.02370730
+ Maximum diagonal deviation to 1:     0.001475 at orbital    54
+ Maximum nondiagonal deviation to 0:  0.000783 between orbitals    47    54
+ 
+ Warning: The integration is not very accurate
+ To improve accuracy, please try one or some of following treatments:
+ (1) Enlarge "radpot" and "sphpot" in settings.ini
+ (2) Set "radcut" in settings.ini to 0
+ (3) Choose option -6 to change to much more expensive molecular grid
+ (4) If diffuse functions were heavily employed, remove them
+ 
+ Calculating LI and DI from AOM...
+ The total bond order >=  0.050000
+#    1:         1(C )    2(O )    2.10907955
+#    2:         1(C )    3(B )    1.06573194
+#    3:         1(C )    4(H )    0.09267995
+#    4:         1(C )    5(H )    0.09270156
+#    5:         1(C )    6(H )    0.09270156
+#    6:         2(O )    3(B )    0.06245027
+#    7:         3(B )    4(H )    0.75910534
+#    8:         3(B )    5(H )    0.75962591
+#    9:         3(B )    6(H )    0.75962591

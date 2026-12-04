@@ -1,0 +1,32 @@
+Mulliken population analysis
+Population of basis functions:
+  Basis Type    Atom    Shell   Population
+     1   S      1(O)    1      1.99265
+     2   S      1(O)    2      0.89935
+     3   X      1(O)    3      1.15638
+     4   Y      1(O)    3      0.81571
+     5   Z      1(O)    3      0.94587
+     6   S      1(O)    4      0.94942
+     7   X      1(O)    5      0.82004
+     8   Y      1(O)    5      0.42213
+     9   Z      1(O)    5      0.61620
+    10   XX     1(O)    6     -0.01112
+    11   YY     1(O)    6     -0.00169
+    12   ZZ     1(O)    6     -0.00951
+    13   XY     1(O)    6      0.00000
+    14   XZ     1(O)    6      0.00228
+    15   YZ     1(O)    6      0.01217
+    16   S      2(H)    7      0.49495
+    17   S      2(H)    8      0.16154
+    18   X      2(H)    9      0.01065
+    19   Y      2(H)    9      0.01496
+    20   Z      2(H)    9      0.01297
+    21   S      3(H)   10      0.49495
+    22   S      3(H)   11      0.16154
+    23   X      3(H)   12      0.01065
+    24   Y      3(H)   12      0.01496
+    25   Z      3(H)   12      0.01297
+ Atom 1(O)    Population: 8.60985977    Net charge: -0.60985977
+ Atom 2(H)    Population: 0.69507012    Net charge: 0.30492988
+ Atom 3(H)    Population: 0.69507012    Net charge: 0.30492988
+ Total net charge: -0.00000001

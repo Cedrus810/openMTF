@@ -1,0 +1,15 @@
+ EEM charge of atom       1(C ):  -0.1438358991
+ EEM charge of atom       2(C ):  -0.1762662438
+ EEM charge of atom       3(C ):  -0.0415682709
+ EEM charge of atom       4(C ):  -0.1762662438
+ EEM charge of atom       5(C ):  -0.1438358991
+ EEM charge of atom       6(C ):  -0.1551428125
+ EEM charge of atom       7(H ):   0.1526164593
+ EEM charge of atom       8(H ):   0.1603369191
+ EEM charge of atom       9(H ):   0.1603369191
+ EEM charge of atom      10(H ):   0.1526164593
+ EEM charge of atom      11(H ):   0.1538323306
+ EEM charge of atom      12(Br):   0.0571762818
+ Sum of atomic charges:    0.00000000
+ Electronegativity:    2.526030
+ Dipole moment (X/Y/Z):    0.0000   -0.0000   -0.2695 Debye   Total:    0.2695 Debye

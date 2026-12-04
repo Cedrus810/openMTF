@@ -1,0 +1,189 @@
+ Radial grids:  30  Angular grids:  302  Total:   9060  After pruning:   7248
+ 
+ Performing AEMBIS iterations to refine atomic spaces...
+ Cycle    1
+ Cycle    2   Maximum change:  9.93919319
+ Cycle    3   Maximum change:  2.87375333
+ Cycle    4   Maximum change:  6.44778653
+ Cycle    5   Maximum change:  7.65304069
+ Cycle    6   Maximum change:  7.75645121
+ Cycle    7   Maximum change:  7.76903904
+ Cycle    8   Maximum change:  7.34061682
+ Cycle    9   Maximum change:  6.64704659
+ Cycle   10   Maximum change:  5.84270327
+ Cycle   11   Maximum change:  5.02535988
+ Cycle   12   Maximum change:  4.25262567
+ Cycle   13   Maximum change:  3.55451077
+ Cycle   14   Maximum change:  2.94297979
+ Cycle   15   Maximum change:  2.41892318
+ Cycle   16   Maximum change:  1.97697709
+ Cycle   17   Maximum change:  1.60870428
+ Cycle   18   Maximum change:  1.30457757
+ Cycle   19   Maximum change:  1.05514136
+ Cycle   20   Maximum change:  0.85163334
+ Cycle   21   Maximum change:  0.68626737
+ Cycle   22   Maximum change:  0.55231427
+ Cycle   23   Maximum change:  0.44406953
+ Cycle   24   Maximum change:  0.35676372
+ Cycle   25   Maximum change:  0.28644952
+ Cycle   26   Maximum change:  0.22988469
+ Cycle   27   Maximum change:  0.18442123
+ Cycle   28   Maximum change:  0.14790588
+ Cycle   29   Maximum change:  0.11859347
+ Cycle   30   Maximum change:  0.09507323
+ Cycle   31   Maximum change:  0.07620695
+ Cycle   32   Maximum change:  0.06107771
+ Cycle   33   Maximum change:  0.04894779
+ Cycle   34   Maximum change:  0.03922417
+ Cycle   35   Maximum change:  0.03143047
+ Cycle   36   Maximum change:  0.02518429
+ Cycle   37   Maximum change:  0.02017873
+ Cycle   38   Maximum change:  0.01616764
+ Cycle   39   Maximum change:  0.01295360
+ Cycle   40   Maximum change:  0.01037832
+ Cycle   41   Maximum change:  0.00831492
+ Cycle   42   Maximum change:  0.00666169
+ Cycle   43   Maximum change:  0.00533713
+ Cycle   44   Maximum change:  0.00427590
+ Cycle   45   Maximum change:  0.00342567
+ Cycle   46   Maximum change:  0.00274449
+ Cycle   47   Maximum change:  0.00219876
+ Cycle   48   Maximum change:  0.00176153
+ Cycle   49   Maximum change:  0.00141125
+ Cycle   50   Maximum change:  0.00113062
+ Cycle   51   Maximum change:  0.00090579
+ Cycle   52   Maximum change:  0.00072567
+ Cycle   53   Maximum change:  0.00058137
+ Cycle   54   Maximum change:  0.00046576
+ Cycle   55   Maximum change:  0.00037314
+ Cycle   56   Maximum change:  0.00029894
+ Cycle   57   Maximum change:  0.00023949
+ Cycle   58   Maximum change:  0.00019187
+ Cycle   59   Maximum change:  0.00015371
+ Cycle   60   Maximum change:  0.00012315
+ 
+ All atomic shell alphas have converged to criterion of  0.000100
+ Sum of all raw charges:    0.00000099
+ 
+ Final atomic charges:
+ Atom    1(O ):     0.00000050
+ Atom    2(O ):     0.00000050
+  
+  Atomic volumes, defined as Int(r^3*rho), in au
+    1   19.507572
+    2   19.507572
+  
+  Bond order matrix, only values larger than 0.05 are printed
+    1    2      0.5395
+ 
+ Alpha matrix of each shell (Bohr^-2)
+    1(O ) Shell 1:
+              320.458402    0.000000    0.000000
+                0.000000  320.458402    0.000000
+                0.000000    0.000000  327.004124
+    1(O ) Shell 2:
+                6.899589   -0.000000   -0.000000
+               -0.000000    6.899589    0.000000
+               -0.000000    0.000000    7.237077
+    2(O ) Shell 1:
+              320.458402   -0.000000   -0.000000
+               -0.000000  320.458402   -0.000000
+               -0.000000   -0.000000  327.004124
+    2(O ) Shell 2:
+                6.899589    0.000000   -0.000000
+                0.000000    6.899589   -0.000000
+               -0.000000   -0.000000    7.237077
+ 
+ Beta vector of each shell (Bohr^-1)
+    1(O ) Shell 1:   -0.000000   -0.000000    0.004278
+    1(O ) Shell 2:   -0.000000   -0.000000    0.038792
+    2(O ) Shell 1:   -0.000000    0.000000   -0.004278
+    2(O ) Shell 2:    0.000000   -0.000000   -0.038792
+ 
+ (betaT alpha-1 beta) of each shell
+    1(O ) Shell 1:    0.000000
+    1(O ) Shell 2:    0.000208
+    2(O ) Shell 1:    0.000000
+    2(O ) Shell 2:    0.000208
+ 
+ MBIS dS-Info =      0.08320942
+  
+  MBIS multipole moments up to rank 4
+  
+  Using    normalized charges in the reconstruction of molecular multipole moments
+  
+  Atomic charges, un-normalized, normalized, Ss being the sum
+O      0.00000048     0.00000000
+O      0.00000048     0.00000000
+Ss     0.00000095     0.00000000
+  Atomic dipoles, in order x, y, z
+O      0.00000000     0.00000000    -0.13740659
+O     -0.00000000     0.00000000     0.13740659
+  Atomic quadrupoles, Cartesian form, in order xx, xy, xz, yy, yz, zz
+O     -3.64432525     0.00000000    -0.00000000    -3.64432525    -0.00000000    -3.49940352
+O     -3.64432525    -0.00000000    -0.00000000    -3.64432525     0.00000000    -3.49940352
+  Atomic quadrupoles, Traceless form
+O     -0.07246064     0.00000000    -0.00000000    -0.07246064    -0.00000000     0.14492195
+O     -0.07246064    -0.00000000    -0.00000000    -0.07246064     0.00000000     0.14492195
+ Atomic octupoles, Cartesian form, in order: xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz
+O     0.0000    0.0000   -0.1219    0.0000   -0.0000    0.0000    0.0000   -0.1219    0.0000   -0.0698
+O    -0.0000   -0.0000    0.1219   -0.0000   -0.0000   -0.0000   -0.0000    0.1219   -0.0000    0.0698
+  Atomic octupoles, Traceless form
+O    -0.0000   -0.0000   -0.1479   -0.0000   -0.0000    0.0000    0.0000   -0.1479   -0.0000    0.2959
+O     0.0000    0.0000    0.1479    0.0000   -0.0000   -0.0000    0.0000    0.1479   -0.0000   -0.2959
+ Atomic hexadecapoles, Cartesian form, in order: xxxx, xxxy, xxxz, xxyy, xxyz, xxzz, xyyy, xyyz, xyzz, xzzz, yyyy, yyyz, yyzz, yzzz, zzzz
+O    -8.5116    0.0000   -0.0000   -2.8372    0.0000   -2.7753    0.0000   -0.0000    0.0000   -0.0000   -8.5116   -0.0000   -2.7753   -0.0000   -8.0278
+O    -8.5116   -0.0000   -0.0000   -2.8372   -0.0000   -2.7753   -0.0000   -0.0000    0.0000   -0.0000   -8.5116    0.0000   -2.7753   -0.0000   -8.0278
+  Atomic hexadecapoles, Traceless form
+O     0.0421   -0.0000    0.0000    0.0140    0.0000   -0.0561   -0.0000   -0.0000    0.0000   -0.0000    0.0421   -0.0000   -0.0561   -0.0000    0.1122
+O     0.0421   -0.0000    0.0000    0.0140   -0.0000   -0.0561   -0.0000   -0.0000    0.0000    0.0000    0.0421    0.0000   -0.0561   -0.0000    0.1122
+  
+  Atomic to molecular condensed quantities:
+  Molecular monopole      0.00000000
+  Dipole contributions: Atomic rank 0, 1, sum, exact
+    0     0.00000000     0.00000000     0.00000000
+    1     0.00000000     0.00000000    -0.00000000
+    2     0.00000000     0.00000000    -0.00000000
+    9    -0.00000000     0.00000000    -0.00000000
+  Cartesian Quadrupole contributions: Atomic rank 0, 1, 2, sum, exact
+    0     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    1    -0.00000000     0.00000000     0.00000000     0.00000000     0.00000000    -0.63076436
+    2    -7.28865050    -0.00000000    -0.00000000    -7.28865050     0.00000000    -6.99880705
+    3    -7.28865050    -0.00000000     0.00000000    -7.28865050     0.00000000    -7.62957141
+    9    -7.28868508     0.00000000     0.00000000    -7.28868508     0.00000000    -7.62960987
+  Traceless Quadrupole contributions: Atomic rank 0, 1, 2, sum, exact
+    0     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000     0.00000000
+    1     0.31538218     0.00000000     0.00000000     0.31538218     0.00000000    -0.63076436
+    2    -0.14492128    -0.00000000    -0.00000000    -0.14492128     0.00000000     0.28984389
+    3     0.17046073    -0.00000000     0.00000000     0.17046073     0.00000000    -0.34092065
+    9     0.17046240     0.00000000     0.00000000     0.17046240     0.00000000    -0.34092480
+  Cartesian Octupole contributions: Atomic rank 0, 1, 2, 3, sum, exact
+    0     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    1    -0.000     0.000     0.000     0.000     0.000    -0.000     0.000     0.000     0.000    -0.000
+    2    -0.000    -0.000     0.000    -0.000     0.000    -0.000     0.000     0.000    -0.000     0.000
+    3    -0.000     0.000    -0.000    -0.000    -0.000    -0.000     0.000    -0.000    -0.000    -0.000
+    4    -0.000     0.000     0.000    -0.000     0.000    -0.000     0.000     0.000    -0.000     0.000
+    9    -0.000     0.000     0.000    -0.000     0.000    -0.000     0.000     0.000     0.000    -0.000
+  Traceless Octupole contributions: Atomic rank 0, 1, 2, 3, sum, exact
+    0     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000     0.000
+    1     0.000    -0.000     0.000     0.000     0.000    -0.000    -0.000     0.000     0.000    -0.000
+    2    -0.000     0.000    -0.000    -0.000     0.000     0.000     0.000    -0.000    -0.000     0.000
+    3     0.000     0.000    -0.000    -0.000    -0.000    -0.000     0.000    -0.000    -0.000     0.000
+    4     0.000     0.000    -0.000     0.000     0.000    -0.000     0.000    -0.000    -0.000     0.000
+    9     0.000     0.000     0.000     0.000     0.000    -0.000     0.000     0.000     0.000    -0.000
+ Cartesian Hexdecapole contributions: Atomic rank 0, 1, 2, 3, 4, sum, exact
+    0      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    1      0.00      0.00      0.00      0.00      0.00     -0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00     -1.66
+    2     -0.00     -0.00      0.00     -0.00      0.00     -9.60      0.00      0.00     -0.00      0.00      0.00      0.00     -9.60      0.00    -55.31
+    3     -0.00      0.00      0.00     -0.00      0.00     -0.56      0.00      0.00      0.00      0.00      0.00      0.00     -0.56      0.00     -0.64
+    4    -17.02     -0.00     -0.00     -5.67      0.00     -5.55     -0.00     -0.00      0.00     -0.00    -17.02     -0.00     -5.55     -0.00    -16.06
+    5    -17.02     -0.00      0.00     -5.67      0.00    -15.71     -0.00      0.00      0.00      0.00    -17.02      0.00    -15.71      0.00    -73.66
+    9    -17.02      0.00      0.00     -5.67      0.00    -15.71      0.00      0.00      0.00      0.00    -17.02      0.00    -15.71      0.00    -73.67
+ Traceless Hexdecapole contributions: Atomic rank 0, 1, 2, 3, 4, sum, exact
+    0      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+    1     -0.62     -0.00     -0.00     -0.21     -0.00      0.83     -0.00     -0.00      0.00      0.00     -0.62     -0.00      0.83      0.00     -1.66
+    2      0.86      0.00      0.00      0.29     -0.00     -1.15      0.00      0.00     -0.00     -0.00      0.86     -0.00     -1.15      0.00      2.29
+    3      1.02     -0.00     -0.00      0.34     -0.00     -1.36     -0.00     -0.00      0.00      0.00      1.02     -0.00     -1.36      0.00      2.72
+    4      0.08     -0.00      0.00      0.03      0.00     -0.11     -0.00     -0.00      0.00     -0.00      0.08      0.00     -0.11     -0.00      0.22
+    5      1.34     -0.00      0.00      0.45     -0.00     -1.78     -0.00     -0.00      0.00      0.00      1.34     -0.00     -1.78      0.00      3.57
+    9      1.34      0.00      0.00      0.45      0.00     -1.78      0.00      0.00      0.00     -0.00      1.34      0.00     -1.78      0.00      3.57

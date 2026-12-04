@@ -1,0 +1,36 @@
+ Citation of Hirshfeld method: Theor. Chim. Acta. (Berl), 44, 129-138 (1977)
+ Radial grids:   75    Angular grids:  434   Total:     32550
+ Calculating, please wait...
+ 
+ Hirshfeld charge of atom     1(C ) is -0.04352306
+ Hirshfeld charge of atom     2(C ) is -0.04346160
+ Hirshfeld charge of atom     3(C ) is -0.04346160
+ Hirshfeld charge of atom     4(C ) is -0.04352306
+ Hirshfeld charge of atom     5(C ) is -0.04346160
+ Hirshfeld charge of atom     6(C ) is -0.04346160
+ Hirshfeld charge of atom     7(H ) is  0.04346116
+ Hirshfeld charge of atom     8(H ) is  0.04347224
+ Hirshfeld charge of atom     9(H ) is  0.04347224
+ Hirshfeld charge of atom    10(H ) is  0.04346116
+ Hirshfeld charge of atom    11(H ) is  0.04347224
+ Hirshfeld charge of atom    12(H ) is  0.04347224
+ Summing up all charges:    -0.00008127
+ 
+ Total dipole moment from atomic charges:    0.000000 a.u.
+ X/Y/Z of dipole moment vector:    0.000000   -0.000000   -0.000000 a.u.
+ 
+ Normalize sum of atomic populations to actual number of electrons...
+ 
+ Final atomic charges:
+ Atom    1(C ):    -0.04351137
+ Atom    2(C ):    -0.04344991
+ Atom    3(C ):    -0.04344991
+ Atom    4(C ):    -0.04351137
+ Atom    5(C ):    -0.04344991
+ Atom    6(C ):    -0.04344991
+ Atom    7(H ):     0.04346301
+ Atom    8(H ):     0.04347409
+ Atom    9(H ):     0.04347409
+ Atom   10(H ):     0.04346301
+ Atom   11(H ):     0.04347409
+ Atom   12(H ):     0.04347409

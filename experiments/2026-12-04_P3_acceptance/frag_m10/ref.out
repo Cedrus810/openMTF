@@ -1,0 +1,237 @@
+[95m Multiwfn -- A Multifunctional Wavefunction Analyzer
+[0m[32m Version 2026.11.29 (release date is the same as version name)
+[0m Developer: Tian Lu (Beijing Kein Research Center for Natural Sciences)
+ Multiwfn official website: http://sobereva.com/multiwfn
+ Multiwfn English forum: http://sobereva.com/wfnbbs
+ Multiwfn Chinese forum: http://bbs.keinsci.com/wfn
+ ( Number of parallel threads:   1  Current date: 2026-12-04  Time: 14:32:39 )
+ 
+ Both following papers ***MUST BE CITED IN MAIN TEXT*** if Multiwfn is used:
+[36m
+  Tian Lu, Feiwu Chen, J. Comput. Chem., 33, 580 (2012) DOI: 10.1002/jcc.22885
+  Tian Lu, J. Chem. Phys., 161, 082503 (2024) DOI: 10.1063/5.0216272
+[0m
+ See "How to cite Multiwfn.pdf" in Multiwfn binary package for more information
+ 
+ Please wait...
+ 
+ Total energy:    -229.081690572435 Hartree,   Virial ratio:  2.00881658
+ Total/Alpha/Beta electrons:     32.0000     16.0000     16.0000
+ Net charge:     0.00000    Expected multiplicity:    1
+ The number of orbitals:    16,  Atoms:      8,  GTFs:    140
+ This is a restricted closed-shell single-determinant wavefunction
+ Title line of this file:  b3lyp/6-31g** opt out=wfn
+
+ Loaded /home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples/acetic_acid.wfn successfully!
+ 
+ Formula: H4 C2 O2      Total atoms:       8
+ Molecule weight:        60.05204 Da
+ Point group: C1 
+ 
+ "q": Exit program gracefully          "r": Load a new file
+                    ************ Main function menu ************
+ 0 Show molecular structure and view orbitals
+ 1 Output all properties at a point       2 Topology analysis
+ 3 Output and plot specific property in a line
+ 4 Output and plot specific property in a plane
+ 5 Output and plot specific property within a spatial region (calc. grid data)
+ 6 Check & modify wavefunction
+ 7 Population analysis and calculation of atomic charges
+ 8 Orbital composition analysis           9 Bond order analysis
+ 10 Plot total DOS, PDOS, OPDOS, local DOS, COHP and photoelectron spectrum
+ 11 Plot IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectrum
+ 12 Quantitative analysis of molecular surface
+ 13 Process grid data (No grid data is presented currently)
+ 14 Adaptive natural density partitioning (AdNDP) analysis
+ 15 Fuzzy atomic space analysis
+ 16 Charge decomposition analysis (CDA) and plot orbital interaction diagram
+ 17 Basin analysis                       18 Electron excitation analysis
+ 19 Orbital localization analysis        20 Visual study of weak interactions
+ 21 Energy decomposition analysis        22 Conceptual DFT (CDFT) analysis
+ 23 ETS-NOCV analysis                    24 (Hyper)polarizability analysis
+ 25 Electron delocalization and aromaticity analyses
+ 26 Structure and geometry related analyses
+ 100 Other functions (Part 1)            200 Other functions (Part 2)
+ 300 Other functions (Part 3)
+ NOTE: There is a review comprehensively introducing various atomic charges:
+ Tian Lu, Qinxue Chen, Partial Charges, In Exploring Chemical Concepts Through T
+ heory and Computation. WILEY-VCH GmbH: Weinheim (2024); pp. 161-187. DOI: 10.10
+ 02/9783527843435.ch6
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Define fragment
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ Input atomic indices to define the fragment. e.g. 1,3-6,8,10-11 means the atoms 1,3,4,5,6,8,10,11 will constitute the fragment
+ Done!
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Redefine fragment, current number of atoms:    3
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ 
+                       ---------- Becke charge ----------
+ -1 Return
+ 0 Start calculation of Becke charge!
+ 1 Select the definition of atomic radii, current: Modified CSD
+ 2 Set the number of iterations for defining Becke atomic space, current: 3
+ 10 Read radii from external file
+ 11 Modify current radii by manual input
+ 12 Print current radii list
+ Radial grids:   75    Angular grids:  434   Total:     32550
+ Calculating, please wait...
+ 
+ Becke charge of atom     1(O ) is -0.40182527
+ Becke charge of atom     2(H ) is  0.37333081
+ Becke charge of atom     3(C ) is  0.19753156
+ Becke charge of atom     4(O ) is -0.33692113
+ Becke charge of atom     5(C ) is -0.46446696
+ Becke charge of atom     6(H ) is  0.20578010
+ Becke charge of atom     7(H ) is  0.20565721
+ Becke charge of atom     8(H ) is  0.22087810
+ Summing up all charges:    -0.00003557
+ 
+ Total dipole moment from atomic charges:    2.138414 a.u.
+ X/Y/Z of dipole moment vector:    1.744460   -1.236800   -0.000329 a.u.
+ 
+ Atomic dipole moments (a.u.):
+ Atom     1(O ) in X/Y/Z:   0.235490   0.182432  -0.000147 Norm:   0.297888
+ Atom     2(H ) in X/Y/Z:  -0.035634   0.093222   0.000092 Norm:   0.099801
+ Atom     3(C ) in X/Y/Z:  -0.211834   0.035409   0.000012 Norm:   0.214773
+ Atom     4(O ) in X/Y/Z:   0.123165  -0.378413   0.000028 Norm:   0.397952
+ Atom     5(C ) in X/Y/Z:  -0.308856   0.108328  -0.000034 Norm:   0.327303
+ Atom     6(H ) in X/Y/Z:  -0.092879   0.087200  -0.133184 Norm:   0.184305
+ Atom     7(H ) in X/Y/Z:  -0.092899   0.087729   0.132927 Norm:   0.184381
+ Atom     8(H ) in X/Y/Z:  -0.120475  -0.122635   0.000258 Norm:   0.171911
+ Total atomic dipole moment:    0.512482 a.u.
+ X/Y/Z of total atomic dipole:   -0.503922    0.093273   -0.000048 a.u.
+ 
+ Calculating atomic dipole moment corrected charge...
+ 
+       ---------- Atomic dipole moment corrected (ADC) charges ----------
+ Atom:    1O   Corrected charge:   -0.484956  Before:   -0.401825
+ Atom:    2H   Corrected charge:    0.373605  Before:    0.373331
+ Atom:    3C   Corrected charge:    0.595042  Before:    0.197532
+ Atom:    4O   Corrected charge:   -0.468074  Before:   -0.336921
+ Atom:    5C   Corrected charge:   -0.304322  Before:   -0.464467
+ Atom:    6H   Corrected charge:    0.076834  Before:    0.205780
+ Atom:    7H   Corrected charge:    0.076574  Before:    0.205657
+ Atom:    8H   Corrected charge:    0.135260  Before:    0.220878
+ Summing up all corrected charges:  -0.0000356
+ Note: The values shown after "Corrected charge" are atomic dipole moment corrected Becke charges, the ones after "Before" are normal Becke charges
+ 
+ Total dipole from ADC charges (a.u.)   1.6871832  Error:   0.0000000
+ X/Y/Z of dipole moment from the charge (a.u.)    1.240538   -1.143526   -0.000434
+ 
+ Normalize sum of atomic populations to actual number of electrons...
+ 
+ Final atomic charges:
+ Atom    1(O ):    -0.48494657
+ Atom    2(H ):     0.37360553
+ Atom    3(C ):     0.59504820
+ Atom    4(O ):    -0.46806417
+ Atom    5(C ):    -0.30431473
+ Atom    6(H ):     0.07683551
+ Atom    7(H ):     0.07657498
+ Atom    8(H ):     0.13526124
+
+ Fragment charge:   -0.17733070
+ Fragment population:   20.17733070
+
+ Calculation took up       1 seconds wall clock time
+
+ If outputting atom coordinates with charges to acetic_acid.chg in current folder? (y/n)
+ Result have been saved to acetic_acid.chg in current folder
+ Columns 1 to 5 are name,X,Y,Z,charge respectively, coordinates are in Angstrom
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Redefine fragment, current number of atoms:    3
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+ Atoms in current fragment:
+     3     4     5
+ Input 0 to keep unchanged, or redefine fragment, e.g. 1,3-6,8,10-11 means the atoms 1,3,4,5,6,8,10,11 will constitute the fragment
+ 
+      ============== Population analysis and atomic charges ==============
+ -2 Calculate interaction energy between fragments based on atomic charges
+ -1 Redefine fragment, current number of atoms:    3
+ 0 Return
+ 1 Hirshfeld atomic charge
+ 2 Voronoi deformation density (VDD) atom population
+ 10 Becke atomic charge with atomic dipole moment correction
+ 11 Atomic dipole corrected Hirshfeld atomic charge (ADCH) (recommended)
+ 12 CHELPG ESP fitting atomic charge
+ 13 Merz-Kollmann (MK) ESP fitting atomic charge
+ 14 AIM atomic charge
+ 15 Hirshfeld-I atomic charge
+ 16 CM5 atomic charge    -16 Generate 1.2*CM5 atomic charge
+ 17 Electronegativity Equalization Method (EEM) atomic charge
+ 18 Restrained ElectroStatic Potential (RESP) atomic charge
+ 19 Gasteiger (PEOE) charge
+ 20 Minimal Basis Iterative Stockholder (MBIS) charge
+ 21 Constrained MBIS (cMBIS)
+ 22 Elliptical Minimal Basis Iterative Stockholder (EMBIS)
+ 23 Asymmetric Elliptical Minimal Basis Iterative Stockholder (AEMBIS)
+ 24 Charge Equilibration (QEq) and EQEq atomic charges
+forrtl: severe (59): list-directed I/O syntax error, unit -4, file /proc/1502241/fd/0
+Image              PC                Routine            Line        Source             
+Multiwfn           00000000023F871B  Unknown               Unknown  Unknown
+Multiwfn           000000000242C25B  Unknown               Unknown  Unknown
+Multiwfn           000000000242AAC5  Unknown               Unknown  Unknown
+Multiwfn           00000000008E199C  Unknown               Unknown  Unknown
+Multiwfn           0000000000872DB7  Unknown               Unknown  Unknown
+Multiwfn           0000000000434522  Unknown               Unknown  Unknown
+libc.so.6          0000153F00227CCE  Unknown               Unknown  Unknown
+libc.so.6          0000153F00227E0B  __libc_start_main     Unknown  Unknown
+Multiwfn           0000000000434429  Unknown               Unknown  Unknown
