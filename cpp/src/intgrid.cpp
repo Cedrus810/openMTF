@@ -4,11 +4,14 @@
 
 #include <array>
 #include <cmath>
+
+#include "openmtf/errors.hpp"
 #include <map>
 #include <mutex>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "openmtf/tables.hpp"
 
@@ -148,9 +151,10 @@ const std::vector<double>& covr_tianlu_bohr() {
 
 // BeckePvec (sub.f90:3191), nbeckeiter = 3; returns normalized weights of all atoms at r
 void becke_pvec(const Wavefunction& w, const Vec3& r, const std::vector<double>& atomdist, std::vector<double>& P,
-                std::vector<double>& smat, std::vector<double>& rdist, std::vector<double>& rad) {
+                std::vector<double>& smat, std::vector<double>& rdist, std::vector<double>& rad,
+                const std::vector<double>* radii = nullptr, int nbeckeiter = 3) {
   const int n = w.natoms();
-  const auto& covr = covr_tianlu_bohr();
+  const auto& covr = radii ? *radii : covr_tianlu_bohr();
   rdist.resize(static_cast<size_t>(n));
   rad.resize(static_cast<size_t>(n));
   for (int i = 0; i < n; ++i) {
@@ -185,9 +189,15 @@ void becke_pvec(const Wavefunction& w, const Vec3& r, const std::vector<double>&
       // Source: tmps=1.5D0*rmiu-0.5D0*rmiu**3 (x3). The official binary is built by ifort -O2 (default
       // -fp-model fast=1, reassociation allowed); the Horner form below reproduces its Becke weights far better
       // (C2H2 intpt.txt: 720 -> 64 differing lines out of 105896, all |diff| <= 1.1e-16 where 1-t cancels).
-      double t = rmiu * (1.5 - 0.5 * (rmiu * rmiu));
-      t = t * (1.5 - 0.5 * (t * t));
-      t = t * (1.5 - 0.5 * (t * t));
+      double t;
+      if (nbeckeiter == 3) {
+        t = rmiu * (1.5 - 0.5 * (rmiu * rmiu));
+        t = t * (1.5 - 0.5 * (t * t));
+        t = t * (1.5 - 0.5 * (t * t));
+      } else {  // do iter=1,nbeckeiter: tmps=1.5D0*tmps-0.5D0*tmps**3 (same Horner form as above)
+        t = rmiu;
+        for (int it = 0; it < nbeckeiter; ++it) t = t * (1.5 - 0.5 * (t * t));
+      }
       S(ii, jj) = 0.5 * (1 - t);
       S(jj, ii) = 1 - S(ii, jj);
     }
@@ -215,11 +225,15 @@ std::vector<double> atom_distances(const Wavefunction& w) {  // atomdist(i,j,1),
 }  // namespace
 
 BeckeWeights::BeckeWeights(const Wavefunction& w) : w_(w), ad_(atom_distances(w)) {}
+BeckeWeights::BeckeWeights(const Wavefunction& w, std::vector<double> radii_by_z, int nbeckeiter)
+    : w_(w), ad_(atom_distances(w)), radii_(std::move(radii_by_z)), niter_(nbeckeiter), custom_(true) {}
 
 void BeckeWeights::operator()(const Vec3& r, std::vector<double>& P) const {
   std::vector<double> s, rd, rad;
-  becke_pvec(w_, r, ad_, P, s, rd, rad);
+  becke_pvec(w_, r, ad_, P, s, rd, rad, custom_ ? &radii_ : nullptr, niter_);
 }
+
+const std::vector<double>& covr_tianlu_table() { return covr_tianlu_bohr(); }
 
 double becke_weight(const Wavefunction& w, int iatm, const Vec3& r) {
   std::vector<double> P, s, rd, rad;
@@ -227,7 +241,9 @@ double becke_weight(const Wavefunction& w, int iatm, const Vec3& r) {
   return P.at(static_cast<size_t>(iatm));
 }
 
-MolecularGrid becke_grid(const Wavefunction& w, int radpot, int sphpot, double radcut, int nthreads) {
+MolecularGrid becke_grid(const Wavefunction& w, int radpot, int sphpot, double radcut, int nthreads, bool allow_periodic) {
+  // gen1catmwei (sub.f90:3129): the original stops the program
+  if (w.cell.dims > 0 && !allow_periodic) throw std::invalid_argument("Error: Becke atom weighting function does not support periodic system!");
   const CentreGrid cg = centre_grid(radpot, sphpot, radcut);
   const std::vector<double> ad = atom_distances(w);
   MolecularGrid g;

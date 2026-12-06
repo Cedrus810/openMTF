@@ -1,5 +1,6 @@
 // openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161, 082503 (2024).
 // pybind11 module openmtf._core. Orbital indices are 1-based (same as the CLI and Multiwfn).
+#include "openmtf/threads.hpp"
 #include <pybind11/eigen.h>
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
@@ -17,10 +18,21 @@
 #include "openmtf/matrix_analysis.hpp"
 #include "openmtf/nbo.hpp"
 #include "openmtf/cmbis.hpp"
+#include "openmtf/fuzzy.hpp"
 #include "openmtf/fuzzy_bond.hpp"
 #include "openmtf/esp_fit.hpp"
 #include "openmtf/point_report.hpp"
 #include "openmtf/realspace.hpp"
+#include "openmtf/topology.hpp"
+#include "openmtf/basin.hpp"
+#include "openmtf/surface.hpp"
+#include "openmtf/geometry.hpp"
+#include "openmtf/export.hpp"
+#include "openmtf/qcinput.hpp"
+#include "openmtf/scfmon.hpp"
+#include "openmtf/cp2k_input.hpp"
+#include "openmtf/modwfn.hpp"
+#include "openmtf/otherfunc.hpp"
 
 namespace py = pybind11;
 using namespace openmtf;
@@ -86,9 +98,8 @@ FuncParams func_params(py::kwargs kw) {
 }
 
 EvalOptions eval_options(int nthreads) {
-  if (nthreads < 1) throw std::invalid_argument("nthreads must be positive");
   EvalOptions o;
-  o.nthreads = nthreads;
+  o.nthreads = resolve_nthreads(nthreads);
   return o;
 }
 
@@ -246,6 +257,129 @@ PYBIND11_MODULE(_core, m) {
         for (const auto& a : w.atoms) q.push_back(a.nuclear_charge);
         return q;
       })
+      .def_property_readonly("atomic_numbers", [](const Wavefunction& w) {
+        std::vector<int> z;
+        for (const auto& a : w.atoms) z.push_back(a.Z);
+        return z;
+      })
+      .def_property_readonly("cell", [](const Wavefunction& w) {
+        py::dict d;
+        d["dims"] = w.cell.dims;
+        Eigen::Matrix3d v;
+        for (int i = 0; i < 3; ++i)
+          for (int c = 0; c < 3; ++c) v(i, c) = w.cell.v[static_cast<size_t>(i)][static_cast<size_t>(c)];
+        d["vectors_bohr"] = v;
+        return d;
+      }, "periodic cell: dims (0 isolated, 1-3) and cell vectors as rows (Bohr)")
+      .def("copy", [](const Wavefunction& w) { return Wavefunction(w); })
+      // ---- main menu 26 (geometry) and structure export; operations change this object and return the screen text
+      .def("xyz_text", &xyz_text)
+      .def("pdb_text", &pdb_text)
+      .def("cif_text", &cif_text)
+      .def("cp2k_overlap_text", &cp2k_overlap_text, "CP2Kmate 6: CP2K_overlap.txt")
+      // ---- 100 -> 2 file writers: the text of the file the original writes
+      .def("pqr_text", &pqr_text)
+      .def("pdb_boundary_text", &pdb_boundary_text, "100 -> 2 -> 1a (pdb with boundary images)")
+      .def("chg_text", &chg_text)
+      .def("cml_text", &cml_text, py::arg("bohr") = false)
+      .def("gro_text", &gro_text)
+      .def("poscar_text", &poscar_text, py::arg("title"))
+      .def("wfx_text", &wfx_text)
+      .def("molden_text", &molden_text, py::arg("date_time") = "")
+      .def("mkl_text", &mkl_text, py::arg("for_orca") = false)
+      .def("nbo47_text", [](const Wavefunction& w, const std::string& fock) {
+        std::optional<FockMatrices> f;
+        if (fock == "gen") f = fock_from_orbitals(w);
+        else if (!fock.empty()) f = load_fock_file(w, fock);
+        return nbo47_text(w, f);
+      }, py::arg("fock") = "", "100 -> 2 -> 8; fock: '' (no $FOCK), 'gen' (from the orbitals) or a Fock file")
+      // ---- fixed-template input files of quantum chemistry programs (100 -> 2 -> 10 ... 26, 1000 -> 13)
+      .def("gjf_text", [](const Wavefunction& w, int coord, bool guess, std::optional<int> charge, std::optional<int> multiplicity,
+                          const std::vector<int>& atoms, const std::vector<int>& real_atoms, bool bq, const std::string& template_text,
+                          const std::string& out_path) {
+        GjfOptions g;
+        g.coord = coord;
+        g.guess = guess;
+        g.charge = charge;
+        g.multiplicity = multiplicity;
+        g.atoms = atoms;
+        g.real_atoms = real_atoms;
+        g.bq = bq;
+        g.template_text = template_text;
+        g.out_path = out_path;
+        return gjf_text(w, g);
+      }, py::arg("coord") = 1, py::arg("guess") = false, py::arg("charge") = std::nullopt, py::arg("multiplicity") = std::nullopt,
+         py::arg("atoms") = std::vector<int>{}, py::arg("real_atoms") = std::vector<int>{}, py::arg("bq") = false,
+         py::arg("template_text") = "", py::arg("out_path") = "new.gjf",
+         "100 -> 2 -> 10; coord 1 Cartesian, 2 Z-matrix with names, -2 Z-matrix with values")
+      .def("gamess_text", &gamess_text, py::arg("guess") = false)
+      .def("nwchem_text", &nwchem_text)
+      .def("mopac_text", [](const Wavefunction& w, int method, int task, std::optional<double> eps, bool mozyme, const std::vector<int>& frozen) {
+        MopacOptions m;
+        m.method = method;
+        m.task = task;
+        m.eps = eps;
+        m.mozyme = mozyme;
+        m.frozen = frozen;
+        return mopac_text(w, m);
+      }, py::arg("method") = 1, py::arg("task") = 2, py::arg("eps") = std::nullopt, py::arg("mozyme") = false, py::arg("frozen") = std::vector<int>{})
+      .def("mrcc_text", &mrcc_text)
+      .def("cfour_text", &cfour_text)
+      .def("molpro_text", &molpro_text)
+      .def("molcas_text", &molcas_text)
+      .def("qchem_text", &qchem_text)
+      .def("dalton_dal_text", &dalton_dal_text, py::arg("guess_format") = 0)
+      .def("dalton_mol_text", &dalton_mol_text)
+      .def("qe_text", &qe_text, py::arg("prefix"))
+      .def("cp2k_text", [](const Wavefunction& w, const std::string& keys, const std::string& out_path) {
+        Cp2kOptions o;
+        cp2k_apply_all(o, w, keys);
+        return cp2k_text(w, o, out_path);
+      }, py::arg("keys") = "", py::arg("out_path") = "new.inp",
+         "100 -> 2 -> 25 (CP2K input): keys \"key=value;...\" are menu actions in order (cp2k_input.hpp)")
+      .def("bndmat_gjf_text", [](const Wavefunction& w, const std::string& path) { return bndmat_gjf_text(w, read_bndmat(path, w.natoms())); },
+           py::arg("bndmat_path") = "bndmat.txt", "1000 -> 13")
+      .def("geometry_properties", &geometry_properties, py::arg("atoms") = std::vector<int>{}, "26 -> 1")
+      .def("planarity", [](const Wavefunction& w, const std::vector<int>& atoms, bool heavy) {
+        std::string f;
+        std::string t = planarity(w, atoms, heavy, &f);
+        return py::make_tuple(t, f);
+      }, py::arg("atoms") = std::vector<int>{}, py::arg("heavy_only") = false, "26 -> 3: (screen text, pqr text)")
+      .def("molecular_size", [](const Wavefunction& w) {
+        std::string f;
+        std::string t = molecular_size(w, &f);
+        return py::make_tuple(t, f);
+      }, "26 -> 8: (screen text, new.pdb text)")
+      .def("ring_size", &ring_size, py::arg("ring"), "26 -> 16")
+      .def("fragment_distance", &fragment_distance, py::arg("fragment1"), py::arg("fragment2"), "26 -> 17")
+      .def("connectivity", [](const Wavefunction& w, double thres) {
+        std::string f;
+        std::string t = connectivity(w, thres, &f);
+        return py::make_tuple(t, f);
+      }, py::arg("print_threshold") = 0.1, "26 -> 4: (screen text, connmat.txt)")
+      .def("average_bond_length", &average_bond_length, py::arg("element1"), py::arg("element2"), py::arg("cutoff_angstrom"),
+           py::arg("coordination") = false, "26 -> 5")
+      .def("bla_boa", [](const Wavefunction& w, const std::vector<int>& chain, int b, int e, bool angles) {
+        std::string f;
+        std::string t = bla_boa(w, chain, b, e, angles, &f);
+        return py::make_tuple(t, f);
+      }, py::arg("chain"), py::arg("begin"), py::arg("end"), py::arg("angles") = false, "26 -> 6: (screen text, bondalter.txt)")
+      .def("geom_translate", &geom_translate, py::arg("atoms"), py::arg("shift_angstrom"))
+      .def("geom_center_at_origin", &geom_center_at_origin, py::arg("center_type"), py::arg("atoms") = std::vector<int>{})
+      .def("geom_rotate", &geom_rotate, py::arg("atoms"), py::arg("how"), py::arg("degrees"),
+           py::arg("bond_atoms") = std::array<int, 2>{0, 0}, py::arg("axis") = Vec3{0, 0, 0})
+      .def("geom_apply_matrix", &geom_apply_matrix, py::arg("atoms"), py::arg("matrix"), py::arg("apply") = 1)
+      .def("geom_align", &geom_align, py::arg("what"), py::arg("atoms") = std::vector<int>{}, py::arg("vector") = Vec3{0, 0, 0},
+           py::arg("target_axis") = 3, py::arg("target") = Vec3{0, 0, 0})
+      .def("geom_mirror", &geom_mirror, py::arg("atoms"), py::arg("plane"))
+      .def("geom_invert", &geom_invert, py::arg("atoms") = std::vector<int>{})
+      .def("geom_plane_parallel", &geom_plane_parallel, py::arg("atoms"), py::arg("plane"))
+      .def("geom_scale", &geom_scale, py::arg("atoms"), py::arg("coord"), py::arg("factor"), py::arg("scale_cell") = false)
+      .def("geom_reorder", &geom_reorder, py::arg("mode"), py::arg("list") = std::vector<int>{},
+           py::arg("pairs") = std::vector<std::array<int, 2>>{})
+      .def("geom_add_atom", &geom_add_atom, py::arg("element"), py::arg("xyz_angstrom"))
+      .def("geom_remove_atoms", &geom_remove_atoms, py::arg("atoms"))
+      .def("geom_crop_atoms", &geom_crop_atoms, py::arg("atoms"))
       .def_property_readonly("coords_bohr", [](const Wavefunction& w) {
         Eigen::MatrixXd x(w.natoms(), 3);
         for (int i = 0; i < w.natoms(); ++i)
@@ -274,7 +408,7 @@ PYBIND11_MODULE(_core, m) {
              const std::string& unit, int nthreads) {
             auto p = to_points(pts, unit);
             EvalOptions o;
-            o.nthreads = nthreads;
+            o.nthreads = resolve_nthreads(nthreads);
             DensityResult R;
             {
               py::gil_scoped_release nogil;
@@ -308,7 +442,7 @@ PYBIND11_MODULE(_core, m) {
               idx0.push_back(k - 1);
             }
             EvalOptions o;
-            o.nthreads = nthreads;
+            o.nthreads = resolve_nthreads(nthreads);
             py::gil_scoped_release nogil;
             return orbital_values(w, p, idx0, o);
           },
@@ -322,7 +456,7 @@ PYBIND11_MODULE(_core, m) {
             if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
             const auto p = to_points(pts, unit);
             const FuncParams par = func_params(params);
-            const EvalOptions opt = eval_options(nthreads);
+            const EvalOptions opt = eval_options(resolve_nthreads(nthreads));
             py::gil_scoped_release nogil;
             return evaluate(w, static_cast<Func>(func), p, par, opt);
           },
@@ -344,7 +478,7 @@ PYBIND11_MODULE(_core, m) {
             opt.alie_decompose = alie_decompose;
             opt.par = func_params(params);
             if (orbital > 0) opt.par.orbital = orbital - 1;
-            (void)eval_options(nthreads);
+            (void)eval_options(resolve_nthreads(nthreads));
             PointReport report;
             {
               py::gil_scoped_release nogil;
@@ -374,7 +508,7 @@ PYBIND11_MODULE(_core, m) {
             } else throw std::invalid_argument("line requires atoms or points");
             const auto pts = line_points(s);
             const FuncParams par = func_params(params);
-            const EvalOptions opt = eval_options(nthreads);
+            const EvalOptions opt = eval_options(resolve_nthreads(nthreads));
             Eigen::VectorXd values;
             {
               py::gil_scoped_release nogil;
@@ -422,7 +556,7 @@ PYBIND11_MODULE(_core, m) {
             } else throw std::invalid_argument("plane requires atoms, points or axis");
             const auto pts = plane_points(s);
             const FuncParams par = func_params(params);
-            const EvalOptions opt = eval_options(nthreads);
+            const EvalOptions opt = eval_options(resolve_nthreads(nthreads));
             Eigen::VectorXd values;
             {
               py::gil_scoped_release nogil;
@@ -450,11 +584,19 @@ PYBIND11_MODULE(_core, m) {
              py::kwargs params) {
             if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
             GridSpec g;
+            const bool pbc = w.cell.dims > 0;
+            auto scalar = [&](const char* k) { return spec.contains(k) ? spec[k].cast<double>() : 0.0; };
             if (spec.contains("quality")) {
               const std::string q = spec["quality"].cast<std::string>();
               const int quality = q == "low" ? 1 : q == "medium" ? 2 : q == "high" ? 3 : 0;
               if (!quality) throw std::invalid_argument("quality must be 'low', 'medium' or 'high'");
-              g = grid_quality(w, quality, spec.contains("aug") ? spec["aug"].cast<double>() : 6.0);
+              g = pbc ? grid_pbc(w, quality) : grid_quality(w, quality, spec.contains("aug") ? spec["aug"].cast<double>() : 6.0);
+            } else if (pbc && spec.contains("lengths")) {  // periodic setgrid option 9
+              const auto org = spec.contains("origin") ? spec["origin"].cast<std::array<double, 3>>() : std::array<double, 3>{0, 0, 0};
+              const auto len = spec["lengths"].cast<std::array<double, 3>>();
+              g = grid_pbc(w, 9, scalar("spacing"), {org[0], org[1], org[2]}, {len[0], len[1], len[2]});
+            } else if (pbc && !spec.contains("origin") && spec.contains("spacing")) {  // periodic setgrid option 4
+              g = grid_pbc(w, 4, scalar("spacing"));
             } else {
               if (!spec.contains("origin")) throw std::invalid_argument("grid spec requires origin or quality");
               const auto org = spec["origin"].cast<std::array<double, 3>>();
@@ -486,7 +628,7 @@ PYBIND11_MODULE(_core, m) {
               g = grid_box({org[0], org[1], org[2]}, d[0], d[1], d[2], n[0], n[1], n[2]);
             }
             const FuncParams par = func_params(params);
-            const EvalOptions opt = eval_options(nthreads);
+            const EvalOptions opt = eval_options(resolve_nthreads(nthreads));
             Eigen::VectorXd values;
             {
               py::gil_scoped_release nogil;
@@ -498,6 +640,13 @@ PYBIND11_MODULE(_core, m) {
             d["nx"] = g.nx; d["ny"] = g.ny; d["nz"] = g.nz;
             d["origin"] = Eigen::Vector3d(g.org[0], g.org[1], g.org[2]);
             d["spacing"] = Eigen::Vector3d(g.dx, g.dy, g.dz);
+            {
+              const auto ax = g.axes();
+              Eigen::Matrix3d m;
+              for (int r = 0; r < 3; ++r)
+                for (int c = 0; c < 3; ++c) m(r, c) = ax[static_cast<size_t>(r)][static_cast<size_t>(c)];
+              d["vectors"] = m;  // grid vectors (rows); point (i,j,k) = origin + i v1 + j v2 + k v3
+            }
             d["values"] = grid_array(values, g.nx, g.ny, g.nz);
             d["min"] = st.min; d["max"] = st.max;
             d["min_at"] = Eigen::Vector3d(st.min_at[0], st.min_at[1], st.min_at[2]);
@@ -506,14 +655,15 @@ PYBIND11_MODULE(_core, m) {
             return d;
           },
           py::arg("func"), py::arg("spec"), py::arg("cube") = "", py::arg("nthreads") = 1,
-          "Evaluate a grid; spec has quality+aug or origin+spacing+n")
+          "Evaluate a grid; spec has quality+aug or origin+spacing+n. Periodic systems: quality (covering the cell), "
+          "spacing alone (setgrid option 4) or origin+lengths[+spacing] (option 9) give grids along the cell vectors")
       .def(
           "integrate",
           [](const Wavefunction& w, int func, int radpot, int sphpot, double radcut, int nthreads, py::kwargs params) {
             if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
             const FuncParams par = func_params(params);
-            const EvalOptions opt = eval_options(nthreads);
-            const MolecularGrid g = becke_grid(w, radpot, sphpot, radcut, nthreads);
+            const EvalOptions opt = eval_options(resolve_nthreads(nthreads));
+            const MolecularGrid g = becke_grid(w, radpot, sphpot, radcut, resolve_nthreads(nthreads));
             IntegralResult r;
             {
               py::gil_scoped_release nogil;
@@ -550,7 +700,7 @@ PYBIND11_MODULE(_core, m) {
              const std::string& atmrad_dir, const std::optional<double>& net_charge, int eem_set, int qeq_variant,
              bool eqeq, int nthreads) {
             ChargeOptions opt;
-            opt.nthreads = nthreads;
+            opt.nthreads = resolve_nthreads(nthreads);
             opt.fragment = fragment;
             opt.atmrad_dir = atmrad_dir;
             opt.net_charge = net_charge;
@@ -593,9 +743,10 @@ PYBIND11_MODULE(_core, m) {
       .def(
           "cmbis",
           [](const Wavefunction& w, int grid, int constraint, bool dblint, const std::string& plot_input, int variant,
-             int nthreads) {
+             int nthreads, double pbc_spacing) {
             CmbisOptions co;
-            co.nthreads = nthreads;
+            co.nthreads = resolve_nthreads(nthreads);
+            co.pbc_spacing = pbc_spacing;
             co.grid_quality = grid;
             co.constraint = constraint;
             co.double_integration = dblint;
@@ -645,7 +796,7 @@ PYBIND11_MODULE(_core, m) {
             return d;
           },
           py::arg("grid") = 0, py::arg("constraint") = 0, py::arg("dblint") = false, py::arg("plot_input") = "",
-          py::arg("variant") = 21, py::arg("nthreads") = 1,
+          py::arg("variant") = 21, py::arg("nthreads") = 1, py::arg("pbc_spacing") = 0.2,
           "frj MBIS family: variant 21 = cMBIS (multipoles, optional double integration and multipole constraints), "
           "22 = EMBIS (constraints allowed), 23 = AEMBIS (no constraint/dblint/plot)")
       .def(
@@ -654,7 +805,7 @@ PYBIND11_MODULE(_core, m) {
              const std::optional<Fragment>& fragment1, const std::optional<Fragment>& fragment2,
              const std::string& atmrad_dir, int nthreads) {
             OrbCompOptions opt;
-            opt.nthreads = nthreads;
+            opt.nthreads = resolve_nthreads(nthreads);
             opt.method = static_cast<OrbCompMethod>(method);
             opt.atmrad_dir = atmrad_dir;
             opt.fragment1 = fragment1;
@@ -689,10 +840,11 @@ PYBIND11_MODULE(_core, m) {
       .def(
           "bond_order",
           [](const Wavefunction& w, int method, const std::optional<Fragment>& fragment1,
-             const std::optional<Fragment>& fragment2, int nthreads) {
+             const std::optional<Fragment>& fragment2, int nthreads, double pbc_spacing) {
             if (method == 7 || method == 8) {
               FuzzyBondOptions fo;
-              fo.nthreads = nthreads;
+              fo.nthreads = resolve_nthreads(nthreads);
+              fo.pbc_spacing = pbc_spacing;
               fo.fragment1 = fragment1;
               fo.fragment2 = fragment2;
               const FuzzyBondResult r = method == 7 ? fuzzy_bond_order(w, fo) : laplacian_bond_order(w, fo);
@@ -727,13 +879,15 @@ PYBIND11_MODULE(_core, m) {
             return d;
           },
           py::arg("method"), py::arg("fragment1") = py::none(), py::arg("fragment2") = py::none(),
-          py::arg("nthreads") = 1,
-          "Two-center bond order matrix; method 1/3/4/7/8 = Mayer/Wiberg/Mulliken/fuzzy (FBO)/Laplacian (LBO)")
+          py::arg("nthreads") = 1, py::arg("pbc_spacing") = 0.0,
+          "Two-center bond order matrix; method 1/3/4/7/8 = Mayer/Wiberg/Mulliken/fuzzy (FBO)/Laplacian (LBO); "
+          "pbc_spacing: uniform-grid spacing (Bohr) of the periodic FBO, 0 = 0.35")
       .def(
           "aom",
-          [](const Wavefunction& w, int nthreads) {
+          [](const Wavefunction& w, int nthreads, double pbc_spacing) {
             FuzzyBondOptions fo;
-            fo.nthreads = nthreads;
+            fo.nthreads = resolve_nthreads(nthreads);
+            fo.pbc_spacing = pbc_spacing;
             const AomResult r = atomic_overlap_matrices(w, fo);
             py::dict d;
             d["aom"] = r.aom;
@@ -743,7 +897,89 @@ PYBIND11_MODULE(_core, m) {
             d["file_text"] = r.file_text;
             return d;
           },
-          py::arg("nthreads") = 1, "Atomic overlap matrices in Becke fuzzy atomic spaces (fuzzy menu 15 -> 3) and the AOM.txt text")
+          py::arg("nthreads") = 1, py::arg("pbc_spacing") = 0.0,
+          "Atomic overlap matrices in Becke fuzzy atomic spaces (fuzzy menu 15 -> 3) and the AOM.txt text; periodic systems: "
+          "Hirshfeld partition on a uniform grid of pbc_spacing Bohr (0 = 0.2)")
+      .def(
+          "fuzzy",
+          [](const Wavefunction& w, int task, int partition, int radius, const std::vector<std::pair<int, double>>& radius_set,
+             int becke_iter, int aom_grid, const std::vector<int>& atoms,
+             const std::vector<std::tuple<int, int, double>>& flu_ref, int func, int orbital, const std::vector<int>& frag1,
+             const std::vector<int>& frag2, const std::vector<std::vector<int>>& rings, const std::vector<int>& orbitals,
+             int info, const std::map<int, std::string>& free, bool to_file, const std::string& atomwfn,
+             const std::string& atmrad, bool all_orbitals, int radpot, int sphpot, double radcut, bool auto_grid,
+             int nthreads, bool ispecial2, double pbc_spacing, std::optional<double> fom_mayer, double pbc_partition_spacing) {
+            FuzzyOptions o;
+            o.pbc_partition_spacing = pbc_partition_spacing;
+            o.pbc_spacing = pbc_spacing;
+            o.fom_mayer_threshold = fom_mayer;
+            o.partition = static_cast<Partition>(partition);
+            o.radius_definition = radius;
+            o.radius_overrides = radius_set;
+            o.becke_iterations = becke_iter;
+            o.aom_grid = aom_grid;
+            o.atoms = atoms;
+            o.flu_references = flu_ref;
+            o.atomwfn_dir = atomwfn;
+            o.atmrad_dir = atmrad;
+            o.all_orbitals = all_orbitals;
+            o.radpot = radpot;
+            o.sphpot = sphpot;
+            o.radcut = radcut;
+            o.auto_grid = auto_grid;
+            o.nthreads = resolve_nthreads(nthreads);
+            o.ispecial2 = ispecial2;
+            FuncParams par;
+            par.orbital = orbital - 1;
+            FuzzyResult r;
+            switch (task) {
+              case 1: r = fuzzy_integrate(w, func, par, o); break;
+              case 2: r = fuzzy_multipoles(w, to_file, o); break;
+              case 3: r = fuzzy_aom(w, o); break;
+              case 33: r = fuzzy_fom(w, frag1, frag2, o); break;
+              case 4: r = fuzzy_lidi(w, o); break;
+              case 44: r = fuzzy_fragment_lidi(w, frag1, frag2, o); break;
+              case 5: r = fuzzy_pdi(w, rings, o); break;
+              case 6: r = fuzzy_flu(w, rings, o); break;
+              case 7: r = fuzzy_flu_pi(w, orbitals, rings, o); break;
+              case 8: r = fuzzy_overlap_integrate(w, func, par, o); break;
+              case 9: r = fuzzy_clrk(w, o); break;
+              case 10: r = fuzzy_plr(w, rings, o); break;
+              case 11: r = fuzzy_multicenter_di(w, rings, o); break;
+              case 12:
+                if (rings.empty()) throw std::invalid_argument("task 12 needs rings=[[ring atoms]]");
+                r = fuzzy_info_aromaticity(w, info, rings.front(), o);
+                break;
+              case 13: r = fuzzy_atomic_volume(w, free, o); break;
+              case 101: r = fuzzy_hirshfeld_molgrid(w, func, par, o); break;
+              case 99: case 102: case 103: case 104: r = fuzzy_information_entropy(w, task, o); break;
+              default: throw std::invalid_argument("task must be 1,2,3,33,4,44,5,6,7,8,9,10,11,12,13,101,99,102,103 or 104");
+            }
+            py::dict d;
+            d["report"] = r.report;
+            d["files"] = r.files;
+            d["values"] = r.values;
+            d["matrix"] = r.matrix;
+            d["matrix_alpha"] = r.matrix_alpha;
+            d["matrix_beta"] = r.matrix_beta;
+            d["li"] = r.li;
+            d["li_alpha"] = r.li_alpha;
+            d["li_beta"] = r.li_beta;
+            d["scalars"] = r.scalars;
+            return d;
+          },
+          py::arg("task"), py::arg("partition") = 1, py::arg("radius") = -1,
+          py::arg("radius_set") = std::vector<std::pair<int, double>>{}, py::arg("becke_iter") = 3, py::arg("aom_grid") = 1,
+          py::arg("atoms") = std::vector<int>{}, py::arg("flu_ref") = std::vector<std::tuple<int, int, double>>{},
+          py::arg("func") = 1, py::arg("orbital") = 1, py::arg("frag1") = std::vector<int>{},
+          py::arg("frag2") = std::vector<int>{}, py::arg("rings") = std::vector<std::vector<int>>{},
+          py::arg("orbitals") = std::vector<int>{}, py::arg("info") = 1, py::arg("free") = std::map<int, std::string>{},
+          py::arg("to_file") = false, py::arg("atomwfn") = "atomwfn", py::arg("atmrad") = "", py::arg("all_orbitals") = false,
+          py::arg("radpot") = 75, py::arg("sphpot") = 434, py::arg("radcut") = 10.0, py::arg("auto_grid") = true,
+          py::arg("nthreads") = 1, py::arg("ispecial2") = false, py::arg("pbc_spacing") = 0.2,
+          py::arg("fom_mayer") = py::none(), py::arg("pbc_partition_spacing") = 0.2,
+          "Fuzzy atomic space analysis (main menu 15): task 1,2,3,33,4,44,5,6,7,8,9,10,11,12,13,101 and (ispecial2=True) 99,102,103,104. Atom and orbital indices are "
+          "1-based; returns report, files (name -> text), values, matrix(_alpha/_beta), li(_alpha/_beta), scalars")
       .def(
           "bod_nado",
           [](const Wavefunction& w, int mode, const std::string& file, int center1, int center2, const Fragment& f1,
@@ -774,7 +1010,7 @@ PYBIND11_MODULE(_core, m) {
           [](const Wavefunction& w, double threshold, bool mloba, const std::optional<Fragment>& fragment,
              int nthreads) {
             LobaOptions o;
-            o.nthreads = nthreads;
+            o.nthreads = resolve_nthreads(nthreads);
             o.threshold_percent = threshold;
             o.mloba = mloba;
             o.fragment = fragment;
@@ -796,7 +1032,7 @@ PYBIND11_MODULE(_core, m) {
              const std::vector<double>& mk_layers, double chelpg_spacing, double chelpg_extension,
              int nthreads) {
             EspFitOptions o;
-            o.nthreads = nthreads;
+            o.nthreads = resolve_nthreads(nthreads);
             o.atoms = atoms;
             o.esp_type = esp_type;
             o.radii = radii;
@@ -825,7 +1061,7 @@ PYBIND11_MODULE(_core, m) {
              const std::vector<std::pair<std::vector<int>, double>>& charge_constraints, int esp_type,
              int nthreads) {
             RespOptions o;
-            o.points.nthreads = nthreads;
+            o.points.nthreads = resolve_nthreads(nthreads);
             o.two_stage = two_stage;
             o.grid_type = grid_type;
             o.equivalence = equivalence_groups.empty() ? equivalence : 1;
@@ -854,7 +1090,7 @@ PYBIND11_MODULE(_core, m) {
              const std::optional<Fragment>& fragment1, const std::optional<Fragment>& fragment2,
              int nthreads) {
             IbsiOptions o;
-            o.nthreads = nthreads;
+            o.nthreads = resolve_nthreads(nthreads);
             o.grid = grid;
             o.igm_type = igm_type;
             o.atoms = atoms;
@@ -877,7 +1113,7 @@ PYBIND11_MODULE(_core, m) {
           "weak",
           [](const Wavefunction& w, int option, int grid_quality, int nthreads) {
             EvalOptions eo;
-            eo.nthreads = nthreads;
+            eo.nthreads = resolve_nthreads(nthreads);
             const WeakScatter r = weak_scatter(w, option, weak_grid(w, grid_quality), {}, eo);
             const GridSpec& g = r.grid;
             py::dict d;
@@ -900,7 +1136,7 @@ PYBIND11_MODULE(_core, m) {
             o.fragments = fragments;
             o.sl2r = sl2r;
             o.vdw_scale = vdw_scale;
-            o.nthreads = nthreads;
+            o.nthreads = resolve_nthreads(nthreads);
             const IgmResult r = igm_analysis(w, igm_grid(w, grid_quality), o);
             const GridSpec& g = r.grid;
             py::dict d;
@@ -929,7 +1165,7 @@ PYBIND11_MODULE(_core, m) {
       .def(
           "vdw_potential",
           [](const Wavefunction& w, int probe, int grid_quality, int nthreads) {
-            const VdwPotentialGrids v = vdw_potential(w, vdw_grid(w, grid_quality), probe, nthreads);
+            const VdwPotentialGrids v = vdw_potential(w, vdw_grid(w, grid_quality), probe, resolve_nthreads(nthreads));
             const GridSpec& g = v.grid;
             py::dict d;
             d["grid"] = gridspec_dict(g);
@@ -1045,14 +1281,14 @@ PYBIND11_MODULE(_core, m) {
       [](const std::string& path, std::optional<std::pair<int, int>> frames, int grid_quality, bool tfi, int nthreads) {
         const auto fr = read_xyz_frames(path);
         const int first = frames ? frames->first : 1, last = frames ? frames->second : static_cast<int>(fr.size());
-        const AnciResult r = anci(fr, anci_grid(fr.front(), grid_quality), first, last, nthreads);
+        const AnciResult r = anci(fr, anci_grid(fr.front(), grid_quality), first, last, resolve_nthreads(nthreads));
         const GridSpec& g = r.grid;
         py::dict d;
         d["grid"] = gridspec_dict(g);
         d["avgdens"] = grid_array(r.avgdens, g.nx, g.ny, g.nz);
         d["avgrdg"] = grid_array(r.avgrdg, g.nx, g.ny, g.nz);
         d["avgsl2r"] = grid_array(r.avgsl2r, g.nx, g.ny, g.nz);
-        if (tfi) d["thermflu_cub"] = anci_tfi_cube_text(fr, r, nthreads);
+        if (tfi) d["thermflu_cub"] = anci_tfi_cube_text(fr, r, resolve_nthreads(nthreads));
         return d;
       },
       py::arg("path"), py::arg("frames") = py::none(), py::arg("grid_quality") = 1, py::arg("tfi") = false,
@@ -1067,7 +1303,7 @@ PYBIND11_MODULE(_core, m) {
         o.fragments = fragments;
         if (frames) o.first = frames->first, o.last = frames->second;
         o.vdw_scale = vdw_scale;
-        o.nthreads = nthreads;
+        o.nthreads = resolve_nthreads(nthreads);
         const AigmResult r = aigm(fr, anci_grid(fr.front(), grid_quality), o);
         const GridSpec& g = r.grid;
         py::dict d;
@@ -1086,6 +1322,13 @@ PYBIND11_MODULE(_core, m) {
 
   m.def("read_cube", [](const std::string& path, int mo_select) { return cube_dict(read_cube(path, mo_select)); },
         py::arg("path"), py::arg("mo_select") = 1, "Read a Gaussian/CP2K cube file");
+  m.def("read_grid_file", [](const std::string& path, bool second, bool chg_density, bool locpot_esp, bool locpot_au) {
+        VaspGridOptions o;
+        o.second = second, o.chg_density = chg_density, o.locpot_esp = locpot_esp, o.locpot_au = locpot_au;
+        return cube_dict(read_grid_file(path, o));
+      }, py::arg("path"), py::arg("vasp_second") = false, py::arg("chg_density") = false, py::arg("locpot_esp") = false,
+      py::arg("locpot_au") = false, "grid file (.cub/.vti/.dx/.grd/CHGCAR/CHG/ELFCAR/LOCPOT) as a read_cube dict");
+  m.def("scf_monitor_text", &scf_monitor_text, py::arg("gaussian_output"), py::arg("last") = 0, "100 -> 6 SCF convergence table");
 
 
   m.def(
@@ -1193,7 +1436,7 @@ PYBIND11_MODULE(_core, m) {
       "text the original writes (option 0: the cube file; 1-10/12: output.txt; 17: grid.xyz; 18: curve texts)");
 
   m.def("becke_grid", [](const Wavefunction& w, int radpot, int sphpot, double radcut, int nthreads) {
-    const MolecularGrid g = becke_grid(w, radpot, sphpot, radcut, nthreads);
+    const MolecularGrid g = becke_grid(w, radpot, sphpot, radcut, resolve_nthreads(nthreads));
     py::dict d;
     d["points"] = points_matrix(g.pts);
     d["atom"] = g.atom;
@@ -1207,6 +1450,461 @@ PYBIND11_MODULE(_core, m) {
   }, py::arg("wfn"), py::arg("radpot") = 75, py::arg("sphpot") = 434, py::arg("radcut") = 10.0,
      py::arg("nthreads") = 1, "Generate the Multiwfn Becke integration grid");
 
+  // ---- main menu 2: topology analysis (one Topology object = one session of the menu)
+  py::class_<TopoParams>(m, "TopoParams")
+      .def_readwrite("maxcyc", &TopoParams::maxcyc)
+      .def_readwrite("stepscale", &TopoParams::stepscale)
+      .def_readwrite("gradconv", &TopoParams::gradconv)
+      .def_readwrite("dispconv", &TopoParams::dispconv)
+      .def_readwrite("minicpdis", &TopoParams::minicpdis)
+      .def_readwrite("vdwsumcrit", &TopoParams::vdwsumcrit)
+      .def_readwrite("singularcrit", &TopoParams::singularcrit)
+      .def_readwrite("value_low", &TopoParams::value_low)
+      .def_readwrite("value_high", &TopoParams::value_high)
+      .def_readwrite("trustrad", &TopoParams::trustrad)
+      .def_readwrite("method", &TopoParams::method)
+      .def_readwrite("maxpathpttry", &TopoParams::maxpathpttry)
+      .def_readwrite("pathstepsize", &TopoParams::pathstepsize)
+      .def_readwrite("discritpathfin", &TopoParams::discritpathfin)
+      .def_readwrite("nsurfpt", &TopoParams::nsurfpt)
+      .def_readwrite("nsurfpathpercp", &TopoParams::nsurfpathpercp)
+      .def_readwrite("surfpathstpsiz", &TopoParams::surfpathstpsiz)
+      .def_readwrite("sphrad", &TopoParams::sphrad)
+      .def_readwrite("numsearchpt", &TopoParams::numsearchpt)
+      .def_readwrite("sphcen", &TopoParams::sphcen);
+
+  py::class_<Topology>(m, "Topology",
+                       "Topology analysis of a real-space function (main menu 2). Methods return the screen text of the "
+                       "original; file exports return the file text. Atom, CP and path indices are 1-based.")
+      .def(py::init<const Wavefunction&, int>(), py::arg("wfn"), py::arg("nthreads") = 1)
+      .def_property_readonly("entry_report", &Topology::entry_report)
+      .def_property_readonly("function", &Topology::function)
+      .def_property_readonly("params", [](Topology& t) -> TopoParams& { return t.params(); },
+                             py::return_value_policy::reference_internal)
+      .def_property_readonly("cps", [](const Topology& t) {
+        std::vector<Vec3> r;
+        for (const auto& c : t.cps()) r.push_back(c.r);
+        return points_matrix(r);
+      }, "CP positions (Bohr), shape (n, 3)")
+      .def_property_readonly("cp_types", [](const Topology& t) {
+        std::vector<int> ty;
+        for (const auto& c : t.cps()) ty.push_back(c.type);
+        return ty;
+      }, "CP types: 1 (3,-3), 2 (3,-1), 3 (3,+1), 4 (3,+3)")
+      .def_property_readonly("paths", [](const Topology& t) {
+        py::list l;
+        for (const auto& p : t.paths()) l.append(points_matrix(p));
+        return l;
+      }, "path points (Bohr), one (npt, 3) array per path")
+      .def("select_function", [](Topology& t, int func, int orbital, int iri_type) {
+        FuncParams par;
+        par.orbital = orbital - 1;
+        return t.select_function(func, par, iri_type);
+      }, py::arg("func"), py::arg("orbital") = 1, py::arg("iri_type") = 1,
+         "-11: select the real-space function (resets CPs, paths, surfaces and function-dependent parameters)")
+      .def("restore_search_defaults", &Topology::restore_search_defaults)
+      .def("set_search_atoms", &Topology::set_search_atoms, py::arg("atoms"))
+      .def("set_search_fragments", &Topology::set_search_fragments, py::arg("frag1"), py::arg("frag2"))
+      .def("search_from_points", [](Topology& t, const py::array_t<double, py::array::c_style | py::array::forcecast>& pts,
+                                    const std::string& unit) { return t.search_from_points(to_points(pts, unit)); },
+           py::arg("points"), py::arg("unit") = "bohr", "1: search from the given starting points")
+      .def("search_nuclei", &Topology::search_nuclei, "2")
+      .def("search_pairs", &Topology::search_pairs, "3")
+      .def("search_triangles", &Topology::search_triangles, "4")
+      .def("search_pyramids", &Topology::search_pyramids, "5")
+      .def("search_sphere", &Topology::search_sphere, py::arg("centers") = std::vector<int>{}, py::arg("seed") = 1ULL,
+           "6: random points in a sphere (std::mt19937_64, not the Fortran generator)")
+      .def("summary", &Topology::summary, "0")
+      .def("poincare_hopf", &Topology::poincare_hopf)
+      .def("cp_summary", &Topology::cp_summary, py::arg("angstrom") = false, "-4 -> 1 / -1")
+      .def("cps_txt", &Topology::cps_txt, "-4 -> 4: CPs.txt text")
+      .def("load_cps_txt", &Topology::load_cps_txt, py::arg("text"), "-4 -> 5")
+      .def("add_cp", &Topology::add_cp, py::arg("r"), py::arg("type"), "-4 -> 3 (Bohr)")
+      .def("delete_cps", &Topology::delete_cps, py::arg("mode"), py::arg("atoms") = std::vector<int>{},
+           py::arg("low") = 0.0, py::arg("high") = 0.0, py::arg("factor") = 0.0,
+           "-4 -> 2: mode -1 all, 1 CP list, 2 value range (low, high), 3-6 by type, 7 far from fragment (factor, atoms)")
+      .def("cp_properties", [](const Topology& t, int icp) {
+        if (icp < 1) throw std::invalid_argument("cp_properties takes a 1-based CP index; use cpprop_txt for all CPs");
+        return t.cp_properties(icp);
+      }, py::arg("icp"), "7: properties of one CP")
+      .def("cpprop_txt", [](const Topology& t, bool esp) {
+        std::string ft;
+        std::string s = t.cp_properties(esp ? 0 : -1, &ft);
+        return py::make_tuple(s, ft);
+      }, py::arg("esp") = true, "7 -> 0 (esp=False: -1): (screen text, CPprop.txt text)")
+      .def("generate_paths", &Topology::generate_paths, py::arg("kind"),
+           "kind 1 (menu 8): (3,-1) -> (3,-3) paths; kind 2 (menu 9): (3,+1) -> (3,+3) paths")
+      .def("path_summary", &Topology::path_summary, "-5 -> 1")
+      .def("path_detail", &Topology::path_detail, py::arg("ipath"), "-5 -> 2")
+      .def("delete_paths", &Topology::delete_paths, py::arg("paths"), "-5 -> 3; [0] deletes all")
+      .def("paths_txt", &Topology::paths_txt, "-5 -> 4: paths.txt text")
+      .def("load_paths_txt", &Topology::load_paths_txt, py::arg("text"), "-5 -> 5")
+      .def("retain_paths", &Topology::retain_paths, py::arg("frag1"), py::arg("frag2"), py::arg("delete_bcps"), "-5 -> 8")
+      .def("bpcp_txt", [](const Topology& t) {
+        std::string ft;
+        std::string s = t.bpcp_txt(&ft);
+        return py::make_tuple(s, ft);
+      }, "-5 -> 9: (screen text, bpcp.txt text)")
+      .def("surfaces", &Topology::surfaces, py::arg("icp"), "10: icp > 0 add, icp < 0 delete, 0 all")
+      .def("surpath_txt", [](const Topology& t, int icp) {
+        std::string ft;
+        std::string s = t.surpath_txt(icp, &ft);
+        return py::make_tuple(s, ft);
+      }, py::arg("icp"), "10 -> o icp: (screen text, surpath.txt text)")
+      .def("shannon_aromaticity", &Topology::shannon_aromaticity, py::arg("cps"), "20 (function 1 only)")
+      .def("curvature", [](const Topology& t, int icp, const Vec3& point, const Vec3& direction,
+                           const std::vector<int>& plane_atoms, const std::string& unit) {
+        const double f = unit_factor(unit);
+        return t.curvature(icp, {point[0] * f, point[1] * f, point[2] * f}, direction, plane_atoms);
+      }, py::arg("icp") = 0, py::arg("point") = Vec3{0, 0, 0}, py::arg("direction") = Vec3{0, 0, 0},
+         py::arg("plane_atoms") = std::vector<int>{}, py::arg("unit") = "bohr",
+         "21: gradient and curvature of rho along a direction at CP icp (> 0) or at point; plane_atoms gives the fitted-plane normal")
+      .def("measure", &Topology::measure, py::arg("spec"), "-9, e.g. 'a1 c3', 'c6 a2 a5'");
+
+  // ---- main menu 17: basin analysis (one Basins object = one session of the menu)
+  py::class_<BasinGridSetup>(m, "BasinGridSetup")
+      .def(py::init<>())
+      .def_readwrite("mode", &BasinGridSetup::mode)
+      .def_readwrite("extension", &BasinGridSetup::extension)
+      .def_readwrite("ext_distance", &BasinGridSetup::ext_distance)
+      .def_readwrite("ext_scale", &BasinGridSetup::ext_scale)
+      .def_readwrite("rho_iso", &BasinGridSetup::rho_iso)
+      .def_readwrite("spacing", &BasinGridSetup::spacing)
+      .def_readwrite("n", &BasinGridSetup::n)
+      .def_readwrite("origin", &BasinGridSetup::origin)
+      .def_readwrite("step", &BasinGridSetup::step)
+      .def_readwrite("center", &BasinGridSetup::center)
+      .def_readwrite("lengths", &BasinGridSetup::lengths);
+
+  py::class_<Basins>(m, "Basins",
+                     "Basin analysis (main menu 17). Methods return the screen text of the original; file exports return "
+                     "the file text. Basin, attractor, atom and orbital indices are 1-based.")
+      .def(py::init<const Wavefunction&, int>(), py::arg("wfn"), py::arg("nthreads") = 1)
+      .def(py::init([](const py::dict& cube, int nthreads) {
+             // grid data as the main input (as the CLI with a .cub file): atoms only, the grid in memory (function 0);
+             // regenerate() then generates the basins
+             const Cube c = dict_cube(cube);
+             Wavefunction w;
+             w.atoms = c.atoms;
+             for (auto& at : w.atoms) at.symbol = std::string(element_symbol(at.Z));
+             auto b = std::make_unique<Basins>(w, resolve_nthreads(nthreads));
+             b->set_grid(c);
+             return b;
+           }),
+           py::arg("cube"), py::arg("nthreads") = 1, "from a read_cube dict: grid data in memory, then regenerate()")
+      .def_readwrite("method", &Basins::method)
+      .def_readwrite("locate_minima", &Basins::locate_minima)
+      .def_readwrite("valcritclus", &Basins::valcritclus)
+      .def_readwrite("mergeattdist", &Basins::mergeattdist)
+      .def_readwrite("low_value_action", &Basins::low_value_action)
+      .def("generate", [](Basins& b, int func, const BasinGridSetup& g, int orbital) {
+        FuncParams par;
+        par.orbital = orbital - 1;
+        return b.generate(func, g, par);
+      }, py::arg("func"), py::arg("grid") = BasinGridSetup{}, py::arg("orbital") = 1, "1: generate basins of a function on a grid")
+      .def("regenerate", &Basins::regenerate, "1 -> 2: regenerate from the grid data in memory")
+      .def("cluster", &Basins::cluster, py::arg("attractors"), "-6 -> 3")
+      .def("attractor_info", &Basins::attractor_info, py::arg("sorted") = true, "-3")
+      .def("measure", &Basins::measure, py::arg("spec"), "-2")
+      .def("attractors_file", &Basins::attractors_file, py::arg("kind"), "-4: 1 pdb, 2 pqr, 3 txt, 4 gjf (file text)")
+      .def("export_basinana", [](const Basins& b) {
+        std::string t, c;
+        std::string s = b.export_basinana(&t, &c);
+        return py::make_tuple(s, t, c);
+      }, "-45: (screen text, basinana.txt, basinana.cub)")
+      .def("integrate", [](const Basins& b, int func, int orbital) {
+        FuncParams par;
+        par.orbital = orbital - 1;
+        return b.integrate(func, par);
+      }, py::arg("func"), py::arg("orbital") = 1, "2: func 0 = grid data in memory, else a real-space function")
+      .def("multipoles", [](const Basins& b, int ibasin) {
+        std::string f;
+        std::string s = b.multipoles(ibasin, &f);
+        return py::make_tuple(s, f);
+      }, py::arg("ibasin"), "3: (screen text, multipole.txt text for ibasin = -2)")
+      .def("lidi", [](Basins& b, int grid_kind) {
+        std::string f;
+        std::string s = b.lidi(grid_kind, &f);
+        return py::make_tuple(s, f);
+      }, py::arg("grid_kind") = 1, "4: (screen text, LIDI.txt text); grid_kind 1 uniform, 2 mixed (AIM basins)")
+      .def("bom_txt", [](Basins& b, int k) {
+        std::string f;
+        std::string s = b.bom_txt(k, &f);
+        return py::make_tuple(s, f);
+      }, py::arg("grid_kind") = 1, "5")
+      .def("aom_txt", [](Basins& b, int k) {
+        std::string f;
+        std::string s = b.aom_txt(k, &f);
+        return py::make_tuple(s, f);
+      }, py::arg("grid_kind") = 1, "6")
+      .def("integrate_mixed", [](Basins& b, int type, int func, int orbital) {
+        FuncParams par;
+        par.orbital = orbital - 1;
+        return b.integrate_mixed(type, func, par);
+      }, py::arg("type"), py::arg("func"), py::arg("orbital") = 1, "7: type 1, 2 (exact refinement) or 3 (approximate refinement)")
+      .def("multipoles_mixed", [](Basins& b) {
+        std::string m, a;
+        std::string s = b.multipoles_mixed(&m, &a);
+        return py::make_tuple(s, m, a);
+      }, "8: (screen text, multipole.txt, atom_moment.txt)")
+      .def("help_helv", &Basins::help_helv, py::arg("basins"), py::arg("elf_thres") = 0.5, py::arg("rho_thres") = 0.001, "10")
+      .def("orbital_composition", [](Basins& b, const std::vector<std::string>& q) {
+        std::string f;
+        std::string s = b.orbital_composition(q, &f);
+        return py::make_tuple(s, f);
+      }, py::arg("queries"), "11: queries as menu inputs ('5', '3b', '-1', '-4', '-9:1,3'); (screen text, orbcomp.txt)")
+      .def("elf_labels", &Basins::elf_labels, "12")
+      .def_property_readonly("function", &Basins::function)
+      .def_property_readonly("attractors", [](const Basins& b) { return points_matrix(b.attractor_positions()); },
+                             "real attractors (Bohr), shape (n, 3)")
+      .def_property_readonly("attractor_values", &Basins::attractor_values)
+      .def_property_readonly("grid_origin", &Basins::grid_origin, "grid origin (Bohr)")
+      .def_property_readonly("grid_vectors", &Basins::grid_vectors, "grid translation vectors (Bohr), rows")
+      .def_property_readonly("labels", [](const Basins& b) {
+        const auto& n = b.grid_size();
+        py::array_t<int> a({n[0], n[1], n[2]});
+        auto r = a.mutable_unchecked<3>();
+        const auto& l = b.labels();
+        for (int i = 0; i < n[0]; ++i)
+          for (int j = 0; j < n[1]; ++j)
+            for (int k = 0; k < n[2]; ++k) r(i, j, k) = l[static_cast<size_t>(i + n[0] * (j + n[1] * k))];
+        return a;
+      }, "basin index of each grid point, shape (nx, ny, nz): >0 basin, 0 unassigned, -1 went to box boundary, -2 box boundary")
+      .def_property_readonly("grid_values", [](const Basins& b) {
+        const auto& n = b.grid_size();
+        return grid_array(b.grid_values(), n[0], n[1], n[2]);
+      }, "grid data of the partitioning function, shape (nx, ny, nz)");
+
+  // ---- main menu 12: quantitative molecular surface analysis (one Surface object = one session of the menu)
+  using StrPair = std::pair<std::string, std::string>;
+  auto with_file = [](auto f) {
+    return [f](Surface& s) {
+      std::string t;
+      std::string r = f(s, &t);
+      return py::make_tuple(r, t);
+    };
+  };
+  py::class_<Surface>(m, "Surface",
+                      "Quantitative molecular surface analysis (main menu 12). Methods return the screen text of the "
+                      "original; file exports return (screen text, file text). Atom, vertex and extremum indices are "
+                      "1-based.")
+      .def(py::init<const Wavefunction&, int>(), py::arg("wfn"), py::arg("nthreads") = 1)
+      .def("set_surface", [](Surface& s, int type, double isovalue, int func, int orbital, const std::vector<int>& fragment,
+                             const std::string& cube) {
+        FuncParams par;
+        par.orbital = orbital - 1;
+        if (type == 10) {
+          const Cube c = read_cube(cube);
+          return s.set_surface(10, isovalue, 1, {}, {}, &c);
+        }
+        return s.set_surface(type, isovalue, func, par, fragment);
+      }, py::arg("type"), py::arg("isovalue") = 0.001, py::arg("func") = 1, py::arg("orbital") = 1,
+         py::arg("fragment") = std::vector<int>{}, py::arg("cube") = "",
+         "1: type 1 rho, 2 function `func`, 5 Hirshfeld / 6 Becke surface of `fragment`, 10 grid data of file `cube`")
+      .def("set_mapped", &Surface::set_mapped, py::arg("imapfunc"),
+           py::arg("charges") = std::vector<std::pair<std::string, double>>{}, py::arg("edr_d") = 0.85,
+           py::arg("edr_n") = 20, py::arg("edr_start") = 2.5, py::arg("edr_inc") = 1.5,
+           "2: mapped function; charges = [(element, charge), ...] for 3")
+      .def("set_spacing", &Surface::set_spacing, py::arg("grdspc"), "3")
+      .def("set_vdw_scale", &Surface::set_vdw_scale, py::arg("scale"), "4 -> 1")
+      .def("toggle_elimination", &Surface::toggle_elimination, py::arg("critmerge") = 0.0, "4 -> 2")
+      .def("set_bisections", &Surface::set_bisections, py::arg("n"), "4 -> 3")
+      .def("analyze", &Surface::analyze, py::arg("mapped") = true, "0 (mapped) or 6 (surface only)")
+      .def("surf_cube", with_file([](Surface& s, std::string* t) { return s.surf_cube(t); }), "-2: surf.cub")
+      .def("extrema_txt", with_file([](Surface& s, std::string* t) { return s.extrema_txt(t); }), "1: surfanalysis.txt")
+      .def("extrema_pdb", with_file([](Surface& s, std::string* t) { return s.extrema_pdb(t); }), "2: surfanalysis.pdb")
+      .def("discard_minima", &Surface::discard_minima, py::arg("range"), "3: 'lo,hi' or 'd'")
+      .def("discard_maxima", &Surface::discard_maxima, py::arg("range"), "4")
+      .def("vtx_pdb", [](Surface& s, bool conect, double scale) {
+        std::string t;
+        std::string r = s.vtx_pdb(conect, scale, &t);
+        return py::make_tuple(r, t);
+      }, py::arg("conect") = false, py::arg("scale") = 1.0, "6 / 66: vtx.pdb")
+      .def("vtx_txt", with_file([](Surface& s, std::string* t) { return s.vtx_txt(t); }), "7: vtx.txt")
+      .def("vtx_pqr", [](Surface& s) {
+        std::string v, e;
+        std::string r = s.vtx_pqr(&v, &e);
+        return py::make_tuple(r, v, e);
+      }, "8: (screen text, vtx.pqr, mapped extrema pqr)")
+      .def("area_in_range", &Surface::area_in_range, py::arg("fragment"), py::arg("low"), py::arg("high"),
+           py::arg("nintervals"), py::arg("unit") = 1, "9")
+      .def("distances", &Surface::distances, py::arg("spec"), "10: 'x,y,z' (Angstrom), atom index, 'g' or 'f'")
+      .def("local_properties", [](Surface& s, const std::vector<int>& frag, bool per_atom) {
+        std::string t;
+        std::string r = s.local_properties(frag, per_atom, &t);
+        return py::make_tuple(r, t);
+      }, py::arg("fragment") = std::vector<int>{}, py::arg("per_atom") = true, "11 / 12: (screen text, locsurf.pqr)")
+      .def("mapfunc_cube", with_file([](Surface& s, std::string* t) { return s.mapfunc_cube(t); }), "13: mapfunc.cub")
+      .def("extreme_area", [](Surface& s, int type, int index, double crit) {
+        std::string t;
+        std::string r = s.extreme_area(type, index, crit, &t);
+        return py::make_tuple(r, t);
+      }, py::arg("type"), py::arg("index"), py::arg("crit"), "14: type 1 minimum, 2 maximum; selsurf.pqr")
+      .def("surface_basins", with_file([](Surface& s, std::string* t) { return s.surface_basins(t); }), "15: surfbasin.pdb")
+      .def("tri_pdb", with_file([](Surface& s, std::string* t) { return s.tri_pdb(t); }), "16: tri.pdb")
+      .def("discard_extrema", &Surface::discard_extrema, py::arg("type"), py::arg("indices"), "18: type 1 maxima, 2 minima")
+      .def("merge_extrema", &Surface::merge_extrema, py::arg("type"), py::arg("indices"), "19")
+      .def("set_contact_atoms", &Surface::set_contact_atoms, py::arg("inside"), py::arg("atoms"), py::arg("element") = "",
+           "20 -> 1 / 2")
+      .def("contact_analysis", [](Surface& s) {
+        std::vector<StrPair> f;
+        std::string r = s.contact_analysis(&f);
+        py::dict d;
+        for (const auto& [name, text] : f) d[py::str(name)] = text;
+        return py::make_tuple(r, d);
+      }, "20 -> 0: (screen text, {file name: text})")
+      .def("element_contacts", &Surface::element_contacts, "20 -> 3")
+      .def_property_readonly("num_vertices", &Surface::num_vertices, "vertices not eliminated")
+      .def_property_readonly("vertices", [](const Surface& s) { return points_matrix(s.vertices()); },
+                             "all surface vertices (Bohr), shape (n, 3), including eliminated ones")
+      .def_property_readonly("vertex_values", &Surface::vertex_values, "mapped function value of each vertex (a.u.)")
+      .def_property_readonly("eliminated", [](const Surface& s) {
+        std::vector<bool> e(s.eliminated().begin(), s.eliminated().end());
+        return e;
+      })
+      .def_property_readonly("triangles", [](const Surface& s) {
+        const auto& t = s.triangles();
+        py::array_t<int> a({static_cast<py::ssize_t>(t.size()), static_cast<py::ssize_t>(3)});
+        auto r = a.mutable_unchecked<2>();
+        for (size_t i = 0; i < t.size(); ++i)
+          for (int k = 0; k < 3; ++k) r(static_cast<py::ssize_t>(i), k) = t[i][static_cast<size_t>(k)];
+        return a;
+      }, "vertex indices (0-based) of each triangle, shape (n, 3)")
+      .def_property_readonly("eliminated_triangles", [](const Surface& s) {
+        std::vector<bool> e(s.eliminated_triangles().begin(), s.eliminated_triangles().end());
+        return e;
+      })
+      .def_property_readonly("area", &Surface::area, "surface area (Bohr^2)")
+      .def_property_readonly("volume", &Surface::volume, "enclosed volume (Bohr^3)");
+
+  m.def("aim_charges", [](const Wavefunction& w, int quality, int nthreads) {
+    Eigen::VectorXd q;
+    std::string chg;
+    std::string s = aim_charges(w, quality, &q, &chg, resolve_nthreads(nthreads));
+    py::dict d;
+    d["report"] = s;
+    d["charges"] = q;
+    d["chg"] = chg;
+    return d;
+  }, py::arg("wfn"), py::arg("quality") = 1, py::arg("nthreads") = 1, "AIM charges (main 7 -> 14): report, charges, .chg text");
+  m.def("aim_di", [](const Wavefunction& w, int quality, double bndordthres, int nthreads) {
+    Eigen::MatrixXd di;
+    std::string s = aim_di(w, quality, bndordthres, &di, resolve_nthreads(nthreads));
+    py::dict d;
+    d["report"] = s;
+    d["di"] = di;
+    return d;
+  }, py::arg("wfn"), py::arg("quality") = 1, py::arg("bndordthres") = 0.05, py::arg("nthreads") = 1,
+     "AIM delocalization indices (main 9 -> 12): report, atom DI matrix");
+
   m.def("load", [](const std::string& path) { return read_wavefunction(path); }, py::arg("path"),
         "Load .wfn/.wfx/.fch/.fchk/.molden/.molden.input/.mwfn");
+
+  // ---- P6 M7: remaining analyses of main functions 100/200/300 and 1000 (otherfunc.hpp). Each returns the screen text
+  // of the original; functions that write files return (text, {file name: content}). Atom/orbital indices are 1-based.
+  py::module_ o = m.def_submodule("other", "Main functions 100/200/300 remaining analyses (P6 M7)");
+  using Files = std::map<std::string, std::string>;
+  o.def("session", [](const std::string& path, const std::vector<std::string>& actions, int nthreads) {
+        Files f;
+        std::string t = other_session(path, actions, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("path"), py::arg("actions"), py::arg("nthreads") = 1,
+      "Same as `openmtf other FILE --actions \"A;B;...\"` (action list: otherfunc.hpp other_session); returns (text, files)");
+  o.def("hellmann_feynman", &hellmann_feynman_text, py::arg("wfn"), "100 -> 20");
+  o.def("correlation_index", &correlation_index_text, py::arg("wfn"), "200 -> 15");
+  o.def("energy_index", &energy_index_text, py::arg("wfn"), py::arg("atoms"), "200 -> 12");
+  o.def("fermi_level", &fermi_level_text, py::arg("wfn"), py::arg("inputs"),
+        "300 -> 9; inputs: \"\" (298.15 K), temperature, or \"thres=X\"; may change occupations of wfn");
+  o.def("sph_atom_radial_density", [](const Wavefunction& w, int nthreads) {
+        Files f;
+        std::string t = sph_atom_radial_density_text(w, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("nthreads") = 1, "100 -> 10 (sphavgval.txt)");
+  o.def("function_moment", &function_moment_text, py::arg("wfn"), py::arg("inputs"), py::arg("nthreads") = 1, "200 -> 11");
+  o.def("cvb", &cvb_text, py::arg("wfn"), py::arg("donor"), py::arg("hydrogen"), py::arg("acceptor"), py::arg("nthreads") = 1,
+        "200 -> 1");
+  o.def("rdf", [](const Wavefunction& w, const std::vector<std::string>& inputs, int nthreads) {
+        Files f;
+        std::string t = rdf_text(w, inputs, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("inputs"), py::arg("nthreads") = 1, "200 -> 5");
+  o.def("integrate_difference", &integrate_difference_text, py::arg("wfn"), py::arg("itype"), py::arg("func"),
+        py::arg("path2"), py::arg("denscut") = 0.0, py::arg("nthreads") = 1, "100 -> -4 (itype 1) / -5 (itype 2)");
+  o.def("fukui_shannon", [](const Wavefunction& w, const std::string& path2, int nthreads) {
+        Files f;
+        std::string t = fukui_shannon_text(w, path2, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("path2"), py::arg("nthreads") = 1, "100 -> 4a");
+  o.def("kinetic_functionals", &kinetic_functionals_text, py::arg("wfn"), py::arg("nthreads") = 1, "1000 -> 92");
+  o.def("becke_points", [](const Wavefunction& w, bool weights, int nthreads) {
+        Files f;
+        std::string t = becke_points_text(w, weights, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("weights") = true, py::arg("nthreads") = 1, "1000 -> 93 (intpt.txt)");
+  o.def("atomic_rad_file", &atomic_rad_file_text, py::arg("wfn"), "1000 -> 14 (.rad text)");
+  o.def("multi_orbital_cube", [](const Wavefunction& w, const std::string& sel, const std::string& grid, int mode, int nthreads) {
+        Files f;
+        std::string t = multi_orbital_cube_text(w, sel, grid, mode, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("orbitals"), py::arg("grid"), py::arg("mode"), py::arg("nthreads") = 1, "200 -> 3");
+  o.def("lolipop", [](const Wavefunction& w, const std::vector<std::string>& inputs, int nthreads) {
+        Files f;
+        std::string t = lolipop_text(w, inputs, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("inputs"), py::arg("nthreads") = 1, "100 -> 14");
+  o.def("orbital_fit_grid", [](const Wavefunction& w, const std::string& cube, const std::vector<std::string>& inputs, int nthreads) {
+        Files f;
+        std::string t = orbital_fit_grid_text(w, cube, inputs, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("cube"), py::arg("inputs"), py::arg("nthreads") = 1, "200 -> 13");
+  o.def("function_scatter", [](const Wavefunction& w, const std::string& funcs, const std::string& grid,
+                               const std::vector<std::string>& post, int nthreads) {
+        Files f;
+        std::string t = function_scatter_text(w, funcs, grid, post, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("funcs"), py::arg("grid"), py::arg("post") = std::vector<std::string>{},
+      py::arg("nthreads") = 1, "100 -> 1");
+  o.def("stm", [](const Wavefunction& w, const std::vector<std::string>& inputs, int nthreads) {
+        Files f;
+        std::string t = stm_text(w, inputs, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("inputs"), py::arg("nthreads") = 1, "300 -> 4");
+  o.def("fit_function_atoms", [](const Wavefunction& w, const std::vector<std::string>& inputs, int nthreads) {
+        Files f;
+        std::string t = fit_function_atoms_text(w, inputs, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("inputs"), py::arg("nthreads") = 1, "100 -> 23");
+  o.def("fit_atomic_density", [](const Wavefunction& w, const std::vector<std::string>& inputs, int nthreads) {
+        Files f;
+        std::string t = fit_atomic_density_text(w, inputs, &f, nthreads);
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("inputs"), py::arg("nthreads") = 1, "300 -> 2");
+  o.def("multicenter_search", [](const Wavefunction& w, int ncen, double thres, int mcbo_type) {
+        McboOptions op;
+        op.type = mcbo_type;
+        return multicenter_search_text(w, ncen, thres, op);
+      }, py::arg("wfn"), py::arg("ncenter"), py::arg("thres"), py::arg("mcbo_type") = 0, "25 -> 1 -> -3..-6");
+  o.def("ring_ring_trajectory", [](const std::string& path, int isel, int nframe, const std::vector<int>& frag1,
+                                   const std::vector<int>& frag2) {
+        Files f;
+        std::string t = ring_ring_trajectory_text(path, isel, nframe, frag1, frag2, &f);
+        return py::make_tuple(t, f);
+      }, py::arg("xyz_path"), py::arg("isel"), py::arg("nframe"), py::arg("frag1"), py::arg("frag2") = std::vector<int>{},
+      "1000 -> 201");
+  o.def("ring_rotation_trajectory", [](const std::string& path, int nframe, double timestep, const std::vector<int>& ring,
+                                       const std::vector<int>& loop, double radius) {
+        Files f;
+        std::string t = ring_rotation_trajectory_text(path, nframe, timestep, ring, loop, radius, &f);
+        return py::make_tuple(t, f);
+      }, py::arg("xyz_path"), py::arg("nframe"), py::arg("timestep"), py::arg("ring"), py::arg("loop"),
+      py::arg("radius_angstrom"), "1000 -> 202");
+  o.def("fod", &wfn_fod, py::arg("wfn"), py::arg("orbitals"), "6 -> 26 -> fod (changes occupations of wfn)");
+  o.def("fod_all", &wfn_fod_all, py::arg("wfn"), "main-menu fod (changes occupations of wfn)");
+  o.def("random_displace", [](Wavefunction& w, const std::vector<int>& atoms, int itype, double sigma, int numgen,
+                              unsigned long long seed) {
+        std::string xyz;
+        std::string t = geom_random_displace(w, atoms, itype, sigma, numgen, seed, &xyz);
+        return py::make_tuple(t, xyz);
+      }, py::arg("wfn"), py::arg("atoms"), py::arg("itype"), py::arg("sigma_angstrom"), py::arg("numgen"),
+      py::arg("seed") = 1ULL, "26 -> 2 -> 18; returns (text, new.xyz content)");
 }

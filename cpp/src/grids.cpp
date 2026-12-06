@@ -1,4 +1,5 @@
 // openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161, 082503 (2024).
+#include <cstdarg>
 #include "openmtf/grids.hpp"
 
 #include <algorithm>
@@ -14,6 +15,7 @@
 #include <stdexcept>
 
 #include "fortran_fmt.hpp"
+#include "linalg3.hpp"
 
 extern "C" int LAPACKE_dgesvd(int matrix_layout, char jobu, char jobvt, int m, int n, double* a, int lda,
                                double* s, double* u, int ldu, double* vt, int ldvt, double* superb);
@@ -447,8 +449,82 @@ GridSpec grid_center(const Vec3& c, int nx, int ny, int nz, double ax, double ay
   return g;
 }
 
+Vec3 GridSpec::point(int i, int j, int k) const {
+  if (!vectors) return {org[0] + dx * i, org[1] + dy * j, org[2] + dz * k};
+  Vec3 p;
+  for (size_t c = 0; c < 3; ++c) p[c] = org[c] + gv[0][c] * i + gv[1][c] * j + gv[2][c] * k;
+  return p;
+}
+
+std::array<Vec3, 3> GridSpec::axes() const {
+  if (vectors) return gv;
+  return {Vec3{dx, 0, 0}, Vec3{0, dy, 0}, Vec3{0, 0, dz}};
+}
+
+GridSpec grid_pbc(const Wavefunction& w, int option, double spacing, const Vec3& org, const Vec3& lengths) {
+  if (w.cell.dims == 0) throw std::invalid_argument("grid along the cell needs a periodic system");
+  GridSpec g;
+  g.vectors = true;
+  double spc = 0.25;
+  if (option == 1) spc = 0.4;
+  else if (option == 2) spc = 0.25;
+  else if (option == 3) spc = 0.15;
+  else if (option == 4 || option == 9) spc = spacing != 0 ? spacing : 0.25;
+  else throw std::invalid_argument("periodic grid option must be 1, 2, 3, 4 or 9");
+  g.org = option == 9 ? org : Vec3{0, 0, 0};
+  int* n[3] = {&g.nx, &g.ny, &g.nz};
+  for (size_t d = 0; d < 3; ++d) {
+    const Vec3& cv = w.cell.v[d];
+    const double norm = std::sqrt(cv[0] * cv[0] + cv[1] * cv[1] + cv[2] * cv[2]);
+    double len = norm;
+    if (option == 9 && lengths[d] != 0) len = lengths[d];
+    *n[d] = static_cast<int>(std::lround(len / spc));
+    const double s = len / *n[d];
+    // gridv(:)=cellv(:)/dsqrt(sum(cellv**2))*grdspc: the original binary evaluates it as cellv*(grdspc/norm), which
+    // decides on which side of a cell boundary the boundary grid points fall (graphene option 9)
+    const double f = s / norm;
+    for (size_t c = 0; c < 3; ++c) g.gv[d][c] = cv[c] * f;
+  }
+  g.dx = g.gv[0][0];
+  g.dy = g.gv[1][1];
+  g.dz = g.gv[2][2];
+  return g;
+}
+
+std::string grid_setup_text(const GridSpec& g) {
+  using detail::fmt_F;
+  const Vec3 e = g.point(g.nx - 1, g.ny - 1, g.nz - 1);  // getgridend
+  std::string o = " Coordinate of origin in X,Y,Z is   " + fmt_F(g.org[0], 12, 6) + fmt_F(g.org[1], 12, 6) + fmt_F(g.org[2], 12, 6) + " Bohr\n";
+  o += " Coordinate of end point in X,Y,Z is" + fmt_F(e[0], 12, 6) + fmt_F(e[1], 12, 6) + fmt_F(e[2], 12, 6) + " Bohr\n";
+  char b[160];
+  if (g.vectors) {
+    for (int d = 0; d < 3; ++d) {
+      const Vec3& v = g.gv[static_cast<size_t>(d)];
+      o += " Grid vector " + std::to_string(d + 1) + " in X,Y,Z is" + fmt_F(v[0], 10, 6) + fmt_F(v[1], 10, 6) + fmt_F(v[2], 10, 6) +
+           " Bohr, norm:" + fmt_F(std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), 10, 6) + "\n";
+    }
+    std::snprintf(b, sizeof b, " Number of points in three directions is%5d%5d%5d  Total:%12lld\n", g.nx, g.ny, g.nz,
+                  static_cast<long long>(g.size()));
+  } else {
+    o += " Grid spacing in X,Y,Z is" + fmt_F(g.dx, 12, 6) + fmt_F(g.dy, 12, 6) + fmt_F(g.dz, 12, 6) + " Bohr\n";
+    std::snprintf(b, sizeof b, " Number of points in X,Y,Z is%5d%5d%5d   Total:%12lld\n", g.nx, g.ny, g.nz,
+                  static_cast<long long>(g.size()));
+  }
+  return o + b;
+}
+
 Eigen::VectorXd evaluate_grid(const Wavefunction& w, Func f, const GridSpec& g, const FuncParams& par,
                               const EvalOptions& opt) {
+  if (w.cell.dims > 0) {  // savecubmat: getgridxyz without the D20.13 rounding; gen_neigh_GTF
+    w.pbc_neigh = true;
+    std::vector<Vec3> pts(g.size());
+    for (int k = 0; k < g.nz; ++k)
+      for (int j = 0; j < g.ny; ++j)
+        for (int i = 0; i < g.nx; ++i)
+          pts[static_cast<size_t>(i) + static_cast<size_t>(g.nx) * (static_cast<size_t>(j) + static_cast<size_t>(g.ny) * static_cast<size_t>(k))] =
+              g.point(i, j, k);
+    return evaluate(w, f, pts, par, opt);
+  }
   std::vector<double> xa(static_cast<size_t>(g.nx)), ya(static_cast<size_t>(g.ny)), za(static_cast<size_t>(g.nz));
   for (int k = 0; k < g.nz; ++k) za[static_cast<size_t>(k)] = detail::round_D20_13(g.org[2] + k * g.dz);
   for (int j = 0; j < g.ny; ++j) ya[static_cast<size_t>(j)] = detail::round_D20_13(g.org[1] + j * g.dy);
@@ -466,14 +542,20 @@ GridStats grid_stats(const GridSpec& g, const Eigen::VectorXd& v) {
   GridStats s;
   s.min = v.minCoeff();
   s.max = v.maxCoeff();
-  const double dvol = std::abs(g.dx * g.dy * g.dz);  // |det diag(dx,dy,dz)|
+  double dvol = std::abs(g.dx * g.dy * g.dz);  // |det diag(dx,dy,dz)|
+  if (g.vectors) {  // calc_dvol: |detmat| of the grid vectors as columns
+    detail::Mat3 m{};
+    for (size_t r = 0; r < 3; ++r)
+      for (size_t c = 0; c < 3; ++c) m[r][c] = g.gv[c][r];
+    dvol = std::abs(detail::detmat3(m));
+  }
   auto at = [&](double val) {  // findvalincub: i outer, j, k inner, last match
     Vec3 p{};
     for (int i = 0; i < g.nx; ++i)
       for (int j = 0; j < g.ny; ++j)
         for (int k = 0; k < g.nz; ++k)
           if (v(static_cast<Eigen::Index>(i + g.nx * (j + g.ny * k))) == val)
-            p = {g.org[0] + g.dx * i, g.org[1] + g.dy * j, g.org[2] + g.dz * k};  // getgridxyz
+            p = g.point(i, j, k);  // getgridxyz
     return p;
   };
   s.min_at = at(s.min);
@@ -490,24 +572,36 @@ GridStats grid_stats(const GridSpec& g, const Eigen::VectorXd& v) {
   return s;
 }
 
-void write_cube(const std::string& path, const Wavefunction& w, const GridSpec& g, const Eigen::VectorXd& v) {
-  std::FILE* f = open_w(path);
-  std::fprintf(f, " Generated by Multiwfn\n");
-  std::fprintf(f, " Totally %12lld grid points\n", static_cast<long long>(g.size()));
+namespace {
+std::string cat(char* buf, size_t n, const char* fmt, ...) __attribute__((format(printf, 3, 4)));
+std::string cat(char* buf, size_t n, const char* fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  std::vsnprintf(buf, n, fmt, ap);
+  va_end(ap);
+  return buf;
+}
+}  // namespace
+
+std::string cube_text(const Wavefunction& w, const GridSpec& g, const Eigen::VectorXd& v) {
+  std::string o;
+  char buf[256];
+  o += cat(buf, sizeof buf, " Generated by Multiwfn\n");
+  o += cat(buf, sizeof buf, " Totally %12lld grid points\n", static_cast<long long>(g.size()));
   const int nat = std::max(1, w.natoms());
-  std::fprintf(f, "%5d%s%s%s\n", nat, detail::fmt_F(g.org[0], 12, 6).c_str(), detail::fmt_F(g.org[1], 12, 6).c_str(),
+  o += cat(buf, sizeof buf, "%5d%s%s%s\n", nat, detail::fmt_F(g.org[0], 12, 6).c_str(), detail::fmt_F(g.org[1], 12, 6).c_str(),
                detail::fmt_F(g.org[2], 12, 6).c_str());
-  const double ax[3][3] = {{g.dx, 0, 0}, {0, g.dy, 0}, {0, 0, g.dz}};
+  const std::array<Vec3, 3> ax = g.axes();
   const int n[3] = {g.nx, g.ny, g.nz};
   for (int r = 0; r < 3; ++r)
-    std::fprintf(f, "%5d%s%s%s\n", n[r], detail::fmt_F(ax[r][0], 12, 6).c_str(), detail::fmt_F(ax[r][1], 12, 6).c_str(),
+    o += cat(buf, sizeof buf, "%5d%s%s%s\n", n[r], detail::fmt_F(ax[r][0], 12, 6).c_str(), detail::fmt_F(ax[r][1], 12, 6).c_str(),
                  detail::fmt_F(ax[r][2], 12, 6).c_str());
   if (w.natoms() == 0) {
-    std::fprintf(f, "%5d%s%s%s%s\n", 1, detail::fmt_F(1.0, 12, 6).c_str(), detail::fmt_F(0, 12, 6).c_str(),
+    o += cat(buf, sizeof buf, "%5d%s%s%s%s\n", 1, detail::fmt_F(1.0, 12, 6).c_str(), detail::fmt_F(0, 12, 6).c_str(),
                  detail::fmt_F(0, 12, 6).c_str(), detail::fmt_F(0, 12, 6).c_str());
   }
   for (const Atom& a : w.atoms)
-    std::fprintf(f, "%5d%s%s%s%s\n", a.Z, detail::fmt_F(a.nuclear_charge, 12, 6).c_str(),
+    o += cat(buf, sizeof buf, "%5d%s%s%s%s\n", a.Z, detail::fmt_F(a.nuclear_charge, 12, 6).c_str(),
                  detail::fmt_F(a.xyz_bohr[0], 12, 6).c_str(), detail::fmt_F(a.xyz_bohr[1], 12, 6).c_str(),
                  detail::fmt_F(a.xyz_bohr[2], 12, 6).c_str());
   std::string line;
@@ -517,11 +611,18 @@ void write_cube(const std::string& path, const Wavefunction& w, const GridSpec& 
       for (int k = 0; k < g.nz; ++k) {
         line += detail::fmt_1PE(v(static_cast<Eigen::Index>(i + g.nx * (j + g.ny * k))), 14, 5, 3);
         if (k % 6 == 5 || k == g.nz - 1) {
-          std::fprintf(f, "%s\n", line.c_str());
+          o += cat(buf, sizeof buf, "%s\n", line.c_str());
           line.clear();
         }
       }
     }
+  return o;
+}
+
+void write_cube(const std::string& path, const Wavefunction& w, const GridSpec& g, const Eigen::VectorXd& v) {
+  std::FILE* f = open_w(path);
+  const std::string t = cube_text(w, g, v);
+  std::fwrite(t.data(), 1, t.size(), f);
   std::fclose(f);
 }
 

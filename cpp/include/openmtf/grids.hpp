@@ -66,8 +66,23 @@ struct GridSpec {
   Vec3 org{};
   double dx = 0, dy = 0, dz = 0;  ///< orthogonal axes (setgrid ends with gridv = diag(dx,dy,dz))
   int nx = 0, ny = 0, nz = 0;
+  /// Grid vectors along the cell (setgrid_for_PBC: options 1-4 and 9 of periodic systems); then dx, dy, dz are
+  /// gridv1(1), gridv2(2), gridv3(3) as the original sets them.
+  bool vectors = false;
+  std::array<Vec3, 3> gv{};
   size_t size() const { return static_cast<size_t>(nx) * static_cast<size_t>(ny) * static_cast<size_t>(nz); }
+  /// getgridxyz (0-based indices): org + gridv1*i + gridv2*j + gridv3*k
+  Vec3 point(int i, int j, int k) const;
+  std::array<Vec3, 3> axes() const;  ///< gv, or diag(dx, dy, dz)
 };
+/// setgrid_for_PBC (grid.f90:498) for periodic systems: grid vectors along the cell vectors, nx = nint(len/spacing),
+/// spacing adjusted to len/nx (the last point is one spacing short of the next cell). option 1/2/3: spacing
+/// 0.4/0.25/0.15 Bohr, origin 0, lengths of the cell; option 4: given spacing (0 = 0.25); option 9: origin, lengths
+/// (0 = cell length) and spacing (0 = 0.25), all in Bohr.
+GridSpec grid_pbc(const Wavefunction& w, int option, double spacing = 0, const Vec3& org = {0, 0, 0},
+                  const Vec3& lengths = {0, 0, 0});
+/// The lines setgrid prints after the grid is set (origin, end point, spacing or grid vectors, point counts).
+std::string grid_setup_text(const GridSpec& g);
 /// setgrid options 1/2/3 (about 125000 / 512000 / 1728000 points), extension aug3D.
 GridSpec grid_quality(const Wavefunction& w, int quality, double aug3D = 6.0);
 /// setgrid option 4 with point counts / with spacings (note: nx = int(len/dx)+1, truncation as the original).
@@ -76,7 +91,8 @@ GridSpec grid_spacing(const Wavefunction& w, double dx, double dy, double dz, do
 /// setgrid option 5 (origin, spacing, counts) and 6 (centre in Bohr, counts, half extents).
 GridSpec grid_box(const Vec3& org, double dx, double dy, double dz, int nx, int ny, int nz);
 GridSpec grid_center(const Vec3& center, int nx, int ny, int nz, double ax, double ay, double az);
-/// Values at all grid points, index i + nx*(j + ny*k). Coordinates are rounded through "(D20.13)" text as savecubmat.
+/// Values at all grid points, index i + nx*(j + ny*k). Coordinates are rounded through "(D20.13)" text as savecubmat
+/// (isolated systems); periodic systems use getgridxyz directly and set w.pbc_neigh (gen_neigh_GTF).
 Eigen::VectorXd evaluate_grid(const Wavefunction& w, Func f, const GridSpec& g, const FuncParams& par = {},
                               const EvalOptions& opt = {});
 struct GridStats {
@@ -88,6 +104,8 @@ GridStats grid_stats(const GridSpec& g, const Eigen::VectorXd& v);
 /// Cube file as Multiwfn outcube: two title lines, (i5,3f12.6) headers, (i5,4f12.6) atoms (Z, nuclear charge, xyz),
 /// data 6(1PE14.5E3) per record, z fastest, one record group per (x, y).
 void write_cube(const std::string& path, const Wavefunction& w, const GridSpec& g, const Eigen::VectorXd& v);
+/// The text write_cube writes.
+std::string cube_text(const Wavefunction& w, const GridSpec& g, const Eigen::VectorXd& v);
 struct Cube {
   std::string title1, title2;
   std::vector<Atom> atoms;
@@ -95,8 +113,27 @@ struct Cube {
   std::array<Vec3, 3> axes{};
   int nx = 0, ny = 0, nz = 0;
   Eigen::VectorXd values;  ///< index i + nx*(j + ny*k)
+  Cell cell;               ///< cell of VASP grid files (and .grd lattice); dims 0 otherwise
 };
 /// readcube: free-format; negative natoms means MO cube, then mo_select (1-based) picks one orbital.
 Cube read_cube(const std::string& path, int mo_select = 1);
+
+/// readvti (fileIO.f90:3433): VTK image data, scalar data in x-fastest order.
+Cube read_vti(const std::string& path);
+/// readdx (fileIO.f90:3275): OpenDX; origin and deltas in Angstrom, data in z-fastest order.
+Cube read_dx(const std::string& path);
+/// readgrd (fileIO.f90:3329): Dmol3 .grd; cell lengths (Angstrom) and angles; the counts are numbers of spacings.
+/// The original's origin uses ixback for all three grid vectors (orgx = (gridv1(1)+gridv2(1)+gridv3(1))*ixback,
+/// orgy likewise with iyback, orgz with izback); kept.
+Cube read_grd(const std::string& path);
+/// readVASPgrd (fileIO.f90:2220): CHGCAR/CHG/ELFCAR/LOCPOT. second: load the second data set when present
+/// (spin density / beta ELF / beta potential); chg_density: divide CHGCAR/CHG data by the cell volume;
+/// locpot_esp / locpot_au: negate / convert from eV for LOCPOT (the original's y/n questions).
+struct VaspGridOptions {
+  bool second = false, chg_density = false, locpot_esp = false, locpot_au = false;
+};
+Cube read_vasp_grid(const std::string& path, const VaspGridOptions& o = {});
+/// Grid file by name as readinfile dispatches: .cub/.cube, .grd, .vti, .dx, CHGCAR/CHG/ELFCAR/LOCPOT.
+Cube read_grid_file(const std::string& path, const VaspGridOptions& vasp = {});
 
 }  // namespace openmtf

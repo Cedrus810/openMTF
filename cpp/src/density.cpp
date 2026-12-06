@@ -15,6 +15,7 @@
 
 #include "openmtf/gtf.hpp"
 #include "orbeval.hpp"
+#include "pbc.hpp"
 
 namespace openmtf {
 
@@ -39,7 +40,7 @@ inline Axis axis_factors(double x, int l, double a, int deriv) {
       f.p2 = 4.0 * a * a * xl1 * x - 2.0 * a * (2 * l + 1) * f.p0 + (l >= 2 ? l * (l - 1) * ipow(x, l - 2) : 0.0);
       if (deriv >= 3) {
         f.p3 = -8.0 * a * a * a * xl1 * x * x + (4.0 * a * a * (l + 2) + 4.0 * a * a * (2 * l + 1)) * xl1 -
-               (2.0 * a * a * (2 * l + 1) * l + 2.0 * a * l * (l - 1)) * ipow(x, l - 1) +
+               (l >= 1 ? (2.0 * a * (2 * l + 1) * l + 2.0 * a * l * (l - 1)) * ipow(x, l - 1) : 0.0) +
                (l >= 3 ? l * (l - 1) * (l - 2) * ipow(x, l - 3) : 0.0);
       }
     }
@@ -47,11 +48,51 @@ inline Axis axis_factors(double x, int l, double a, int deriv) {
   return f;
 }
 
+// Columns of one GTF (polynomial factors times e) added to row j of G; ncol 1, 4, 10 or 20 (see orbeval.hpp).
+inline void add_gtf_cols(Eigen::MatrixXd& G, int j, double dx, double dy, double dz, double a, int type, double e, int ncol) {
+  const int deriv = ncol == 1 ? 0 : ncol == 4 ? 1 : ncol == 10 ? 2 : 3;
+  const GtfPowers pw = gtf_powers(type);
+  const Axis X = axis_factors(dx, pw.ix, a, deriv);
+  const Axis Y = axis_factors(dy, pw.iy, a, deriv);
+  const Axis Z = axis_factors(dz, pw.iz, a, deriv);
+  const double x[4] = {X.p0, X.p1, X.p2, X.p3}, y[4] = {Y.p0, Y.p1, Y.p2, Y.p3}, z[4] = {Z.p0, Z.p1, Z.p2, Z.p3};
+  static constexpr int kPow[20][3] = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {2, 0, 0}, {0, 2, 0}, {0, 0, 2},
+                                      {1, 1, 0}, {1, 0, 1}, {0, 1, 1}, {3, 0, 0}, {0, 3, 0}, {0, 0, 3}, {2, 1, 0},
+                                      {2, 0, 1}, {0, 2, 1}, {1, 2, 0}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
+  for (int c = 0; c < ncol; ++c) G(j, c) += x[kPow[c][0]] * y[kPow[c][1]] * z[kPow[c][2]] * e;
+}
+
+// orbderv_PBC (function.f90:843) at k = 0: each GTF summed over its images in the cells centre +- PBCnxnynz (cells
+// outer, GTFs inner, as the original), a term skipped when -a r^2 <= expcutoff_PBC (unless expcutoff_PBC > 0).
+void gtf_block_pbc(const Wavefunction& w, const Vec3& p, int ncol, Eigen::MatrixXd& G) {
+  const int np = w.nprims();
+  G.setZero(np, ncol);
+  const std::array<int, 3> ce = pbc_image_centre(w.cell, p, w.pbc_neigh);
+  const PbcFlags f = pbc_flags(w.cell);
+  const int nx = f.x ? w.pbc_n[0] : 0, ny = f.y ? w.pbc_n[1] : 0, nz = f.z ? w.pbc_n[2] : 0;
+  const double cut = w.expcutoff_pbc;
+  for (int ic = ce[0] - nx; ic <= ce[0] + nx; ++ic)
+    for (int jc = ce[1] - ny; jc <= ce[1] + ny; ++jc)
+      for (int kc = ce[2] - nz; kc <= ce[2] + nz; ++kc) {
+        const Vec3 t = tvec_pbc(w.cell, ic, jc, kc);
+        for (int j = 0; j < np; ++j) {
+          const Primitive& g = w.gtf.prims[static_cast<size_t>(j)];
+          const Vec3& c = w.atoms[static_cast<size_t>(g.center)].xyz_bohr;
+          const double dx = p[0] - (c[0] + t[0]), dy = p[1] - (c[1] + t[1]), dz = p[2] - (c[2] + t[2]);
+          const double rr = dx * dx + dy * dy + dz * dz;
+          const double tv = -g.exp * rr;
+          if (!(tv > cut || cut > 0)) continue;
+          add_gtf_cols(G, j, dx, dy, dz, g.exp, g.type, std::exp(tv), ncol);
+        }
+      }
+}
+
 }  // namespace
 
 namespace detail {
 
 void gtf_block(const Wavefunction& w, const Vec3& p, int deriv, double expcutoff, Eigen::MatrixXd& G) {
+  if (w.cell.dims > 0) return gtf_block_pbc(w, p, kNcol[deriv], G);
   const int np = w.nprims();
   G.setZero(np, kNcol[deriv]);
   int last = -1;
@@ -92,6 +133,7 @@ void gtf_block(const Wavefunction& w, const Vec3& p, int deriv, double expcutoff
 }
 
 void gtf_block3(const Wavefunction& w, const Vec3& p, double expcutoff, Eigen::MatrixXd& G) {
+  if (w.cell.dims > 0) return gtf_block_pbc(w, p, kNcol3, G);
   const int np = w.nprims();
   G.setZero(np, kNcol3);
   int last = -1;
@@ -125,11 +167,36 @@ void gtf_block3(const Wavefunction& w, const Vec3& p, double expcutoff, Eigen::M
   }
 }
 
+// EDFrho_PBC (function.f90:1990): image cells around the point's own cell, terms with -a r^2 <= expcutoff_PBC skipped.
+// Isolated systems: a single image, no screening (EDFrho).
+template <class F>
+void edf_images(const Wavefunction& w, const Vec3& pt, F&& add) {
+  if (w.cell.dims == 0) {
+    for (const EdfPrimitive& e : w.edf) {
+      const Vec3& c = w.atoms[static_cast<size_t>(e.center)].xyz_bohr;
+      add(e, pt[0] - c[0], pt[1] - c[1], pt[2] - c[2]);
+    }
+    return;
+  }
+  const std::array<int, 3> ce = getpointcell(w.cell, pt);
+  const PbcFlags f = pbc_flags(w.cell);
+  const int nx = f.x ? w.pbc_n[0] : 0, ny = f.y ? w.pbc_n[1] : 0, nz = f.z ? w.pbc_n[2] : 0;
+  for (int ic = ce[0] - nx; ic <= ce[0] + nx; ++ic)
+    for (int jc = ce[1] - ny; jc <= ce[1] + ny; ++jc)
+      for (int kc = ce[2] - nz; kc <= ce[2] + nz; ++kc) {
+        const Vec3 t = tvec_pbc(w.cell, ic, jc, kc);
+        for (const EdfPrimitive& e : w.edf) {
+          const Vec3& c = w.atoms[static_cast<size_t>(e.center)].xyz_bohr;
+          const double sx = pt[0] - (c[0] + t[0]), sy = pt[1] - (c[1] + t[1]), sz = pt[2] - (c[2] + t[2]);
+          if (!(-e.exp * (sx * sx + sy * sy + sz * sz) > w.expcutoff_pbc || w.expcutoff_pbc > 0)) continue;
+          add(e, sx, sy, sz);
+        }
+      }
+}
+
 EdfValue edf_at(const Wavefunction& w, const Vec3& pt, int deriv) {
   EdfValue r;
-  for (const EdfPrimitive& e : w.edf) {
-    const Vec3& c = w.atoms[static_cast<size_t>(e.center)].xyz_bohr;
-    const double sx = pt[0] - c[0], sy = pt[1] - c[1], sz = pt[2] - c[2];
+  edf_images(w, pt, [&](const EdfPrimitive& e, double sx, double sy, double sz) {
     const double sx2 = sx * sx, sy2 = sy * sy, sz2 = sz * sz;
     const double ep = e.exp;
     const double et = std::exp(-ep * (sx2 + sy2 + sz2));
@@ -149,15 +216,13 @@ EdfValue edf_at(const Wavefunction& w, const Vec3& pt, int deriv) {
         r.h[5] += t2 * sy * sz;
       }
     }
-  }
+  });
   return r;
 }
 
 EdfValue3 edf_at3(const Wavefunction& w, const Vec3& pt) {
   EdfValue3 r;
-  for (const EdfPrimitive& e : w.edf) {
-    const Vec3& c = w.atoms[static_cast<size_t>(e.center)].xyz_bohr;
-    const double x = pt[0] - c[0], y = pt[1] - c[1], z = pt[2] - c[2];
+  edf_images(w, pt, [&](const EdfPrimitive& e, double x, double y, double z) {
     const double a = e.exp, ce = e.coef * std::exp(-a * (x * x + y * y + z * z));
     r.v += ce;
     r.g[0] -= 2 * a * x * ce; r.g[1] -= 2 * a * y * ce; r.g[2] -= 2 * a * z * ce;
@@ -175,7 +240,7 @@ EdfValue3 edf_at3(const Wavefunction& w, const Vec3& pt) {
     r.t[7] += -4 * a * a * ce * x * (2 * a * z * z - 1);
     r.t[8] += -4 * a * a * ce * y * (2 * a * z * z - 1);
     r.t[9] += -8 * a * a * a * ce * x * y * z;
-  }
+  });
   return r;
 }
 
@@ -217,13 +282,14 @@ DensityResult density(const Wavefunction& w, std::span<const Vec3> points, int d
   if (deriv >= 1) R.grad.resize(npts, 3);
   if (deriv >= 2) R.hess.resize(static_cast<size_t>(npts));
   const int nmo = w.nmo();
+  const detail::OccupiedOrbitals occorb(w);
 #pragma omp parallel num_threads(opt.nthreads)
   {
-    Eigen::MatrixXd G, Phi;
+    Eigen::MatrixXd G, Phi, tmp;
 #pragma omp for schedule(dynamic, 16)
     for (Eigen::Index p = 0; p < npts; ++p) {
       gtf_block(w, points[static_cast<size_t>(p)], deriv, opt.expcutoff, G);
-      Phi.noalias() = w.gtf.coef * G;  // nmo x ncol
+      occorb.eval(w, G, Phi, tmp);  // nmo x ncol; unoccupied rows 0
       double rho = 0, ra = 0, rb = 0;
       double g[3] = {0, 0, 0};
       double h[6] = {0, 0, 0, 0, 0, 0};  // xx yy zz xy xz yz

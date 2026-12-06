@@ -19,6 +19,15 @@ struct Atom {
   std::string symbol;           ///< element symbol as resolved by element_index (Bq if unknown)
   double nuclear_charge = 0.0;  ///< nuclear (or ECP effective) charge; Multiwfn a%charge. Differs from Z with ECP.
   Vec3 xyz_bohr{};              ///< position in Bohr
+  std::string resname;          ///< residue name (pdb/pqr/gro; Multiwfn a%resname, iresinfo=1), empty otherwise
+  int resid = 0;                ///< residue index (pdb/pqr/gro)
+};
+
+/// Periodic cell (Multiwfn ifPBC and cellv1..3). dims 0 isolated, 1/2/3 periodic along the first 1/2/3 vectors;
+/// vectors in Bohr. Unused vectors stay as read (init_PBC fills temporary ones where periodic code needs them).
+struct Cell {
+  int dims = 0;
+  std::array<Vec3, 3> v{};
 };
 
 /// One Cartesian GTF (see gtf.hpp for type numbering). Multiwfn primtype.
@@ -83,7 +92,8 @@ const char* to_string(WfnKind k);
 
 struct Wavefunction {
   std::string source_path;
-  std::string format;  ///< "wfn", "wfx", "fch", "molden", "mwfn"
+  std::string format;  ///< "wfn", "wfx", "fch", "molden", "mwfn"; structure files: "xyz", "pdb", "pqr", "chg",
+                       ///< "gro", "gjf", "mop", "mol", "mol2", "cif", "POSCAR"
   std::string level;   ///< .fch second line (calculation type / method / basis), if any
   std::string title;
   std::vector<Atom> atoms;
@@ -94,11 +104,32 @@ struct Wavefunction {
   std::vector<double> energy;  ///< per orbital, Hartree
   std::vector<Spin> spin;      ///< per orbital
   WfnKind kind = WfnKind::RestrictedSD;
+  /// Number of linearly independent basis functions (Multiwfn nindbasis): from .fch "Number of independent
+  /// functions" (nbasis if absent) and .mwfn "Nindbasis="; 0 = undetermined (other formats).
+  int n_indep_basis = 0;
+  /// Orbital symmetry labels (Multiwfn MOsym, character(len=4)): filled by the .molden reader (corrsymlab; blank
+  /// when the file has none) and the .mwfn reader ("?" by default); empty = not available (other formats).
+  std::vector<std::string> orbital_sym;
   double total_energy = 0.0;
   double virial_ratio = 2.0;
   /// Alpha/beta electron counts declared by the file (.wfx <Number of Alpha/Beta Electrons>). Multiwfn reports
   /// these instead of summing occupations for such formats; if empty, counts come from occupations.
   std::optional<std::array<double, 2>> declared_electrons;
+  /// Periodic cell from the file (structure formats: pdb CRYST1, xyz Tv_n/Lattice=, gjf Tv, gro box, mol2 CRYSIN,
+  /// cif, POSCAR). dims == 0 for isolated systems.
+  Cell cell;
+  /// Periodic evaluation settings (settings.ini PBCnxnynz and expcutoff_PBC, reference values 1,1,1 and -15). Used by
+  /// every GTF evaluation when cell.dims > 0 (Multiwfn orbderv_PBC / EDFrho_PBC), in place of the caller's expcutoff.
+  std::array<int, 3> pbc_n{1, 1, 1};
+  double expcutoff_pbc = -15.0;
+  /// Multiwfn's neighbouring-GTF list (gen_neigh_GTF) has been built: from then on, points inside its reduced-grid
+  /// box take the images around the cell of their reduced-grid centre (orbderv_PBC quick path), the others the images
+  /// around their own cell. Set by the periodic grid calculations, as the original's list persists in the session.
+  mutable bool pbc_neigh = false;
+  /// Net charge and spin multiplicity given by a structure file (Multiwfn loadcharge/loadmulti: gjf, mop, xyz title).
+  std::optional<int> load_charge, load_multi;
+  /// Bond orders between atoms from .mol/.mol2 (Multiwfn connmat; 4 = aromatic), natoms x natoms; empty otherwise.
+  std::vector<std::vector<int>> connectivity;
   /// Non-fatal load warnings (same situations where Multiwfn prints a warning and continues).
   std::vector<std::string> warnings;
 

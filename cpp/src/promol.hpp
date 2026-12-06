@@ -17,6 +17,17 @@ void promol_atom(const Wavefunction& w, int iatm, const Vec3& p, int itype, doub
 /// The inline STO evaluation of aIGM_amIGM (visweak.f90:1379): as proatmgrad(2) but with the atmrhocutsqr_1En5 cutoff.
 void promol_atom_sto_1en5(const Wavefunction& w, int iatm, const Vec3& p, double& rho, double grad[3]);
 
+/// Multiwfn eleraddens(iele, r, 0): free-atom radial density by Lagrangian interpolation of the built-in table,
+/// 0 beyond atmrhocut and for Bq.
+double interp_radial_density(int Z, double r);
+
+/// Multiwfn calcprodens(x, y, z, 0) with all atoms as fragatm: sum of eleraddens(Z, r, 0) (interpolated free-atom
+/// densities); periodic systems sum over the image cells around the point's cell (atmx = a%x + tvec).
+double calcprodens(const Wavefunction& w, const Vec3& p);
+
+/// Multiwfn eleraddens(iele, r, -1): STO-fitted free-atom radial density (Tian Lu fit), no cutoff; 0 for Bq.
+double sto_radial_density(int Z, double r);
+
 /// Multiwfn util.f90 lagintpol (4-point Lagrangian interpolation, itype 1/2/3 = value / +1st / +2nd derivative).
 /// der1/der2 are left untouched where the original leaves them unassigned.
 void lagintpol(const double* pos, const double* val, int npt, double r, double& v, double& der1, double& der2,

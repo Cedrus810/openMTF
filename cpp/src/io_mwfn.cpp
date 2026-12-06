@@ -3,7 +3,7 @@
 // Multiwfn native .mwfn reader. Mirrors Multiwfn fileIO.f90 `readmwfn`: "Key= value" entries found with loclabel,
 // list-directed arrays, coordinates in Angstrom, basis-function order as .fch (gensphcartab prog 1),
 // wfntype / orbital spin / electron counts taken from the file. Multi-frame files (@Nframe; Multiwfn asks which
-// frame interactively) and periodic files (Ndim > 0) are not supported in P1.
+// frame interactively) are not supported in P1. Periodic files: Ndim= and cellv1..3= (Angstrom).
 #include <cmath>
 #include <string>
 
@@ -12,6 +12,7 @@
 #include "openmtf/elements.hpp"
 #include "openmtf/errors.hpp"
 #include "openmtf/io.hpp"
+#include "pbc.hpp"
 
 namespace openmtf {
 using detail::LineReader;
@@ -68,8 +69,21 @@ Wavefunction read_mwfn(const std::string& path) {
   const double nb = key_value(r, "Nbelec=");
   w.total_energy = within(path, "E_tot=", 100) ? key_value(r, "E_tot=") : 0.0;
   w.virial_ratio = within(path, "VT_ratio=", 100) ? key_value(r, "VT_ratio=") : 0.0;  // Multiwfn default 0 here
-  if (within(path, "Ndim", 100) && key_value(r, "Ndim") > 0)
-    throw Unsupported(path + ": periodic .mwfn is not supported in P1");
+  if (within(path, "Ndim", 100)) {  // periodic: Ndim= and cellv1..3= in Angstrom
+    w.cell.dims = static_cast<int>(std::lround(key_value(r, "Ndim")));
+    if (w.cell.dims < 0 || w.cell.dims > 3) r.fail("Ndim must be 0..3");
+    for (int k = 0; k < w.cell.dims; ++k) {
+      const std::string key = "cellv" + std::to_string(k + 1);
+      if (!r.locate(key)) r.fail(key + " not found");
+      auto t = detail::tokens(r.next(key.c_str()));
+      for (size_t c = 0; c < 3; ++c) {
+        double v = 0;
+        if (t.size() < 4 || !detail::parse_fortran_real(t[c + 1], v)) r.fail("cannot read " + key);
+        w.cell.v[static_cast<size_t>(k)][c] = v / kBohrToAngstrom;
+      }
+    }
+    init_pbc_cell(w.cell);
+  }
   w.declared_electrons = std::array<double, 2>{na, nb};
 
   const long ncenter = std::lround(key_value(r, "Ncenter="));
@@ -127,6 +141,8 @@ Wavefunction read_mwfn(const std::string& path) {
   w.energy.assign(static_cast<size_t>(nmo), 0.0);
   std::vector<int> motype(static_cast<size_t>(nmo), 0);
   w.basis_coef = Eigen::MatrixXd::Zero(nmo, nbasis);
+  w.n_indep_basis = static_cast<int>(nind);
+  w.orbital_sym.assign(static_cast<size_t>(nmo), "?");
   if (!r.locate("Index=         1", /*from_start=*/false)) r.fail("first orbital (Index=         1) not found");
   long ia = 0, ib = 0;
   auto value_after_key = [&](const char* what) {
@@ -154,7 +170,11 @@ Wavefunction read_mwfn(const std::string& path) {
     motype[static_cast<size_t>(row)] = t;
     w.energy[static_cast<size_t>(row)] = value_after_key("Energy=");
     w.occ[static_cast<size_t>(row)] = value_after_key("Occ=");
-    next_token_line(r, ok);  // Sym=
+    {  // read(10,*) c80tmp,MOsym(iorb): second list-directed item, character(len=4)
+      const std::string sl = next_token_line(r, ok);
+      const auto st = detail::tokens(sl);
+      if (ok && st.size() >= 2) w.orbital_sym[static_cast<size_t>(row)] = std::string(st[1]).substr(0, 4);
+    }
     r.next("$Coeff");          // read(10,*) : one record
     auto c = detail::read_list_reals(r, static_cast<size_t>(nbasis), "orbital coefficients");
     for (long j = 0; j < nbasis; ++j) w.basis_coef(row, j) = c[static_cast<size_t>(j)];

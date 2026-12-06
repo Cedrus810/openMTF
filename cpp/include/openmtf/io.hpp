@@ -20,6 +20,11 @@ struct ReadOptions {
 /// EDF if any(Z != nint(charge)); any file that still has no EDF but has a non-Bq atom with Z != charge gets it too.
 Wavefunction read_wavefunction(const std::string& path, const ReadOptions& opts = {});
 
+/// Structure-only files (fileIO.f90 readchg, readpdb_pqr, readxyz, readgro, readgjf, readmop, readPOSCAR, readmol,
+/// readmol2, readcif): atoms, cell, residue/charge/multiplicity/bond information, electron counts by guessnelec (or
+/// from charge and multiplicity for gjf/mop). `type` is chg, pqr, pdb, xyz, gro, gjf, mop, POSCAR, mol, mol2 or cif.
+Wavefunction read_structure_file(const std::string& path, const std::string& type);
+
 /// Gaussian formatted checkpoint .fch/.fchk reader, mirroring Multiwfn readfch (basis layer + GTF expansion).
 Wavefunction read_fch(const std::string& path);
 
@@ -39,5 +44,13 @@ void attach_edf_library(Wavefunction& w);
 
 /// AIMPAC .wfn reader, mirroring Multiwfn readwfn (fixed-width fields, g-order conversion, wfntype inference).
 Wavefunction read_wfn(const std::string& path);
+/// NBO plot files (fileIO.f90:2567 read31): basis from `path31`, orbitals (and the occupations of .37/.39) from
+/// `path3x` (.32-.40). GTF layer only, energies 0, kind 3 (one orbital set) or 4 (ALPHA/BETA SPIN sections).
+/// read_wavefunction("x.37") loads x.31 with it.
+Wavefunction read_nbo_plot(const std::string& path31, const std::string& path3x);
+/// GAMESS-US / Firefly output (fileIO.f90:5050 readgms): C1 point group only; Cartesian basis (L shells split),
+/// final eigenvectors (energies 100 for the orbitals dropped as spherical contaminants / linear dependencies),
+/// occupations from the numbers of occupied orbitals (RHF, ROHF or UHF), ECP core charges subtracted.
+Wavefunction read_gms(const std::string& path);
 
 }  // namespace openmtf

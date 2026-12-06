@@ -73,4 +73,23 @@ void expand_shells(Wavefunction& w, const std::vector<RawShell>& shells, int pro
   w.basis = std::move(B);
 }
 
+void regenerate_gtf_coef(Wavefunction& w) {
+  if (!w.basis) throw std::runtime_error("regenerate_gtf_coef: no basis-function layer");
+  const BasisSet& B = *w.basis;
+  Eigen::Index ibas = 0, k = 0;
+  for (const Shell& s : B.shells) {
+    const int nsph = s.size();
+    Eigen::MatrixXd blk = w.basis_coef.middleCols(ibas, nsph);
+    if (s.pure) blk = blk * sph_to_cart(s.l, B.sph_prog).transpose();
+    for (size_t j = 0; j < s.cart_types.size(); ++j)
+      for (size_t l = 0; l < s.exps.size(); ++l) {
+        const double f = s.coefs[l] * normgau(s.cart_types[j], s.exps[l]);
+        w.gtf.coef.col(k) = blk.col(static_cast<Eigen::Index>(j)) * f;
+        ++k;
+      }
+    ibas += nsph;
+  }
+  if (k != w.gtf.coef.cols()) throw std::runtime_error("regenerate_gtf_coef: GTF count mismatch");
+}
+
 }  // namespace openmtf::detail

@@ -1,5 +1,6 @@
 // openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161, 082503 (2024).
 #include "promol.hpp"
+#include "pbc.hpp"
 
 #include <array>
 #include <cmath>
@@ -135,11 +136,13 @@ void promol_density(const Wavefunction& w, const Vec3& p, double& elerho, double
   elerho = 0;
   double derx = 0, dery = 0, derz = 0, dxx = 0, dyy = 0, dzz = 0, dxy = 0, dyz = 0, dxz = 0;
   const bool dohess = hess != nullptr;
+  // periodic: images around the point's cell (cells outer, atoms inner); rx = x - tvec - a%x as the original
+  for_cell_images(w, p, [&](const Vec3& t) {
   for (const Atom& a : w.atoms) {
     const int iele = a.Z;
     if (iele == 0) continue;  // Bq: the original would index YWT tables out of bounds; skipped here
     check_element(iele);
-    const double rx = p[0] - a.xyz_bohr[0], ry = p[1] - a.xyz_bohr[1], rz = p[2] - a.xyz_bohr[2];
+    const double rx = p[0] - t[0] - a.xyz_bohr[0], ry = p[1] - t[1] - a.xyz_bohr[1], rz = p[2] - t[2] - a.xyz_bohr[2];
     const double rx2 = rx * rx, ry2 = ry * ry, rz2 = rz * rz;
     const double r2 = rx2 + ry2 + rz2;
     const double r = std::sqrt(r2);
@@ -197,6 +200,7 @@ void promol_density(const Wavefunction& w, const Vec3& p, double& elerho, double
       }
     }
   }
+  });
   grad[0] = derx;
   grad[1] = dery;
   grad[2] = derz;
@@ -218,7 +222,8 @@ void promol_atom(const Wavefunction& w, int iatm, const Vec3& p, int itype, doub
   const int iele = a.Z;
   if (iele == 0) return;  // Bq (out-of-range table access in the original); no contribution
   check_element(iele);
-  const double rx = p[0] - a.xyz_bohr[0], ry = p[1] - a.xyz_bohr[1], rz = p[2] - a.xyz_bohr[2];
+  for_cell_images(w, p, [&](const Vec3& t) {
+  const double rx = p[0] - t[0] - a.xyz_bohr[0], ry = p[1] - t[1] - a.xyz_bohr[1], rz = p[2] - t[2] - a.xyz_bohr[2];
   const double r2 = rx * rx + ry * ry + rz * rz;
   const double cut = T.rhocut[static_cast<size_t>(iele)];
   if (!(r2 < cut * cut)) return;  // atmrhocutsqr = atmrhocut**2
@@ -247,6 +252,40 @@ void promol_atom(const Wavefunction& w, int iatm, const Vec3& p, int itype, doub
       }
     }
   }
+  });
+}
+
+double interp_radial_density(int Z, double r) {
+  if (Z == 0) return 0;
+  check_element(Z);
+  const Tables& T = tables();
+  if (r > T.rhocut[static_cast<size_t>(Z)]) return 0;
+  double v = 0, d1 = 0, d2 = 0;
+  lagintpol(T.pos.data(), T.dens[static_cast<size_t>(Z)].data(), T.npt[static_cast<size_t>(Z)], r, v, d1, d2, 1);
+  return v;
+}
+
+double calcprodens(const Wavefunction& w, const Vec3& p) {
+  double s = 0;
+  for_cell_images(w, p, [&](const Vec3& t) {
+    for (const Atom& a : w.atoms) {
+      const double ax = a.xyz_bohr[0] + t[0], ay = a.xyz_bohr[1] + t[1], az = a.xyz_bohr[2] + t[2];
+      const double r = std::sqrt((ax - p[0]) * (ax - p[0]) + (ay - p[1]) * (ay - p[1]) + (az - p[2]) * (az - p[2]));
+      s = s + interp_radial_density(a.Z, r);
+    }
+  });
+  return s;
+}
+
+double sto_radial_density(int Z, double r) {
+  if (Z == 0) return 0;
+  check_element(Z);
+  const Tables& T = tables();
+  const auto& c = T.sto_c[static_cast<size_t>(Z)];
+  const auto& e = T.sto_e[static_cast<size_t>(Z)];
+  double v = 0;
+  for (size_t k = 0; k < c.size(); ++k) v = v + c[k] * std::exp(-r * e[k]);
+  return v;
 }
 
 void promol_atom_sto_1en5(const Wavefunction& w, int iatm, const Vec3& p, double& rho, double grad[3]) {

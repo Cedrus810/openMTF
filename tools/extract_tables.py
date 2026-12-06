@@ -124,6 +124,11 @@ def element_tables(src, out):
         ("radii_Hugo", define, "Bohr", "not converted"),
         ("atmrhocut", define, "Bohr", "not converted"),
         ("atmrhocut_1En5", define, "Bohr", "not converted"),
+        # fuzzyana (15 -> 13) free-atom references: polarizability (2020 CTCP table) and C6 (Chu & Dalgarno 2004)
+        ("atmpol_free", src / "fuzzy.f90", "a.u.", "not converted"),
+        ("atmC6_free", src / "fuzzy.f90", "a.u.", "not converted"),
+        # surface analysis (12) density estimate M/V
+        ("atmwei", define, "g/mol", "not converted"),
     ]
     for var, path, unit, conv in tables:
         lo, vals, lines = array_constructor(path, var, consts)

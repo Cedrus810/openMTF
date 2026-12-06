@@ -182,6 +182,7 @@ NaoInfo read_nbo_output(const std::string& path) {
         info.symbol.resize(static_cast<size_t>(idx + 1));
         info.type.resize(static_cast<size_t>(idx + 1));
         info.set.resize(static_cast<size_t>(idx + 1));
+        info.set_spin.resize(static_cast<size_t>(idx + 1));
         info.shell.resize(static_cast<size_t>(idx + 1));
         info.occupancy.resize(static_cast<size_t>(idx + 1));
         info.energy.resize(static_cast<size_t>(idx + 1));
@@ -190,6 +191,7 @@ NaoInfo read_nbo_output(const std::string& path) {
       info.symbol[static_cast<size_t>(idx)] = m[2].str();
       info.type[static_cast<size_t>(idx)] = m[4].str();
       info.set[static_cast<size_t>(idx)] = m[5].str();
+      info.set_spin[static_cast<size_t>(idx)][static_cast<size_t>(spin)] = m[5].str();
       std::string sh = trim(m[6].str());
       sh.erase(std::remove_if(sh.begin(), sh.end(), [](char c) { return c == ' ' || c == '\t'; }), sh.end());
       info.shell[static_cast<size_t>(idx)] = sh;

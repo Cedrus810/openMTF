@@ -24,4 +24,9 @@ int shell_nbas(int type);
 /// file's basis). prog = 1 (.fch Cartesian/g order) or 2 (.molden). Throws std::runtime_error on size mismatch.
 void expand_shells(Wavefunction& w, const std::vector<RawShell>& shells, int prog);
 
+/// Multiwfn CObas2CO: recompute w.gtf.coef from w.basis_coef with the shells of w.basis, in the GTF layout of
+/// expand_shells (shell by shell, Cartesian component outer, primitive inner). The GTF list (centres, types,
+/// exponents) is left unchanged.
+void regenerate_gtf_coef(Wavefunction& w);
+
 }  // namespace openmtf::detail

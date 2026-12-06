@@ -19,6 +19,7 @@ struct PointReportOptions {
   int skip_nucleus = -1;  ///< 1-based atom omitted from the second total ESP; -1 = none
   bool alie_decompose = false;  ///< iALIEdecomp = 1
   bool atomic_charges = false;  ///< ifiletype = 4: label nuclear ESP as atomic-charge ESP
+  bool show_esp = true;         ///< ishowptESP: =false skips the electronic and total ESP (nuclear ESP still printed)
 };
 
 struct AlieOrbital {
@@ -36,6 +37,7 @@ struct FunctionDerivatives {
 /// Values and derivative blocks of Multiwfn's point report. Fields follow the labels in showptprop.
 struct PointReport {
   bool has_wavefunction = true;
+  bool periodic = false;  ///< cell present: ESP lines replaced by the original's note (wavefunction case)
   double rho = 0, rho_alpha = 0, rho_beta = 0, spin = 0;
   double kinetic_g = 0, kinetic_k = 0, potential_energy = 0, energy_density = 0, laplacian = 0;
   std::array<double, 3> kinetic_g_xyz{};
@@ -58,6 +60,9 @@ struct PointReport {
 };
 
 PointReport point_report(const Wavefunction& wfn, const Vec3& r, const PointReportOptions& opt = {});
+/// gencalchessmat(2, ifunc, ...) (function.f90:2088): value, gradient and Hessian of real-space function f at r, with
+/// the original analytic / semi-analytic / numerical (diff = 8D-4) routes.
+FunctionDerivatives function_derivatives(const Wavefunction& wfn, Func f, const Vec3& r, const FuncParams& par = {});
 std::string format_point_report(const PointReport& report, const PointReportOptions& opt = {});
 
 /// Orbital decomposition corresponding to sub.f90 decompptprop. Indices in the result are 1-based.

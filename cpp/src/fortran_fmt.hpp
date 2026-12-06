@@ -19,6 +19,13 @@ inline bool fmt_nonfinite(double x, int w, std::string& out) {
   return true;
 }
 
+/// Iw: right-justified; w '*' when the number does not fit, as Fortran does.
+inline std::string fmt_I(long long v, int w) {
+  std::string s = std::to_string(v);
+  if (static_cast<int>(s.size()) > w) return std::string(static_cast<size_t>(w), '*');
+  return std::string(static_cast<size_t>(w) - s.size(), ' ') + s;
+}
+
 /// Fw.d (e.g. f12.6). ifort default -assume nominus0: an exact negative zero (-0.0) is printed without '-';
 /// a tiny negative value that rounds to zero keeps its '-' (both verified against cube files of the original:
 /// C6H5Br.mwfn has -0.0 coordinates -> "0.000000", AdNDP/B11-.fch tiny negatives -> "-0.000000").
@@ -27,10 +34,16 @@ inline std::string fmt_F(double x, int w, int d) {
   if (x == 0.0) x = 0.0;
   char b[64];
   std::snprintf(b, sizeof b, "%*.*f", w, d, x);
-  return b;
+  std::string s = b;
+  if (static_cast<int>(s.size()) > w) {  // Fortran: drop the optional leading zero, else fill with '*'
+    const size_t z = s.find("0.");
+    if (z != std::string::npos && (z == 0 || s[z - 1] == '-' || s[z - 1] == ' ')) s.erase(z, 1);
+    if (static_cast<int>(s.size()) > w) s.assign(static_cast<size_t>(w), '*');
+  }
+  return s;
 }
 
-/// 1PEw.dEe (e.g. 1PE20.10E3): one digit before the point, d after, exponent with e digits.
+/// 1PEw.dEe (e.g. 1PE20.10E3): one digit before the point, d after, exponent with e digits (e = 2: 1PEw.d).
 inline std::string fmt_1PE(double x, int w, int d, int e) {
   if (std::string nf; fmt_nonfinite(x, w, nf)) return nf;
   if (x == 0.0) x = 0.0;  // -0.0 prints as 0 (nominus0)
@@ -41,7 +54,10 @@ inline std::string fmt_1PE(double x, int w, int d, int e) {
   const int ex = std::atoi(s.c_str() + p + 1);
   std::string digits = std::to_string(std::abs(ex));
   while (static_cast<int>(digits.size()) < e) digits = "0" + digits;
-  std::string out = s.substr(0, p) + "E" + (ex < 0 ? "-" : "+") + digits;
+  // e == 2 stands for the default exponent field (1PEw.d without Ee): an exponent beyond 99 is written with three
+  // digits and without the letter E, as Fortran does (e.g. 1.23456789-101).
+  std::string out = (e == 2 && std::abs(ex) > 99) ? s.substr(0, p) + (ex < 0 ? "-" : "+") + digits
+                                                  : s.substr(0, p) + "E" + (ex < 0 ? "-" : "+") + digits;
   if (static_cast<int>(out.size()) < w) out = std::string(static_cast<size_t>(w) - out.size(), ' ') + out;
   return out;
 }

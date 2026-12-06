@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <cstdio>
 #include <iomanip>
 #include <limits>
@@ -21,9 +22,23 @@
 #include "openmtf/realspace.hpp"
 #include "openmtf/tables.hpp"
 
+#include "atomic_partition.hpp"
+#include "openmtf/errors.hpp"
+#include "linalg3.hpp"
+#include "pbc.hpp"
+#include "openmtf/grids.hpp"
+#include "gtf_integrals.hpp"
 #include "promol.hpp"
+#include "fuzzy_evengrid.hpp"
 
 namespace openmtf {
+
+namespace {
+/// Sbas: libcint overlap for isolated systems; periodic systems sum over the image cells (ask_Sbas_PBC -> genSbas)
+Eigen::MatrixXd sbas(const Wavefunction& w) {
+  return w.cell.dims > 0 ? detail::basis_overlap(w) : overlap(*w.basis, w.atoms);
+}
+}  // namespace
 namespace {
 
 bool unrestricted(const Wavefunction& w) {
@@ -118,6 +133,9 @@ OrbCompResult grid_orbital_composition_impl(const Wavefunction& w, std::vector<i
                                           const OrbCompOptions& opts);
 
 ChargeResult compute_charges(const Wavefunction& w, ChargeMethod method, const ChargeOptions& opts) {
+  if (w.cell.dims > 0 && (method == ChargeMethod::Vdd || method == ChargeMethod::Becke || method == ChargeMethod::Adch ||
+                          method == ChargeMethod::Chelpg || method == ChargeMethod::Mk || method == ChargeMethod::Resp))
+    throw std::invalid_argument("Error: This method currently does not support periodic wavefunction!");  // population.f90:72
   if (method == ChargeMethod::Hirshfeld || method == ChargeMethod::Vdd || method == ChargeMethod::Becke ||
       method == ChargeMethod::HirshfeldI || method == ChargeMethod::Cm5 || method == ChargeMethod::Cm5Scaled ||
       method == ChargeMethod::Adch || method == ChargeMethod::Mbis)
@@ -154,7 +172,7 @@ ChargeResult compute_charges(const Wavefunction& w, ChargeMethod method, const C
       method != ChargeMethod::Bickelhaupt)
     throw std::invalid_argument("charge method is not implemented");
   const int nb = w.basis->nbasis();
-  Eigen::MatrixXd s = overlap(*w.basis, w.atoms);
+  Eigen::MatrixXd s = sbas(w);
   const BasisLayout layout = basis_layout(w);
   Eigen::MatrixXd ca = w.basis_coef.topRows(nb).transpose();
   Eigen::MatrixXd cb = unrestricted(w) ? w.basis_coef.bottomRows(nb).transpose() : ca;
@@ -505,7 +523,7 @@ OrbCompResult orbital_composition(const Wavefunction& w, std::vector<int> orbita
   if (orbitals.empty())
     for (int i = 0; i < w.nmo(); ++i) orbitals.push_back(i);
   const BasisLayout l = basis_layout(w);
-  const Eigen::MatrixXd s = overlap(*w.basis, w.atoms);
+  const Eigen::MatrixXd s = sbas(w);
   const OrbCompMethod base_method = opts.method == OrbCompMethod::FragmentMulliken ? OrbCompMethod::Mulliken
                                    : opts.method == OrbCompMethod::FragmentStoutPolitzer ? OrbCompMethod::StoutPolitzer
                                    : opts.method == OrbCompMethod::FragmentScpa ? OrbCompMethod::Scpa : opts.method;
@@ -630,7 +648,7 @@ BondOrderResult bond_order_matrix(const Wavefunction& w, BondOrderMethod method,
   require_basis(w);
   const BasisLayout l = basis_layout(w);
   const int nb = w.basis->nbasis();
-  Eigen::MatrixXd s = overlap(*w.basis, w.atoms);
+  Eigen::MatrixXd s = sbas(w);
   Wavefunction tw = w;
   if (method == BondOrderMethod::Wiberg) {
     Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es(s);
@@ -756,7 +774,7 @@ BondOrderOrbitalContribution decompose_mulliken_bond_order(const Wavefunction& w
     throw std::invalid_argument("atom index out of range");
   if (orbital < 0 || orbital >= w.nmo()) throw std::invalid_argument("orbital index out of range");
   const BasisLayout l = basis_layout(w);
-  const Eigen::MatrixXd s = overlap(*w.basis, w.atoms);
+  const Eigen::MatrixXd s = sbas(w);
   const int i = atom1 - 1, j = atom2 - 1;
   if (l.atom_start[static_cast<size_t>(i)] < 0 || l.atom_start[static_cast<size_t>(j)] < 0)
     throw std::invalid_argument("atom has no basis functions");
@@ -862,6 +880,57 @@ double normalized_mcbo(double v, int n) {
 
 }  // namespace
 
+std::string multicenter_search_text(const Wavefunction& w, int ncen, double thres, const McboOptions& opts) {
+  require_basis(w);
+  if (ncen < 3 || ncen > 6) throw std::invalid_argument("automatic multicenter search is for 3 to 6 centers");
+  const BasisLayout l = basis_layout(w);
+  const Eigen::MatrixXd ps = density_matrix(w, Spin::AlphaBeta) * sbas(w);  // PSmattot
+  std::string o;
+  if (open_shell(w)) o += "Note: The bond order considered here comes from mixed alpha&beta density matrix\n";
+  o += " \n Input magnitude threshold for printing bond orders, e.g. 0.03\n";
+  if (ncen != 3) o += " Note: The search may be not exhaustive. Please wait...\n";
+  const int nat = w.natoms();
+  int nfound = 0;
+  double maxbo = 0;
+  Fragment maxcen(static_cast<size_t>(ncen));
+  Fragment cen(static_cast<size_t>(ncen));
+  auto line = [&](const Fragment& c, double v) {
+    std::string t;
+    for (int a : c) t += detail::fmt_I(a, 6);
+    return t + "  Result:" + detail::fmt_F(v, 10, 6) + "  Normalized:" + detail::fmt_F(v / std::abs(v) * std::pow(std::abs(v), 1.0 / ncen), 10, 5) + "\n";
+  };
+  // nested loops i < j < k < ... in the original order; each combination forward and reversed (invarr)
+  std::vector<int> idx(static_cast<size_t>(ncen));
+  std::function<void(int, int)> rec = [&](int depth, int from) {
+    if (depth == ncen) {
+      for (int q = 0; q < ncen; ++q) cen[static_cast<size_t>(q)] = idx[static_cast<size_t>(q)];
+      for (int iseq = 1; iseq <= 2; ++iseq) {
+        if (iseq == 2) std::reverse(cen.begin(), cen.end());
+        const double acc = calcmultibndord(ncen, cen, ps, l, opts.type);
+        if (std::abs(acc) >= thres) {
+          o += line(cen, acc);
+          ++nfound;
+        }
+        // the original compares |accum| with the signed maximum (bug: a negative maximum is replaced by any later
+        // value); openMTF compares magnitudes (P6-R ledger)
+        if (std::abs(acc) > std::abs(maxbo)) {
+          maxbo = acc;
+          maxcen = cen;
+        }
+      }
+      return;
+    }
+    for (int a = from; a <= nat; ++a) {
+      idx[static_cast<size_t>(depth)] = a;
+      rec(depth + 1, a + 1);
+    }
+  };
+  rec(0, 1);
+  if (nfound == 0) return o + " No multi-center bonds above criteria were found\n";
+  o += " \n The maximum bond order is\n" + line(maxcen, maxbo);
+  return o;
+}
+
 McboResult multicenter_bond_order(const Wavefunction& w, const Fragment& atoms, const McboOptions& opts) {
   require_basis(w);
   if (atoms.size() < 2) throw std::invalid_argument("multicenter bond order needs at least two atoms");
@@ -869,7 +938,7 @@ McboResult multicenter_bond_order(const Wavefunction& w, const Fragment& atoms, 
     if (a < 1 || a > w.natoms()) throw std::invalid_argument("multicenter atom index out of range");
   const int n = static_cast<int>(atoms.size());
   const BasisLayout l = basis_layout(w);
-  const Eigen::MatrixXd s = overlap(*w.basis, w.atoms);
+  const Eigen::MatrixXd s = sbas(w);
   McboResult r;
   r.mixed = calcmultibndord(n, atoms, density_matrix(w, Spin::AlphaBeta) * s, l, opts.type);
   r.normalized_mixed = normalized_mcbo(r.mixed, n);
@@ -889,7 +958,7 @@ McboResult multicenter_bond_order(const Wavefunction& w, const Fragment& atoms, 
 OrbitalPerturbationResult orbital_perturbed_mayer(const Wavefunction& w, int atom1, int atom2) {
   require_basis(w);
   const BasisLayout l = basis_layout(w);
-  const Eigen::MatrixXd s = overlap(*w.basis, w.atoms);
+  const Eigen::MatrixXd s = sbas(w);
   const Eigen::MatrixXd p0 = density_matrix(w, Spin::AlphaBeta);
   OrbitalPerturbationResult r;
   if (!open_shell(w)) {
@@ -940,7 +1009,7 @@ Av1245Result av1245(const Wavefunction& w, const Fragment& atoms) {
     if (a < 1 || a > w.natoms()) throw std::invalid_argument("AV1245 atom index out of range");
   const int n = static_cast<int>(atoms.size());
   const BasisLayout l = basis_layout(w);
-  const Eigen::MatrixXd s = overlap(*w.basis, w.atoms);
+  const Eigen::MatrixXd s = sbas(w);
   const Eigen::MatrixXd p = density_matrix(w, Spin::AlphaBeta) * s;
   Eigen::MatrixXd pa, pb;
   if (open_shell(w)) {
@@ -1115,10 +1184,6 @@ ChargeResult becke_charges(const Wavefunction& w, const ChargeOptions& opts) {
 }  // namespace
 
 
-struct RadialDensity {
-  std::vector<double> pos, val;
-  int npt=0;
-};
 
 RadialDensity read_radial(const std::string& path) {
   std::ifstream in(path);
@@ -1137,14 +1202,6 @@ double radial_value(const RadialDensity& r, double x) {
   return v;
 }
 
-struct HirshfeldIState {
-  Eigen::VectorXd charge;               ///< raw (unnormalized) charges of the last cycle
-  int iterations=0;
-  std::vector<RadialDensity> radial;    ///< atmraddens/atmradnpt when the loop ends (population.f90:4151-4152)
-  std::vector<double> changes;          ///< varmax of each cycle
-  int iradcut=0;
-  bool converged=false;
-};
 
 std::string atmrad_folder(const std::string& d) {
   // population.f90:3991: "atmrad"//sep//name//state//".rad", relative to the working directory.
@@ -1246,6 +1303,17 @@ HirshfeldIState hirshfeld_i_core(const Wavefunction& w, const std::string& dir, 
 
 ChargeResult hirshfeld_i_charges(const Wavefunction& w, const ChargeOptions& opts) {
   const int n=w.natoms();
+  if (w.cell.dims > 0) {  // Hirshfeld_I_evengrid(1,1)
+    if (opts.pbc_algorithm != 1) throw std::invalid_argument("Hirshfeld-I of periodic systems uses the uniform grid only");
+    const HirshfeldIState st = hirshfeld_i_evengrid_core(w, atmrad_folder(opts.atmrad_dir), opts.pbc_spacing, opts.nthreads);
+    ChargeResult r; r.method=ChargeMethod::HirshfeldI; r.iterations=st.iterations; r.charge=st.charge; r.cycle_change=st.changes; r.converged=st.converged;
+    r.report = hirshfeld_i_evengrid_report(st) + " Sum of all raw charges:" + ffmt(st.charge.sum(),14,8) + "\n";
+    r.population=Eigen::VectorXd::Zero(n); r.alpha_population=Eigen::VectorXd::Zero(n);
+    r.beta_population=Eigen::VectorXd::Zero(n); r.spin_population=Eigen::VectorXd::Zero(n);
+    normalize_charges(w,r); r.normalized_charge=r.charge; r.charge=st.charge;
+    for(int i=0;i<n;++i) r.population[i]=w.atoms[static_cast<size_t>(i)].nuclear_charge-r.normalized_charge[i];
+    return r;
+  }
   // Hirshfeld_I_wrapper (population.f90:3832), iautointgrid=1.
   int radpot=30;
   for(const auto& at:w.atoms){
@@ -1274,95 +1342,403 @@ ChargeResult hirshfeld_i_charges(const Wavefunction& w, const ChargeOptions& opt
   return r;
 }
 
-ChargeResult mbis_charges(const Wavefunction& w, const ChargeOptions& opts) {
+/// Initial shell populations and widths of MBIS (population.f90:4950-5025), icore=1.
+MbisState mbis_initial_shells(const Wavefunction& w) {
+  const int n=w.natoms();
+  MbisState st;
+  st.pop.assign(static_cast<size_t>(n),{}); st.sigma.assign(static_cast<size_t>(n),{});
+  // Initial shells (population.f90:4950-5025), icore=1
+  for (int i=0;i<n;++i) {
+    const int z=w.atoms[static_cast<size_t>(i)].Z;
+    auto& P=st.pop[static_cast<size_t>(i)]; auto& S=st.sigma[static_cast<size_t>(i)];
+    if (z>86) throw std::runtime_error("MBIS for elements beyond Rn is not supported");
+    if (z==0) { P={1e-3}; S={1.0}; }
+    else if (z<=2) { P={static_cast<double>(z)}; S={1.0/(2*z)}; }
+    else if (z<=10) { P={2.0,static_cast<double>(z-2)}; S={1.0/(2*z),1.0/2}; }
+    else if (z<=18) { P={2.0,8.0,static_cast<double>(z-10)}; S={1.0/(2*z),1.0/(2*std::sqrt(static_cast<double>(z))),1.0/2}; }
+    else {
+      const int m = z<=36 ? 4 : (z<=54 ? 5 : 6);
+      S.assign(static_cast<size_t>(m),0.0); S[0]=1.0/(2*z);
+      for (int ish=2;ish<=m-1;++ish) S[static_cast<size_t>(ish-1)]=1.0/(2*std::pow(static_cast<double>(z),1-static_cast<double>(ish-1)/(m-1)));
+      S[static_cast<size_t>(m-1)]=1.0/2;
+      if (m==4) P={2.0,8.0,8.0,static_cast<double>(z-18)};
+      else if (m==5) P={2.0,8.0,8.0,18.0,static_cast<double>(z-36)};
+      else P={2.0,8.0,8.0,18.0,18.0,static_cast<double>(z-54)};
+    }
+  }
+  return st;
+}
+
+MbisState mbis_core(const Wavefunction& w, int radpot, int sphpot, int nthreads) {
   static const std::vector<double> rhocut = [] {
     std::vector<double> v;
     for (const auto& row : data_table("element_atmrhocut")) v.push_back(row.at(1));
     return v;
   }();
-
+  constexpr double pi=3.141592653589793, crit=0.0001, eps=1e-14, dencut=1e-10;
+  constexpr int maxcyc=500;
   const int n=w.natoms();
-  struct Shell { double pop=0,sigma=0; };
-  std::vector<std::vector<Shell>> sh(static_cast<size_t>(n));
-  for (int i=0;i<n;++i) {
-    const int z=w.atoms[static_cast<size_t>(i)].Z;
-    int m=1; if(z>2)m=2; if(z>10)m=3; if(z>18)m=4; if(z>36)m=5; if(z>54)m=6;
-    sh[static_cast<size_t>(i)].resize(static_cast<size_t>(m));
-    sh[static_cast<size_t>(i)][0].sigma=1.0/(2.0*z);
-    if (m>=2) sh[static_cast<size_t>(i)][1].sigma = z<=10 ? 0.5 : 1.0/(2.0*std::sqrt(static_cast<double>(z)));
-    if (m>=3 && z>10) sh[static_cast<size_t>(i)][2].sigma=0.5;
-    if (m>=4) {
-      for (int k=1;k<m-1;++k) sh[static_cast<size_t>(i)][static_cast<size_t>(k)].sigma =
-          1.0/(2.0*std::pow(static_cast<double>(z),1.0-static_cast<double>(k)/static_cast<double>(m-1)));
-      sh[static_cast<size_t>(i)][static_cast<size_t>(m-1)].sigma=0.5;
-    }
-    if(z<=2) sh[static_cast<size_t>(i)][0].pop=z;
-    else {
-      sh[static_cast<size_t>(i)][0].pop=2;
-      if(z>10) sh[static_cast<size_t>(i)][1].pop=8;
-      if(z>18) sh[static_cast<size_t>(i)][2].pop=8;
-      if(z>36) sh[static_cast<size_t>(i)][3].pop=18;
-      if(z>54) sh[static_cast<size_t>(i)][4].pop=18;
-      sh[static_cast<size_t>(i)][static_cast<size_t>(m-1)].pop=z-(m==2?2:m==3?10:m==4?18:m==5?36:54);
-    }
-  }
-  const MolecularGrid g=becke_grid(w,30,302,10.0, opts.nthreads);
-  const Eigen::VectorXd rho=evaluate(w, Func::Rho, g.pts, {}, EvalOptions{.nthreads = opts.nthreads});
-  Eigen::VectorXd last=Eigen::VectorXd::Zero(n),q(n);
-  std::vector<double> mb_changes; bool mb_conv=false;
-  for(int icyc=0;icyc<500;++icyc) {
-    std::vector<std::vector<Shell>> neu=sh;
-    for(auto& a:neu) for(auto& s:a) {s.pop=0;s.sigma=0;}
-    for(int center=0;center<n;++center)
-      for(size_t k=0;k<g.pts.size();++k) {
-        if(g.atom[k]!=center) continue;
-        const double td=rho(static_cast<Eigen::Index>(k))*g.w_becke[k]*g.w_grid[k];
-        if(!(td>1e-14)) continue;
-        double rho0=0.0;
-        std::vector<double> vals(static_cast<size_t>(n),1.0e100);
-        for(int j=0;j<n;++j) {
-          const Vec3& p=g.pts[k]; const Vec3& c=w.atoms[static_cast<size_t>(j)].xyz_bohr;
-          const double dist=std::sqrt((p[0]-c[0])*(p[0]-c[0])+(p[1]-c[1])*(p[1]-c[1])+(p[2]-c[2])*(p[2]-c[2]));
-          if (dist > rhocut[static_cast<size_t>(w.atoms[static_cast<size_t>(j)].Z)]) continue;
-          vals[static_cast<size_t>(j)]=dist;
-          for(const auto& s:sh[static_cast<size_t>(j)]) {
-            double v=s.pop/(s.sigma*s.sigma*s.sigma)/8.0/3.141592653589793*std::exp(-dist/s.sigma);
-            if(v<1e-10)v=0.0;
-            rho0+=v;
+  MbisState st=mbis_initial_shells(w); st.radpot=radpot; st.sphpot=sphpot;
+  // tmpdens(ipt,iatm) = fdens * gridatm%value * beckeweigrid (population.f90:4925)
+  const MolecularGrid g=becke_grid(w,radpot,sphpot,10.0,nthreads);
+  st.iradcut=g.iradcut;
+  const Eigen::VectorXd rho=evaluate(w, Func::Rho, g.pts, {}, EvalOptions{.nthreads = nthreads});
+  std::vector<double> tmpdens(g.pts.size());
+  for (size_t k=0;k<g.pts.size();++k) tmpdens[k]=rho(static_cast<Eigen::Index>(k))*g.w_grid[k]*g.w_becke[k];
+  Eigen::VectorXd last=Eigen::VectorXd::Zero(n), q=Eigen::VectorXd::Zero(n);
+  std::vector<std::vector<double>> rho0sh(static_cast<size_t>(n));
+  for (int icyc=1;icyc<=maxcyc;++icyc) {
+    std::vector<std::vector<double>> popn=st.pop, sign=st.sigma;
+    for (auto& v:popn) std::fill(v.begin(),v.end(),0.0);
+    for (auto& v:sign) std::fill(v.begin(),v.end(),0.0);
+    for (size_t k=0;k<g.pts.size();++k) {
+      const Vec3& p=g.pts[k];
+      double rho0=0;
+      for (int j=0;j<n;++j) {
+        auto& sh=rho0sh[static_cast<size_t>(j)]; sh.assign(st.pop[static_cast<size_t>(j)].size(),0.0);
+        const Vec3& c=w.atoms[static_cast<size_t>(j)].xyz_bohr;
+        const double dx=p[0]-c[0], dy=p[1]-c[1], dz=p[2]-c[2];
+        const double dis2=dx*dx+dy*dy+dz*dz;
+        const double cut=rhocut[static_cast<size_t>(w.atoms[static_cast<size_t>(j)].Z)];
+        if (dis2>cut*cut) continue;  // ignorefar=1: dis2>atmrhocutsqr
+        const double dis=std::sqrt(dis2);
+        for (size_t ish=0;ish<sh.size();++ish) {
+          const double sigval=st.sigma[static_cast<size_t>(j)][ish];
+          double tmp=st.pop[static_cast<size_t>(j)][ish]/(sigval*sigval*sigval)/8/pi*std::exp(-dis/sigval);
+          if (tmp<dencut) tmp=0;
+          sh[ish]=tmp;
+          rho0=rho0+tmp;
+        }
+      }
+      const double tmpden=tmpdens[k];
+      if (rho0>0 && tmpden>eps) {
+        for (int j=0;j<n;++j) {
+          const Vec3& c=w.atoms[static_cast<size_t>(j)].xyz_bohr;
+          const double dx=p[0]-c[0], dy=p[1]-c[1], dz=p[2]-c[2];
+          const double dis2=dx*dx+dy*dy+dz*dz;
+          const double cut=rhocut[static_cast<size_t>(w.atoms[static_cast<size_t>(j)].Z)];
+          if (dis2>cut*cut) continue;
+          const double dis=std::sqrt(dis2);
+          for (size_t ish=0;ish<rho0sh[static_cast<size_t>(j)].size();++ish) {
+            const double r0=rho0sh[static_cast<size_t>(j)][ish];
+            popn[static_cast<size_t>(j)][ish]=popn[static_cast<size_t>(j)][ish]+tmpden*r0/rho0;
+            sign[static_cast<size_t>(j)][ish]=sign[static_cast<size_t>(j)][ish]+tmpden*r0/rho0*dis;
           }
         }
-        if(!(rho0>0.0)) continue;
-        for(int j=0;j<n;++j) for(size_t s=0;s<sh[static_cast<size_t>(j)].size();++s) {
-          if (vals[static_cast<size_t>(j)] > rhocut[static_cast<size_t>(w.atoms[static_cast<size_t>(j)].Z)]) continue;
-          const auto& old=sh[static_cast<size_t>(j)][s];
-          double v=old.pop/(old.sigma*old.sigma*old.sigma)/8.0/3.141592653589793*std::exp(-vals[static_cast<size_t>(j)]/old.sigma);
-          if(v<1e-10)v=0.0;
-          neu[static_cast<size_t>(j)][s].pop+=td*v/rho0;
-          neu[static_cast<size_t>(j)][s].sigma+=td*v/rho0*vals[static_cast<size_t>(j)];
+      }
+    }
+    for (int i=0;i<n;++i) {
+      double tmppop=0;
+      for (size_t ish=0;ish<popn[static_cast<size_t>(i)].size();++ish) {
+        if (popn[static_cast<size_t>(i)][ish]>0) sign[static_cast<size_t>(i)][ish]=sign[static_cast<size_t>(i)][ish]/(3*popn[static_cast<size_t>(i)][ish]);
+        tmppop=tmppop+popn[static_cast<size_t>(i)][ish];
+      }
+      // population.f90: with EDF the nuclear charge is augmented by nEDFelecatm
+      const double zc=w.atoms[static_cast<size_t>(i)].nuclear_charge+
+                      (w.edf_core_electrons.empty()?0.0:static_cast<double>(w.edf_core_electrons[static_cast<size_t>(i)]));
+      q[i]=zc-tmppop;
+    }
+    const double varmax=(q-last).cwiseAbs().maxCoeff();
+    st.changes.push_back(varmax);
+    if (varmax<crit || icyc==maxcyc) { st.converged = varmax<crit; break; }
+    last=q; st.pop=popn; st.sigma=sign;
+  }
+  st.charge=q;
+  return st;
+}
+
+std::vector<RadialDensity> mbis_radial(const MbisState& s) {
+  static const std::vector<double> positions = [] {
+    std::vector<double> v(201,0.0);
+    for (const auto& row : data_table("atmrad_positions")) v[static_cast<size_t>(row.at(0))]=row.at(1);
+    return v;
+  }();
+  constexpr double pi=3.141592653589793;
+  std::vector<RadialDensity> out(s.pop.size());
+  for (size_t i=0;i<s.pop.size();++i) {
+    RadialDensity& r=out[i];
+    r.pos=positions; r.val.assign(201,0.0); r.npt=200;  // atmradnpt is left unassigned by the original if never truncated
+    for (int ipt=1;ipt<=200;++ipt) {
+      double tmprho=0;
+      for (size_t ish=0;ish<s.pop[i].size();++ish) {
+        const double sigval=s.sigma[i][ish];
+        tmprho=tmprho+s.pop[i][ish]/(sigval*sigval*sigval)/8/pi*std::exp(-positions[static_cast<size_t>(ipt)]/sigval);
+      }
+      r.val[static_cast<size_t>(ipt)]=tmprho;
+      if (tmprho<1e-8) { r.npt=ipt; break; }
+    }
+  }
+  return out;
+}
+
+std::string mbis_iteration_report(const MbisState& s) {
+  std::ostringstream rp;
+  rp << " Radial grids:" << ifmt(s.radpot,4) << "  Angular grids:" << ifmt(s.sphpot,5) << "  Total:" << ifmt(s.radpot*s.sphpot,7)
+     << "  After pruning:" << ifmt(s.radpot*s.sphpot-s.iradcut*s.sphpot,7) << "\n";
+  rp << " Calculating atomic contribution to electron density of present system on grid points...\n \n Performing MBIS iterations to refine atomic spaces...\n";
+  for (size_t c=0;c<s.changes.size();++c) { rp << " Cycle" << ifmt(static_cast<long>(c+1),5); if (c>0) rp << "   Maximum change:" << ffmt(s.changes[c-1],12,8); rp << "\n"; }
+  if (s.converged) rp << " \n All atomic charges have converged to criterion of" << ffmt(0.0001,10,6) << "\n";
+  else rp << " \n Convergence failed within" << ifmt(500,4) << " cycles!\n";
+  return rp.str();
+}
+
+namespace {
+double atmrhocut_bohr(int z);  // defined below
+// Density of the periodic wavefunction on the uniform grid along the cell (setgrid_for_PBC(spc,1), EDF disabled,
+// gen_neigh_GTF quick path), shared by Hirshfeld_I_evengrid and MBIS(.,1).
+struct EvenDensity {
+  GridSpec g;
+  Eigen::VectorXd rho;
+  double dvol = 0;
+};
+EvenDensity even_density(const Wavefunction& w0, double spacing, int nthreads) {
+  Wavefunction w = w0;
+  w.edf.clear();
+  EvenDensity d;
+  d.g = grid_pbc(w, 4, spacing);
+  EvalOptions eo;
+  eo.nthreads = nthreads;
+  d.rho = evaluate_grid(w, Func::Rho, d.g, {}, eo);
+  w0.pbc_neigh = true;
+  d.dvol = detail::evengrid_dvol(d.g);
+  return d;
+}
+}  // namespace
+
+HirshfeldIState hirshfeld_i_evengrid_core(const Wavefunction& w, const std::string& dir, double spacing, int nthreads) {
+  constexpr int maxcyc = 50;
+  constexpr double crit = 0.0002;
+  const int n = w.natoms();
+  auto rad_name = [&](int i, int s) {
+    return dir + w.atoms[static_cast<size_t>(i)].symbol + (s == 0 ? "_0" : (s > 0 ? "+" : "") + std::to_string(s)) + ".rad";
+  };
+  std::vector<RadialDensity> cur(static_cast<size_t>(n));
+  for (int i = 0; i < n; ++i) {
+    const std::string f = rad_name(i, 0);
+    if (!std::ifstream(f)) throw std::runtime_error("Error: The file " + f + " cannot be found!");
+    cur[static_cast<size_t>(i)] = read_radial(f);
+  }
+  const EvenDensity ed = even_density(w, spacing, nthreads);
+  const GridSpec& g = ed.g;
+  // Points kept (|rho| >= 1e-11) and their (atom, distance) pairs in the original's loop order: images around the
+  // point's cell, then atoms, within atmrhocut.
+  struct Pt { double rho; size_t beg, end; };
+  std::vector<Pt> pts;
+  std::vector<std::pair<int, double>> pairs;
+  for (int k = 0; k < g.nz; ++k)
+    for (int j = 0; j < g.ny; ++j)
+      for (int i = 0; i < g.nx; ++i) {
+        const double v = ed.rho(i + static_cast<Eigen::Index>(g.nx) * (j + static_cast<Eigen::Index>(g.ny) * k));
+        if (std::abs(v) < 1e-11) continue;
+        const Vec3 p = g.point(i, j, k);
+        const size_t b = pairs.size();
+        for_cell_images(w, p, [&](const Vec3& t) {
+          for (int ia = 0; ia < n; ++ia) {
+            const Atom& a = w.atoms[static_cast<size_t>(ia)];
+            const double ax = a.xyz_bohr[0] + t[0], ay = a.xyz_bohr[1] + t[1], az = a.xyz_bohr[2] + t[2];
+            const double d2 = (ax - p[0]) * (ax - p[0]) + (ay - p[1]) * (ay - p[1]) + (az - p[2]) * (az - p[2]);
+            const double cut = atmrhocut_bohr(a.Z);
+            if (d2 > cut * cut) continue;
+            pairs.emplace_back(ia, std::sqrt(d2));
+          }
+        });
+        pts.push_back({v, b, pairs.size()});
+      }
+  HirshfeldIState st;
+  Eigen::VectorXd last = Eigen::VectorXd::Zero(n), q(n);
+  std::vector<double> atmrho(static_cast<size_t>(n));
+  for (int icyc = 1; icyc <= maxcyc; ++icyc) {
+    st.iterations = icyc;
+    Eigen::VectorXd pop = Eigen::VectorXd::Zero(n);
+    for (const Pt& pt : pts) {
+      std::fill(atmrho.begin(), atmrho.end(), 0.0);
+      for (size_t m = pt.beg; m < pt.end; ++m)
+        atmrho[static_cast<size_t>(pairs[m].first)] += radial_value(cur[static_cast<size_t>(pairs[m].first)], pairs[m].second);
+      double pro = 0;
+      for (double x : atmrho) pro += x;
+      if (pro > 0)
+        for (int ia = 0; ia < n; ++ia) pop[ia] = pop[ia] + atmrho[static_cast<size_t>(ia)] / pro * pt.rho * ed.dvol;
+    }
+    for (int i = 0; i < n; ++i) q[i] = w.atoms[static_cast<size_t>(i)].nuclear_charge - pop[i];
+    const double varmax = (q - last).cwiseAbs().maxCoeff();
+    st.changes.push_back(varmax);
+    if (varmax < crit || icyc == maxcyc) {
+      st.converged = varmax < crit;
+      break;
+    }
+    for (int i = 0; i < n; ++i) {  // interpolation between the adjacent charge states
+      const int lo = static_cast<int>(std::floor(q[i])), hi = static_cast<int>(std::ceil(q[i]));
+      std::vector<RadialDensity> lh;
+      for (int s : {lo, hi}) {
+        const std::string f = rad_name(i, s);
+        if (s < -4 || s > 4 || !std::ifstream(f))
+          throw std::runtime_error("Error: " + f + " is needed but was not prepared! (current charge of atom " + std::to_string(i + 1) +
+                                   ": " + detail::fmt_F(q[i], 12, 8) + ")");
+        lh.push_back(read_radial(f));
+      }
+      RadialDensity& c = cur[static_cast<size_t>(i)];
+      c.npt = std::max(lh[0].npt, lh[1].npt);
+      c.val.assign(201, 0.0);
+      for (int k = 1; k <= 200; ++k) {
+        const double lv = k <= lh[0].npt ? lh[0].val[static_cast<size_t>(k)] : 0.0;
+        const double hv = k <= lh[1].npt ? lh[1].val[static_cast<size_t>(k)] : 0.0;
+        c.val[static_cast<size_t>(k)] = (q[i] - lo) * hv + (hi - q[i]) * lv;
+      }
+    }
+    last = q;
+  }
+  st.charge = q;
+  st.radial = std::move(cur);
+  return st;
+}
+
+std::string hirshfeld_i_evengrid_report(const HirshfeldIState& st) {
+  std::ostringstream rp;
+  rp << " Calculating electron density grid data...\n \n Performing Hirshfeld-I iteration to refine atomic spaces...\n";
+  for (size_t c = 0; c < st.changes.size(); ++c) {
+    rp << " Cycle" << ifmt(static_cast<long>(c + 1), 5);
+    if (c > 0) rp << "   Maximum change:" << ffmt(st.changes[c - 1], 10, 6);
+    rp << "\n";
+  }
+  if (st.converged) rp << " \n All atomic charges have converged to criterion of" << ffmt(0.0002, 10, 6) << "\n";
+  else rp << " \n Convergence failed within" << ifmt(50, 4) << " cycles!\n";
+  return rp.str();
+}
+
+MbisState mbis_core_evengrid(const Wavefunction& w, double spacing, int nthreads) {
+  constexpr double pi = 3.141592653589793, crit = 0.0001, eps = 1e-14;
+  constexpr int maxcyc = 500;
+  const int n = w.natoms();
+  for (const Atom& a : w.atoms)
+    if (a.Z > 86) throw std::runtime_error("Error: MBIS for elements beyond Rn is not supported");
+  MbisState st = mbis_initial_shells(w);
+  const EvenDensity ed = even_density(w, spacing, nthreads);
+  const GridSpec& g = ed.g;
+  const PbcFlags pf = pbc_flags(w.cell);
+  const int nx = pf.x ? w.pbc_n[0] : 0, ny = pf.y ? w.pbc_n[1] : 0, nz = pf.z ? w.pbc_n[2] : 0;
+  // Per kept point (rho >= 1e-11): image translations around cell 0, atoms; (atom, distance) within atmrhocut and the
+  // nearest-image distance of every atom (atmdis2min, over all images).
+  struct Pt { double tmpden; size_t beg, end; std::vector<double> dmin; };
+  std::vector<Pt> pts;
+  std::vector<std::pair<int, double>> pairs;
+  for (int k = 0; k < g.nz; ++k)
+    for (int j = 0; j < g.ny; ++j)
+      for (int i = 0; i < g.nx; ++i) {
+        const double v = ed.rho(i + static_cast<Eigen::Index>(g.nx) * (j + static_cast<Eigen::Index>(g.ny) * k));
+        if (v < 1e-11) continue;
+        const Vec3 p = g.point(i, j, k);
+        Pt pt{v * ed.dvol, pairs.size(), 0, std::vector<double>(static_cast<size_t>(n), 1e10)};
+        for (int ic = -nx; ic <= nx; ++ic)
+          for (int jc = -ny; jc <= ny; ++jc)
+            for (int kc = -nz; kc <= nz; ++kc) {
+              const Vec3 t = tvec_pbc(w.cell, ic, jc, kc);
+              for (int ia = 0; ia < n; ++ia) {
+                const Atom& a = w.atoms[static_cast<size_t>(ia)];
+                const double dx = a.xyz_bohr[0] + t[0] - p[0], dy = a.xyz_bohr[1] + t[1] - p[1], dz = a.xyz_bohr[2] + t[2] - p[2];
+                const double d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 < pt.dmin[static_cast<size_t>(ia)]) pt.dmin[static_cast<size_t>(ia)] = d2;
+                const double cut = atmrhocut_bohr(a.Z);
+                if (d2 > cut * cut) continue;
+                pairs.emplace_back(ia, std::sqrt(d2));
+              }
+            }
+        for (double& x : pt.dmin) x = std::sqrt(x);
+        pt.end = pairs.size();
+        pts.push_back(std::move(pt));
+      }
+  Eigen::VectorXd last = Eigen::VectorXd::Zero(n), q = Eigen::VectorXd::Zero(n);
+  std::vector<std::vector<double>> rho0sh(static_cast<size_t>(n));
+  for (int icyc = 1; icyc <= maxcyc; ++icyc) {
+    std::vector<std::vector<double>> popn = st.pop, sign = st.sigma;
+    for (auto& v : popn) std::fill(v.begin(), v.end(), 0.0);
+    for (auto& v : sign) std::fill(v.begin(), v.end(), 0.0);
+    for (const Pt& pt : pts) {
+      for (int ia = 0; ia < n; ++ia) rho0sh[static_cast<size_t>(ia)].assign(st.pop[static_cast<size_t>(ia)].size(), 0.0);
+      double rho0 = 0;
+      for (size_t m = pt.beg; m < pt.end; ++m) {
+        const int ia = pairs[m].first;
+        const double dis = pairs[m].second;
+        auto& sh = rho0sh[static_cast<size_t>(ia)];
+        for (size_t ish = 0; ish < sh.size(); ++ish) {
+          const double sigval = st.sigma[static_cast<size_t>(ia)][ish];
+          if (sigval == 0) continue;
+          const double tmp = st.pop[static_cast<size_t>(ia)][ish] / (sigval * sigval * sigval) / 8 / pi * std::exp(-dis / sigval);
+          sh[ish] = sh[ish] + tmp;
+          rho0 = rho0 + tmp;
         }
       }
-    for(int i=0;i<n;++i) {
-      double pop=0.0;
-      for(size_t k=0;k<neu[static_cast<size_t>(i)].size();++k) {
-        auto& s=neu[static_cast<size_t>(i)][k];
-        if(s.pop>0.0)s.sigma/=3.0*s.pop;
-        pop+=s.pop;
+      if (rho0 > 0 && pt.tmpden > eps) {
+        for (int ia = 0; ia < n; ++ia) {
+          const double tmp2 = pt.tmpden / rho0, tmp3 = tmp2 * pt.dmin[static_cast<size_t>(ia)];
+          const auto& sh = rho0sh[static_cast<size_t>(ia)];
+          for (size_t ish = 0; ish < sh.size(); ++ish) {
+            popn[static_cast<size_t>(ia)][ish] = popn[static_cast<size_t>(ia)][ish] + tmp2 * sh[ish];
+            sign[static_cast<size_t>(ia)][ish] = sign[static_cast<size_t>(ia)][ish] + tmp3 * sh[ish];
+          }
+        }
       }
-      q[i]=w.atoms[static_cast<size_t>(i)].nuclear_charge-pop;
     }
-    { const double vm=(q-last).cwiseAbs().maxCoeff(); mb_changes.push_back(vm); if(vm<0.0001){mb_conv=true;break;} }
-    last=q; sh=neu;
+    for (int i = 0; i < n; ++i) {
+      double tmppop = 0;
+      for (size_t ish = 0; ish < popn[static_cast<size_t>(i)].size(); ++ish) {
+        if (popn[static_cast<size_t>(i)][ish] > 0) sign[static_cast<size_t>(i)][ish] = sign[static_cast<size_t>(i)][ish] / (3 * popn[static_cast<size_t>(i)][ish]);
+        tmppop = tmppop + popn[static_cast<size_t>(i)][ish];
+      }
+      q[i] = w.atoms[static_cast<size_t>(i)].nuclear_charge - tmppop;  // EDF not on the uniform grid (imode>0)
+    }
+    const double varmax = (q - last).cwiseAbs().maxCoeff();
+    st.changes.push_back(varmax);
+    if (varmax < crit || icyc == maxcyc) {
+      st.converged = varmax < crit;
+      break;
+    }
+    last = q;
+    st.pop = popn;
+    st.sigma = sign;
   }
+  st.charge = q;
+  return st;
+}
+
+std::string mbis_evengrid_report(const MbisState& s) {
+  std::ostringstream rp;
+  rp << " Calculating electron density grid data...\n \n Performing MBIS iterations to refine atomic spaces...\n";
+  for (size_t c = 0; c < s.changes.size(); ++c) {
+    rp << " Cycle" << ifmt(static_cast<long>(c + 1), 5);
+    if (c > 0) rp << "   Maximum change:" << ffmt(s.changes[c - 1], 12, 8);
+    rp << "\n";
+  }
+  if (s.converged) rp << " \n All atomic charges have converged to criterion of" << ffmt(0.0001, 10, 6) << "\n";
+  else rp << " \n Convergence failed within" << ifmt(500, 4) << " cycles!\n";
+  return rp.str();
+}
+
+ChargeResult mbis_charges(const Wavefunction& w, const ChargeOptions& opts) {
+  const int n=w.natoms();
+  if (w.cell.dims > 0) {  // MBIS(1,1): normalize_atmchg, then printatmchg
+    if (opts.pbc_algorithm != 1) throw std::invalid_argument("MBIS of periodic systems uses the uniform grid only");
+    const MbisState st = mbis_core_evengrid(w, opts.pbc_spacing, opts.nthreads);
+    ChargeResult r; r.method=ChargeMethod::Mbis; r.charge=st.charge; r.cycle_change=st.changes; r.converged=st.converged;
+    r.report = mbis_evengrid_report(st) + " Sum of all raw charges:" + ffmt(st.charge.sum(),14,8) + "\n";
+    r.population=Eigen::VectorXd::Zero(n); r.alpha_population=Eigen::VectorXd::Zero(n);
+    r.beta_population=Eigen::VectorXd::Zero(n); r.spin_population=Eigen::VectorXd::Zero(n);
+    // imode=1: the final (printed, .chg) charges are the normalized ones, so `charge` holds them as well
+    normalize_charges(w,r); r.normalized_charge=r.charge;
+    for(int i=0;i<n;++i) r.population[i]=w.atoms[static_cast<size_t>(i)].nuclear_charge-r.normalized_charge[i];
+    return r;
+  }
+  // MBIS_wrapper (population.f90:4782-4791), iautointgrid=1
+  int radpot=30;
+  for (const auto& at:w.atoms) {
+    if (at.Z>18) radpot=std::max(radpot,40);
+    if (at.Z>36) radpot=std::max(radpot,50);
+    if (at.Z>54) radpot=std::max(radpot,60);
+  }
+  const MbisState st=mbis_core(w,radpot,302,opts.nthreads);
+  const Eigen::VectorXd q=st.charge;
   ChargeResult r; r.method=ChargeMethod::Mbis; r.charge=q; r.population=Eigen::VectorXd::Zero(n);
-  r.cycle_change=mb_changes; r.converged=mb_conv;
-  { std::ostringstream rp;
-    rp << " Radial grids:" << ifmt(30,4) << "  Angular grids:" << ifmt(302,5) << "  Total:" << ifmt(30*302,7) << "  After pruning:" << ifmt(30*302-g.iradcut*302,7) << "\n";
-    rp << " Calculating atomic contribution to electron density of present system on grid points...\n \n Performing MBIS iterations to refine atomic spaces...\n";
-    for(size_t c=0;c<mb_changes.size();++c){ rp << " Cycle" << ifmt(static_cast<long>(c+1),5); if(c>0) rp << "   Maximum change:" << ffmt(mb_changes[c-1],12,8); rp << "\n"; }
-    if(mb_conv) rp << " \n All atomic charges have converged to criterion of" << ffmt(0.0001,10,6) << "\n";
-    else rp << " \n Convergence failed within" << ifmt(500,4) << " cycles!\n";
-    rp << " Sum of all raw charges:" << ffmt(q.sum(),14,8) << "\n";
-    r.report=rp.str(); }
+  r.cycle_change=st.changes; r.converged=st.converged;
+  r.report=mbis_iteration_report(st)+" Sum of all raw charges:"+ffmt(q.sum(),14,8)+"\n";
   r.alpha_population=Eigen::VectorXd::Zero(n); r.beta_population=Eigen::VectorXd::Zero(n); r.spin_population=Eigen::VectorXd::Zero(n);
   const Eigen::VectorXd raw=q;
   for(int i=0;i<n;++i)r.population[i]=w.atoms[static_cast<size_t>(i)].nuclear_charge-r.charge[i];
@@ -1452,19 +1828,18 @@ ChargeResult adc_charges(const Wavefunction& w, const ChargeOptions& opts) {
   return r;
 }
 
-ChargeResult cm5_charges(const Wavefunction& w, const ChargeOptions& opts, bool scaled) {
-  ChargeResult r = grid_charges(w, ChargeMethod::Hirshfeld, opts);
-  r.method = scaled ? ChargeMethod::Cm5Scaled : ChargeMethod::Cm5;
-  static const std::vector<double> csd = [] {
+namespace {
+/// atmrhocut (Bohr), Multiwfn element_atmrhocut table
+double atmrhocut_bohr(int z) {
+  static const std::vector<double> rc = [] {
     std::vector<double> v;
-    for (const auto& row : data_table("element_covr")) v.push_back(row.at(1));
+    for (const auto& row : data_table("element_atmrhocut")) v.push_back(row.at(1));
     return v;
   }();
-  static const std::vector<double> pyy = [] {
-    std::vector<double> v;
-    for (const auto& row : data_table("element_covr_pyy")) v.push_back(row.at(1));
-    return v;
-  }();
+  return rc.at(static_cast<size_t>(z));
+}
+/// getCM5Tval (population.f90): pair parameters of the CM5 correction
+double cm5_tval(int i, int j) {
   static const std::vector<double> dparm = [] {
     std::vector<double> v(119, 0.0);
     v[1]=0.0056; v[2]=-0.1543; v[4]=0.0333; v[5]=-0.1030; v[6]=-0.0446; v[7]=-0.1072;
@@ -1477,7 +1852,7 @@ ChargeResult cm5_charges(const Wavefunction& w, const ChargeOptions& opts, bool 
     v[117]=-0.0110; v[118]=-0.0189;
     return v;
   }();
-  auto tval = [&](int i, int j) {
+
     if (i==1 && j==6) return 0.0502;
     if (i==6 && j==1) return -0.0502;
     if (i==1 && j==7) return 0.1747;
@@ -1491,7 +1866,23 @@ ChargeResult cm5_charges(const Wavefunction& w, const ChargeOptions& opts, bool 
     if (i==7 && j==8) return -0.0346;
     if (i==8 && j==7) return 0.0346;
     return dparm[i] - dparm[j];
-  };
+}
+}  // namespace
+
+ChargeResult cm5_charges(const Wavefunction& w, const ChargeOptions& opts, bool scaled) {
+  ChargeResult r = grid_charges(w, ChargeMethod::Hirshfeld, opts);
+  r.method = scaled ? ChargeMethod::Cm5Scaled : ChargeMethod::Cm5;
+  static const std::vector<double> csd = [] {
+    std::vector<double> v;
+    for (const auto& row : data_table("element_covr")) v.push_back(row.at(1));
+    return v;
+  }();
+  static const std::vector<double> pyy = [] {
+    std::vector<double> v;
+    for (const auto& row : data_table("element_covr_pyy")) v.push_back(row.at(1));
+    return v;
+  }();
+  auto tval = [&](int i, int j) { return cm5_tval(i, j); };
   std::vector<double> radius(static_cast<size_t>(w.natoms()));
   for (int i=0;i<w.natoms();++i) {
     const int z=w.atoms[static_cast<size_t>(i)].Z;
@@ -1611,6 +2002,132 @@ std::string final_charges_report(const Wavefunction& w, const ChargeResult& r, b
 }
 }  // namespace
 
+namespace {
+// spacecharge_evengrid(chgtype, 1) (population.f90:1319): electron density on the uniform grid along the cell
+// (setgrid_for_PBC option 4, EDF disabled, quick image path), Hirshfeld populations from the free-atom densities summed
+// over the image cells (eleraddens(.,r,0) within atmrhocut), normalize_atmchg, then printatmchg (Hirshfeld) or doCM5
+// with image sums (CM5 / 1.2*CM5, no dipole lines).
+ChargeResult hirshfeld_evengrid(const Wavefunction& w0, ChargeMethod method, const ChargeOptions& opts) {
+  if (opts.pbc_algorithm != 1)
+    throw Unsupported("atomic centre grids for periodic systems (spacecharge with image sums) are not implemented");
+  Wavefunction w = w0;
+  w.edf.clear();  // "uniform grid cannot integrate well core density, so temporarily disable EDFs"
+  const int n = w.natoms();
+  std::ostringstream o;
+  if (method == ChargeMethod::Hirshfeld) o << " Citation of Hirshfeld method: Theor. Chim. Acta. (Berl), 44, 129-138 (1977)\n";
+  const GridSpec g = grid_pbc(w, 4, opts.pbc_spacing);
+  EvalOptions eo;
+  eo.nthreads = opts.nthreads;
+  const Eigen::VectorXd rho = evaluate_grid(w, Func::Rho, g, {}, eo);
+  o << " Calculating electron density grid data...\n";
+  detail::Mat3 m{};
+  for (size_t r = 0; r < 3; ++r)
+    for (size_t c = 0; c < 3; ++c) m[r][c] = g.gv[c][r];
+  const double dvol = std::abs(detail::detmat3(m));
+  o << " Calculating Hirshfeld charges...\n";
+  Eigen::VectorXd pop = Eigen::VectorXd::Zero(n);
+  std::vector<double> atmrho(static_cast<size_t>(n));
+  for (int k = 0; k < g.nz; ++k)
+    for (int j = 0; j < g.ny; ++j)
+      for (int i = 0; i < g.nx; ++i) {
+        const double v = rho(i + static_cast<Eigen::Index>(g.nx) * (j + static_cast<Eigen::Index>(g.ny) * k));
+        if (std::abs(v) < 1e-11) continue;
+        const Vec3 p = g.point(i, j, k);
+        std::fill(atmrho.begin(), atmrho.end(), 0.0);
+        for_cell_images(w, p, [&](const Vec3& t) {
+          for (int ia = 0; ia < n; ++ia) {
+            const Atom& a = w.atoms[static_cast<size_t>(ia)];
+            const double ax = a.xyz_bohr[0] + t[0], ay = a.xyz_bohr[1] + t[1], az = a.xyz_bohr[2] + t[2];
+            const double d2 = (ax - p[0]) * (ax - p[0]) + (ay - p[1]) * (ay - p[1]) + (az - p[2]) * (az - p[2]);
+            const double cut = atmrhocut_bohr(a.Z);
+            if (d2 > cut * cut) continue;
+            atmrho[static_cast<size_t>(ia)] += detail::interp_radial_density(a.Z, std::sqrt(d2));
+          }
+        });
+        double pro = 0;
+        for (double x : atmrho) pro += x;
+        if (pro > 0)
+          for (int ia = 0; ia < n; ++ia) pop[ia] = pop[ia] + atmrho[static_cast<size_t>(ia)] / pro * v * dvol;
+      }
+  o << " \n";
+  for (int i = 0; i < n; ++i)
+    o << " Hirshfeld population of atom " << ifmt(i + 1, 5) << "(" << a2(w.atoms[static_cast<size_t>(i)].symbol) << ") is" << ffmt(pop[i], 14, 8) << "\n";
+  o << " Sum of atomic populations:" << ffmt(pop.sum(), 20, 10) << "\n";
+  ChargeResult r;
+  r.method = method;
+  Eigen::VectorXd q(n);
+  for (int i = 0; i < n; ++i) q[i] = w.atoms[static_cast<size_t>(i)].nuclear_charge - pop[i];
+  // normalize_atmchg
+  o << " \n Normalize sum of atomic populations to actual number of electrons...\n";
+  double tot = 0;
+  for (int i = 0; i < n; ++i) tot = tot + (w.atoms[static_cast<size_t>(i)].nuclear_charge - q[i]);
+  const double fac = w.n_electrons() / tot;
+  for (int i = 0; i < n; ++i) q[i] = w.atoms[static_cast<size_t>(i)].nuclear_charge - fac * (w.atoms[static_cast<size_t>(i)].nuclear_charge - q[i]);
+  r.uncorrected_charge = q;
+  if (method == ChargeMethod::Hirshfeld) {
+    o << " \n Final atomic charges:\n";
+    for (int i = 0; i < n; ++i) o << " Atom" << ifmt(i + 1, 5) << "(" << a2(w.atoms[static_cast<size_t>(i)].symbol) << "): " << ffmt(q[i], 14, 8) << "\n";
+  } else {  // doCM5(charge, itype, 0), PBC branch
+    const bool sc = method == ChargeMethod::Cm5Scaled;
+    static const std::vector<double> csd = [] { std::vector<double> v; for (const auto& row : data_table("element_covr")) v.push_back(row.at(1)); return v; }();
+    static const std::vector<double> pyy = [] { std::vector<double> v; for (const auto& row : data_table("element_covr_pyy")) v.push_back(row.at(1)); return v; }();
+    std::vector<double> radius(static_cast<size_t>(n));
+    for (int i = 0; i < n; ++i) {
+      const int z = w.atoms[static_cast<size_t>(i)].Z;
+      radius[static_cast<size_t>(i)] = z <= 96 ? (csd[static_cast<size_t>(z)] + pyy[static_cast<size_t>(z)]) / 2 : pyy[static_cast<size_t>(z)];
+    }
+    const PbcFlags pf = pbc_flags(w.cell);
+    const int nx = pf.x ? w.pbc_n[0] : 0, ny = pf.y ? w.pbc_n[1] : 0, nz = pf.z ? w.pbc_n[2] : 0;
+    Eigen::VectorXd cm(n);
+    for (int i = 0; i < n; ++i) {
+      double corr = 0;
+      const Vec3& ai = w.atoms[static_cast<size_t>(i)].xyz_bohr;
+      for (int j = 0; j < n; ++j) {
+        if (i == j) continue;
+        const Vec3& aj = w.atoms[static_cast<size_t>(j)].xyz_bohr;
+        const double tv = cm5_tval(w.atoms[static_cast<size_t>(i)].Z, w.atoms[static_cast<size_t>(j)].Z);
+        double ct = 0;
+        for (int ic = -nx; ic <= nx; ++ic)
+          for (int jc = -ny; jc <= ny; ++jc)
+            for (int kc = -nz; kc <= nz; ++kc) {
+              const Vec3 t = tvec_pbc(w.cell, ic, jc, kc);
+              const double x2 = (aj[0] + t[0] - ai[0]) * (aj[0] + t[0] - ai[0]), y2 = (aj[1] + t[1] - ai[1]) * (aj[1] + t[1] - ai[1]),
+                           z2 = (aj[2] + t[2] - ai[2]) * (aj[2] + t[2] - ai[2]);
+              const double dist = std::sqrt(x2 + y2 + z2);
+              ct = ct + tv * std::exp(-2.474 * (dist * 0.529177210903 - radius[static_cast<size_t>(i)] - radius[static_cast<size_t>(j)]));
+            }
+        corr = corr + ct;
+      }
+      cm[i] = q[i] + corr;
+    }
+    if (sc) cm = cm * 1.2;
+    const std::string nmq = sc ? "1.2*CM5" : "CM5";
+    o << " \n" << (sc ? "                     ---------- 1.2*CM5 charges ----------\n" : "                       ---------- CM5 charges ----------\n");
+    for (int i = 0; i < n; ++i)
+      o << " Atom: " << ifmt(i + 1, 4) << a2(w.atoms[static_cast<size_t>(i)].symbol) << "  " << nmq << " charge:" << ffmt(cm[i], 12, 6)
+        << "  Hirshfeld charge:" << ffmt(q[i], 12, 6) << "\n";
+    o << " Summing up all " << nmq << " charges:" << ffmt(cm.sum(), 15, 8) << "\n";
+    q = cm;
+  }
+  r.charge = q;
+  r.normalized_charge = q;
+  r.population = Eigen::VectorXd::Zero(n);
+  for (int i = 0; i < n; ++i) r.population[i] = w.atoms[static_cast<size_t>(i)].nuclear_charge - q[i];
+  if (opts.fragment) {
+    double fq = 0, fz = 0;
+    for (int a : *opts.fragment) {
+      fq += q[a - 1];
+      fz += w.atoms[static_cast<size_t>(a - 1)].nuclear_charge;
+    }
+    r.fragment_charge = fq;
+    r.fragment_population = fz - fq;
+    o << "\n Fragment charge:" << ffmt(fq, 14, 8) << "\n Fragment population:" << ffmt(fz - fq, 14, 8) << "\n";
+  }
+  r.report = o.str();
+  return r;
+}
+}  // namespace
+
 ChargeResult grid_charge_public_impl(const Wavefunction& w, ChargeMethod method, const ChargeOptions& opts) {
   if (method != ChargeMethod::Hirshfeld && method != ChargeMethod::Vdd && method != ChargeMethod::Becke &&
       method != ChargeMethod::Adch && method != ChargeMethod::Cm5 && method != ChargeMethod::Cm5Scaled &&
@@ -1628,6 +2145,8 @@ ChargeResult grid_charge_public_impl(const Wavefunction& w, ChargeMethod method,
 
 ChargeResult grid_charge_public(const Wavefunction& w, ChargeMethod method, const ChargeOptions& opts) {
   checked_fragment(w, opts.fragment);  // range check before any per-method use of the fragment
+  if (w.cell.dims > 0 && (method == ChargeMethod::Hirshfeld || method == ChargeMethod::Cm5 || method == ChargeMethod::Cm5Scaled))
+    return hirshfeld_evengrid(w, method, opts);
   ChargeResult r = grid_charge_public_impl(w, method, opts);
   // Fragment values as printed by the original after the final charges (population.f90:1301-1302 / 749-750):
   // sum(charge(frag1)) and sum(a(frag1)%charge) - sum(charge(frag1)), with the final charges (normalized; MBIS(20)
@@ -1636,7 +2155,7 @@ ChargeResult grid_charge_public(const Wavefunction& w, ChargeMethod method, cons
   r.fragment_population.reset();
   r.fragment_spin_population.reset();
   if (opts.fragment) {
-    const Eigen::VectorXd& q = method == ChargeMethod::Mbis ? r.charge : r.normalized_charge;
+    const Eigen::VectorXd& q = method == ChargeMethod::Mbis && w.cell.dims == 0 ? r.charge : r.normalized_charge;
     double fq = 0, fz = 0;
     for (int a : *opts.fragment) fq += q[a - 1];
     for (int a : *opts.fragment) fz += w.atoms[static_cast<size_t>(a - 1)].nuclear_charge;
@@ -1644,7 +2163,7 @@ ChargeResult grid_charge_public(const Wavefunction& w, ChargeMethod method, cons
     r.fragment_population = fz - fq;
   }
   if (method == ChargeMethod::Mbis) {
-    r.report += final_charges_report(w, r, false, opts);
+    r.report += final_charges_report(w, r, w.cell.dims > 0, opts);  // MBIS(1,1) normalizes (imode=1)
   } else if (method == ChargeMethod::HirshfeldI) {
     r.report += final_charges_report(w, r, true, opts);
   } else {
@@ -1653,8 +2172,39 @@ ChargeResult grid_charge_public(const Wavefunction& w, ChargeMethod method, cons
   return r;
 }
 
+namespace {
+// 8 -> 8 of periodic systems (orbcomp.f90:793, gen_orbatmcomp_space(1,.,1,nmo,1,0)): 0.35 Bohr uniform grid
+OrbCompResult orbcomp_hirshfeld_evengrid(const Wavefunction& w, std::vector<int> orbitals, const OrbCompOptions& opts) {
+  const int n = w.natoms();
+  if (orbitals.empty())
+    for (int i = 0; i < w.nmo(); ++i) orbitals.push_back(i);
+  for (int orb : orbitals)
+    if (orb < 0 || orb >= w.nmo()) throw std::invalid_argument("orbital index out of range");
+  std::vector<double> sums;
+  const Eigen::MatrixXd comp = detail::orbcomp_evengrid(w, orbitals, 0.35, opts.nthreads, &sums);
+  OrbCompResult out;
+  for (size_t io = 0; io < orbitals.size(); ++io) {
+    OrbitalComposition c;
+    c.orbital = orbitals[io];
+    c.atom_total = comp.col(static_cast<Eigen::Index>(io)) * 100.0;
+    c.delocalization_index = c.atom_total.squaredNorm() / 100.0;
+    c.sum_before_normalization = sums[io] * 100.0;  // not printed by the original for periodic systems
+    if (opts.fragment1) {
+      c.fragment1 = 0.0;
+      for (int at : *opts.fragment1) c.fragment1 += c.atom_total[at - 1] / 100.0;
+    }
+    out.orbitals.push_back(std::move(c));
+  }
+  (void)n;
+  return out;
+}
+}  // namespace
+
 OrbCompResult grid_orbital_composition_impl(const Wavefunction& w, std::vector<int> orbitals,
                                           const OrbCompOptions& opts) {
+  if (w.cell.dims > 0 && (opts.method == OrbCompMethod::Becke || opts.method == OrbCompMethod::HirshfeldI))
+    throw std::invalid_argument("Error: This analysis does not support periodic wavefunctions!");  // orbcomp.f90:45
+  if (w.cell.dims > 0 && opts.method == OrbCompMethod::Hirshfeld) return orbcomp_hirshfeld_evengrid(w, std::move(orbitals), opts);
   if (opts.method != OrbCompMethod::Hirshfeld && opts.method != OrbCompMethod::Becke &&
       opts.method != OrbCompMethod::HirshfeldI)
     throw std::invalid_argument("grid orbital composition method is not implemented");
@@ -1724,7 +2274,8 @@ OrbCompResult grid_orbital_composition_impl(const Wavefunction& w, std::vector<i
 }
 
 const Eigen::VectorXd& chg_charges(const ChargeResult& r) {
-  // MBIS (MBIS, population.f90:5258) with atomic-centre grids passes the raw charges (normalize only when imode==1).
+  // MBIS (MBIS, population.f90:5258) with atomic-centre grids passes the raw charges (normalize only when imode==1;
+  // the periodic branch stores the normalized ones in `charge`).
   if (r.method == ChargeMethod::Mbis) return r.charge;
   return r.normalized_charge.size() ? r.normalized_charge : r.charge;
 }

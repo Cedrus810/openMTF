@@ -21,6 +21,8 @@
 #include "openmtf/elements.hpp"
 #include "openmtf/errors.hpp"
 #include "openmtf/io.hpp"
+#include "pbc.hpp"
+#include "wfn_common.hpp"
 
 namespace openmtf {
 using detail::LineReader;
@@ -68,8 +70,16 @@ Wavefunction read_molden(const std::string& path) {
   w.source_path = path;
   w.format = "molden";
 
-  if (locate_within(r, "[Cell]", 50) || locate_within(r, "[cell]", 50) || locate_within(r, "[CELL]", 50))
-    throw Unsupported(path + ": periodic [Cell] information is not supported in P1");
+  // [Cell] within the first 50 lines: cell parameters or A/B/C vectors, Angstrom unless "AU" is on the label line.
+  // (Without it the original asks whether to load [Cell].txt of the current folder; not done here.)
+  if (locate_within(r, "[Cell]", 50) || locate_within(r, "[cell]", 50) || locate_within(r, "[CELL]", 50)) {
+    const std::string lab = r.next();
+    const bool bohr = lab.find("AU") != std::string::npos || lab.find("Au") != std::string::npos;
+    std::vector<std::string> cl;
+    for (int k = 0; k < 3 && !r.eof(); ++k) cl.push_back(r.next());
+    w.cell = detail::read_cell_section(cl, true, bohr);
+    init_pbc_cell(w.cell);
+  }
 
   // ---- [Atoms] ----
   if (!r.locate("[Atoms]") && !r.locate("[ATOMS]")) r.fail("[Atoms] not found");
@@ -313,13 +323,24 @@ Wavefunction read_molden(const std::string& path) {
   w.occ.assign(static_cast<size_t>(nmo), 0.0);
   w.energy.assign(static_cast<size_t>(nmo), 0.0);
   w.basis_coef = Eigen::MatrixXd::Zero(nmo, nbasis);
+  w.orbital_sym.assign(static_cast<size_t>(nmo), " ");  // MOsym=" "
   r.locate("[MO]");
   r.next();
   long ia = 0, ib = 0;
   while (!r.eof()) {
+    std::string symtmp = "?";
     {
       const std::string& l = r.next("orbital header");
-      if (l.find("Sym") == std::string::npos && l.find("SYM") == std::string::npos) r.back();
+      if (l.find("Sym") == std::string::npos && l.find("SYM") == std::string::npos) {
+        r.back();
+      } else {  // read(c80(ieq+1:),*) symtmp (character*10), then drop leading digits (23B1 -> B1)
+        const auto eq = l.find('=');
+        const auto t = detail::tokens(std::string_view(l).substr(eq == std::string::npos ? l.size() : eq + 1));
+        symtmp = t.empty() ? std::string() : std::string(t[0]).substr(0, 10);
+        size_t j = 0;
+        while (j < symtmp.size() && symtmp[j] >= '0' && symtmp[j] <= '9') ++j;
+        symtmp = symtmp.substr(j);
+      }
     }
     double ene = 0;
     {
@@ -351,6 +372,16 @@ Wavefunction read_molden(const std::string& path) {
     }
     w.occ[static_cast<size_t>(row)] = occ;
     w.energy[static_cast<size_t>(row)] = ene;
+    {  // corrsymlab: from the first letter on; first letter upper case, the other letters lower case; len 4
+      size_t i = 0;
+      while (i < symtmp.size() && !std::isalpha(static_cast<unsigned char>(symtmp[i]))) ++i;
+      std::string sn = symtmp.substr(i);
+      while (!sn.empty() && sn.back() == ' ') sn.pop_back();
+      if (!sn.empty() && sn[0] >= 'a' && sn[0] <= 'z') sn[0] = static_cast<char>(sn[0] - 32);
+      for (size_t k = 1; k < sn.size(); ++k)
+        if (sn[k] >= 'A' && sn[k] <= 'Z') sn[k] = static_cast<char>(sn[k] + 32);
+      w.orbital_sym[static_cast<size_t>(row)] = sn.empty() ? " " : sn.substr(0, 4);
+    }
     while (!r.eof()) {
       const std::string& l = r.next();
       auto t = detail::tokens(l);

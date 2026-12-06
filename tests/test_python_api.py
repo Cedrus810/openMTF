@@ -196,6 +196,112 @@ class PythonApiTests(unittest.TestCase):
         self.assertEqual(igm["pair_dg"].shape, (6, 6))
         self.assertIn("Atomic delta-g indices of fragment  1", igm["atmdg_txt"])
 
+    def test_p4_fuzzy_api(self):
+        # benzene (fch) PDI and wfn LI/DI; the original prints PDI 0.104762 (experiments/2026-12-04_P4R_M3 benz_t5)
+        r = self.fch.fuzzy(5, rings=[[1, 2, 3, 4, 5, 6]], nthreads=4)
+        self.assertAlmostEqual(r["scalars"][0], 0.104762, delta=1e-6)
+        self.assertEqual(r["matrix"].shape, (12, 12))
+        d = self.wfn.fuzzy(4, nthreads=4)
+        np.testing.assert_allclose(d["matrix"], d["matrix"].T, rtol=0, atol=1e-15)
+        self.assertIn("LIDI.txt", d["files"])
+        if CLI:  # same report and LIDI.txt from the CLI
+            with tempfile.TemporaryDirectory() as td:
+                p = subprocess.run([CLI, "fuzzy", str(WFN), "--task", "4", "--nthreads", "4"], cwd=td, check=True,
+                                   capture_output=True, text=True)
+                self.assertEqual(p.stdout, d["report"])
+                self.assertEqual((Path(td) / "LIDI.txt").read_text(), d["files"]["LIDI.txt"])
+
+    def test_p4_topology_api(self):
+        # acetic acid rho: 15 CPs and 14 paths; CP 9 density 0.3644991204E+00 (experiments/2026-12-04_P4R_M4 acet_rho)
+        t = openmtf.Topology(self.wfn, nthreads=4)
+        self.assertEqual(t.function, 1)
+        t.params.gradconv = 1e-6  # writable parameters of menu -1
+        self.assertEqual(t.params.gradconv, 1e-6)
+        out = t.entry_report + t.search_nuclei() + t.search_pairs() + t.generate_paths(1) + t.summary()
+        self.assertEqual(t.cp_types, [1] * 8 + [2] * 7)
+        self.assertEqual(t.cps.shape, (15, 3))
+        self.assertEqual(len(t.paths), 14)
+        self.assertIn(" Density of all electrons:  0.3644991204E+00", t.cp_properties(9))
+        screen, cpprop = t.cpprop_txt()
+        self.assertIn("CP    15", cpprop)
+        if CLI:  # same screen text and paths.txt from the CLI
+            with tempfile.TemporaryDirectory() as td:
+                p = subprocess.run([CLI, "topo", str(WFN), "--nthreads", "4", "--search", "2", "--search", "3", "--paths",
+                                    "8", "--summary", "--paths-txt"], cwd=td, check=True, capture_output=True, text=True)
+                self.assertTrue(p.stdout.startswith(out))
+                self.assertEqual((Path(td) / "paths.txt").read_text(), t.paths_txt())
+
+    def test_p4_basin_api(self):
+        # acetic acid rho basins on the low-quality grid (experiments/2026-12-05_P4R_M5 acet_rho)
+        b = openmtf.Basins(self.wfn, nthreads=4)
+        gen = b.generate(1)
+        self.assertEqual(b.function, 1)
+        labels = b.labels
+        self.assertEqual(labels.shape, b.grid_values.shape)
+        self.assertEqual(labels[0, 0, 0], -2)
+        self.assertEqual(b.attractors.shape, (len(b.attractor_values), 3))
+        integ = b.integrate(1)
+        screen, lidi = b.lidi(1)
+        self.assertIn("Total delocalization index matrix (atom index)", lidi)
+        _, txt, _ = b.export_basinana()
+        if CLI:  # same screen text and basinana.txt from the CLI
+            with tempfile.TemporaryDirectory() as td:
+                p = subprocess.run([CLI, "basin", str(WFN), "--nthreads", "4", "--gen", "1", "--integrate", "1",
+                                    "--lidi", "1:y", "--export"], cwd=td, check=True, capture_output=True, text=True)
+                self.assertTrue(p.stdout.startswith(gen + integ))
+                self.assertEqual((Path(td) / "basinana.txt").read_text(), txt)
+                self.assertEqual((Path(td) / "LIDI.txt").read_text(), lidi)
+        # AIM charges (main 7 -> 14) of H2O; the original prints -1.15297385 for O (H2O_aimchg)
+        q = openmtf.aim_charges(openmtf.load(str(EXAMPLES / "H2O.fch")), quality=1, nthreads=4)
+        self.assertAlmostEqual(float(q["charges"][0]), -1.15297385, delta=1e-8)
+        self.assertIn("O ", q["chg"])
+
+    def test_p4_surface_api(self):
+        # H2O rho = 0.001 surface with mapped ESP (experiments/2026-12-05_P4R_M6 H2O_esp)
+        h2o = EXAMPLES / "H2O.fch"
+        s = openmtf.Surface(openmtf.load(str(h2o)), nthreads=4)
+        a = s.analyze()
+        self.assertIn(" Overall surface area:         154.10505 Bohr^2  (  43.15381 Angstrom^2)", a)
+        self.assertAlmostEqual(s.area, 154.10505, delta=1e-5)
+        self.assertEqual(s.vertices.shape, (len(s.vertex_values), 3))
+        self.assertEqual(s.triangles.shape[1], 3)
+        _, ext = s.extrema_txt()
+        if CLI:  # same screen text and surfanalysis.txt from the CLI
+            with tempfile.TemporaryDirectory() as td:
+                p = subprocess.run([CLI, "surface", str(h2o), "--nthreads", "4", "--analyze", "--extrema-txt"],
+                                   cwd=td, check=True, capture_output=True, text=True)
+                self.assertTrue(p.stdout.startswith(a))
+                self.assertEqual((Path(td) / "surfanalysis.txt").read_text(), ext)
+
+    def test_p6_geometry_api(self):
+        # structure files, menu 26 analyses and operations (experiments/2026-12-05_P6R_M1)
+        xyz = EXAMPLES / "phenol.xyz"
+        w = openmtf.load(str(xyz))
+        self.assertEqual(w.format, "xyz")
+        self.assertEqual(w.cell["dims"], 0)
+        props = w.geometry_properties()
+        self.assertIn(" Mass of these atoms:", props)
+        cif = openmtf.load(str(EXAMPLES / "Urea.cif"))
+        self.assertEqual(cif.cell["dims"], 3)
+        self.assertEqual(cif.natoms, 16)
+        r = w.copy()
+        rot = r.geom_rotate([], 1, 30.0)
+        self.assertIn(" Done! The geometry has been updated", rot)
+        self.assertFalse(np.allclose(r.coords_bohr, w.coords_bohr))
+        # whole-system rotation of a wavefunction: transformed together (transwfn_orth)
+        h2o = openmtf.load(str(EXAMPLES / "H2O.fch"))
+        self.assertIn("Wavefunction has been correspondingly transformed", h2o.geom_rotate([], 3, 47.0))
+        if CLI:
+            with tempfile.TemporaryDirectory() as td:
+                p = subprocess.run([CLI, "geom", str(xyz), "--props", "all", "--rotate", ";1;30", "--export-xyz", "o.xyz"],
+                                   cwd=td, check=True, capture_output=True, text=True)
+                self.assertTrue(p.stdout.startswith(props))
+                self.assertIn(rot, p.stdout)
+                self.assertEqual((Path(td) / "o.xyz").read_text(), r.xyz_text())
+                p = subprocess.run([CLI, "geom", str(EXAMPLES / "H2O.fch"), "--rotate", ";3;47", "--point-report", "0.3,-0.2,0.5"],
+                                   cwd=td, check=True, capture_output=True, text=True)
+                self.assertTrue(p.stdout.endswith(h2o.point_report([0.3, -0.2, 0.5], as_text=True)["text"]))
+
     @unittest.skipUnless(CLI, "set OPENMTF_CLI to enable CLI parity tests")
     def test_cli_matches_python(self):
         pts = np.array([[0.1, 0.2, 0.3], [1.0, -0.5, 0.2]])

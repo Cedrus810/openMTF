@@ -25,6 +25,8 @@ add_library(openmtf_core STATIC
   src/wavefunction.cpp
   src/wfn_common.cpp
   src/io_wfn.cpp
+  src/io_nbo31.cpp
+  src/io_gms.cpp
   src/io_wfx.cpp
   src/io_fch.cpp
   src/io_molden.cpp
@@ -32,6 +34,22 @@ add_library(openmtf_core STATIC
   src/basis_tools.cpp
   src/gtf_build.cpp
   src/io.cpp
+  src/io_struct.cpp
+  src/geometry.cpp
+  src/cell_transform.cpp
+  src/wfn_write.cpp
+  src/export.cpp
+  src/qcinput.cpp
+  src/cp2k_input.cpp
+  src/gtf_integrals.cpp
+  src/modwfn.cpp
+  src/orbtools.cpp
+  src/orbloc.cpp
+  src/adndp.cpp
+  src/cda.cpp
+  src/eda.cpp
+  src/cdft.cpp
+  src/ets_nocv.cpp
   src/edf.cpp
   src/realspace.cpp
   src/esp.cpp
@@ -40,6 +58,10 @@ add_library(openmtf_core STATIC
   src/libreta.cpp
   src/esp_old.cpp
   src/grids.cpp
+  src/grids_io.cpp
+  src/scfmon.cpp
+  src/otherfunc.cpp
+  src/minpack.cpp
   src/point_report.cpp
   src/libreta_gen/eanvrr.cpp
   src/libreta_gen/hrr.cpp
@@ -51,6 +73,11 @@ add_library(openmtf_core STATIC
   src/empirical_charges.cpp
   src/cmbis.cpp
   src/fuzzy_bond.cpp
+  src/fuzzy.cpp
+  src/fuzzy_evengrid.cpp
+  src/topology.cpp
+  src/basin.cpp
+  src/surface.cpp
   src/esp_fit.cpp
   src/loba.cpp
   src/gridproc.cpp

@@ -410,6 +410,8 @@ std::string fortran_e(double x, int width, int decimals) {
 }
 
 std::string fixed(double x, int width, int decimals) {
+  if (std::isnan(x)) return std::string(static_cast<size_t>(std::max(0, width - 3)), ' ') + "NaN";  // Fortran F edit
+  if (std::isinf(x)) return std::string(static_cast<size_t>(std::max(0, width - (x < 0 ? 9 : 8))), ' ') + (x < 0 ? "-Infinity" : "Infinity");
   char b[96];
   std::snprintf(b, sizeof b, "%*.*f", width, decimals, x);
   return b;
@@ -449,6 +451,11 @@ std::string note_for(int f) {
 }
 
 }  // namespace
+
+FunctionDerivatives function_derivatives(const Wavefunction& w, Func f, const Vec3& p, const FuncParams& par) {
+  const DensityResult dens = density(w, std::span<const Vec3>(&p, 1), 2);
+  return selected_derivatives(w, f, p, par, dens);
+}
 
 PointReport point_report(const Wavefunction& w, const Vec3& p, const PointReportOptions& opt) {
   PointReport r;
@@ -506,7 +513,7 @@ PointReport point_report(const Wavefunction& w, const Vec3& p, const PointReport
     r.vdw = value_at(w, Func::VdwPotential, p, o.par);
     r.delta_g_promol = value_at(w, Func::DeltaGPromol, p, o.par);
     r.delta_g_hirshfeld = value_at(w, Func::DeltaGHirshfeld, p, o.par);
-    r.esp_electrons = detail::OldEsp(w)(p);
+    if (o.show_esp && w.cell.dims == 0) r.esp_electrons = detail::OldEsp(w)(p);  // no ESP for periodic systems
     r.selected = selected_derivatives(w, static_cast<Func>(o.iprintfunc), p, o.par, dens);
     if (o.iprintfunc == 1) {
       r.stress = stress_tensor(w, p);
@@ -522,11 +529,17 @@ PointReport point_report(const Wavefunction& w, const Vec3& p, const PointReport
     r.selected.value = r.rho;
     r.selected.grad = Eigen::Map<Eigen::Vector3d>(grad);
     r.selected.hess = matrix6(h);
+    if (o.iprintfunc == 1) {  // the stress tensor stays zero; its eigenvectors are the unit vectors
+      r.stress.setZero();
+      r.stress_eigenvalues.setZero();
+      r.stress_eigenvectors = diagonalize(r.stress, r.stress_eigenvalues);
+    }
   }
 
-  r.esp_nuclear = value_at(w, Func::EspNuclear, p, o.par);
+  r.periodic = w.cell.dims > 0;
+  r.esp_nuclear = value_at(w, Func::EspNuclear, p, o.par);  // nucesp has no image sum: unused for periodic wavefunctions
   r.esp_total = r.esp_nuclear + r.esp_electrons;
-  if (o.skip_nucleus > 0) {
+  if (o.skip_nucleus > 0 && !(r.periodic && r.has_wavefunction)) {
     double skip = r.esp_electrons;
     for (int i = 0; i < w.natoms(); ++i) {
       if (i + 1 == o.skip_nucleus) continue;
@@ -635,16 +648,22 @@ std::string format_point_report(const PointReport& r, const PointReportOptions& 
     line_e(o, " Delta-g (under promolecular approximation):", r.delta_g_promol);
     line_e(o, " Delta-g (under Hirshfeld partition):", r.delta_g_hirshfeld);
     line_e(o, " User-defined real space function:", 1.0);
+    if (r.periodic) {
+      o << " Electrostatic potential (ESP) information is not shown because it cannot be calculated for periodic systems currently\n";
+    } else {
     line_e(o, opt.atomic_charges ? " ESP from atomic charges:" : " ESP from nuclear charges:", r.esp_nuclear);
+    if (opt.show_esp) {
     line_e(o, " ESP from electrons:", r.esp_electrons);
     o << " Total ESP:" << fortran_e(r.esp_total, 18, 10) << " a.u. (" << fortran_e(r.esp_total * kAu2Ev, 14, 7)
       << " eV," << fortran_e(r.esp_total * kAu2Kcal, 14, 7) << " kcal/mol)\n";
-    if (r.has_esp_skip) {
+    }
+    if (opt.show_esp && r.has_esp_skip) {
       char b[128];
       std::snprintf(b, sizeof b, " Total ESP without contribution from nuclear charge of atom%6d:\n", opt.skip_nucleus);
       o << b << fortran_e(r.esp_total_skip, 18, 10) << " a.u. ("
         << fortran_e(r.esp_total_skip * kAu2Ev, 15, 7) << " eV,"
         << fortran_e(r.esp_total_skip * kAu2Kcal, 15, 7) << " kcal/mol)\n";
+    }
     }
   }
   o << " \n " << note_for(opt.iprintfunc) << "\n \n";

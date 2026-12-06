@@ -15,7 +15,8 @@ Cite: T. Lu, F. Chen, J. Comput. Chem. 33, 580-592 (2012); T. Lu, J. Chem. Phys.
     cube = openmtf.read_cube("density.cub")
     stats = openmtf.gridproc(cube, 17)              # main menu 13 (process grid data), option 17
     becke = openmtf.becke_grid(w)
+    t = openmtf.Topology(w); t.select_function(1); t.search_nuclei(); t.search_pairs()  # main menu 2
 """
-from ._core import NaoInfo, ParseError, Unsupported, Wavefunction, becke_grid, aigm, anci, chg_interaction, gridproc, load, read_cube, read_nbo_output
+from ._core import other, Basins, BasinGridSetup, Surface, NaoInfo, ParseError, Topology, TopoParams, aim_charges, aim_di, Unsupported, Wavefunction, becke_grid, aigm, anci, chg_interaction, gridproc, load, read_cube, read_grid_file, read_nbo_output, scf_monitor_text
 
-__all__ = ["load", "read_cube", "read_nbo_output", "chg_interaction", "gridproc", "anci", "aigm", "becke_grid", "Wavefunction", "NaoInfo", "ParseError", "Unsupported"]
+__all__ = ["load", "other", "read_cube", "read_grid_file", "scf_monitor_text", "read_nbo_output", "chg_interaction", "gridproc", "anci", "aigm", "becke_grid", "Wavefunction", "Topology", "TopoParams", "Basins", "BasinGridSetup", "Surface", "aim_charges", "aim_di", "NaoInfo", "ParseError", "Unsupported"]

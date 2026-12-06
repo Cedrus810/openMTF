@@ -4,7 +4,7 @@
 // fixed formats "(49x,i12)", "(49x,f12.0)", "(49x,1PE22.15)", "(6i12)", "(5(1PE16.8))"; wfntype from column 11
 // of the second line plus Multiwfn's corrections; occupations assigned from electron counts; spherical shells
 // expanded to Cartesian GTFs with the gensphcartab matrices; GTF coefficient = basis coefficient * contraction
-// coefficient * normgau(type, exponent). PBC (translation vectors) is not supported in P1.
+// coefficient * normgau(type, exponent). "Translation vectors" give the cell (Multiwfn ifPBC, cellv1..3).
 #include <cmath>
 #include <string>
 
@@ -15,6 +15,7 @@
 #include "openmtf/errors.hpp"
 #include "openmtf/gtf.hpp"
 #include "openmtf/io.hpp"
+#include "pbc.hpp"
 
 namespace openmtf {
 using detail::LineReader;
@@ -83,15 +84,15 @@ Wavefunction read_fch(const std::string& path) {
   long nind = nbasis;
   if (locate(r, "Number of independent functions") || locate(r, "Number of independant functions"))
     nind = header_int(r, "Number of independent functions");
+  w.n_indep_basis = static_cast<int>(nind);
+  long ntvec = 0;
   {
-    // Multiwfn searches 'Number of translation vectors' within the first 1000 lines
+    // Multiwfn searches 'Number of translation vectors' within the first 1000 lines; the value is ifPBC
     LineReader probe(path);
     for (int i = 0; i < 1000 && !probe.eof(); ++i) {
       const std::string& l = probe.next();
       if (l.find("Number of translation vectors") != std::string::npos) {
-        long v = 0;
-        detail::parse_fortran_int(detail::field(l, 49, 12), v);
-        if (v > 0) throw Unsupported(path + ": periodic (translation vectors) fch is not supported in P1");
+        detail::parse_fortran_int(detail::field(l, 49, 12), ntvec);
         break;
       }
     }
@@ -120,6 +121,15 @@ Wavefunction read_fch(const std::string& path) {
   for (size_t i = 0; i < w.atoms.size(); ++i) {
     w.atoms[i].nuclear_charge = q[i];
     w.atoms[i].xyz_bohr = {xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]};
+  }
+  if (ntvec > 0) {  // cell vectors in Bohr (list-directed read of 3 x ifPBC values)
+    if (ntvec > 3) r.fail("bad 'Number of translation vectors'");
+    if (!locate(r, "Translation vectors")) r.fail("'Translation vectors' not found");
+    r.next();
+    auto tv = detail::read_list_reals(r, static_cast<size_t>(3 * ntvec), "Translation vectors");
+    w.cell.dims = static_cast<int>(ntvec);
+    for (size_t k = 0; k < static_cast<size_t>(3 * ntvec); ++k) w.cell.v[k / 3][k % 3] = tv[k];
+    init_pbc_cell(w.cell);
   }
 
   if (!locate(r, "Shell types")) r.fail("'Shell types' not found");

@@ -5,6 +5,7 @@
 // normgau-normalized primitives; spherical functions are gensphcartab combinations of those components.
 #pragma once
 #include <array>
+#include <string>
 #include <vector>
 
 #include <Eigen/Dense>
@@ -22,5 +23,14 @@ std::array<Eigen::MatrixXd, 3> dipole(const BasisSet& basis, const std::vector<A
 /// Orbital overlap  M = C S C^T  (nmo x nmo) for a wavefunction with a basis layer; ideally the identity on
 /// orbitals that exist in the file (P1 test T4). Throws std::invalid_argument if the wavefunction has no basis.
 Eigen::MatrixXd orbital_overlap(const Wavefunction& wfn);
+
+/// 1000 -> 87 (calc_HF_energy, 2eint.f90:3777): HF energy expression from the present density (basis-function layer,
+/// or deduplicated primitive GTFs for files without basis functions) with libcint integrals. Returns the screen lines.
+std::string hf_energy_report(const Wavefunction& wfn, int nthreads = 1);
+/// 1000 -> 88 (showGTF_ERI, integral.f90:1289): (ij|kl) over four GTFs (1-based) as Multiwfn's unnormalized GTFs.
+std::string gtf_eri_report(const Wavefunction& wfn, const std::vector<std::array<int, 4>>& quartets);
+/// 1000 -> 89 (showorb_ERI, integral.f90:1230): (ij|kl) over four orbitals (1-based), through the GTFs. The original
+/// accumulates into a shared variable inside its OpenMP loop (data race); here a proper reduction.
+std::string orbital_eri_report(const Wavefunction& wfn, const std::vector<std::array<int, 4>>& quartets, int nthreads = 1);
 
 }  // namespace openmtf

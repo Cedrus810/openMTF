@@ -90,8 +90,11 @@ confirmed = "2026-12-02"
 #              23 中它等于 Δg + |grad rho|，22 中按 proatmgrad(2) 的 STO 拟合计算）
 #              依据：16 个未过 (1) 的值（Pt、Re、Br 等重原子附近，Δg ~1e-4，sum ~1e2-1e3）|差|/(1e-14*sum) 最大 0.032
 #              （experiments/2026-12-02_P2_M2_batch2/dg_noise.txt）；用户 2026-12-02 选择"可以，写进去"。
+#       函数 14 促分子 RDG       同函数 13 的界，rho、梯度取促分子值（2026-12-07 用户选"同一个界，用促分子 ρ/梯度 (Recommended)"；
+#              依据：P6-R M5 w20ncipro_bzbox 1 个对称点 4.04e-15 对 3.85e-15。对照脚本只在 |grad| < rho 时可得 s = rho，
+#              否则不套用此界）
 rel_to_scale = 1e-14
-applies_to_funcs = [2, 4, 5, 13, 17, 22, 23, 24, 44]
+applies_to_funcs = [2, 4, 5, 13, 14, 17, 22, 23, 24, 44]
 confirmed = "2026-12-02"
 
 # [esp]（2026-12-02 加，2026-12-03 删）：曾为 libcint 版 ESP 放宽到 |差| <= max(1 个打印单位, 2e-7*|核 ESP|)。
@@ -155,3 +158,253 @@ confirmed = "2026-12-04"
 #       每一条不一致的归属都满足上述临界条件，才列入报告、不计失败，并在报告中保留双方的氧化态；
 #       有任何一条不满足，按失败处理。其余用例按 [rule] 逐行比较。
 confirmed = "2026-12-04"
+
+[report_only.igm_dg_inter]
+# P4 M2 静态 IGM 的近零相消。先按 [rule] 比较，超差时仅在下列基准的
+# output.txt 第 1 列和 dg_inter.cub 的格点数据应用补充判据。
+# 双方 |dg_inter| 均 <= near_zero_max，且 |本库值 - 参考值| <= abs_tol 时，报告并计数。
+# 依据：94 个超差值（散点表 89、cube 5），双方最大幅值 7.8792539e-7，
+# 最大绝对差约 1.20e-13。dg_inter 是片段梯度模之和减去片段梯度和的模。
+# 2026-12-07 扩展到 P6-R M5 的周期 IGM 用例（用户选"扩展，只报告 (Recommended)"）：w20igmh_bzbox 有 23 个值超 [rule]，
+# |差| <= 5.6e-17，值 <= 5.1e-11（experiments/2026-12-07_P6R_M5，对照脚本 experiments/2026-12-05_P6R_M1/run_cpp.py）。
+cases = ["igmPD_igm_3frag", "igmPD_igm_A", "igmPD_igmh_A", "igmPD_igmh_B", "igmPD_igmpro_A", "igmPD_migm_A",
+         "w20igm_h2o1d", "w20igmh_bzbox", "w20migm_gra"]
+near_zero_max = 1e-6
+abs_tol = 2e-13
+
+[report_only.p4_fuzzy_cancelled_percentage]
+# 菜单 15 → 1 的 "% of sum"。仅在原子积分及总积分通过各自的打印位判据后，
+# 对双方 |sum(I)|/sum(|I|) <= 1e-3 的相消组单列百分比差异，保留双方分母。
+# 分母和比值用未舍入积分核实。原版 **** 记作溢出，百分比没有可比较的参考数值。
+# 扩展（用户 2026-12-09 选"扩展判据只报告 (Recommended)"）：原子积分本身是格点项相消的结果时，即
+# |I_A| / Σ_p|w_p W_A(p) f(p)| <= intra_atom_ratio_max，该原子的百分比差异同样单列。只用于任务 1、默认 Becke 划分；
+# Σ|项| 用 openmtf.becke_grid 与 w.func 现算（experiments/2026-12-04_P4R_M3/cmp.py intra_atom_cancelled）。
+# 依据：O2 ∇²ρ 每个 O 原子 I = 3.69e-7，Σ|项| = 271.5，比值 1.4e-9；百分比差折合 ΔI ≈ 5e-14 ≈ 2e-16 × Σ|项|。
+cancellation_ratio_max = 1e-3
+intra_atom_ratio_max = 1e-3
+
+[report_only.p4_fuzzy_quadrupole_eigenvector_sign]
+# P4 M3 和 M5 的 atom_moment.txt：同一原子（M5 同一对应盆）、同一本征对，
+# 本征值仍按打印位判。向量三个分量统一乘 -1 后均按打印位通过时，单列整体反号。
+
+[p4_cp_hessian]
+# CPprop.txt 已有静态基准中的 ELF、LOL、Laplacian。CP 位置和身份先核对。
+# 只补充解析梯度经步长 8e-4 Bohr 的中心差分所得 Hessian 的近零非对角分量。
+# S = 双方 3×3 Hessian 的最大绝对分量。双方该分量幅值 <= near_zero_rel*S，
+# 且 |差| <= error_rel*S 时单列报告；原打印位及 point_report 判据优先。
+near_zero_rel = 1e-3
+error_rel = 1e-11
+
+[report_only.p4_cp_near_nucleus]
+# 用户 2026-12-09 选"核附近 CP 只报告 (Recommended)"。CP 距最近原子核（周期体系含最近镜像）<= distance_bohr 时，
+# CPprop.txt 中该 CP 超出打印位判据的量只报告（这些量对 CP 坐标末位极敏感：核附近 Δg、陡峭函数的梯度）。
+# 依据：C6H5Br CP5 距 Br 核 3.4e-8 Bohr，Δg(Hirshfeld) 差 75 个打印单位（相对 1.2e-8）；乙酸 ∇²ρ CP7 距 O 核
+# 1.3e-6 Bohr，梯度 x 分量与模绝对差 1.1e-11；两者用同一全精度坐标复比后仍超差。
+# 实现：experiments/2026-12-04_P4R_M4/cmp2.py near_nucleus。P6 M5 周期拓扑的 98 个 CP-report 中 23 个按此只报告。
+distance_bohr = 1e-5
+confirmed = "2026-12-09"
+
+[report_only.p4_cp_source_coincidence]
+# 同一个参考点与 CP 重合（在 CP 坐标打印精度内）时，源函数的 1/r 核奇异；
+# 仅报告为不可数值对照，保留原值。其余源函数值沿用 point_report 判据。
+position_tol_bohr = 1e-12
+
+[p4_paths]
+# paths.txt：路径数量、编号、点数及点序对应先核对。各坐标按
+# max(原版该坐标的一个打印单位, point_rel_tol * max(|x_ref|,|y_ref|,|z_ref|))。
+# 用参照字符串的十进制值比较。949 条严格超差中的最大 |差|/尺度为 1.223e-13。
+point_rel_tol = 1e-12
+# 周期体系（P6-R M5，2026-12-07 用户选"周期路径放到 1e-11，分岔路径只报告 (Recommended)"）：point_rel_tol 取
+# periodic_point_rel_tol。依据：H2O_1d 的 ρ 路径 120 个点超 1e-12，最大 3.5e-12（RK2 步上的求值噪声累积）。
+# 点数不同或中途分岔的路径（∇²ρ 路径在核附近来回振荡），起止 CP 与类型相同时只报告。
+# 2026-12-07 补充（用户选"尺度加 1 Bohr 下限，路径 5 按分岔只报告 (Recommended)"）：周期体系的尺度取
+# max(|x_ref|,|y_ref|,|z_ref|, periodic_scale_floor_bohr)（graphene 原点 CP 出发的点坐标 ~1e-10、绝对差 1e-15）；
+# 起止 CP 与类型相同、有点超出 periodic_point_rel_tol 的路径整条只报告，不论点数（H2O_1d ∇²ρ 路径 5 最大 7.8e-10）。
+periodic_point_rel_tol = 1e-11
+periodic_scale_floor_bohr = 1.0
+
+[report_only.p6_topo_wall_cp]
+# 周期体系的 CP 正好落在晶胞壁上（分数坐标为 0/1）时，两边可能折回到相差一个晶格向量的等价位置
+# （P6-R M5 bzbox_rho 的 (3,+1)：x 0.756 对 14.929 Bohr）。坐标之差在打印精度内等于一个晶格向量、类型相同时只报告。
+# 用户 2026-12-07 选"(1) 只报告，(2) 随 P4 一起定 (Recommended)"；(2) 指 CPprop.txt 中对 CP 位置末位敏感的量，
+# 与 P4 待定的"CPprop.txt 核附近值"一起定，暂计为 CP-report failures。
+
+[report_only.p4_fitted_plane_normal_sign]
+# 菜单 2 → 21 的拟合平面法向。n 整体反号时，方向梯度须随之反号，
+# 上下探针坐标须互换，中心点、密度和方向曲率须一致；各量仍按打印位判。
+# 显式输入的方向保持有向比较。
+
+[report_only.p4_basin_symmetry_representative]
+# 仅限证实由对称并列选到不同代表点的情形。先验证格点几何和吸引子数，
+# 建立一一对应，匹配吸引子值以及同一物理格点上的完整标签和最终边界标记。
+# 原版存在对称并列时，代表点位置和等值组内排序单列。−3 必须保留原成员身份。
+# 对依赖展开中心的多极矩，在同一原点比较原始矩或重积分，其余积分和矩阵沿用 [rule]。
+# 中间边界候选点计数须独立记录。最终边界和各盆量一致时可作为过程差异单列。
+
+[invalid_reference.p4_aim_unmapped_atom]
+# 仅限双方都确认没有对应吸引子的原子。AOM.txt 排除该原子块，orbcomp.txt 排除该原子条目；
+# AIM DI 排除含该原子的对，按实际原子对比较有效 DI 并复核开壳层分量（若有）。
+# 保留原版原始值并标明无有效参考，openMTF 的零占位单独核对。
+# 其余矩阵元素、轨道成分和原子对按 [rule] 判。
+
+[report_only.p6_zero_sum_noise]
+# 用户 2026-12-05 确认（原话："可以"）。P6 26 → 1 的"Dipole from nuclear charges (X/Y/Z)"等理论为 0 的求和量：
+# 原版 ifort 把 sum() 向量化为多路部分和，相消后只剩舍入噪声，无法复现求和顺序。
+# 双方绝对值都 ≤ 1e-12 × Σ|x_i·q_i|（同一分量各项绝对值之和）时单列，不计失败；同一行其余分量仍按 [rule] 判。
+rel_to_abs_sum = 1e-12
+# 扩展（用户 2026-12-08 选"扩展 (Recommended)"）：200 → 11 函数矩的一阶矩、二阶矩及由二阶矩导出的体系四极矩。
+# 判法：|本库 − 参考| ≤ 1e-12 × S 时单列，不计失败。S 是同一分量在同一 Becke 格点（75/434/10）上各项绝对值之和：
+#   一阶矩 S1_k = Σ|x_k·t|，二阶矩 S2_kl = Σ|x_k·x_l·t|，t = f·w_grid·w_becke（x 相对矩的中心）；
+#   体系四极矩再加核项 Σ_A|x_k·x_l·Z_A|。S 由对照脚本经 Python 接口算。
+# 依据：H2O（ρ、ELF、∇²ρ）、苯（中心 0.5,0,1 Å）、CH3 自旋密度 5 组，差值最大 9e-15 × S（experiments/2026-12-08_P6R_M7/moment_scales.py）。
+# 这里判的是差值；原规则判的是"双方绝对值都 ≤ 限"。CH3 自旋密度一阶矩为 −2.3e-10 等非零值，只有差值在噪声量级。
+moment_rel_to_abs_sum = 1e-12
+moment_confirmed = "2026-12-08"
+
+[report_only.p6_fukui_shannon_points]
+# 用户 2026-12-08 选"加判据只报告 (Recommended)"。100 → 4a 写出的逐点文件 integrate.txt / neg_rhodiff.txt / zero_rhodiff.txt，
+# 每行列为：序号、x、y、z、贡献、ρ1−ρ2、单中心权重、Becke 权重。逐行判，满足以下条件时只报告：
+#   第 6 列 ρ1−ρ2：|Δ| ≤ 1e-14 × max(ρ1, ρ2)，ρ 在该点由 Python 接口求值；
+#   第 8 列 Becke 权重：|Δ| ≤ max(1 个打印单位, 1e-15)，同 [becke_weight]；
+#   第 5 列贡献 −|Δρ|ln|Δρ|·w·wb：|Δ| ≤ |参考值|×(δ6·(1+1/|ln|ρ1−ρ2||) + δ8) + 1 个打印单位。
+#     δ6、δ8 是第 6、8 列的相对差，取 (打印差 + 1 个打印单位) / |参考值|，即打印舍入后真实相对差的上界。
+#     （12-08 初稿写的是 max(打印差, 1 个打印单位)，实测 phenol 有 4 行因两列的舍入超出，改为上界，已向用户说明。）
+# 序号、坐标、单中心权重须在 1 个打印单位内。屏幕上的积分值仍按 [rule]。
+# 依据：phenol.wfn − phenol_N+1.wfn 的 integrate.txt 有 24 行、neg_rhodiff.txt 有 311 行超过 1 个打印单位，
+# 第 6 列差 ≤ 2.1e-15 × max(ρ1, ρ2)，第 5 列差与第 6、8 列的传递一致（experiments/2026-12-08_P6R_M7/fs_noise.py）。
+rho_rel = 1e-14
+becke_abs = 1e-15
+confirmed = "2026-12-08"
+
+[report_only.p6_lm_fit_quality]
+# 用户 2026-12-09 选"质量判据+病态记已知 (Recommended)"。300 → 2 原子径向密度拟合（MINPACK lmdif1，Levenberg-Marquardt）：
+# 迭代收敛到 tol（默认 1e-5）即停，病态方向上参数随浮点运算顺序漂移，原版 ifort -O2 的向量化重排无法逐位复现。
+# 判法：双方最终拟合函数个数相同，按屏幕打印的最终参数在 r = 0–10 Å（步长 0.01 Å）上计算拟合密度，相对差 ≤ 1e-3；
+# "RMSE of fitting error" 与 "Integral of fitted density" 的相对差 ≤ 2%。满足时，参数行、删除冗余函数行、积分/缩放因子/RMSE/
+# Pearson 行，以及 fitdens.txt、fitparm.txt、ZZZ_El.txt 的差异只报告；不满足则按 [rule] 判。
+# 依据：Be 2×STO 屏幕全同、fitdens.txt 相对差 2.5e-9；Ar、Cl 6 GTF 参数差 ≤ 0.2%，拟合密度相对差 ≤ 8e-4，RMSE 差 ≤ 0.85%
+# （experiments/2026-12-08_P6R_M7/，fad_ 前缀）。30 个固定指数 GTF 一类极病态的组（系数达 1e15，冗余函数删除顺序不同）
+# 按 illcond.txt 记为已知只报告，不套本判据。
+# 2026-12-09 第 5 步收尾补充（同一判据的直接套用，非新判据）：质检 1 每行的 "Diff:" 及其百分比、质检 7 的
+# "Fitted density is" 都是拟合密度，判法同上；质检 1 中 "Diff:" 之前的实际密度部分仍须逐字一致。
+# 15 个可变指数 GTF（初猜 4）与 30 个固定指数 GTF 同类：原版自身把间距 0.02 改为 0.0200000001 Å，最终 Pearson r
+# 就从 0.997 变为 0.801（experiments/2026-12-08_P6R_M7/probe15/），按 illcond.txt 记为已知（用例 fad_gtf15_Be）。
+density_rel = 1e-3
+rmse_rel = 0.02
+integral_rel = 0.02
+confirmed = "2026-12-09"
+
+[p6_random_displacement]
+# 用户 2026-12-09 选"自有随机数+统计对照 (Recommended)"。26 → 2 → 18 随机位移：原版的 RANDOM_NUMBER 无种子，用的是 ifort 的固定
+# 默认序列，无法复现；openMTF 用 std::mt19937_64（默认种子 1）。这里不比数值，原版的 new.xyz 和本库的 new.xyz 各自检查：
+#   1. 几何份数、原子数、元素顺序与输入一致；
+#   2. 未选原子、未选坐标分量的位移 ≤ 1e-8 Å（打印精度）；
+#   3. 所选分量 n 个样本：|均值| ≤ 5σ/√n，|样本标准差/σ − 1| ≤ 5/√(2n)。
+#      Box–Muller 的 x、y、z 分量方差都是 σ²，按 5 倍标准误取限。
+# 细则由 Claude 依据上面的统计量定出，已告知用户。
+mean_sigmas = 5
+std_sigmas = 5
+coord_abs = 1e-8
+
+[report_only.p6_mpp_plane_normal_sign]
+# 用户 2026-12-05 确认（原话："好的继续"）：把 [report_only.p4_fitted_plane_normal_sign] 的做法扩展到 26 → 3（MPP/SDP）。
+# ptsfitplane 的法向来自 SVD，符号随 LAPACK 实现（MKL/OpenBLAS）而异。仅当平面方程 A/B/C/D 与全部原子偏差
+# 同时反号、"最大正/负偏差"两行互换，且 MPP、SDP 及各值的绝对值都按 [rule] 通过时，单列为法向反号；其余按 [rule] 判。
+
+# 扩展（用户 2026-12-09 选"扩展 (Recommended)"）：1000 → 202 环转动（rotate.txt）。环平面法向由 ptsfitplane（SVD）得到，
+# 符号随 LAPACK 实现而异；某帧第 3、5 列（带符号的切向速度、角速度）同时取反后在 1 个打印单位内，且第 1、2、4、6 列
+# 按 [rule] 通过时，单列为法向反号。依据：C18_MD_500.xyz 500 帧中只有第 344 帧反号。
+
+[report_only.p6_plane_parallel_normal_sign]
+# 用户 2026-12-05 确认（原话："同意 好的继续往下"）：26 → 2 → 11（拟合平面平行于坐标面）的法向反号。
+# 原版屏幕打印的单位法向须与我方的逐分量反号（按 [rule] 判），且用原版的法向方向按 rotmat_vec1_vec2 复算的
+# 旋转后坐标与原版导出的坐标按 [rule] 一致，才单列；否则仍为失败。
+
+[p6_mc_volume]
+# 用户 2026-12-05 选"Within 4σ (Recommended)"。26 → 13 / 100 → 3 Monte Carlo 分子体积：原版 RANDOM_NUMBER 无种子
+# （ifort 默认种子固定；方法 2 的并行区内取数随线程数变），openMTF 用自己的计数式随机数，无法逐位复现。
+# 点数、点密度、盒体积仍按 [rule]；"Molecular volume" 行的三个值按 |V − V_ref| ≤ 4σ 判，
+# σ = 盒体积 × √(p(1−p)/N)，p = V_ref/盒体积，N = 点数（Å³ 与 cm³/mol 用同一相对 σ）。
+nsigma = 4.0
+
+[report_only.p6_matrix_rounding]
+# 用户 2026-12-05 选"1e-12×矩阵最大元 (Recommended)"。导出文件中由基函数层计算的矩阵元素：.fch 的 "Total SCF Density"、
+# "Spin SCF Density"，.mwfn 的 "$Total/$Alpha/$Beta density matrix"、"$Overlap matrix"。原版用 MKL 并行 dgemm 构造
+# 密度矩阵，重叠积分中也有舍入，无法逐位复现（实测最大差 = 该矩阵最大元 × 3.7e-15，C6H5Br.mwfn）。
+# |V − V_ref| ≤ 1e-12 × max|该矩阵元素（原版）| 时单列，不计失败；其余数值仍按 [rule]。
+# 用户 2026-12-05 再选"扩展 (Recommended)"：覆盖范围扩展到 M2 中所有由基函数积分或密度矩阵直接打印的矩阵元素
+# （如菜单 6 → 6 的 Pmat.txt、6 → 7 的 intmat.txt，showmatgau 按 "****" 标题行分段）。菜单 6 → 7 实测最大差 =
+# 所在矩阵最大元 × 4.4e-16（积分照原版 integral.f90 移植，剩求和与球谐变换的舍入）。
+# 用户 2026-12-05 再选"1e-12×矩阵最大元 (Recommended)"：扩展到经矩阵变换得到的轨道系数（200 → 21 占据轨道 Löwdin 正交化
+# 等）：.fch 的 "Alpha/Beta MO coefficients" 段、.wfn 的全部 MO 系数（矩阵 = 文件中全部 MO 系数）。实测最大差 =
+# 该系数矩阵最大元 × 1.9e-16（按对称性为 0 的系数双方打印不同的噪声，MKL 求和次序）。
+# 2026-12-06 按此条用于 14 AdNDP 导出的 AdNDP.mwfn 的 $Coeff（AONAO × AdNDP 向量；矩阵 = 文件中全部系数）：
+# 实测最大差 = 系数最大元 × 1.1e-15（phenanthrene），无整条轨道反号。
+# 用户 2026-12-07 选"扩展到 .47 (Recommended)"：扩展到 100 → 2 → 8 写出的 .47 文件的 $OVERLAP、$DENSITY、$FOCK、$DIPOLE
+# （每个下三角矩阵分别取最大元；开壳层的 α/β 与偶极三个分量各算一个矩阵）。实测最大差 = 所在矩阵最大元 × 9.8e-14
+# （phenanthrene.fch 的 $FOCK，F = SCEC⁻¹ 的求和次序），重叠 1.6e-15、偶极 4.9e-17。
+rel_to_matrix_max = 1e-12
+
+[report_only.p6_no_orbitals]
+# 用户 2026-12-05 选"只报告+自洽检查 (Recommended)"。200 → 16（由 .fch 密度矩阵生成自然轨道，new.mwfn）：NO 系数不唯一
+# （SCF 密度的占据数高度简并，闭壳层全是 2/0；每个 NO 符号任意；近简并组内任意转动）。new.mwfn 的 $Coeff 行只报告；
+# 自洽检查（run_cpp.py nos_rule）：每个自旋块 CᵀSC = I、CᵀSPSC = diag(占据数)（P 取输入 .fch 的 Total/Spin SCF Density，
+# 按 NO 类型组合；S 取我方 --write-mwfn "S_orig.mwfn;2"），我方最大偏差 ≤ 原版同一量的最大偏差 + 我方一阶打印舍入界
+# （系数、S、P 各相对 5e-9，占据数 5e-9）。屏幕占据数与 new.mwfn 其余字段仍按 [rule]。
+# 实测 7 组（H2O、CH3Cl.fchk，O2 与 ethanol_triplet 的空间/αβ/自旋 NO）全过，我方偏差与原版相当（如 CH3Cl 正交归一
+# 9.41e-8 对 9.35e-8）。
+
+[report_only.p6_orbcorres_ties]
+# 用户 2026-12-05 选"重叠为噪声时只报告 (Recommended)"。200 → 6 屏幕上每个轨道"最大五项贡献"的序号：两边该项都打印 0.00%，
+# 且我方 convmat.txt 中该轨道与两个序号的重叠都是 0.000000（|c| < 5e-7，按对称性为 0 的噪声，原版交换排序的顺序由噪声决定）
+# 时只报告；否则按 [rule]。实测 H2O.fch vs H2O_m3ub3lyp.wfn 6 行、phenol.wfn vs phenol_631Gxx.wfn 1 行。
+
+[report_only.p6_hf_energy_noise]
+# 用户 2026-12-05 选"1e-13×最大能量分量 (Recommended)"。1000 → 87 HF 能量（f22.12）：我方积分用 libcint，原版用 2eint.f90，
+# 求和次序不同。各能量行（E_nn、E_T、E_Vne、E_1e、E_J、E_K、E_2e、E_tot）的 |差| ≤ 1e-13 × 本块最大 |能量分量| 时单列；
+# 维里比、Tr(P*S) 等其余行按 [rule]。实测 10 个体系 5 个逐位一致，最大差 C6H5Br 的 E_tot 4.6e-11 ≈ 6e-15 × |E_Vne|；
+# 原版自身在 1/4/16 线程下逐位一致。
+# 1000 → 88/89（GTF/轨道双电子积分）：原版 naive_eri 的 PI 与 ryspoly.f90 的 Rys 求根常数是单精度字面量（原版 bug，
+# 用户 2026-12-05 选"记为原版 bug，只报告 (Recommended)"）；对照脚本先按 (PI_single/PI)^2.5 换算我方值，剩余差别只报告。
+
+[report_only.p6_lmo_nonunique]
+# 用户 2026-12-05 选"只报告+自洽检查 (Recommended)"。主功能 19 轨道定域：PM/Boys 的 2×2 旋转角 ¼·atan2(B,−A) 在对称或近对称
+# 平局（B≈0）处取 ±π/4 由噪声决定，得到等价但不同的 LMO（顺序/符号对调，或苯 π 的另一种 Kekulé 式），迭代日志、new.fch 系数与
+# 轨道能量、成分表、LMO 能量随之不同，只报告。自洽检查（run_cpp.py orbloc_check）：(1) 每个占据轨道批的最终 P/F 与原版差
+# ≤ crit（用户 2026-12-05 再选"空轨道批的 P 只报告 (Recommended)"：苯 81 个空轨道收敛到不同局部极大，外推极限 206.64407 对
+# 206.64427）；(2) 每批 LMO 张成的空间与原版相同（|1−奇异值| ≤ 两边正交归一偏差 + 舍入界）；(3) 我方 LMO 正交归一偏差
+# ≤ 原版 + 舍入界（系数与 S 1PE16.8，相对 5e-9）。实测 6 组：CH3Cl（指定轨道集）逐位一致，H2O/ethanol/苯-Boys 只差顺序或符号。
+
+[report_only.p6_biortho_orbitals]
+# 用户 2026-12-05 选"只报告+自洽检查 (Recommended)"。100 → 12（α/β 双正交化，SVD）的 biortho.fch：轨道系数不唯一
+# （每对 α/β 符号同时翻转；简并奇异值子空间内任意转动，O2 的 π 轨道系数差到 0.98；非方阵阶段 V 的零空间列是任意基，
+# MKL 与 OpenBLAS 差 1e-5），算能量时 diag(CᵀFC) 随之差在第 8 位。轨道系数与算出的轨道能量只报告差值；另对我方结果做
+# 自洽检查：Cα^T S Cβ 在各阶段内为对角且等于奇异值、α/β 各自正交归一、每阶段张成的子空间与原版相同。
+# biortho.txt、屏幕奇异值、biortho.fch 其余字段仍按 [rule]。
+# 实现（run_cpp.py biortho_rule，2026-12-05）：S 取我方 --write-mwfn "S_orig.mwfn;2"（1PE16.8）。正交归一与"各阶段 α·S·β = diag(σ)"
+# 两项：输入轨道本身只正交到 ~1e-7（ethanol_triplet.fch）且含噪声级系数（O2.fch），故要求我方最大偏差 ≤ 原版同一量（同一 S）的
+# 最大偏差 + 我方打印舍入界（系数与 S 各相对 5e-9 的一阶界；算能量时 σ 取 biortho.txt 的 F7.4，加 5e-5）。子空间：我方每个轨道
+# 在原版同阶段、同奇异值组（σ 差在舍入界内；非方阵阶段 β 零空间列为一组）轨道张成空间上的投影，偏差 ≤ 舍入界。
+# 未参与任何阶段的轨道（range 1 的虚轨道）系数仍逐值按 [rule]。
+
+[report_only.p6_adndp_ties]
+# 用户 2026-12-06 选"并列组内顺序只报告 (Recommended)"。14 AdNDP 候选表" #   i Occ: x.xxxx Atom: ..."中，占据数打印值相同的
+# 相邻行为一个并列组（对称等价的候选，占据数只差舍入噪声；实测 Li5+ 的 2Li3Li4Li / 2Li3Li5Li 差 7e-16），原版与 openMTF
+# 用同一交换排序，组内次序由噪声决定。我方该组各行打印相同占据数、原子组合作为集合与原版一致时，组内次序不同只报告；
+# 占据数仍逐值按 [rule]。对照会话按实际用法整组选取（选到并列组边界）。实测 B11-/Li5+/phenanthrene 6 组用例共 154 行；
+# 选出后的 AdNDP 轨道表、剩余电子、成分（15）、能量（16）逐行一致。
+
+[report_only.p6_nocv_orbital_sign]
+# 用户 2026-12-07 选"整体反号只报告 (Recommended)"。23 → 6 导出单条 NOCV 轨道的 cube（NOCV_i.cub）：NOCV 是差分密度矩阵的
+# 本征向量，符号由各自的 LAPACK 实现决定，原版的选法无法复现。表头（原点、格点、原子）须与原版一致；数据部分逐值与原版相差
+# ≤ 1 个打印单位，或取反后逐值 ≤ 1 个打印单位时只报告；其余按 [rule]。实测 COBH3：轨道 1 相同，轨道 51 整体反号（133574 个值）。
+# 不受符号影响的量（本征值、轨道能量、对密度、形变密度、成分）仍按 [rule]。
+
+[report_only.p6_grid_extreme_ties]
+# 用户 2026-12-07 选"只报告 (Recommended)"。格点（菜单 5）统计行 "The minimum/maximum is V at x y z"：
+# 打印值 V 两边一致、只有位置不同，且本库在两个位置（按打印坐标取最近格点）的值相对差 <= 1e-12 时，位置不同只报告。
+# 原因：原版 findvalincub 取最后一个等于极值的格点，对称位置上的并列（值只差末位舍入）选哪个点由舍入决定。
+# 依据：benzene_box.wfn（苯放进非正交 3D 晶胞）ELF 最小值 7.313884411187898e-19 / ...892e-19、
+#       RDG 最大值 261.7914759946643 / ...644，相对差 <= 8e-16（experiments/2026-12-07_P6R_M5/）。
+rel = 1e-12
+confirmed = "2026-12-07"

@@ -32,11 +32,19 @@ double becke_weight(const Wavefunction& w, int iatm, const Vec3& r);
 class BeckeWeights {
  public:
   explicit BeckeWeights(const Wavefunction& w);
+  /// BeckePvec(..., radinp, nbeckeiter) with an arbitrary radius table indexed by Z (Bohr), as fuzzyana's covr_becke.
+  BeckeWeights(const Wavefunction& w, std::vector<double> radii_by_z, int nbeckeiter);
   void operator()(const Vec3& r, std::vector<double>& P) const;  ///< P resized to natoms, normalized
  private:
   const Wavefunction& w_;
   std::vector<double> ad_;
+  std::vector<double> radii_;
+  int niter_ = 3;
+  bool custom_ = false;
 };
+
+/// covr_tianlu in Bohr indexed by Z (0 = Bq), the default Becke radii.
+const std::vector<double>& covr_tianlu_table();
 
 /// All points actually used by Multiwfn (shells beyond iradcut dropped), atoms in input order.
 struct MolecularGrid {
@@ -46,8 +54,9 @@ struct MolecularGrid {
   std::vector<double> w_becke;  ///< Becke weight of the owning atom
   int radpot = 0, sphpot = 0, iradcut = 0;
 };
+/// allow_periodic: callers that use gen1cbeckewei directly (no periodic check, cell ignored), e.g. calcatmpairdg.
 MolecularGrid becke_grid(const Wavefunction& w, int radpot = 75, int sphpot = 434, double radcut = 10.0,
-                         int nthreads = 1);
+                         int nthreads = 1, bool allow_periodic = false);
 
 /// intfunc: total = sum over atoms and points of f * w_becke * w_grid, accumulated serially in Multiwfn's order;
 /// per_atom[i] = contribution of centre i ("Current center").
