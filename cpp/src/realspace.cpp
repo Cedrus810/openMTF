@@ -23,6 +23,7 @@
 #include "mwfn_linalg.hpp"
 #include "promol.hpp"
 #include "orbeval.hpp"
+#include "pbc.hpp"
 
 namespace openmtf {
 
@@ -31,7 +32,10 @@ namespace {
 using detail::gtf_block;
 
 struct Work {
-  Eigen::MatrixXd G, Phi;  // Phi: nmo x ncol (val | dx dy dz | dxx dyy dzz dxy dxz dyz)
+  Eigen::MatrixXd G, Phi, tmp;  // Phi: nmo x ncol (val | dx dy dz | dxx dyy dzz dxy dxz dyz)
+  // occupied-orbital rows of the wavefunction being evaluated; a Work lives within one evaluation call
+  const Wavefunction* owner = nullptr;
+  std::optional<detail::OccupiedOrbitals> occorb;
 };
 
 bool open_shell(const Wavefunction& w) {
@@ -42,7 +46,11 @@ bool open_shell(const Wavefunction& w) {
 // Multiwfn orbderv for all orbitals up to `deriv`
 void orbitals(const Wavefunction& w, const Vec3& p, int deriv, double expcutoff, Work& k) {
   gtf_block(w, p, deriv, expcutoff, k.G);
-  k.Phi.noalias() = w.gtf.coef * k.G;
+  if (k.owner != &w || !k.occorb) {
+    k.occorb.emplace(w);
+    k.owner = &w;
+  }
+  k.occorb->eval(w, k.G, k.Phi, k.tmp);  // every user weights the orbitals by occupation; unoccupied rows are 0
 }
 
 struct RhoGH {  // calchessmat_dens / fgrad / fdens (with EDF)
@@ -275,16 +283,18 @@ void vdw_potential_parts(const Wavefunction& w, const Vec3& p, int probe, double
   const double Aj = parm(probe, 1), Bj = parm(probe, 2);
   repul = 0;
   disp = 0;
+  // periodic: images around the point's cell (atmx = a%x + tvec)
+  for_cell_images(w, p, [&](const Vec3& t) {
   for (const Atom& a : w.atoms) {
-    double dist = std::sqrt((a.xyz_bohr[0] - p[0]) * (a.xyz_bohr[0] - p[0]) + (a.xyz_bohr[1] - p[1]) * (a.xyz_bohr[1] - p[1]) +
-                            (a.xyz_bohr[2] - p[2]) * (a.xyz_bohr[2] - p[2])) *
-                  kB2A;
+    const double ax = a.xyz_bohr[0] + t[0], ay = a.xyz_bohr[1] + t[1], az = a.xyz_bohr[2] + t[2];
+    double dist = std::sqrt((ax - p[0]) * (ax - p[0]) + (ay - p[1]) * (ay - p[1]) + (az - p[2]) * (az - p[2])) * kB2A;
     if (dist > 25) continue;
     if (dist == 0) dist = static_cast<double>(1e-10f);  // Fortran literal 1E-10 is single precision
     const double Dij = std::sqrt(parm(a.Z, 1) * Aj), Xij = std::sqrt(parm(a.Z, 2) * Bj);
     repul += Dij * ipow_sq(Xij / dist, 12);
     disp -= 2 * Dij * ipow_sq(Xij / dist, 6);
   }
+  });
 }
 }  // namespace detail
 
@@ -462,6 +472,7 @@ double edr_cal(const Wavefunction& w, const Vec3& p, int runtype, const std::vec
 double point_value(const Wavefunction& w, Func f, const Vec3& p, const FuncParams& par, double expcutoff, Work& k) {
   switch (f) {
     case Func::Rho: {
+      if (w.nprims() == 0) return detail::calcprodens(w, p);  // calcfuncall: no GTFs -> promolecular density
       orbitals(w, p, 0, expcutoff, k);
       return rho_derivs(w, p, 0, k).rho;
     }
