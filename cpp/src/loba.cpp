@@ -9,6 +9,7 @@
 #include "openmtf/density.hpp"
 #include "openmtf/intgrid.hpp"
 #include "openmtf/matrix_analysis.hpp"
+#include "openmtf/orbloc.hpp"
 
 #include "fortran_fmt.hpp"
 #include "promol.hpp"
@@ -17,9 +18,7 @@ namespace openmtf {
 
 namespace {
 std::string I(long v, int w) {
-  std::string s = std::to_string(v);
-  if (s.size() > static_cast<size_t>(w)) return std::string(static_cast<size_t>(w), '*');
-  return std::string(static_cast<size_t>(w) - s.size(), ' ') + s;
+  return detail::fmt_I(v, w);
 }
 std::string A2(const std::string& s) { return s.size() >= 2 ? s.substr(0, 2) : s + std::string(2 - s.size(), ' '); }
 int nint(double x) { return static_cast<int>(std::lround(x)); }
@@ -37,7 +36,8 @@ LobaResult loba(const Wavefunction& w, const LobaOptions& o) {
   std::vector<int> orbs(static_cast<size_t>(iend));
   for (int k = 0; k < iend; ++k) orbs[static_cast<size_t>(k)] = k;
   Eigen::MatrixXd comp = Eigen::MatrixXd::Zero(n, iend);
-  for (int ia = 0; ia < n; ++ia) {
+  if (w.cell.dims > 0) comp = orbital_atom_composition(w, 1, orbs, o.nthreads, 0);  // 0.35 Bohr uniform grid
+  for (int ia = 0; ia < n && w.cell.dims == 0; ++ia) {
     const Vec3& c = w.atoms[static_cast<size_t>(ia)].xyz_bohr;
     std::vector<Vec3> pts;
     std::vector<double> wt;

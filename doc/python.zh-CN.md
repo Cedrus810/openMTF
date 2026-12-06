@@ -23,7 +23,7 @@ w = openmtf.load("water.fch")
 - 轨道序号和原子序号从 1 开始，与 Multiwfn 一致。
 - `func` 是 Multiwfn 的实空间函数编号（1–25、44），见 [cli.zh-CN.md](cli.zh-CN.md#点上的实空间函数)。
 - 方法编号是对应 Multiwfn 菜单的选项号。
-- `nthreads` 设定 OpenMP 线程数，默认 1。
+- `nthreads` 设定 OpenMP 线程数，默认 1；给 0 时取物理核数。
 - 结果字典里如果有 `report` 键，里面是原版的屏幕文本。
 - 文件格式有误时抛出 `openmtf.ParseError`（带文件和行号）；文件类型或功能不支持时抛出 `openmtf.Unsupported`。
 

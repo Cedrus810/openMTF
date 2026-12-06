@@ -2,10 +2,14 @@
 //
 // visweak.f90 / otherfunc.f90 funcvsfunc: main menu 20 options 1/2/4/5.
 #include "openmtf/weak.hpp"
+#include "pbc.hpp"
+#include "fuzzy_evengrid.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+
+#include "openmtf/errors.hpp"
 #include <limits>
 #include <fstream>
 #include <sstream>
@@ -26,6 +30,7 @@ using detail::fmt_E;
 using detail::fmt_F;
 constexpr double b2a = kBohrToAngstrom;
 
+// Unlike detail::fmt_I, a number wider than w is written in full (no '*'); kept as verified in P4 parity
 std::string I(long long v, int w) {
   std::string s = std::to_string(v);
   return s.size() < static_cast<size_t>(w) ? std::string(static_cast<size_t>(w) - s.size(), ' ') + s : s;
@@ -33,6 +38,7 @@ std::string I(long long v, int w) {
 
 // getgridxyz for gridv = diag(dx, dy, dz): orgx + gridv1(1)*(i-1) + gridv2(1)*(j-1) + gridv3(1)*(k-1)
 Vec3 gridxyz(const GridSpec& g, int i, int j, int k) {
+  if (g.vectors) return g.point(i, j, k);  // grid vectors along the cell (periodic systems)
   return {g.org[0] + g.dx * i + 0.0 * j + 0.0 * k, g.org[1] + 0.0 * i + g.dy * j + 0.0 * k,
           g.org[2] + 0.0 * i + 0.0 * j + g.dz * k};
 }
@@ -42,7 +48,9 @@ std::string scatter_line(const Vec3& p, double a, double b) {  // (3f12.6,2E16.8
 }
 }  // namespace
 
-GridSpec weak_grid(const Wavefunction& w, int quality) { return grid_quality(w, quality, 1.5); }
+GridSpec weak_grid(const Wavefunction& w, int quality) {
+  return w.cell.dims > 0 ? grid_pbc(w, quality) : grid_quality(w, quality, 1.5);  // setgrid: setgrid_for_PBC for 1-3
+}
 
 WeakScatter weak_scatter(const Wavefunction& w, int option, const GridSpec& g, const FuncParams& par,
                          const EvalOptions& opt) {
@@ -67,7 +75,8 @@ WeakScatter weak_scatter(const Wavefunction& w, int option, const GridSpec& g, c
     for (int j = 0; j < g.ny; ++j)
       for (int i = 0; i < g.nx; ++i)
         pts[static_cast<size_t>(i) + static_cast<size_t>(g.nx) * (static_cast<size_t>(j) + static_cast<size_t>(g.ny) * static_cast<size_t>(k))] =
-            {xa[static_cast<size_t>(i)], ya[static_cast<size_t>(j)], za[static_cast<size_t>(k)]};
+            g.vectors ? g.point(i, j, k) : Vec3{xa[static_cast<size_t>(i)], ya[static_cast<size_t>(j)], za[static_cast<size_t>(k)]};
+  if (w.cell.dims > 0) w.pbc_neigh = true;  // savecubmat: getgridxyz without rounding, gen_neigh_GTF
   evaluate_weak_pair(w, kind, pts, s.f1, s.f2, par, opt);
   return s;
 }
@@ -90,7 +99,7 @@ std::string weak_cube_text(const Wavefunction& w, const WeakScatter& s, int whic
   Cube c;
   c.atoms = w.atoms;
   c.org = s.grid.org;
-  c.axes = {Vec3{s.grid.dx, 0, 0}, Vec3{0, s.grid.dy, 0}, Vec3{0, 0, s.grid.dz}};
+  c.axes = s.grid.axes();
   c.nx = s.grid.nx;
   c.ny = s.grid.ny;
   c.nz = s.grid.nz;
@@ -172,7 +181,7 @@ std::string up2(int z) {  // ind2name_up: upper-case element name, 2 characters
 }
 }  // namespace
 
-GridSpec igm_grid(const Wavefunction& w, int quality) { return grid_quality(w, quality, 2.0); }
+GridSpec igm_grid(const Wavefunction& w, int quality) { return w.cell.dims > 0 ? grid_pbc(w, quality) : grid_quality(w, quality, 2.0); }
 
 IgmResult igm_analysis(const Wavefunction& w, const GridSpec& g, const IgmOptions& o) {
   if (o.type != 1 && o.type != -1 && o.type != 2) throw std::invalid_argument("IGM type must be 1, -1 or 2");
@@ -207,6 +216,7 @@ IgmResult igm_analysis(const Wavefunction& w, const GridSpec& g, const IgmOption
     for (int j = 0; j < g.ny; ++j)
       for (int i = 0; i < g.nx; ++i) pts[static_cast<size_t>(i + g.nx * (j + g.ny * k))] = gridxyz(g, i, j, k);  // getgridxyz
   std::ostringstream rep;
+  if (w.cell.dims > 0) w.pbc_neigh = true;  // gen_neigh_GTF
   std::vector<char> dogrid;
   if (o.vdw_scale != 0) {
     rep << " \n Prescreening grids with IGMvdwscl parameter:" << fmt_F(o.vdw_scale, 6, 2) << "\n";
@@ -218,9 +228,10 @@ IgmResult igm_analysis(const Wavefunction& w, const GridSpec& g, const IgmOption
       for (const auto& f : o.fragments)
         for (int a : f) {
           const Atom& at = w.atoms[static_cast<size_t>(a - 1)];
-          const double d = std::sqrt((pts[q][0] - at.xyz_bohr[0]) * (pts[q][0] - at.xyz_bohr[0]) +
-                                     (pts[q][1] - at.xyz_bohr[1]) * (pts[q][1] - at.xyz_bohr[1]) +
-                                     (pts[q][2] - at.xyz_bohr[2]) * (pts[q][2] - at.xyz_bohr[2]));
+          const double d = w.cell.dims > 0 ? nearest_dist(w.cell, pbc_flags(w.cell), pts[q], at.xyz_bohr)  // nearest_dist
+                                           : std::sqrt((pts[q][0] - at.xyz_bohr[0]) * (pts[q][0] - at.xyz_bohr[0]) +
+                                                       (pts[q][1] - at.xyz_bohr[1]) * (pts[q][1] - at.xyz_bohr[1]) +
+                                                       (pts[q][2] - at.xyz_bohr[2]) * (pts[q][2] - at.xyz_bohr[2]));
           if (d < o.vdw_scale * vdwr.at(static_cast<size_t>(at.Z))) {
             ++nwithin;
             break;
@@ -329,7 +340,7 @@ IgmResult igm_analysis(const Wavefunction& w, const GridSpec& g, const IgmOption
   }
   if (!err.empty()) throw std::invalid_argument(err);
   r.dg_intra = r.dg - r.dg_inter;
-  const double dvol = ((1.0 * g.dx) * g.dy) * g.dz;  // calc_dvol: detmat of diag(dx,dy,dz)
+  const double dvol = g.vectors ? detail::evengrid_dvol(g) : ((1.0 * g.dx) * g.dy) * g.dz;  // calc_dvol: detmat of the grid vectors
   double sinter = 0, sdg = 0;
   for (Eigen::Index q = 0; q < r.dg.size(); ++q) sinter = sinter + r.dg_inter(q);
   for (Eigen::Index q = 0; q < r.dg.size(); ++q) sdg = sdg + r.dg(q);
@@ -371,7 +382,7 @@ std::string igm_cube_text(const Wavefunction& w, const IgmResult& r, const std::
   Cube c;
   c.atoms = w.atoms;
   c.org = r.grid.org;
-  c.axes = {Vec3{r.grid.dx, 0, 0}, Vec3{0, r.grid.dy, 0}, Vec3{0, 0, r.grid.dz}};
+  c.axes = r.grid.axes();
   c.nx = r.grid.nx;
   c.ny = r.grid.ny;
   c.nz = r.grid.nz;
@@ -401,6 +412,9 @@ IgmAtomPairs igm_atom_pairs(const Wavefunction& w, const IgmResult& r, int ifrag
   const std::vector<int>& f1 = r.fragments[static_cast<size_t>(ifrag - 1)];
   const std::vector<int>& f2 = r.fragments[static_cast<size_t>(jfrag - 1)];
   IgmAtomPairs out;
+  if (w.cell.dims > 0)  // calcatmpairdg (visweak.f90:984); its Becke grid ignores the cell
+    out.warning = " \n Warning: This function currently does not fully support periodic systems. To use it for a periodic system, "
+                  "the atoms of interest should be far from box boundary!\n \n";
   out.pair_dg = atom_pair_dg(w, r.type, f1, f2, radpot, sphpot);
   const Eigen::MatrixXd& m = out.pair_dg;
   const int ni = static_cast<int>(f1.size()), nj = static_cast<int>(f2.size());
@@ -880,7 +894,7 @@ std::pair<std::string, std::string> aigm_std_cube_texts(const std::vector<std::v
 }
 
 // ============================================================================================ vdW potential
-GridSpec vdw_grid(const Wavefunction& w, int quality) { return grid_quality(w, quality, 8.0); }
+GridSpec vdw_grid(const Wavefunction& w, int quality) { return w.cell.dims > 0 ? grid_pbc(w, quality) : grid_quality(w, quality, 8.0); }
 
 VdwPotentialGrids vdw_potential(const Wavefunction& w, const GridSpec& g, int probe, int nthreads) {
   const auto& uff = data_table("element_UFF");  // Z D x
@@ -924,7 +938,7 @@ std::string vdw_cube_text(const Wavefunction& w, const VdwPotentialGrids& v, con
   Cube c;
   c.atoms = w.atoms;
   c.org = v.grid.org;
-  c.axes = {Vec3{v.grid.dx, 0, 0}, Vec3{0, v.grid.dy, 0}, Vec3{0, 0, v.grid.dz}};
+  c.axes = v.grid.axes();
   c.nx = v.grid.nx;
   c.ny = v.grid.ny;
   c.nz = v.grid.nz;

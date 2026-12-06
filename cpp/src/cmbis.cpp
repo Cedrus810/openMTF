@@ -7,9 +7,14 @@
 // with -r8, so their undeclared scalars (electmp, tsum*, tchg, trace*, rax.., trc*) are default REAL (single
 // precision). This is reproduced with float below.
 #include "openmtf/cmbis.hpp"
+#include "openmtf/grids.hpp"
+#include "fuzzy_evengrid.hpp"
+#include "pbc.hpp"
 
 #include <algorithm>
 #include <cmath>
+
+#include "openmtf/errors.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -63,11 +68,7 @@ std::string D(double x, int w, int d) {
   return s;
 }
 std::string I(long v, int w) {
-  char b[32];
-  std::snprintf(b, sizeof b, "%*ld", w, v);
-  std::string s = b;
-  if (static_cast<int>(s.size()) > w) return std::string(static_cast<size_t>(w), '*');
-  return s;
+  return detail::fmt_I(v, w);
 }
 std::string A2(const std::string& s) { return s.size() >= 2 ? s.substr(0, 2) : s + std::string(2 - s.size(), ' '); }
 
@@ -899,13 +900,42 @@ CmbisResult mbis_frj_driver(const Wavefunction& w, const CmbisOptions& opts, boo
   const int maxcyc = opts.max_cycles > 0 ? opts.max_cycles : (aniso ? 200 : 100);
   const bool shellconv = opts.shell_convergence > 0;
 
-  const MolecularGrid g = becke_grid(w, radpot, sphpot, 10.0, opts.nthreads);
+  // Periodic systems (MBIS_frj imode=1, frj.f90:446): electron density on the uniform grid along the cell
+  // (setgrid_for_PBC(0.2,1), EDF disabled, quick path); images around cell 0 in the iterations
+  const bool pbc = w.cell.dims > 0;
+  if (pbc && aniso) throw std::invalid_argument("EMBIS of periodic systems is not available (the original's uniform-grid branch is broken, see the P6R ledger)");
+  if (pbc && (opts.double_integration || opts.constraint != 0 || !opts.plot_input.empty()))
+    throw std::invalid_argument("cMBIS of periodic systems: double integration, multipole constraints and density plots need the atomic-centre grids, "
+                                "which the original does not build for periodic systems (see the P6R ledger)");
+  MolecularGrid g;
+  std::vector<double> tmpdens;
+  std::vector<Vec3> epts;    // periodic: kept grid points (rho >= 1e-10)
+  std::vector<double> eden;  // periodic: cubmat*dvol at those points
+  if (!pbc) {
+    g = becke_grid(w, radpot, sphpot, 10.0, opts.nthreads);
+    rep << " Radial grids:" << I(radpot, 4) << "  Angular grids:" << I(sphpot, 5) << "  Total:" << I(radpot * sphpot, 7)
+        << "  After pruning:" << I(radpot * sphpot - g.iradcut * sphpot, 7) << "\n";
+    const Eigen::VectorXd rho = evaluate(w, Func::Rho, g.pts, {}, EvalOptions{.nthreads = opts.nthreads});
+    tmpdens.resize(g.pts.size());
+    for (size_t k = 0; k < g.pts.size(); ++k) tmpdens[k] = rho(static_cast<Eigen::Index>(k)) * g.w_grid[k] * g.w_becke[k];
+  } else {
+    Wavefunction we = w;
+    we.edf.clear();
+    const GridSpec gs = grid_pbc(we, 4, opts.pbc_spacing);
+    rep << " Calculating electron density grid data...\n";
+    const Eigen::VectorXd rho = evaluate_grid(we, Func::Rho, gs, {}, EvalOptions{.nthreads = opts.nthreads});
+    w.pbc_neigh = true;
+    const double dvol = detail::evengrid_dvol(gs);
+    for (int k = 0; k < gs.nz; ++k)
+      for (int j = 0; j < gs.ny; ++j)
+        for (int i = 0; i < gs.nx; ++i) {
+          const double v = rho(i + static_cast<Eigen::Index>(gs.nx) * (j + static_cast<Eigen::Index>(gs.ny) * k));
+          if (v < 1e-10) continue;
+          epts.push_back(gs.point(i, j, k));
+          eden.push_back(v * dvol);
+        }
+  }
   const size_t np = g.pts.size();
-  rep << " Radial grids:" << I(radpot, 4) << "  Angular grids:" << I(sphpot, 5) << "  Total:" << I(radpot * sphpot, 7)
-      << "  After pruning:" << I(radpot * sphpot - g.iradcut * sphpot, 7) << "\n";
-  const Eigen::VectorXd rho = evaluate(w, Func::Rho, g.pts, {}, EvalOptions{.nthreads = opts.nthreads});
-  std::vector<double> tmpdens(np);
-  for (size_t k = 0; k < np; ++k) tmpdens[k] = rho(static_cast<Eigen::Index>(k)) * g.w_grid[k] * g.w_becke[k];
   // point ranges per atom
   std::vector<size_t> pbeg(static_cast<size_t>(n) + 1, 0);
   for (size_t k = 0; k < np; ++k) pbeg[static_cast<size_t>(g.atom[k]) + 1] = k + 1;
@@ -1055,7 +1085,47 @@ CmbisResult mbis_frj_driver(const Wavefunction& w, const CmbisOptions& opts, boo
     dsinfo = 0.0;
     atomvolume.setZero();
     bondorder.setZero();
-    for (int ia = 0; ia < n; ++ia)
+    if (pbc) {  // frj.f90:667 (evenly distributed grids): images -PBCn..PBCn around cell 0, atmrhocut always applied
+      const PbcFlags pf = pbc_flags(w.cell);
+      const int cx = pf.x ? w.pbc_n[0] : 0, cy = pf.y ? w.pbc_n[1] : 0, cz = pf.z ? w.pbc_n[2] : 0;
+      std::vector<double> dmin(static_cast<size_t>(n));
+      for (size_t q = 0; q < epts.size(); ++q) {
+        const Vec3& pt = epts[q];
+        for (auto& r : rho0sh) r.fill(0.0);
+        double rho0 = 0.0;
+        std::fill(dmin.begin(), dmin.end(), 1e10);
+        for (int ic = -cx; ic <= cx; ++ic)
+          for (int jc = -cy; jc <= cy; ++jc)
+            for (int kc = -cz; kc <= cz; ++kc) {
+              const Vec3 t = tvec_pbc(w.cell, ic, jc, kc);
+              for (int j = 0; j < n; ++j) {
+                const Vec3& c = w.atoms[static_cast<size_t>(j)].xyz_bohr;
+                const double dx = c[0] + t[0] - pt[0], dy = c[1] + t[1] - pt[1], dz = c[2] + t[2] - pt[2];
+                const double dis2 = dx * dx + dy * dy + dz * dz;
+                if (dis2 < dmin[static_cast<size_t>(j)]) dmin[static_cast<size_t>(j)] = dis2;
+                if (dis2 > rhocutsqr[static_cast<size_t>(w.atoms[static_cast<size_t>(j)].Z)]) continue;
+                const double dis = std::sqrt(dis2);
+                for (int sh = 0; sh < md.mshell[static_cast<size_t>(j)]; ++sh) {
+                  const double sigval = md.sig[static_cast<size_t>(j)][static_cast<size_t>(sh)];
+                  if (sigval == 0) continue;
+                  const double tmp = md.pop[static_cast<size_t>(j)][static_cast<size_t>(sh)] / (sigval * sigval * sigval) / 8 / kPi * std::exp(-dis / sigval);
+                  rho0sh[static_cast<size_t>(j)][static_cast<size_t>(sh)] += tmp;
+                  rho0 = rho0 + tmp;
+                }
+              }
+            }
+        const double tmpden = eden[q];
+        if (!(rho0 > 0 && tmpden > eps)) continue;
+        for (int j = 0; j < n; ++j) {
+          const double tmp2 = tmpden / rho0, tmp3 = tmp2 * std::sqrt(dmin[static_cast<size_t>(j)]);
+          for (int sh = 0; sh < md.mshell[static_cast<size_t>(j)]; ++sh) {
+            newpop[static_cast<size_t>(j)][static_cast<size_t>(sh)] += tmp2 * rho0sh[static_cast<size_t>(j)][static_cast<size_t>(sh)];
+            newsig[static_cast<size_t>(j)][static_cast<size_t>(sh)] += tmp3 * rho0sh[static_cast<size_t>(j)][static_cast<size_t>(sh)];
+          }
+        }
+      }
+    }
+    for (int ia = 0; ia < n && !pbc; ++ia)
       for (size_t k = pbeg[static_cast<size_t>(ia)]; k < pbeg[static_cast<size_t>(ia) + 1]; ++k) {
         const Vec3& pt = g.pts[k];
         for (auto& r : rho0sh) r.fill(0.0);
@@ -1122,7 +1192,7 @@ CmbisResult mbis_frj_driver(const Wavefunction& w, const CmbisOptions& opts, boo
     for (int i = 0; i < n; ++i) {
       double tmppop = 0.0;
       for (int sh = 0; sh < md.mshell[static_cast<size_t>(i)]; ++sh) tmppop += newpop[static_cast<size_t>(i)][static_cast<size_t>(sh)];
-      charge[i] = nucz(i) - tmppop;
+      charge[i] = (pbc ? w.atoms[static_cast<size_t>(i)].nuclear_charge : nucz(i)) - tmppop;  // EDF not on the uniform grid
       if (opts.print_intermediate)
         rep << I(i + 1, 5) << "(" << A2(w.atoms[static_cast<size_t>(i)].symbol) << ")   charge:" << F(charge[i], 12, 6) << "\n";
     }
@@ -1164,6 +1234,16 @@ CmbisResult mbis_frj_driver(const Wavefunction& w, const CmbisOptions& opts, boo
     md.alpha = newalpha;
   }
   rep << " Sum of all raw charges:" << F(charge.sum(), 14, 8) << "\n";
+  if (pbc) {  // normalize_atmchg (imode=1)
+    rep << " \n Normalize sum of atomic populations to actual number of electrons...\n";
+    double tot = 0;
+    for (int i = 0; i < n; ++i) tot += w.atoms[static_cast<size_t>(i)].nuclear_charge - charge[i];
+    const double fac = w.n_electrons() / tot;
+    for (int i = 0; i < n; ++i) {
+      const double z = w.atoms[static_cast<size_t>(i)].nuclear_charge;
+      charge[i] = z - fac * (z - charge[i]);
+    }
+  }
   rep << " \n Final atomic charges:\n";
   for (int i = 0; i < n; ++i)
     rep << " Atom" << I(i + 1, 5) << "(" << A2(w.atoms[static_cast<size_t>(i)].symbol) << "): " << F(charge[i], 14, 8) << "\n";
@@ -1907,7 +1987,9 @@ CmbisResult mbis_frj_driver(const Wavefunction& w, const CmbisOptions& opts, boo
   return res;
 }
 
-CmbisResult cmbis(const Wavefunction& w, const CmbisOptions& opts) { return mbis_frj_driver(w, opts, false); }
+CmbisResult cmbis(const Wavefunction& w, const CmbisOptions& opts) {
+  return mbis_frj_driver(w, opts, false);
+}
 
 CmbisResult embis(const Wavefunction& w, const CmbisOptions& opts) {
   if (opts.constraint == -10) throw std::invalid_argument("EMBIS constraint menu has no -10");
@@ -2204,6 +2286,8 @@ std::string mpl_file_text(const Wavefunction& w, const std::vector<int>& mshell,
 }  // namespace
 
 CmbisResult aembis(const Wavefunction& w, const CmbisOptions& opts) {
+  if (w.cell.dims > 0)  // ext/frj.f90:4536: the uniform-grid branch does not accumulate (assignment) and uses stale offsets
+    throw std::invalid_argument("AEMBIS of periodic systems is not available (the original's uniform-grid branch is broken, see the P6R ledger)");
   if (opts.constraint != 0) throw std::invalid_argument("AEMBIS offers no multipole constraint");
   if (opts.double_integration) throw std::invalid_argument("AEMBIS offers no double numerical integration");
   if (!opts.plot_input.empty()) throw std::invalid_argument("AEMBIS offers no density plot");

@@ -10,7 +10,7 @@
 - 命令行上的坐标默认单位是 Bohr，给出 `--unit angstrom` 时为埃。例外是 `gridproc`：它的长度单位是埃，与原版的提示一致。
 - 原子序号和轨道序号从 1 开始。
 - 列表用逗号分隔：`--orbitals 1,2`、`--frag1 1,3-5`。
-- `--nthreads` 设定 OpenMP 线程数，默认 1。
+- `--nthreads` 设定 OpenMP 线程数，默认 1；给 0 时取物理核数。不读 `OMP_NUM_THREADS`。
 - 部分命令接受 `--json`，此时输出一个 JSON 对象，而不是原版的屏幕文本。
 - 输出文件写到当前目录，文件名与原版相同，除非给出 `--out` 或 `--cube`。
 
@@ -91,12 +91,13 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 - `line`：两个原子之间（两端各延伸 `--aug` Bohr），或两个显式给定的点之间；末尾加 `A` 表示单位是埃。
 - `plane`：由三个点、三个原子，或某个坐标轴平面在给定位置定义。`--n` 是沿两个方向的点数。
 - `grid`：三维格点，由质量档、点数，或显式的原点、间距和点数定义。`--aug` 把包围盒向分子外侧扩展。`--stats` 打印函数值的统计量。
+- 周期体系（读入的文件带晶胞）：所有函数按原版对邻近胞镜像求和。`grid` 的 `--quality` 和单独的 `--spacing D` 生成沿晶胞向量、覆盖一个晶胞的格点（原版 setgrid 选项 1–4）；`--origin x,y,z --lengths a,b,c [--spacing D]` 是选项 9（长度为 0 时取晶胞长度）。ESP 对周期体系报错。
 
 ## 原子电荷
 
 ```
 openmtf charge <file> --method M [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--net-charge Q]
-               [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2]
+               [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--pbc-grid 1] [--pbc-spacing 0.2] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2]
                [--mk-density D] [--mk-layers a,b,..] [--chelpg-spacing B] [--chelpg-extension B]
                [--resp-one-stage] [--resp-grid 1|2] [--resp-eqv 0|2] [--resp-eqv-file F] [--resp-chgcons-file F]
                [--cmbis-grid Q] [--cmbis-constraint N] [--cmbis-dblint] [--cmbis-plot FILE] [--cmbis-mpl]
@@ -124,6 +125,8 @@ openmtf charge <file> --method M [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--
 | QEq / EQeq | 24 |
 
 `--frag1` 定义一个片段，报告它的电荷和布居。`--chg` 把电荷写成 `.chg` 文件。`--eem-set` 到 `--eqeq` 属于只依赖结构的方法 17、19、24；`--esp-type` 到 `--chelpg-extension` 属于 ESP 拟合方法；`--resp-*` 属于 RESP；`--cmbis-*` 属于 cMBIS。cMBIS 一族的电荷还可以写成 `.mbis_mpl`、`.embis_mpl` 或 `.aembis_mpl` 参数文件。
+
+周期体系：1、16、−16 照原版在沿晶胞的均匀格点上做 Hirshfeld（`--pbc-spacing` 是格点间距，Bohr；`--pbc-grid` 只支持 1）；17、24 用 3D Ewald、2D 修正 Ewald 或 1D 晶格求和；5–9 的重叠矩阵对邻近胞镜像求和；2、10、11、12、13、18 照原版报错。15、20–23 对周期体系尚未实现，会报错。
 
 ```
 openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json]

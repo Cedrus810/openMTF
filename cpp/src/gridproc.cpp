@@ -27,6 +27,7 @@ using detail::fmt_F;
 constexpr double b2a = kBohrToAngstrom;            // define.f90: 0.529177210903D0
 constexpr double pi = 3.141592653589793;           // define.f90
 
+// Unlike detail::fmt_I, a number wider than w is written in full (no '*'); kept as verified in P4 parity
 std::string I(long long v, int w) {
   std::string s = std::to_string(v);
   return s.size() < static_cast<size_t>(w) ? std::string(static_cast<size_t>(w) - s.size(), ' ') + s : s;

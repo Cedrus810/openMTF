@@ -10,7 +10,7 @@ The executable is `build/apps/openmtf/openmtf`. Called without arguments it prin
 - Coordinates on the command line are in Bohr unless `--unit angstrom` is given. `gridproc` is the exception: its lengths are in Angstrom, as in the prompts of the original.
 - Atom and orbital indices are 1-based.
 - Lists are comma separated: `--orbitals 1,2`, `--frag1 1,3-5`.
-- `--nthreads` sets the number of OpenMP threads; the default is 1.
+- `--nthreads` sets the number of OpenMP threads; the default is 1, and 0 uses the number of physical cores. `OMP_NUM_THREADS` is not read.
 - Several commands accept `--json` and then print one JSON object instead of the screen text of the original.
 - Files are written to the current directory with the names the original uses, unless `--out` or `--cube` is given.
 
@@ -91,12 +91,13 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 - `line`: between two atoms (extended by `--aug` Bohr at both ends) or between two explicit points; a trailing `A` marks Angstrom.
 - `plane`: defined by three points, three atoms, or a coordinate axis plane at a given value. `--n` is the number of points along the two axes.
 - `grid`: a 3D grid defined by a quality, point counts, or an explicit origin, spacing and number of points. `--aug` extends the box around the molecule. `--stats` prints statistics of the values.
+- Periodic systems (the file carries a cell): every function sums over the neighbouring cell images as the original does. For `grid`, `--quality` and `--spacing D` alone give grids along the cell vectors covering one cell (setgrid options 1-4 of the original); `--origin x,y,z --lengths a,b,c [--spacing D]` is option 9 (a zero length means the cell length). ESP is refused for periodic systems.
 
 ## Atomic charges
 
 ```
 openmtf charge <file> --method M [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--net-charge Q]
-               [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2]
+               [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--pbc-grid 1] [--pbc-spacing 0.2] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2]
                [--mk-density D] [--mk-layers a,b,..] [--chelpg-spacing B] [--chelpg-extension B]
                [--resp-one-stage] [--resp-grid 1|2] [--resp-eqv 0|2] [--resp-eqv-file F] [--resp-chgcons-file F]
                [--cmbis-grid Q] [--cmbis-constraint N] [--cmbis-dblint] [--cmbis-plot FILE] [--cmbis-mpl]
@@ -124,6 +125,8 @@ openmtf charge <file> --method M [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--
 | QEq / EQeq | 24 |
 
 `--frag1` defines a fragment, whose charge and population are reported. `--chg` writes the charges as a `.chg` file. The options from `--eem-set` to `--eqeq` belong to the structure-only methods 17, 19 and 24; `--esp-type` to `--chelpg-extension` to the ESP-fitting methods; `--resp-*` to RESP; `--cmbis-*` to cMBIS. Charges of the cMBIS family can also be written as `.mbis_mpl`, `.embis_mpl` or `.aembis_mpl` parameter files.
+
+Periodic systems: 1, 16 and -16 run Hirshfeld on the uniform grid along the cell as the original does (`--pbc-spacing` is its spacing in Bohr; `--pbc-grid` only supports 1); 17 and 24 use 3D Ewald, 2D-corrected Ewald or the 1D lattice sum; 5-9 use the overlap matrix summed over the neighbouring cell images; 2, 10, 11, 12, 13 and 18 are refused as in the original. 15 and 20-23 are not implemented for periodic systems yet and report an error.
 
 ```
 openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json]

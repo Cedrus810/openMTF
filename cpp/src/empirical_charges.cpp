@@ -20,6 +20,7 @@
 #include "openmtf/tables.hpp"
 
 #include "fortran_fmt.hpp"
+#include "pbc.hpp"
 
 extern "C" int LAPACKE_dgesv(int layout, int n, int nrhs, double* a, int lda, int* ipiv, double* b, int ldb);
 extern "C" int LAPACKE_dpotrf(int layout, char uplo, int n, double* a, int lda);
@@ -36,9 +37,7 @@ constexpr int kNelesupp = 150;
 
 std::string F(double x, int w, int d) { return detail::fmt_F(x, w, d); }
 std::string I(long v, int w) {
-  std::string s = std::to_string(v);
-  if (s.size() > static_cast<size_t>(w)) return std::string(static_cast<size_t>(w), '*');
-  return std::string(static_cast<size_t>(w) - s.size(), ' ') + s;
+  return detail::fmt_I(v, w);
 }
 std::string A2(const std::string& s) { return s.size() >= 2 ? s.substr(0, 2) : s + std::string(2 - s.size(), ' '); }
 
@@ -53,7 +52,7 @@ double atomdist(const Wavefunction& w, int i, int j) {
   return std::sqrt(sq(a[0] - b[0]) + sq(a[1] - b[1]) + sq(a[2] - b[2]));
 }
 
-// genconnmat(infomode=1, iallowPBC=1), isolated systems
+// genconnmat(infomode=1, iallowPBC=1)
 std::vector<std::vector<int>> genconnmat(const Wavefunction& w, std::ostringstream& rep) {
   static const std::vector<double> covr = [] {
     std::vector<double> v;
@@ -69,7 +68,10 @@ std::vector<std::vector<int>> genconnmat(const Wavefunction& w, std::ostringstre
     const double ci = covr.at(static_cast<size_t>(w.atoms[static_cast<size_t>(i)].Z));
     for (int j = i + 1; j < n; ++j) {
       const double cj = covr.at(static_cast<size_t>(w.atoms[static_cast<size_t>(j)].Z));
-      if (atomdist(w, i, j) < kBondcrit * (ci + cj)) c[static_cast<size_t>(i)][static_cast<size_t>(j)] = 1;
+      // iallowPBC=1: nearest image distance for periodic systems (nearest_atmdistxyz)
+      const double d = w.cell.dims > 0 ? nearest_dist(w.cell, pbc_flags(w.cell), w.atoms[static_cast<size_t>(i)].xyz_bohr, w.atoms[static_cast<size_t>(j)].xyz_bohr)
+                                       : atomdist(w, i, j);
+      if (d < kBondcrit * (ci + cj)) c[static_cast<size_t>(i)][static_cast<size_t>(j)] = 1;
       c[static_cast<size_t>(j)][static_cast<size_t>(i)] = c[static_cast<size_t>(i)][static_cast<size_t>(j)];
     }
   }
@@ -581,7 +583,7 @@ double J_slater_ns(int nA_in, double zA_in, int nB_in, double zB_in, double R) {
 }
 
 void dipole_lines(const Wavefunction& w, const Vec& q, double chgnet, std::ostringstream& rep) {
-  if (!(std::abs(chgnet) < 1e-6)) return;
+  if (w.cell.dims != 0 || !(std::abs(chgnet) < 1e-6)) return;  // ifPBC==0.and.abs(chgnet)<1D-6
   double dip[3];
   for (int c = 0; c < 3; ++c) {
     double s = 0;
@@ -651,12 +653,282 @@ void eem_parameters(int iset, double& kappa, std::vector<std::array<double, 3>>&
   }
 }
 
+
+// ============================================================================================ periodic Coulomb sums
+// population.f90 build_qeq_ewald3d / build_qeq_pbc1d / qeq_pbc_dJ_sto / qeq_sto_form_factor / qeq_pbc3d_sto_recip /
+// qeq_pbc3d_Jpair / eqeq_pbc_ovlp and the periodic set-up shared by calcEEM_core, calcQEq_core and calcEQeq_core.
+constexpr double kPiQ = 3.14159265358979323846, kTwoPiQ = 6.28318530717958647692;
+
+using V3 = std::array<double, 3>;
+inline V3 axpy3(double a, const V3& x, double b, const V3& y, double c, const V3& z) {  // a*x+b*y+c*z (elementwise order)
+  return {a * x[0] + b * y[0] + c * z[0], a * x[1] + b * y[1] + c * z[1], a * x[2] + b * y[2] + c * z[2]};
+}
+inline double ss3(const V3& v) { return v[0] * v[0] + v[1] * v[1] + v[2] * v[2]; }  // sum(v**2)
+inline double dot3(const V3& a, const V3& b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+inline double fnint(double x) { return std::round(x); }  // Fortran nint for reals: half away from zero
+
+struct PbcCoulomb {
+  int dims = 0;
+  std::array<V3, 3> a{};  // cellv_eff columns
+  V3 hperp{1, 1, 1}, u1{0, 0, 0};
+  double Hinv[3][3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
+  double rcut_ewald = 0;
+  Mat J_LR;  // Hartree
+  std::vector<V3> sfrac;
+};
+
+int build_ewald3d(const std::vector<V3>& xyz, const std::array<V3, 3>& cellv, bool do_2d_dip, const V3& z_axis, PbcCoulomb& g) {
+  const int natm = static_cast<int>(xyz.size());
+  g.J_LR = Mat::Zero(natm, natm);
+  const double ewald_p = 5.5;
+  const V3 &a1 = cellv[0], &a2 = cellv[1], &a3 = cellv[2];
+  const V3 c23{a2[1] * a3[2] - a2[2] * a3[1], a2[2] * a3[0] - a2[0] * a3[2], a2[0] * a3[1] - a2[1] * a3[0]};
+  const V3 c31{a3[1] * a1[2] - a3[2] * a1[1], a3[2] * a1[0] - a3[0] * a1[2], a3[0] * a1[1] - a3[1] * a1[0]};
+  const V3 c12{a1[1] * a2[2] - a1[2] * a2[1], a1[2] * a2[0] - a1[0] * a2[2], a1[0] * a2[1] - a1[1] * a2[0]};
+  const double detH = dot3(a1, c23), vol = std::abs(detH);
+  if (vol < 1e-8) return 5;
+  V3 b1, b2, b3;
+  for (int c = 0; c < 3; ++c) {
+    b1[c] = (kTwoPiQ / detH) * c23[c];
+    b2[c] = (kTwoPiQ / detH) * c31[c];
+    b3[c] = (kTwoPiQ / detH) * c12[c];
+  }
+  for (int c = 0; c < 3; ++c) {
+    g.Hinv[0][c] = b1[c] / kTwoPiQ;
+    g.Hinv[1][c] = b2[c] / kTwoPiQ;
+    g.Hinv[2][c] = b3[c] / kTwoPiQ;
+  }
+  g.hperp = {kTwoPiQ / std::sqrt(ss3(b1)), kTwoPiQ / std::sqrt(ss3(b2)), kTwoPiQ / std::sqrt(ss3(b3))};
+  const double eta = 2.0 / std::pow(vol, 1.0 / 3.0);
+  const double rcut = ewald_p / eta, rcut2 = rcut * rcut;
+  g.rcut_ewald = rcut;
+  const double kcut = 2.0 * ewald_p * eta, kcut2 = kcut * kcut;
+  std::vector<V3> s(static_cast<size_t>(natm));
+  for (int i = 0; i < natm; ++i)
+    for (int r = 0; r < 3; ++r) s[static_cast<size_t>(i)][r] = g.Hinv[r][0] * xyz[static_cast<size_t>(i)][0] + g.Hinv[r][1] * xyz[static_cast<size_t>(i)][1] + g.Hinv[r][2] * xyz[static_cast<size_t>(i)][2];
+  const int nr1 = static_cast<int>(std::ceil(rcut / g.hperp[0] + 0.5)), nr2 = static_cast<int>(std::ceil(rcut / g.hperp[1] + 0.5)),
+            nr3 = static_cast<int>(std::ceil(rcut / g.hperp[2] + 0.5));
+  const double rcutL = rcut + 0.5 * (std::sqrt(ss3(a1)) + std::sqrt(ss3(a2)) + std::sqrt(ss3(a3))), rcutL2 = rcutL * rcutL;
+  std::vector<V3> L;
+  int iL0 = -1;
+  for (int n1 = -nr1; n1 <= nr1; ++n1)
+    for (int n2 = -nr2; n2 <= nr2; ++n2)
+      for (int n3 = -nr3; n3 <= nr3; ++n3) {
+        const V3 dv = axpy3(n1, a1, n2, a2, n3, a3);
+        if (ss3(dv) <= rcutL2) {
+          if (n1 == 0 && n2 == 0 && n3 == 0) iL0 = static_cast<int>(L.size());
+          L.push_back(dv);
+        }
+      }
+  double jreal_self = 0;
+  for (int iL = 0; iL < static_cast<int>(L.size()); ++iL) {
+    if (iL == iL0) continue;
+    const double r2 = ss3(L[static_cast<size_t>(iL)]);
+    if (r2 <= rcut2 && r2 > 1e-12) {
+      const double r = std::sqrt(r2);
+      jreal_self = jreal_self + std::erfc(eta * r) / r;
+    }
+  }
+  const double bg = -kPiQ / (eta * eta * vol);
+  const double self_const = jreal_self - 2.0 * eta / std::sqrt(kPiQ) + bg;
+  for (int i = 0; i < natm; ++i) g.J_LR(i, i) = self_const;
+  int noverlap = 0;
+  for (int i = 0; i < natm - 1; ++i)
+    for (int j = i + 1; j < natm; ++j) {
+      V3 ds;
+      for (int c = 0; c < 3; ++c) {
+        ds[c] = s[static_cast<size_t>(j)][c] - s[static_cast<size_t>(i)][c];
+        ds[c] = ds[c] - fnint(ds[c]);
+      }
+      const V3 d0 = axpy3(ds[0], a1, ds[1], a2, ds[2], a3);
+      double val = bg;
+      for (const V3& Lv : L) {
+        const V3 dv{d0[0] + Lv[0], d0[1] + Lv[1], d0[2] + Lv[2]};
+        const double r2 = ss3(dv);
+        if (r2 < 1e-12) {
+          ++noverlap;
+          continue;
+        }
+        if (r2 <= rcut2) {
+          const double r = std::sqrt(r2);
+          val = val + std::erfc(eta * r) / r;
+        }
+      }
+      g.J_LR(i, j) = val;
+      g.J_LR(j, i) = val;
+    }
+  if (noverlap > 0) return 2;
+  const int nk1 = static_cast<int>(std::ceil(std::sqrt(ss3(a1)) * kcut / kTwoPiQ)), nk2 = static_cast<int>(std::ceil(std::sqrt(ss3(a2)) * kcut / kTwoPiQ)),
+            nk3 = static_cast<int>(std::ceil(std::sqrt(ss3(a3)) * kcut / kTwoPiQ));
+  std::vector<V3> kl;
+  std::vector<double> wk;
+  for (int m1 = -nk1; m1 <= nk1; ++m1)
+    for (int m2 = -nk2; m2 <= nk2; ++m2)
+      for (int m3 = -nk3; m3 <= nk3; ++m3) {
+        if (!(m1 > 0 || (m1 == 0 && m2 > 0) || (m1 == 0 && m2 == 0 && m3 > 0))) continue;
+        const V3 kv = axpy3(m1, b1, m2, b2, m3, b3);
+        const double k2 = ss3(kv);
+        if (k2 > 0.0 && k2 <= kcut2) {
+          kl.push_back(kv);
+          wk.push_back((8.0 * kPiQ / vol) * std::exp(-k2 / (4.0 * eta * eta)) / k2);
+        }
+      }
+  if (!kl.empty()) {
+    double sum_wk = 0;
+    for (double x : wk) sum_wk += x;
+    for (int i = 0; i < natm; ++i) g.J_LR(i, i) = g.J_LR(i, i) + sum_wk;
+    const size_t nk = kl.size();
+    std::vector<double> ck(nk * static_cast<size_t>(natm)), sk(nk * static_cast<size_t>(natm));
+    for (int i = 0; i < natm; ++i)
+      for (size_t ik = 0; ik < nk; ++ik) {
+        const double kr = dot3(kl[ik], xyz[static_cast<size_t>(i)]);
+        const double sw = std::sqrt(wk[ik]);
+        ck[ik + nk * static_cast<size_t>(i)] = sw * std::cos(kr);
+        sk[ik + nk * static_cast<size_t>(i)] = sw * std::sin(kr);
+      }
+    for (int i = 0; i < natm - 1; ++i)
+      for (int j = i + 1; j < natm; ++j) {
+        double d1 = 0, d2 = 0;
+        for (size_t ik = 0; ik < nk; ++ik) d1 += ck[ik + nk * static_cast<size_t>(i)] * ck[ik + nk * static_cast<size_t>(j)];
+        for (size_t ik = 0; ik < nk; ++ik) d2 += sk[ik + nk * static_cast<size_t>(i)] * sk[ik + nk * static_cast<size_t>(j)];
+        g.J_LR(i, j) = g.J_LR(i, j) + (d1 + d2);
+        g.J_LR(j, i) = g.J_LR(i, j);
+      }
+  }
+  if (do_2d_dip) {  // Yeh-Berkowitz 2D dipole correction
+    std::vector<double> zv(static_cast<size_t>(natm));
+    double zs = 0;
+    for (int i = 0; i < natm; ++i) {
+      zv[static_cast<size_t>(i)] = dot3(xyz[static_cast<size_t>(i)], z_axis);
+      zs += zv[static_cast<size_t>(i)];
+    }
+    const double zmean = zs / natm;
+    for (double& z : zv) z = z - zmean;
+    const double fac2d = 4.0 * kPiQ / vol;
+    for (int i = 0; i < natm; ++i)
+      for (int j = 0; j < natm; ++j) g.J_LR(i, j) = g.J_LR(i, j) + fac2d * zv[static_cast<size_t>(i)] * zv[static_cast<size_t>(j)];
+  }
+  return 0;
+}
+
+int build_pbc1d(const std::vector<V3>& xyz, const V3& a1, PbcCoulomb& g) {
+  const int natm = static_cast<int>(xyz.size());
+  g.J_LR = Mat::Zero(natm, natm);
+  const double alen = std::sqrt(ss3(a1));
+  if (alen < 1e-6) return 5;
+  const V3 u1{a1[0] / alen, a1[1] / alen, a1[2] / alen};
+  int noverlap = 0;
+  for (int i = 0; i < natm - 1; ++i)
+    for (int j = i + 1; j < natm; ++j) {
+      V3 rij;
+      for (int c = 0; c < 3; ++c) rij[c] = xyz[static_cast<size_t>(j)][c] - xyz[static_cast<size_t>(i)][c];
+      const double zraw = dot3(rij, u1);
+      const double dperp2 = std::max(0.0, dot3(rij, rij) - zraw * zraw);
+      const double z = zraw - alen * fnint(zraw / alen);
+      const double r02 = dperp2 + z * z;
+      if (r02 < 1e-12) {
+        ++noverlap;
+        continue;
+      }
+      double val = 1.0 / std::sqrt(r02);
+      const int nmax = std::max(100, static_cast<int>(10.0 * std::sqrt(r02) / alen) + 10);
+      for (int n = 1; n <= nmax; ++n) {
+        const double na = static_cast<double>(n) * alen;
+        val = val + 1.0 / std::sqrt(dperp2 + (na + z) * (na + z)) + 1.0 / std::sqrt(dperp2 + (na - z) * (na - z)) - 2.0 / na;
+      }
+      const double c3 = (2.0 * z * z - dperp2) / (alen * alen * alen);
+      const double z4 = (z * z) * (z * z);
+      const double c5 = (3.0 * dperp2 * dperp2 - 24.0 * dperp2 * z * z + 8.0 * z4) / (4.0 * (alen * alen * alen * alen * alen));
+      const double m2 = (static_cast<double>(nmax) + 0.5) * (static_cast<double>(nmax) + 0.5);
+      val = val + c3 * (0.5 / m2 - 1.0 / (8.0 * m2 * m2)) + c5 * (0.25 / (m2 * m2));
+      g.J_LR(i, j) = val;
+      g.J_LR(j, i) = val;
+    }
+  return noverlap > 0 ? 2 : 0;
+}
+
+/// The periodic set-up of calcEEM_core / calcQEq_core / calcEQeq_core (cellv_eff, J_LR, sfrac). Returns ierr.
+int pbc_coulomb(const Wavefunction& w, PbcCoulomb& g) {
+  const int natm = w.natoms();
+  std::vector<V3> xyz(static_cast<size_t>(natm));
+  for (int i = 0; i < natm; ++i) xyz[static_cast<size_t>(i)] = w.atoms[static_cast<size_t>(i)].xyz_bohr;
+  g.dims = w.cell.dims;
+  const std::array<V3, 3> cellv{w.cell.v[0], w.cell.v[1], w.cell.v[2]};
+  int ierr = 0;
+  if (g.dims == 3) {
+    g.a = cellv;
+    ierr = build_ewald3d(xyz, g.a, false, {0, 0, 0}, g);
+  } else if (g.dims == 2) {
+    const V3 &a1 = cellv[0], &a2 = cellv[1];
+    const V3 c12{a1[1] * a2[2] - a1[2] * a2[1], a1[2] * a2[0] - a1[0] * a2[2], a1[0] * a2[1] - a1[1] * a2[0]};
+    const double area = std::sqrt(ss3(c12));
+    if (area < 1e-8) return 5;
+    const V3 z_axis{c12[0] / area, c12[1] / area, c12[2] / area};
+    double zmin = dot3(xyz[0], z_axis), zmax = zmin;
+    for (int i = 1; i < natm; ++i) {
+      const double zv = dot3(xyz[static_cast<size_t>(i)], z_axis);
+      if (zv < zmin) zmin = zv;
+      if (zv > zmax) zmax = zv;
+    }
+    const double al1 = std::sqrt(ss3(a1)), al2 = std::sqrt(ss3(a2));
+    const double Lz = std::max(3.0 * (zmax - zmin) + 40.0, 3.0 * std::max(al1, al2));
+    g.a = {a1, a2, V3{Lz * z_axis[0], Lz * z_axis[1], Lz * z_axis[2]}};
+    ierr = build_ewald3d(xyz, g.a, true, z_axis, g);
+  } else {
+    g.a[0] = cellv[0];
+    const double alen = std::sqrt(ss3(cellv[0]));
+    if (alen < 1e-6) return 5;
+    g.hperp[0] = alen;
+    g.u1 = {cellv[0][0] / alen, cellv[0][1] / alen, cellv[0][2] / alen};
+    ierr = build_pbc1d(xyz, cellv[0], g);
+    g.rcut_ewald = 40.0;
+  }
+  if (ierr) return ierr;
+  if (g.dims >= 2) {
+    g.sfrac.resize(static_cast<size_t>(natm));
+    for (int i = 0; i < natm; ++i)
+      for (int r = 0; r < 3; ++r)
+        g.sfrac[static_cast<size_t>(i)][r] = g.Hinv[r][0] * xyz[static_cast<size_t>(i)][0] + g.Hinv[r][1] * xyz[static_cast<size_t>(i)][1] + g.Hinv[r][2] * xyz[static_cast<size_t>(i)][2];
+  }
+  return 0;
+}
+
+/// d0 of the pair (i, j): minimum-image displacement in the periodic directions
+V3 pbc_pair_d0(const Wavefunction& w, const PbcCoulomb& g, int i, int j) {
+  if (g.dims >= 2) {
+    V3 ds;
+    for (int c = 0; c < 3; ++c) ds[c] = g.sfrac[static_cast<size_t>(j)][c] - g.sfrac[static_cast<size_t>(i)][c];
+    ds[0] = ds[0] - fnint(ds[0]);
+    ds[1] = ds[1] - fnint(ds[1]);
+    if (g.dims == 3) ds[2] = ds[2] - fnint(ds[2]);
+    return axpy3(ds[0], g.a[0], ds[1], g.a[1], ds[2], g.a[2]);
+  }
+  V3 rij;
+  for (int c = 0; c < 3; ++c) rij[c] = w.atoms[static_cast<size_t>(j)].xyz_bohr[c] - w.atoms[static_cast<size_t>(i)].xyz_bohr[c];
+  const double f = fnint(dot3(rij, g.u1) / g.hperp[0]);
+  return {rij[0] - f * g.a[0][0], rij[1] - f * g.a[0][1], rij[2] - f * g.a[0][2]};
+}
+
+void pbc_lines(const Wavefunction& w, double chgnet, const char* what, std::ostringstream& rep) {
+  if (w.cell.dims == 3) rep << "\n 3D periodic boundary condition is enabled (Ewald summation)\n";
+  else if (w.cell.dims == 2) rep << "\n 2D periodic boundary condition is enabled (2D-corrected Ewald summation)\n";
+  else if (w.cell.dims == 1) rep << "\n 1D periodic boundary condition is enabled (1D periodic lattice summation)\n";
+  if ((w.cell.dims == 1 || w.cell.dims == 2) && std::abs(chgnet) > 1e-6)
+    rep << " Warning: Net charge is non-zero under 1D/2D PBC; periodic " << what << " assumes neutral cells.\n";
+}
+
+void pbc_error(int ierr) {
+  if (ierr == 2) throw std::invalid_argument("Error: Overlapping atoms detected (interatomic distance < 1E-6 Bohr)!");
+  if (ierr == 5) throw std::invalid_argument("Error: Invalid or degenerate periodic cell vectors!");
+}
+
 ChargeResult eem_charges(const Wavefunction& w, const ChargeOptions& o) {
   // A wavefunction file has no bond information: the original asks to input "g" and guesses connectivity
   // (genconnmat(1,1)), so every bond has multiplicity 1.
   std::ostringstream rep;
   const int n = w.natoms();
-  const auto conn = genconnmat(w, rep);
+  // .mol/.mol2 (ifiletype 11/13) carry the bonds; otherwise connectivity is guessed ("g", genconnmat(1,1))
+  const auto conn = !w.connectivity.empty() ? w.connectivity : genconnmat(w, rep);
   const double chgnet = default_net_charge(w, o);
   double kappa = 0;
   std::vector<std::array<double, 3>> Ap, Bp;
@@ -669,6 +941,24 @@ ChargeResult eem_charges(const Wavefunction& w, const ChargeOptions& o) {
     if (z < 1 || z > kNelesupp) throw std::invalid_argument("Error: Atom " + std::to_string(i + 1) + " is not a supported element");
     int imulti = 0;
     for (int j = 0; j < n; ++j) imulti = std::max(imulti, conn[static_cast<size_t>(i)][static_cast<size_t>(j)]);
+    if (imulti == 0 && w.cell.dims > 0) {  // an atom bonded to its own images (shortest lattice vector)
+      const int nl1 = 1, nl2 = w.cell.dims >= 2 ? 1 : 0, nl3 = w.cell.dims == 3 ? 1 : 0;
+      double rselfmin = 1e99;
+      for (int n1 = -nl1; n1 <= nl1; ++n1)
+        for (int n2 = -nl2; n2 <= nl2; ++n2)
+          for (int n3 = -nl3; n3 <= nl3; ++n3) {
+            if (n1 == 0 && n2 == 0 && n3 == 0) continue;
+            const V3 t = axpy3(n1, w.cell.v[0], n2, w.cell.v[1], n3, w.cell.v[2]);
+            const double rs = std::sqrt(ss3(t));
+            if (rs < rselfmin) rselfmin = rs;
+          }
+      static const std::vector<double> covr = [] {
+        std::vector<double> v;
+        for (const auto& row : data_table("element_covr")) v.push_back(row.at(1) / kB2A);
+        return v;
+      }();
+      if (rselfmin < kBondcrit * 2.0 * covr.at(static_cast<size_t>(z))) imulti = 1;
+    }
     if (imulti > 3) throw std::invalid_argument("Error: Multiplicity of atom " + std::to_string(i + 1) + " exceeded upper limit");
     if (imulti <= 0) throw std::invalid_argument("Error: Atom " + std::to_string(i + 1) + "(" + nm + ") is not bonded to any atom!");
     const double a = Ap[static_cast<size_t>(z)][static_cast<size_t>(imulti - 1)], b = Bp[static_cast<size_t>(z)][static_cast<size_t>(imulti - 1)];
@@ -681,7 +971,20 @@ ChargeResult eem_charges(const Wavefunction& w, const ChargeOptions& o) {
   Vec q;
   double chieq = 0;
   std::vector<int> cl;
-  if (n == 1) {
+  pbc_lines(w, chgnet, "EEM", rep);
+  if (w.cell.dims > 0) {  // calcEEM_core, periodic: Jmat = kappa/b2a * J_LR (Hartree, 1/Bohr) + B on the diagonal
+    PbcCoulomb g;
+    pbc_error(pbc_coulomb(w, g));
+    const double k_ang = kappa / kB2A;
+    Mat J(n, n);
+    for (int j = 0; j < n; ++j) {
+      for (int i = 0; i < n; ++i) J(i, j) = k_ang * g.J_LR(i, j);
+      J(j, j) = J(j, j) + atmB[j];
+    }
+    const Vec qmin = Vec::Constant(n, -14.0), qmax = Vec::Constant(n, 14.0);
+    if (solve_qeq_system(J, atmA, qmin, qmax, chgnet, 0, q, chieq, cl) != 0)
+      throw std::runtime_error("Error: Linear system solver (DGESV) failed (singular matrix)!");
+  } else if (n == 1) {
     q = Vec::Constant(1, chgnet);
     chieq = atmA[0] + atmB[0] * q[0];
   } else {
@@ -771,6 +1074,105 @@ const double kEqeqIc1[84] = {
     10.90000, 11.07000, 11.25000, 12.10000, 11.52000, 11.67000, 11.80000, 11.93000, 23.71000, 25.20000, 13.90000, 33.30000,
     7.89000, 7.98000, 7.88000, 8.70000, 9.10000, 18.56300, 20.50000, 18.75600, 20.42800, 31.93700, 45.30000, 8.42000};
 
+
+// ---- periodic STO shielding (QEq) and Gaussian overlap (EQEq) image sums, population.f90:7413-7551 / 7091
+double qeq_pbc_dJ_sto(int dims, const PbcCoulomb& g, const V3& d0, bool same, int nA, double zA, int nB, double zB, double rcut_cap) {
+  const double aR_cut = 28.0 + 4.0 * static_cast<double>(std::max(nA, nB));
+  const double rshld = std::min(aR_cut / (2.0 * std::min(zA, zB)), rcut_cap), rshld2 = rshld * rshld;
+  const int m1 = static_cast<int>(std::ceil(rshld / g.hperp[0] + 0.5));
+  const int m2 = dims >= 2 ? static_cast<int>(std::ceil(rshld / g.hperp[1] + 0.5)) : 0;
+  const int m3 = dims == 3 ? static_cast<int>(std::ceil(rshld / g.hperp[2] + 0.5)) : 0;
+  double val = 0;
+  for (int n1 = -m1; n1 <= m1; ++n1)
+    for (int n2 = -m2; n2 <= m2; ++n2)
+      for (int n3 = -m3; n3 <= m3; ++n3) {
+        if (same && n1 == 0 && n2 == 0 && n3 == 0) continue;
+        const V3 t = axpy3(n1, g.a[0], n2, g.a[1], n3, g.a[2]);
+        const V3 dv{d0[0] + t[0], d0[1] + t[1], d0[2] + t[2]};
+        const double r2 = ss3(dv);
+        if (r2 <= rshld2 && r2 > 1e-12) {
+          const double r = std::sqrt(r2);
+          val = val + (J_slater_ns(nA, zA, nB, zB, r) - 1.0 / r);
+        }
+      }
+  return val;
+}
+
+double qeq_sto_form_factor(int n, double z, double k) {
+  const double u = k / (2.0 * z);
+  if (u < 1e-5) return 1.0 - static_cast<double>((2 * n + 1) * (2 * n + 2)) * u * u / 6.0;
+  if (n == 1) {
+    const double t = 1.0 + u * u;
+    return 1.0 / (t * t);
+  }
+  return std::sin(static_cast<double>(2 * n) * std::atan(u)) / (static_cast<double>(2 * n) * u * std::pow(1.0 + u * u, n));
+}
+
+double qeq_pbc3d_sto_recip(const PbcCoulomb& g, const V3& b1, const V3& b2, const V3& b3, double vol, const V3& d0, bool same, int nA,
+                           double zA, int nB, double zB, double kcut) {
+  const double kcut2 = kcut * kcut;
+  const int nk1 = static_cast<int>(std::ceil(std::sqrt(ss3(g.a[0])) * kcut / kTwoPiQ));
+  const int nk2 = static_cast<int>(std::ceil(std::sqrt(ss3(g.a[1])) * kcut / kTwoPiQ));
+  const int nk3 = static_cast<int>(std::ceil(std::sqrt(ss3(g.a[2])) * kcut / kTwoPiQ));
+  double val = 0;
+  for (int m1 = -nk1; m1 <= nk1; ++m1)
+    for (int m2 = -nk2; m2 <= nk2; ++m2)
+      for (int m3 = -nk3; m3 <= nk3; ++m3) {
+        if (!(m1 > 0 || (m1 == 0 && m2 > 0) || (m1 == 0 && m2 == 0 && m3 > 0))) continue;
+        const V3 kv = axpy3(m1, b1, m2, b2, m3, b3);
+        const double k2 = ss3(kv);
+        if (k2 > 0.0 && k2 <= kcut2) {
+          const double kn = std::sqrt(k2);
+          const double fA = qeq_sto_form_factor(nA, zA, kn);
+          if (same) val = val + (fA * fA) / k2;
+          else val = val + (fA * qeq_sto_form_factor(nB, zB, kn) * std::cos(dot3(kv, d0))) / k2;
+        }
+      }
+  val = (8.0 * kPiQ / vol) * val;
+  if (same) val = val - J_slater_ns(nA, zA, nA, zA, 0.0);
+  return val;
+}
+
+double qeq_pbc3d_Jpair(const PbcCoulomb& g, const V3& b1, const V3& b2, const V3& b3, double vol, const V3& d0, bool same, int nA, double zA,
+                       double r2A, int nB, double zB, double r2B, double J_LR_eV) {
+  const double aR_cut = 28.0 + 4.0 * static_cast<double>(std::max(nA, nB));
+  const double rshld = aR_cut / (2.0 * std::min(zA, zB));
+  const double est_nL = (4.0 * kPiQ / 3.0) * (rshld * rshld * rshld) / vol;
+  if (est_nL > 4000.0) {
+    const double a1s = 2.0 * zA, a2s = 2.0 * zB;
+    const int ppow = 2 * nA + 2 * nB + 3;
+    const double log_kcut = (std::log(2e11 / (kPiQ * static_cast<double>(ppow))) + static_cast<double>(2 * nA + 2) * std::log(a1s) +
+                             static_cast<double>(2 * nB + 2) * std::log(a2s)) / static_cast<double>(ppow);
+    const double kcut = std::max(2.5 * std::max(a1s, a2s), std::exp(log_kcut));
+    const double est_nk = (kcut * kcut * kcut * vol) / (12.0 * kPiQ * kPiQ);
+    if (est_nk < est_nL) return qeq_pbc3d_sto_recip(g, b1, b2, b3, vol, d0, same, nA, zA, nB, zB, kcut) * kAu2eV;
+  }
+  const double val_au = qeq_pbc_dJ_sto(3, g, d0, same, nA, zA, nB, zB, rshld + 1.0) + (2.0 * kPiQ / (3.0 * vol)) * (r2A + r2B);
+  return J_LR_eV + val_au * kAu2eV;
+}
+
+double eqeq_pbc_ovlp(int dims, const PbcCoulomb& g, const V3& d0, bool same, double a_ang) {
+  const double rcut_bohr = 7.0 / (a_ang * kB2A), rcut2 = rcut_bohr * rcut_bohr;
+  const int m1 = static_cast<int>(std::ceil(rcut_bohr / g.hperp[0] + 0.5));
+  const int m2 = dims >= 2 ? static_cast<int>(std::ceil(rcut_bohr / g.hperp[1] + 0.5)) : 0;
+  const int m3 = dims == 3 ? static_cast<int>(std::ceil(rcut_bohr / g.hperp[2] + 0.5)) : 0;
+  double val = 0;
+  for (int n1 = -m1; n1 <= m1; ++n1)
+    for (int n2 = -m2; n2 <= m2; ++n2)
+      for (int n3 = -m3; n3 <= m3; ++n3) {
+        if (same && n1 == 0 && n2 == 0 && n3 == 0) continue;
+        const V3 t = axpy3(n1, g.a[0], n2, g.a[1], n3, g.a[2]);
+        const V3 dv{d0[0] + t[0], d0[1] + t[1], d0[2] + t[2]};
+        const double r2 = ss3(dv);
+        if (r2 <= rcut2 && r2 > 1e-12) {
+          const double r_ang = std::sqrt(r2) * kB2A;
+          const double x = a_ang * r_ang;
+          val = val - (sq(x - 1.0) / r_ang) * std::exp(-x * x);
+        }
+      }
+  return val;
+}
+
 ChargeResult qeq_charges(const Wavefunction& w, const ChargeOptions& o) {
   std::ostringstream rep;
   const int n = w.natoms();
@@ -798,6 +1200,7 @@ ChargeResult qeq_charges(const Wavefunction& w, const ChargeOptions& o) {
   std::vector<int> clamped(static_cast<size_t>(n), 0);
   int ncyc = 1;
   bool scf_fail = false;
+  pbc_lines(w, chgnet, "QEq/EQEq", rep);
   if (o.eqeq) {
     rep << " Calculating EQEq charges...\n";
     const double k_eqeq = 14.4, lam_eqeq = 1.2, pref = 0.5 * lam_eqeq * k_eqeq;
@@ -807,7 +1210,25 @@ ChargeResult qeq_charges(const Wavefunction& w, const ChargeOptions& o) {
       Jd[i] = kEqeqIc1[z - 1] - kEqeqIc[z - 1];
       chi[i] = 0.5 * (kEqeqIc1[z - 1] + kEqeqIc[z - 1]) - static_cast<double>(kEqeqCc[z - 1]) * Jd[i];
     }
-    if (n == 1) {
+    if (w.cell.dims > 0) {  // calcEQeq_core, periodic
+      PbcCoulomb g;
+      pbc_error(pbc_coulomb(w, g));
+      Mat J = Mat::Zero(n, n);
+      for (int i = 0; i < n; ++i)
+        for (int j = i; j < n; ++j) {
+          const double a_ang = std::sqrt(Jd[i] * Jd[j]) / k_eqeq;
+          if (i == j) {
+            J(i, i) = Jd[i] + pref * (g.J_LR(i, i) / kB2A + eqeq_pbc_ovlp(g.dims, g, V3{0, 0, 0}, true, a_ang));
+          } else {
+            const V3 d0 = pbc_pair_d0(w, g, i, j);
+            J(i, j) = pref * (g.J_LR(i, j) / kB2A + eqeq_pbc_ovlp(g.dims, g, d0, false, a_ang));
+            J(j, i) = J(i, j);
+          }
+        }
+      const Vec qmin = Vec::Constant(n, -14.0), qmax = Vec::Constant(n, 14.0);
+      if (solve_qeq_system(J, chi, qmin, qmax, chgnet, 0, qarr, chieq, clamped) != 0)
+        throw std::runtime_error("Error: Linear system solver (DGESV) failed (singular matrix)!");
+    } else if (n == 1) {
       qarr[0] = chgnet;
       chieq = chi[0] + Jd[0] * qarr[0];
     } else {
@@ -860,7 +1281,105 @@ ChargeResult qeq_charges(const Wavefunction& w, const ChargeOptions& o) {
     if (chgnet < qmin.sum() - 1e-8 || chgnet > qmax.sum() + 1e-8)
       throw std::invalid_argument("Error: Total net charge lies outside feasible valence-shell charge bounds!");
     const bool do_scf = nhyd > 0;
-    if (n == 1) {
+    Vec r2v(n);  // atmr2 = (2n+1)(2n+2)/(4 zeta^2)
+    for (int i = 0; i < n; ++i)
+      r2v[i] = static_cast<double>((2 * atmn[static_cast<size_t>(i)] + 1) * (2 * atmn[static_cast<size_t>(i)] + 2)) / (4.0 * zz[i] * zz[i]);
+    if (w.cell.dims > 0) {  // calcQEq_core, periodic: long-range lattice sum + short-range STO shielding images
+      PbcCoulomb g;
+      pbc_error(pbc_coulomb(w, g));
+      g.J_LR = g.J_LR * kAu2eV;
+      V3 b1{0, 0, 0}, b2{0, 0, 0}, b3{0, 0, 0};
+      double vol = 1, rcut_cap;
+      if (g.dims == 3) {
+        for (int c = 0; c < 3; ++c) {
+          b1[c] = kTwoPiQ * g.Hinv[0][c];
+          b2[c] = kTwoPiQ * g.Hinv[1][c];
+          b3[c] = kTwoPiQ * g.Hinv[2][c];
+        }
+        const V3 &A1 = g.a[0], &A2 = g.a[1], &A3 = g.a[2];
+        const V3 c23{A2[1] * A3[2] - A2[2] * A3[1], A2[2] * A3[0] - A2[0] * A3[2], A2[0] * A3[1] - A2[1] * A3[0]};
+        vol = std::abs(dot3(A1, c23));
+        rcut_cap = std::max(80.0, 2.0 * g.rcut_ewald);
+      } else if (g.dims == 2) {
+        rcut_cap = std::max(400.0, 2.0 * g.rcut_ewald);
+      } else {
+        rcut_cap = 1000.0;
+      }
+      Mat J = Mat::Zero(n, n);
+      auto fill = [&](int i, int j, double self_scale) {  // Jmat(i,j) of the periodic branch (eV)
+        const int ni = atmn[static_cast<size_t>(i)], nj = atmn[static_cast<size_t>(j)];
+        if (i == j) {
+          const V3 d0{0, 0, 0};
+          if (g.dims == 3) {
+            J(i, i) = Jself0[i] * self_scale + qeq_pbc3d_Jpair(g, b1, b2, b3, vol, d0, true, ni, zz[i], r2v[i], ni, zz[i], r2v[i], g.J_LR(i, i));
+          } else {
+            J(i, i) = Jself0[i] * self_scale + g.J_LR(i, i) + qeq_pbc_dJ_sto(g.dims, g, d0, true, ni, zz[i], ni, zz[i], rcut_cap) * kAu2eV;
+          }
+        } else {
+          const V3 d0 = pbc_pair_d0(w, g, i, j);
+          if (g.dims == 3) J(i, j) = qeq_pbc3d_Jpair(g, b1, b2, b3, vol, d0, false, ni, zz[i], r2v[i], nj, zz[j], r2v[j], g.J_LR(i, j));
+          else J(i, j) = g.J_LR(i, j) + qeq_pbc_dJ_sto(g.dims, g, d0, false, ni, zz[i], nj, zz[j], rcut_cap) * kAu2eV;
+          J(j, i) = J(i, j);
+        }
+      };
+      if (g.dims == 1 && g.hperp[0] < 1e-6) pbc_error(2);
+      for (int i = 0; i < n; ++i)
+        for (int j = i; j < n; ++j) fill(i, j, 1.0);
+      if (!do_scf) {
+        if (solve_qeq_system(J, chi, qmin, qmax, chgnet, 1, qarr, chieq, clamped) != 0)
+          throw std::runtime_error("Error: Linear system solver (DGESV) failed (singular matrix)!");
+        ncyc = 1;
+      } else {
+        const int maxcyc = 200;
+        const double convcrit = 1e-6;
+        qarr = Vec::Zero(n);
+        Vec prev_dq = Vec::Zero(n), qold, qnew;
+        double fdamp = 0.5, prevdelta = 1e99;
+        bool done = false;
+        for (int icyc = 1; icyc <= maxcyc; ++icyc) {
+          qold = qarr;
+          if (icyc > 1) {
+            for (int i = 0; i < n; ++i)
+              if (eleidx[static_cast<size_t>(i)] == 1) {
+                const double qh = std::min(std::max(qarr[i], -1.0), 1.0);
+                const double zh = std::max(z0[i] + qh, 0.05);
+                zz[i] = zh;
+                r2v[i] = static_cast<double>((2 * atmn[static_cast<size_t>(i)] + 1) * (2 * atmn[static_cast<size_t>(i)] + 2)) / (4.0 * zh * zh);
+              }
+            for (int i = 0; i < n; ++i)
+              for (int j = i; j < n; ++j) {
+                if (eleidx[static_cast<size_t>(i)] != 1 && eleidx[static_cast<size_t>(j)] != 1) continue;
+                fill(i, j, i == j ? zz[i] / z0[i] : 1.0);
+              }
+          }
+          if (solve_qeq_system(J, chi, qmin, qmax, chgnet, 1, qnew, chieq, clamped) != 0)
+            throw std::runtime_error("Error: Linear system solver (DGESV) failed (singular matrix)!");
+          const Vec dq = qnew - qold;
+          const double deltamax = dq.cwiseAbs().maxCoeff();
+          if (deltamax < convcrit) {
+            qarr = qnew;
+            ncyc = icyc;
+            done = true;
+            break;
+          }
+          if (icyc > 1) {
+            if (dotv(dq, prev_dq) < 0.0)
+              fdamp = std::max(0.02, fdamp * 0.5);
+            else if (deltamax > prevdelta * 1.001)
+              fdamp = std::max(0.10, fdamp * 0.75);
+            else if (deltamax < prevdelta)
+              fdamp = std::min(0.95, fdamp * 1.2);
+          }
+          prev_dq = dq;
+          prevdelta = deltamax;
+          qarr = (1.0 - fdamp) * qold + fdamp * qnew;
+        }
+        if (!done) {
+          ncyc = maxcyc;
+          scf_fail = true;
+        }
+      }
+    } else if (n == 1) {
       qarr[0] = chgnet;
       if (eleidx[0] == 1) {
         const double qh = std::min(std::max(qarr[0], -1.0), 1.0);

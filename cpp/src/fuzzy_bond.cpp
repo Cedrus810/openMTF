@@ -13,9 +13,11 @@
 #include "openmtf/intgrid.hpp"
 #include "openmtf/realspace.hpp"
 
+#include "showmat.hpp"
 #include "fortran_fmt.hpp"
 #include "orbeval.hpp"
 #include "promol.hpp"
+#include "fuzzy_evengrid.hpp"
 
 extern "C" int LAPACKE_dsyev(int matrix_layout, char jobz, char uplo, int n, double* a, int lda, double* w);
 
@@ -27,35 +29,13 @@ constexpr double kB2A = 0.529177210903;  // define.f90 b2a
 
 std::string F(double x, int w, int d) { return detail::fmt_F(x, w, d); }
 std::string I(long v, int w) {
-  std::string s = std::to_string(v);
-  return s.size() >= static_cast<size_t>(w) ? (s.size() > static_cast<size_t>(w) ? std::string(static_cast<size_t>(w), '*') : s)
-                                            : std::string(static_cast<size_t>(w) - s.size(), ' ') + s;
+  return detail::fmt_I(v, w);
 }
 std::string A2(const std::string& s) { return s.size() >= 2 ? s.substr(0, 2) : s + std::string(2 - s.size(), ' '); }
 
 // showmatgau(mat, label, 0, "f14.8", fid) (util.f90)
 std::string showmatgau(const Eigen::MatrixXd& m, const std::string& label) {
-  std::ostringstream o;
-  const int n1 = static_cast<int>(m.rows()), n2 = static_cast<int>(m.cols());
-  if (!label.empty()) {
-    const int nspc = static_cast<int>((79 - static_cast<int>(label.size())) / 2.0);
-    o << " " << std::string(static_cast<size_t>(std::max(0, nspc - 2)), '*') << ' ' << label << ' '
-      << std::string(static_cast<size_t>(std::max(0, nspc - 2)), '*') << "\n";
-  }
-  const int ncol = 5;
-  const int nf = static_cast<int>(std::ceil(n2 / static_cast<float>(ncol)));
-  for (int i = 1; i <= nf; ++i) {
-    const int ns = (i - 1) * 5 + 1, ne = i != nf ? i * ncol : n2;
-    o << "      ";
-    for (int j = ns; j <= ne; ++j) o << I(j, 8) << "      ";
-    o << "\n";
-    for (int k = 1; k <= n1; ++k) {
-      o << I(k, 6);
-      for (int j = ns; j <= ne; ++j) o << F(m(k - 1, j - 1), 14, 8);
-      o << "\n";
-    }
-  }
-  return o.str();
+  return detail::showmatgau(m, label, 0, "f14.8");
 }
 
 std::string lab(const Wavefunction& w, int i) { return "(" + A2(w.atoms[static_cast<size_t>(i)].symbol) + ")"; }
@@ -72,7 +52,8 @@ struct AomData {
   int nmatsize = 0, nmatsizeb = 0, iendalpha = 0;
   double aom_error = 0, aom_error_beta = 0;
 };
-AomData compute_aom(const Wavefunction& w, int radpot, int sphpot, double radcut, std::ostringstream& rep, int nthreads) {
+AomData compute_aom(const Wavefunction& w, int radpot, int sphpot, double radcut, std::ostringstream& rep, int nthreads,
+                    double pbc_spacing) {
   const int n = w.natoms(), nmo = w.nmo(), wt = wfntype(w);
   const std::vector<double>& occ = w.occ;
   AomData d;
@@ -112,14 +93,20 @@ AomData compute_aom(const Wavefunction& w, int radpot, int sphpot, double radcut
     }
   }
   rep << " Allocating memory...\n";
+  const int na = nmatsize, nb = nmatsizeb;
+  std::vector<Eigen::MatrixXd> aom(static_cast<size_t>(n), Eigen::MatrixXd::Zero(na, na));
+  std::vector<Eigen::MatrixXd> aomb(static_cast<size_t>(n), Eigen::MatrixXd::Zero(nb, nb));
+  const bool periodic = w.cell.dims > 0;
+  if (periodic) {  // fuzzy.f90:621 AOMFOM_evengrid, Hirshfeld partition with built-in atomic densities
+    rep << detail::evengrid_warning(w);
+    detail::aom_evengrid(w, std::vector<bool>(static_cast<size_t>(n), true), na, nb, iendalpha, (wt == 1 || wt == 4) && nb > 0,
+                         wt == 0 || wt == 3, pbc_spacing, nthreads, aom, aomb, rep);
+  } else {
   rep << " Radial points:" << I(radpot, 5) << "    Angular points:" << I(sphpot, 5) << "   Total:" << I(radpot * sphpot, 10)
       << " per center\n Please wait...\n \n";
 
   const CentreGrid cg = centre_grid(radpot, sphpot, radcut);
   const BeckeWeights becke(w);
-  const int na = nmatsize, nb = nmatsizeb;
-  std::vector<Eigen::MatrixXd> aom(static_cast<size_t>(n), Eigen::MatrixXd::Zero(na, na));
-  std::vector<Eigen::MatrixXd> aomb(static_cast<size_t>(n), Eigen::MatrixXd::Zero(nb, nb));
   std::vector<int> orbs_a(static_cast<size_t>(na)), orbs_b(static_cast<size_t>(nb));
   for (int i = 0; i < na; ++i) orbs_a[static_cast<size_t>(i)] = i;
   for (int i = 0; i < nb; ++i) orbs_b[static_cast<size_t>(i)] = iendalpha + i;
@@ -152,6 +139,7 @@ AomData compute_aom(const Wavefunction& w, int radpot, int sphpot, double radcut
     };
     accumulate(orbs_a, aom[static_cast<size_t>(ia)]);
     if ((wt == 1 || wt == 4) && nb > 0) accumulate(orbs_b, aomb[static_cast<size_t>(ia)]);
+  }
   }
   // AOM sanity (fuzzy.f90:1263)
   auto identerr = [](const Eigen::MatrixXd& m) {
@@ -201,7 +189,10 @@ AomData compute_aom(const Wavefunction& w, int radpot, int sphpot, double radcut
       if (d.aom_error_beta > 0.001) warn = true;
     }
   }
-  if (warn) {
+  if (warn && periodic) {
+    rep << " \n Warning: The integration is not very accurate\n";
+    rep << " To improve accuracy, please reduce grid spacing for integration\n";
+  } else if (warn) {
     rep << " \n Warning: The integration is not very accurate\n";
     rep << " To improve accuracy, please try one or some of following treatments:\n";
     rep << " (1) Enlarge \"radpot\" and \"sphpot\" in settings.ini\n";
@@ -227,7 +218,8 @@ FuzzyBondResult fuzzy_bond_order(const Wavefunction& w, const FuzzyBondOptions& 
   std::vector<double> occ = w.occ;
   std::ostringstream rep;
   FuzzyBondResult res;
-  const AomData ad = compute_aom(w, radpot, sphpot, o.radcut, rep, o.nthreads);
+  if (w.cell.dims > 0) rep << " Note: The fuzzy bond order will be calculated under Hirshfeld partition\n";
+  const AomData ad = compute_aom(w, radpot, sphpot, o.radcut, rep, o.nthreads, o.pbc_spacing > 0 ? o.pbc_spacing : 0.35);
   const std::vector<Eigen::MatrixXd>& aom = ad.aom;
   const std::vector<Eigen::MatrixXd>& aomb = ad.aomb;
   const int nmatsize = ad.nmatsize, iendalpha = ad.iendalpha;
@@ -374,6 +366,7 @@ FuzzyBondResult fuzzy_bond_order(const Wavefunction& w, const FuzzyBondOptions& 
 
 // ============================================================================================ LBO (fuzzyana iwork=2)
 FuzzyBondResult laplacian_bond_order(const Wavefunction& w, const FuzzyBondOptions& o) {
+  if (w.cell.dims > 0) throw std::invalid_argument("Error: This function does not support periodic systems currently!");  // bondorder.f90:35
   const int n = w.natoms();
   const int radpot = o.radpot > 0 ? o.radpot : 45, sphpot = o.sphpot > 0 ? o.sphpot : 302;
   std::ostringstream rep;
@@ -451,7 +444,7 @@ Eigen::MatrixXd atom_pair_dg(const Wavefunction& w, int igm, const std::vector<i
     if (a < 1 || a > n) throw std::invalid_argument("atom index out of range");
   for (int a : list2)
     if (a < 1 || a > n) throw std::invalid_argument("atom index out of range");
-  const MolecularGrid g = becke_grid(w, radpot, sphpot, radcut, nthreads);
+  const MolecularGrid g = becke_grid(w, radpot, sphpot, radcut, nthreads, true);  // gen1cbeckewei: cell ignored
   auto pos = [&](int i) { return w.atoms[static_cast<size_t>(i)].xyz_bohr; };
   auto adist = [&](int i, int j) {
     const Vec3 a = pos(i), b = pos(j);
@@ -547,6 +540,7 @@ Eigen::MatrixXd atom_pair_dg(const Wavefunction& w, int igm, const std::vector<i
 
 // ============================================================================================ IBSI
 IbsiResult ibsi(const Wavefunction& w, const IbsiOptions& o) {
+  if (w.cell.dims > 0) throw std::invalid_argument("Error: This function does not support periodic systems currently!");  // bondorder.f90:35
   const int n = w.natoms();
   const int igm = o.igm_type == 0 ? 2 : o.igm_type;
   if (igm != 1 && igm != 2 && igm != -1) throw std::invalid_argument("IBSI: IGM type must be 1, 2 or -1");
@@ -616,32 +610,14 @@ IbsiResult ibsi(const Wavefunction& w, const IbsiOptions& o) {
 namespace {
 // showmatgau(mat, "", 1, "f14.8", fid): lower triangle in frames of 5 columns
 std::string showmat_lower(const Eigen::MatrixXd& m) {
-  std::ostringstream o;
-  const int n1 = static_cast<int>(m.rows()), n2 = static_cast<int>(m.cols());
-  const int nf = static_cast<int>(std::ceil(n2 / static_cast<float>(5)));
-  for (int i = 1; i <= nf; ++i) {
-    const int ns = (i - 1) * 5 + 1, ne = i != nf ? i * 5 : n2;
-    o << "      ";
-    for (int j = ns; j <= ne; ++j) o << I(j, 8) << "      ";
-    o << "\n";
-    for (int k = 1; k <= n1; ++k) {
-      if (k < ns) continue;
-      o << I(k, 6);
-      for (int j = ns; j <= ne; ++j) {
-        if (k < j) continue;
-        o << F(m(k - 1, j - 1), 14, 8);
-      }
-      o << "\n";
-    }
-  }
-  return o.str();
+  return detail::showmatgau(m, "", 1, "f14.8");
 }
 }  // namespace
 
 AomResult atomic_overlap_matrices(const Wavefunction& w, const FuzzyBondOptions& o) {
   const int radpot = o.radpot > 0 ? o.radpot : 45, sphpot = o.sphpot > 0 ? o.sphpot : 170;
   std::ostringstream rep;
-  AomData d = compute_aom(w, radpot, sphpot, o.radcut, rep, o.nthreads);
+  AomData d = compute_aom(w, radpot, sphpot, o.radcut, rep, o.nthreads, o.pbc_spacing > 0 ? o.pbc_spacing : 0.2);
   AomResult r;
   const int wt = wfntype(w), n = w.natoms();
   r.spin_resolved = wt == 1 || wt == 4;

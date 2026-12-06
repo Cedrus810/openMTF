@@ -23,7 +23,7 @@ The complete reference is the built-in help: `help(openmtf)`, `help(openmtf.Wave
 - Orbital and atom indices are 1-based, as in Multiwfn.
 - `func` is the number of a Multiwfn real-space function (1–25, 44), see [cli.md](cli.md#real-space-functions-at-points).
 - Method numbers are the option numbers of the corresponding Multiwfn menu.
-- `nthreads` sets the number of OpenMP threads; the default is 1.
+- `nthreads` sets the number of OpenMP threads; the default is 1, and 0 uses the number of physical cores.
 - Result dictionaries that have a `report` key hold the screen text of the original in it.
 - Malformed input raises `openmtf.ParseError` (with file and line); a file type or feature that is not supported raises `openmtf.Unsupported`.
 
