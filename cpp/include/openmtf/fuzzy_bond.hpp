@@ -24,6 +24,9 @@ struct FuzzyBondOptions {
   double threshold = 0.05;  ///< settings.ini bndordthres
   std::optional<Fragment> fragment1, fragment2;  ///< bond order menu option -1
   int nthreads = 1;  ///< OpenMP threads over grid points (CLI --nthreads); results do not depend on it
+  /// Periodic systems (Hirshfeld partition on the uniform grid, AOMFOM_evengrid): grid spacing in Bohr; 0 = the
+  /// original's default (0.35 for the fuzzy bond order, 0.2 for 15 -> 3). LBO refuses periodic systems.
+  double pbc_spacing = 0;
 };
 
 struct FuzzyBondResult {

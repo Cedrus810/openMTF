@@ -44,8 +44,6 @@ def main():
     for casefile in sorted(case_root.glob("*.toml")):
         c = tomllib.load(open(casefile, "rb"))
         stem = casefile.stem
-        if stem == "graphene.fch":
-            continue  # PBC, outside P3 scope
         vals = json.load(open(refroot / stem / "nt1" / "values.json"))
         wfn = c["wavefunction"]
         nat = int(c["natoms"])
@@ -135,6 +133,8 @@ def main():
         else:
             open_shell = len(nonempty[0][0][2]) == 3
             expected = 5 if open_shell else 3
+            if len(blocks) == expected:  # one heading per pass; a pass may list no pair (e.g. NaN Wiberg orders of a periodic S)
+                nonempty = blocks
             if len(nonempty) != expected:
                 raise RuntimeError(f"{stem}: expected {expected} nonempty bond-order blocks, got {len(nonempty)}")
             method_blocks = {

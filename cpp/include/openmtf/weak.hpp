@@ -78,6 +78,7 @@ void igm_set_outside(IgmResult& r, bool inter, double low, double high, double v
 struct IgmAtomPairs {
   Eigen::MatrixXd pair_dg;  ///< natm(ifrag) x natm(jfrag)
   std::string atmdg_txt, ibsiw_txt, atmdg_pdb;
+  std::string warning;  ///< periodic systems: the original's screen warning (printed before the grid menu)
 };
 IgmAtomPairs igm_atom_pairs(const Wavefunction& wfn, const IgmResult& r, int ifrag, int jfrag, int grid,
                             int radpot = 75, int sphpot = 434);

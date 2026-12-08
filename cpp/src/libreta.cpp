@@ -3,6 +3,8 @@
 #include "libreta.hpp"
 
 #include <cmath>
+
+#include "openmtf/errors.hpp"
 #include <map>
 #include <stdexcept>
 #include <tuple>
@@ -170,6 +172,8 @@ EanArgs calceanargs(const Shell& s1, const Shell& s2, const Eigen::MatrixXd& P, 
 }  // namespace
 
 LibretaEsp::LibretaEsp(const Wavefunction& w) {
+  // doinitlibreta (sub.f90:4794): the original prints this error and continues ("then Multiwfn may crash")
+  if (w.cell.dims > 0) throw Unsupported("Evaluation of ESP does not support periodic systems");
   // ---- formshell: merge identical GTFs (center, type, exponent) in first-occurrence order
   const int nprims = w.nprims(), nmo = w.nmo();
   std::vector<Primitive> effb;

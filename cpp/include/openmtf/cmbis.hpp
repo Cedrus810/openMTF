@@ -35,6 +35,8 @@ struct CmbisOptions {
   /// EMBIS menu option -3: path of an MBIS .mpl file whose "MBIS parameters" table gives the initial shells.
   std::string embis_init_mpl;
   int nthreads = 1;  ///< OpenMP threads over grid points (CLI --nthreads); results do not depend on it
+  /// Periodic systems (cMBIS only; MBIS_frj imode=1): spacing (Bohr) of the uniform grid along the cell.
+  double pbc_spacing = 0.2;
 };
 
 /// Atomic and condensed molecular multipoles (condensempl). Index conventions follow frj.f90.

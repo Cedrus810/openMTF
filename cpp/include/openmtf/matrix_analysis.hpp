@@ -68,6 +68,10 @@ struct ChargeOptions {
   int qeq_variant = 1;        ///< QEq menu option 2: 1 original QEq, 2 QEq^HF, 3 Gaussian =OldQEq
   bool eqeq = false;          ///< QEq menu option 3 (EQEq) instead of option 1
   int nthreads = 1;  ///< OpenMP threads over grid points (CLI --nthreads); results do not depend on it
+  /// Periodic systems, Hirshfeld (1) and CM5 (16/-16): 1 = evenly distributed grids along the cell
+  /// (spacecharge_evengrid, the original's default), 2 = atomic centre grids (not available here).
+  int pbc_algorithm = 1;
+  double pbc_spacing = 0.2;  ///< Bohr, setgrid_for_PBC(0.2, 1): spacing of the uniform grid
 };
 
 struct ChargeResult {
@@ -136,6 +140,10 @@ struct LobaOptions {
   bool mloba = false;
   std::optional<Fragment> fragment;  ///< LOBA input -1
   int nthreads = 1;  ///< OpenMP threads over grid points (CLI --nthreads); results do not depend on it
+  /// Periodic systems, Hirshfeld (1) and CM5 (16/-16): 1 = evenly distributed grids along the cell
+  /// (spacecharge_evengrid, the original's default), 2 = atomic centre grids (not available here).
+  int pbc_algorithm = 1;
+  double pbc_spacing = 0.2;  ///< Bohr, setgrid_for_PBC(0.2, 1): spacing of the uniform grid
 };
 struct LobaResult {
   Eigen::MatrixXd atom_composition;  ///< natoms x norb, fractions (orbitals 1..norb)
@@ -165,6 +173,10 @@ struct OrbCompOptions {
   double threshold = 0.5;  ///< percent (Multiwfn compthres)
   std::string atmrad_dir;  ///< Hirshfeld-I .rad folder; empty = "atmrad" in the working directory
   int nthreads = 1;  ///< OpenMP threads over grid points (CLI --nthreads); results do not depend on it
+  /// Periodic systems, Hirshfeld (1) and CM5 (16/-16): 1 = evenly distributed grids along the cell
+  /// (spacecharge_evengrid, the original's default), 2 = atomic centre grids (not available here).
+  int pbc_algorithm = 1;
+  double pbc_spacing = 0.2;  ///< Bohr, setgrid_for_PBC(0.2, 1): spacing of the uniform grid
 };
 
 struct OrbitalComposition {
@@ -240,6 +252,10 @@ struct McboResult {
   double normalized_total = 0.0;
 };
 McboResult multicenter_bond_order(const Wavefunction& wfn, const Fragment& atoms, const McboOptions& opts = {});
+/// 25 -> 1 / 9 -> ... "-3".."-6": automatic search of all 3..6-centre combinations (each forward and reversed) on the
+/// mixed PS matrix; prints those with |MCBO| >= thres and the maximum. Fixed original bug: the maximum compares
+/// magnitudes (the original compares |MCBO| with the signed running maximum).
+std::string multicenter_search_text(const Wavefunction& wfn, int ncen, double thres, const McboOptions& opts = {});
 
 struct OrbitalPerturbation {
   int orbital = 0;

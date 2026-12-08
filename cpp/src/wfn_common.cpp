@@ -3,6 +3,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
+
+#include "fortran_io.hpp"
+#include "pbc.hpp"
 
 namespace openmtf::detail {
 
@@ -91,6 +95,49 @@ void infer_orbital_types(Wavefunction& w, const std::vector<long>& orbidx, const
 
   w.spin.resize(t.size());
   for (size_t k = 0; k < t.size(); ++k) w.spin[k] = static_cast<Spin>(t[k]);
+}
+
+
+namespace {
+// list-directed internal read of n reals from one record: false if fewer values or a non-number
+bool list_reals(std::string_view line, size_t n, double* out) {
+  auto t = tokens(line);
+  if (t.size() < n) return false;
+  for (size_t i = 0; i < n; ++i)
+    if (!parse_fortran_real(t[i], out[i])) return false;
+  return true;
+}
+}  // namespace
+
+Cell read_cell_section(const std::vector<std::string>& lines, bool molden, bool bohr) {
+  constexpr double b2a = 0.529177210903;
+  Cell c;
+  if (lines.empty()) return c;
+  double p6[6];
+  if (molden && list_reals(lines[0], 6, p6)) {
+    c = bohr ? abc2cellv(p6[0], p6[1], p6[2], p6[3], p6[4], p6[5])
+             : abc2cellv(p6[0] / b2a, p6[1] / b2a, p6[2] / b2a, p6[3], p6[4], p6[5]);
+    return c;
+  }
+  const char lab[3] = {'A', 'B', 'C'};
+  for (size_t k = 0; k < 3 && k < lines.size(); ++k) {
+    std::string l = lines[k];
+    if (molden) {
+      const auto pos = l.find(lab[k]);
+      if (pos != std::string::npos) l[pos] = ' ';
+    }
+    double v[3];
+    if (!list_reals(l, 3, v)) {
+      if (k == 0) throw std::runtime_error("bad [Cell] vector line: " + lines[k]);
+      break;
+    }
+    c.v[k] = {v[0], v[1], v[2]};
+    c.dims = static_cast<int>(k) + 1;
+  }
+  if (!bohr)
+    for (auto& v : c.v)
+      for (double& x : v) x = x / b2a;
+  return c;
 }
 
 }  // namespace openmtf::detail

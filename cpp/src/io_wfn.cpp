@@ -13,6 +13,7 @@
 #include "openmtf/errors.hpp"
 #include "openmtf/gtf.hpp"
 #include "openmtf/io.hpp"
+#include "pbc.hpp"
 #include "wfn_common.hpp"
 
 namespace openmtf {
@@ -121,8 +122,13 @@ Wavefunction read_wfn(const std::string& path) {
     auto v = detail::read_list_reals(r, static_cast<size_t>(nmo), "$MOSPIN");
     for (double x : v) mospin.push_back(static_cast<int>(x) == 3 ? 0 : static_cast<int>(x));
   }
-  if (r.locate("[Cell]", true) || r.locate("[cell]", true) || r.locate("[CELL]", true))
-    throw Unsupported(path + ": periodic [Cell] information is not supported in P1");
+  if (r.locate("[Cell]", true) || r.locate("[cell]", true) || r.locate("[CELL]", true)) {  // 1/2/3-dimensional cell
+    r.next();
+    std::vector<std::string> cl;
+    for (int k = 0; k < 3 && !r.eof(); ++k) cl.push_back(r.next());
+    w.cell = detail::read_cell_section(cl, false, false);
+    init_pbc_cell(w.cell);
+  }
 
   detail::infer_orbital_types(w, orbidx, mospin);
   return w;

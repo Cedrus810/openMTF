@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "fortran_pow.hpp"
+#include "openmtf/errors.hpp"
 #include "openmtf/gtf.hpp"
 
 namespace openmtf::detail {
@@ -98,6 +99,8 @@ double Fmch(int m, double x, double expnx) {
 }
 
 OldEsp::OldEsp(const Wavefunction& w) {
+  // doinitlibreta (sub.f90:4794): the original prints this error and continues ("then Multiwfn may crash")
+  if (w.cell.dims > 0) throw Unsupported("Evaluation of ESP does not support periodic systems");
   const int np = w.nprims();
   for (int ip = 0; ip < np; ++ip) {
     const Primitive& gA = w.gtf.prims[static_cast<size_t>(ip)];
