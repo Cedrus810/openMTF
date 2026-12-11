@@ -27,6 +27,19 @@ The complete reference is the built-in help: `help(openmtf)`, `help(openmtf.Wave
 - Result dictionaries that have a `report` key hold the screen text of the original in it.
 - Malformed input raises `openmtf.ParseError` (with file and line); a file type or feature that is not supported raises `openmtf.Unsupported`.
 
+## Commands through the registry
+
+`openmtf.run(command, path, **params)` runs a stable CLI command (`info`, `orthonorm`, `point`, `func`, `integrate`) with the same code as the CLI and returns the same dictionary as `openmtf <command> --json-envelope` (`schema_version`, `input`, `parameters`, `units`, `result`, `report`, `artifacts`, `diagnostics`). Keyword names, defaults and allowed values are those of the command registry, listed in the option tables of [cli.md](cli.md) and by `openmtf.command_specs()` / `openmtf.command_help(command)`; an unknown or missing keyword raises `TypeError`. Points are given as `points=[[x, y, z], ...]` in the unit `unit=` (default Bohr).
+
+```python
+r = openmtf.run("func", "water.fch", func=1, points=[[0, 0, 0]])
+r["result"]["values"]
+openmtf.render_text(r)                 # the CLI text output
+openmtf.write_artifacts(r, "out/")     # file products, if the command has any
+```
+
+Legacy commands raise `openmtf.Unsupported` from `run()` and name the Python methods that cover them.
+
 ## Module functions
 
 | Function | Result |

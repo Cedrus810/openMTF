@@ -27,6 +27,19 @@ w = openmtf.load("water.fch")
 - 结果字典里如果有 `report` 键，里面是原版的屏幕文本。
 - 文件格式有误时抛出 `openmtf.ParseError`（带文件和行号）；文件类型或功能不支持时抛出 `openmtf.Unsupported`。
 
+## 经注册表调用命令
+
+`openmtf.run(命令, 路径, **参数)` 用与 CLI 相同的代码运行 stable 命令（`info`、`orthonorm`、`point`、`func`、`integrate`），返回与 `openmtf <命令> --json-envelope` 相同的字典（`schema_version`、`input`、`parameters`、`units`、`result`、`report`、`artifacts`、`diagnostics`）。关键字名、默认值和可选值取自命令注册表，见 [cli.zh-CN.md](cli.zh-CN.md) 的选项表，或 `openmtf.command_specs()` / `openmtf.command_help(命令)`；未知或缺少的关键字抛 `TypeError`。点用 `points=[[x, y, z], ...]` 给出，单位由 `unit=` 定（默认 Bohr）。
+
+```python
+r = openmtf.run("func", "water.fch", func=1, points=[[0, 0, 0]])
+r["result"]["values"]
+openmtf.render_text(r)                 # CLI 的文本输出
+openmtf.write_artifacts(r, "out/")     # 命令有文件产物时写出
+```
+
+legacy 命令调用 `run()` 抛 `openmtf.Unsupported`，并给出覆盖该命令的 Python 方法。
+
 ## 模块级函数
 
 | 函数 | 结果 |

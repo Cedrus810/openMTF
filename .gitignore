@@ -54,3 +54,8 @@ __pycache__/
 
 # Agent session state
 .claude/
+.claude/
+.commit_drafts/
+CLAUDE.md
+AOM.txt
+output.txt
