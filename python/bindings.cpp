@@ -1,11 +1,13 @@
 // openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161, 082503 (2024).
 // pybind11 module openmtf._core. Orbital indices are 1-based (same as the CLI and Multiwfn).
 #include "openmtf/threads.hpp"
+#include <algorithm>
 #include <pybind11/eigen.h>
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include "openmtf/command_spec.hpp"
 #include "openmtf/density.hpp"
 #include "openmtf/elements.hpp"
 #include "openmtf/errors.hpp"
@@ -21,11 +23,16 @@
 #include "openmtf/fuzzy.hpp"
 #include "openmtf/fuzzy_bond.hpp"
 #include "openmtf/esp_fit.hpp"
+#include "openmtf/pilot_commands.hpp"
+#include "openmtf/population_commands.hpp"
 #include "openmtf/point_report.hpp"
+#include "openmtf/render.hpp"
 #include "openmtf/realspace.hpp"
 #include "openmtf/topology.hpp"
 #include "openmtf/basin.hpp"
 #include "openmtf/surface.hpp"
+#include "openmtf/session_commands.hpp"
+#include "openmtf/batch5_commands.hpp"
 #include "openmtf/geometry.hpp"
 #include "openmtf/export.hpp"
 #include "openmtf/qcinput.hpp"
@@ -228,6 +235,350 @@ py::dict report_dict(const PointReport& r, const PointReportOptions& opt, bool a
   return d;
 }
 
+
+// P8-M2 openmtf.run(): keyword names, defaults and choices come from the command registry, the computation and
+// the envelope from the same run_*() and render_json() the CLI uses, so CLI and Python return the same result.
+class RunArgs {
+ public:
+  RunArgs(const CommandSpec& spec, const py::kwargs& kw) : spec_(spec), kw_(kw) {
+    for (const auto& item : kw) {
+      const std::string key = py::str(item.first);
+      bool known = false;
+      for (const auto& o : spec.options) known = known || o.python_name == key;
+      if (!known) throw py::type_error("run('" + spec.name + "') got an unexpected keyword argument '" + key + "'");
+    }
+  }
+  bool has(const char* name) const { return kw_.contains(name) && !kw_[name].is_none(); }
+  py::object get(const char* name) const { return kw_[name]; }
+  const OptionSpec& option(const char* name) const {
+    for (const auto& o : spec_.options)
+      if (o.python_name == name) return o;
+    throw std::logic_error(std::string("registry has no Python name ") + name);
+  }
+  std::string default_text(const char* name) const {
+    const OptionSpec& o = option(name);
+    if (o.required && !has(name)) throw py::type_error("run('" + spec_.name + "') requires the keyword argument '" +
+                                                       name + "'");
+    return o.default_value;
+  }
+  int integer(const char* name) const {
+    const OptionSpec& o = option(name);
+    const int v = has(name) ? get(name).cast<int>() : std::stoi(default_text(name));
+    if (!o.choices.empty() &&
+        std::find(o.choices.begin(), o.choices.end(), std::to_string(v)) == o.choices.end())
+      throw std::invalid_argument(std::string(name) + " must be one of the registry choices");
+    return v;
+  }
+  double real(const char* name) const { return has(name) ? get(name).cast<double>() : std::stod(default_text(name)); }
+  std::string text(const char* name) const {
+    const OptionSpec& o = option(name);
+    const std::string v = has(name) ? std::string(py::str(get(name))) : default_text(name);
+    if (!o.choices.empty() && std::find(o.choices.begin(), o.choices.end(), v) == o.choices.end())
+      throw std::invalid_argument(std::string(name) + " must be one of the registry choices");
+    return v;
+  }
+  bool boolean(const char* name) const { return has(name) && get(name).cast<bool>(); }
+  std::vector<int> int_list(const char* name) const {
+    return has(name) ? get(name).cast<std::vector<int>>() : std::vector<int>{};
+  }
+  std::vector<Vec3> points() const {
+    if (!has("points")) throw py::type_error("run('" + spec_.name + "') requires the keyword argument 'points'");
+    return to_points(get("points").cast<py::array_t<double, py::array::c_style | py::array::forcecast>>(), "bohr");
+  }
+  Vec3 ref() const {
+    if (!has("ref")) return parse_reference_point(default_text("ref"));
+    if (py::isinstance<py::str>(get("ref"))) return parse_reference_point(py::str(get("ref")));
+    const auto r = get("ref").cast<std::array<double, 3>>();
+    return {r[0], r[1], r[2]};
+  }
+
+ private:
+  const CommandSpec& spec_;
+  const py::kwargs& kw_;
+};
+
+py::object envelope_dict(const std::string& json, const std::vector<Artifact>& artifacts) {
+  py::object d = py::module_::import("json").attr("loads")(json);
+  py::list list = d["artifacts"];
+  for (std::size_t i = 0; i < artifacts.size() && i < static_cast<std::size_t>(py::len(list)); ++i)
+    list[i]["content"] = artifacts[i].content;
+  return d;
+}
+
+template <class T>
+py::object envelope_of(const Result<T>& r) {
+  return envelope_dict(render_json(r, JsonMode::envelope), r.artifacts);
+}
+
+/// Keyword arguments of openmtf.run() as command-line tokens, so that they pass the same registry checks as the CLI
+/// (collect_arguments) and the same conversion to the command's argument struct (P8-M4). Unknown keywords and missing
+/// required keywords raise TypeError; malformed values raise ValueError (the CLI's usage errors).
+namespace {
+/// A value as one command-line token: lists and tuples joined by commas (LIST, i,j, x,y,z).
+std::string token_of(const py::handle& value) {
+  if (py::isinstance<py::list>(value) || py::isinstance<py::tuple>(value)) {
+    std::string text;
+    for (const auto& x : value) text += (text.empty() ? "" : ",") + std::string(py::str(x));
+    return text;
+  }
+  if (py::isinstance<py::bool_>(value)) return value.cast<bool>() ? "1" : "0";
+  return py::str(value);
+}
+
+/// One option occurrence: flag (True/False), optional value (True = without value), arity > 1 (a sequence of that
+/// many values), otherwise one value.
+void append_option(std::vector<std::string>& tokens, const OptionSpec& o, const py::handle& value) {
+  if (value.is_none()) return;
+  if (o.kind == OptionKind::flag) {
+    if (value.cast<bool>()) tokens.push_back(o.name);
+    return;
+  }
+  if (o.optional_value && py::isinstance<py::bool_>(value)) {
+    if (value.cast<bool>()) tokens.push_back(o.name);
+    return;
+  }
+  tokens.push_back(o.name);
+  if (o.arity > 1 && (py::isinstance<py::list>(value) || py::isinstance<py::tuple>(value)) &&
+      static_cast<int>(py::len(value)) == o.arity) {
+    for (const auto& x : value) tokens.push_back(token_of(x));
+    return;
+  }
+  tokens.push_back(token_of(value));
+}
+
+const OptionSpec* python_option(const CommandSpec& spec, const std::string& key) {
+  for (const auto& x : spec.options)
+    if (!x.python_name.empty() && x.python_name == key) return &x;
+  return nullptr;
+}
+}  // namespace
+
+/// Keyword arguments of openmtf.run() as command-line tokens, so that they pass the same registry checks as the CLI
+/// (collect_arguments) and the same conversion to the command's argument struct (P8-M4). Unknown keywords and missing
+/// required keywords raise TypeError; malformed values raise ValueError (the CLI's usage errors).
+/// A repeatable option takes a list of occurrences (frag=["1-3", "c"]). Commands whose options are ordered actions
+/// (topo, basin, surface) take them in keyword order, and `steps=[(keyword, value), ...]` for repeated actions.
+ArgValues run_arguments(const CommandSpec& spec, const py::kwargs& kw) {
+  std::vector<std::string> tokens{"openmtf", spec.name, "<input>"};
+  for (const auto& item : kw) {
+    const std::string key = py::str(item.first);
+    if (key == "steps" && spec.ordered) {
+      for (const auto& step : item.second) {
+        const auto pair = step.cast<py::tuple>();
+        if (py::len(pair) != 2) throw py::type_error("run('" + spec.name + "'): steps are (keyword, value) pairs");
+        const std::string k = py::str(pair[0]);
+        const OptionSpec* o = python_option(spec, k);
+        if (!o) throw py::type_error("run('" + spec.name + "') got an unexpected step '" + k + "'");
+        append_option(tokens, *o, pair[1]);
+      }
+      continue;
+    }
+    const OptionSpec* o = python_option(spec, key);
+    if (!o) throw py::type_error("run('" + spec.name + "') got an unexpected keyword argument '" + key + "'");
+    const py::handle value = item.second;
+    if (o->repeatable && !spec.ordered && (py::isinstance<py::list>(value) || py::isinstance<py::tuple>(value))) {
+      for (const auto& x : value) append_option(tokens, *o, x);
+      continue;
+    }
+    append_option(tokens, *o, value);
+  }
+  for (const auto& o : spec.options)
+    if (o.required && std::find(tokens.begin(), tokens.end(), o.name) == tokens.end())
+      throw py::type_error("run('" + spec.name + "') requires the keyword argument '" + o.python_name + "'");
+  std::vector<const char*> argv;
+  for (const auto& t : tokens) argv.push_back(t.c_str());
+  return collect_arguments(spec, static_cast<int>(argv.size()), argv.data(), 3);
+}
+
+/// P8-M4 batch 3: gridproc, weak, igm, topo, basin, surface. A failure raises ValueError (invalid input) or
+/// RuntimeError; what was produced before it is not returned.
+py::object run_p4(const std::string& command, const std::string& path, const ArgValues& v) {
+  auto run = [&](auto&& fn) -> py::object {
+    try {
+      decltype(fn()) r;
+      {
+        py::gil_scoped_release nogil;
+        r = fn();
+      }
+      return envelope_of(r);
+    } catch (const CommandFailure& f) {
+      if (f.invalid_argument) throw py::value_error(f.what());
+      throw std::runtime_error(f.what());
+    }
+  };
+  if (command == "weak") {
+    const WeakArgs a = weak_args(v);
+    return run([&] { return run_weak(path, a); });
+  }
+  if (command == "igm") {
+    const IgmArgs a = igm_args(v);
+    return run([&] { return run_igm(path, a); });
+  }
+  if (command == "gridproc") {
+    const GridprocArgs a = gridproc_args(v);
+    return run([&] { return run_gridproc(path, a); });
+  }
+  const SessionArgs a = session_args(v);
+  if (command == "topo") return run([&] { return run_topo(path, a); });
+  if (command == "basin") return run([&] { return run_basin(path, a); });
+  return run([&] { return run_surface(path, a); });
+}
+
+py::object run_b4(const std::string& command, const std::string& path, const ArgValues& v) {
+  auto run = [&](auto&& fn) -> py::object {
+    try {
+      decltype(fn()) r;
+      {
+        py::gil_scoped_release nogil;
+        r = fn();
+      }
+      return envelope_of(r);
+    } catch (const CommandFailure& f) {
+      if (f.invalid_argument) throw py::value_error(f.what());
+      throw std::runtime_error(f.what());
+    }
+  };
+  if (command == "geom") return run([&] { return run_geom(path, session_args(v)); });
+  if (command == "modwfn") return run([&] { return run_modwfn(path, session_args(v)); });
+  return run([&] { return run_action_session(command, path, action_session_args(v)); });
+}
+
+py::object run_b5(const std::string& command, const std::string& path, const ArgValues& v) {
+  auto run = [&](auto&& fn) -> py::object {
+    try {
+      decltype(fn()) r;
+      {
+        py::gil_scoped_release nogil;
+        r = fn();
+      }
+      return envelope_of(r);
+    } catch (const CommandFailure& f) {
+      if (f.invalid_argument) throw py::value_error(f.what());
+      throw std::runtime_error(f.what());
+    }
+  };
+  if (command == "point-report") return run([&] { return run_point_report(path, v); });
+  if (command == "intgrid") return run([&] { return run_intgrid(path, v); });
+  if (command == "line") return run([&] { return run_line(path, v); });
+  if (command == "plane") return run([&] { return run_plane(path, v); });
+  if (command == "grid") return run([&] { return run_grid(path, v); });
+  if (command == "aom") return run([&] { return run_aom(path, v); });
+  if (command == "nbo") return run([&] { return run_nbo(path, v); });
+  if (command == "aigm") return run([&] { return run_aigm(path, v); });
+  if (command == "anci") return run([&] { return run_anci(path, v); });
+  if (command == "vdwpot") return run([&] { return run_vdwpot(path, v); });
+  if (command == "fuzzy") return run([&] { return run_fuzzy(path, v); });
+  if (command == "export") return run([&] { return run_export(path, v); });
+  return run([&] { return run_scfmon(path, v); });
+}
+
+py::object run_population(const std::string& command, const std::string& path, const ArgValues& v) {
+  if (command == "chgint") {
+    const ChgintArgs a = chgint_args(v);
+    Result<ChargeInteraction> r;
+    {
+      py::gil_scoped_release nogil;
+      r = run_chgint(path, a);
+    }
+    return envelope_of(r);
+  }
+  const Wavefunction w = read_wavefunction(path);
+  if (command == "charge") {
+    const ChargeArgs a = charge_args(v);
+    Result<ChargeCommandResult> r;
+    {
+      py::gil_scoped_release nogil;
+      r = run_charge(w, a);
+    }
+    return envelope_of(r);
+  }
+  if (command == "orbcomp") {
+    const OrbcompArgs a = orbcomp_args(v);
+    Result<OrbcompCommandResult> r;
+    {
+      py::gil_scoped_release nogil;
+      r = run_orbcomp(w, a);
+    }
+    return envelope_of(r);
+  }
+  const BondorderArgs a = bondorder_args(v);
+  Result<BondorderCommandResult> r;
+  {
+    py::gil_scoped_release nogil;
+    r = run_bondorder(w, a);
+  }
+  return envelope_of(r);
+}
+
+py::object run_command(const std::string& command, const std::string& path, const py::kwargs& kw) {
+  const CommandSpec* spec = find_command_spec(command);
+  if (!spec) throw py::value_error("unknown command '" + command + "'; openmtf.command_specs() lists them");
+  if (spec->status != CommandStatus::stable) {
+    std::string alt;
+    for (const auto& a : spec->python_api) alt += (alt.empty() ? "" : ", ") + a;
+    throw Unsupported("openmtf.run('" + command + "') is not available yet (legacy command" +
+                      (alt.empty() ? std::string(")") : "; use " + alt + ")"));
+  }
+  if (command == "charge" || command == "orbcomp" || command == "bondorder" || command == "chgint")
+    return run_population(command, path, run_arguments(*spec, kw));
+  if (command == "weak" || command == "igm" || command == "gridproc" || command == "topo" || command == "basin" ||
+      command == "surface")
+    return run_p4(command, path, run_arguments(*spec, kw));
+  if (command == "geom" || command == "modwfn" || command == "adndp" || command == "cda" || command == "cdft" ||
+      command == "etsnocv" || command == "other")
+    return run_b4(command, path, run_arguments(*spec, kw));
+  if (command == "point-report" || command == "intgrid" || command == "line" || command == "plane" ||
+      command == "grid" || command == "aom" || command == "nbo" || command == "aigm" || command == "anci" ||
+      command == "vdwpot" || command == "fuzzy" || command == "export" || command == "scfmon")
+    return run_b5(command, path, run_arguments(*spec, kw));
+  const RunArgs a(*spec, kw);
+  const Wavefunction w = read_wavefunction(path);
+  if (command == "info") return envelope_of(run_info(w, a.boolean("with_coef")));
+  if (command == "orthonorm") return envelope_of(run_orthonorm(w));
+  const int nthreads = resolve_nthreads(a.integer("nthreads"));
+  if (command == "point") {
+    auto pts = a.points();
+    const double unit = unit_factor(a.text("unit"));
+    const int deriv = a.integer("deriv");
+    const auto orbitals = a.int_list("orbitals");
+    check_orbital_list(w, orbitals);
+    Result<PointResult> r;
+    {
+      py::gil_scoped_release nogil;
+      r = run_point(w, std::move(pts), unit, deriv, orbitals, nthreads);
+    }
+    return envelope_of(r);
+  }
+  FuncParams par;
+  par.edr_d = a.real("edr_d");
+  par.ref = a.ref();
+  const int func = a.integer("func");
+  const int orbital1 = a.has("orbital") ? a.get("orbital").cast<int>() : 0;
+  if (command == "func") {
+    auto pts = a.points();
+    const double unit = unit_factor(a.text("unit"));
+    par.esp_code = a.text("esp_code") == "old" ? EspCode::Old : EspCode::Libreta;
+    par = checked_func_params(w, func, orbital1, par);
+    Result<FuncResult> r;
+    {
+      py::gil_scoped_release nogil;
+      r = run_func(w, std::move(pts), unit, func, par, nthreads);
+    }
+    return envelope_of(r);
+  }
+  if (command == "integrate") {
+    par = checked_func_params(w, func, orbital1, par);
+    const int radpot = a.integer("radpot"), sphpot = a.integer("sphpot");
+    const double radcut = a.real("radcut");
+    Result<IntegrateCommandResult> r;
+    {
+      py::gil_scoped_release nogil;
+      r = run_integrate(w, func, par, radpot, sphpot, radcut, nthreads);
+    }
+    return envelope_of(r);
+  }
+  throw std::logic_error("stable command without a Python runner: " + command);
+}
 }  // namespace
 
 PYBIND11_MODULE(_core, m) {
@@ -1797,6 +2148,15 @@ PYBIND11_MODULE(_core, m) {
   }, py::arg("wfn"), py::arg("quality") = 1, py::arg("bndordthres") = 0.05, py::arg("nthreads") = 1,
      "AIM delocalization indices (main 9 -> 12): report, atom DI matrix");
 
+  m.def("command_specs", [] { return py::module_::import("json").attr("loads")(command_specs_json()); },
+        "P8-M2 command registry: commands, options, types, defaults, units, Python names");
+  m.def("command_help", [](const std::string& command) {
+    const CommandSpec* spec = find_command_spec(command);
+    if (!spec) throw py::value_error("unknown command '" + command + "'");
+    return command_help(*spec);
+  }, py::arg("command"), "Help text of a command, generated from the registry (same as `openmtf help`)");
+  m.def("run", &run_command, py::arg("command"), py::arg("path"),
+        "Run a stable command; returns the canonical JSON envelope as a dict (same as the CLI --json-envelope)");
   m.def("load", [](const std::string& path) { return read_wavefunction(path); }, py::arg("path"),
         "Load .wfn/.wfx/.fch/.fchk/.molden/.molden.input/.mwfn");
 

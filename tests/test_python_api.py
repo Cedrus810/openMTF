@@ -317,6 +317,84 @@ class PythonApiTests(unittest.TestCase):
                 expected = w.grid(1, {"origin": [0, 0, 0], "spacing": 0.7, "n": [2, 2, 2]})
                 np.testing.assert_allclose(loaded["values"], expected["values"], rtol=6e-6, atol=1e-12)
 
+    def test_run_population_artifacts_match_cli(self):
+        """P8-M4 batch 2: openmtf.run('charge') returns the .chg / multipole files the CLI writes, byte for byte."""
+        r = openmtf.run("charge", str(FCH), method=21, chg="q.chg", cmbis_mpl=True)
+        names = [a["name"] for a in r["artifacts"]]
+        self.assertEqual(names, ["q.chg", "benzene.mbis_mpl"])
+        with tempfile.TemporaryDirectory() as td:
+            p = subprocess.run([CLI, "charge", str(FCH), "--method", "21", "--chg", "q.chg", "--cmbis-mpl",
+                                "--json-envelope"], cwd=td, check=True, capture_output=True, text=True)
+            cli = json.loads(p.stdout)
+            for a in r["artifacts"]:
+                self.assertEqual((Path(td) / a["name"]).read_text(), a["content"])
+            self.assertEqual(cli["result"], r["result"])
+            self.assertEqual(cli["report"], openmtf.render_text(r))
+        with tempfile.TemporaryDirectory() as td:
+            written = openmtf.write_artifacts(r, td)
+            self.assertEqual(sorted(Path(x).name for x in written), sorted(names))
+        with self.assertRaises(ValueError):
+            openmtf.run("orbcomp", str(FCH), method=7)
+        with self.assertRaises(TypeError):
+            openmtf.run("chgint", str(EXAMPLES / "ClF3.chg"), frag1=[1])
+
+    def test_run_session_artifacts_match_cli(self):
+        """P8-M4 batch 3: topo actions run in order; a file written by one action is read back by a later one
+        without touching the disk; the artifacts equal the files the CLI writes."""
+        h2o = str(EXAMPLES / "H2O.fch")
+        steps = [("search", 2), ("search", 3), ("cps_txt", True), ("delete_cps", "-1"), ("load_cps", "CPs.txt"),
+                 ("summary", True)]
+        r = openmtf.run("topo", h2o, steps=steps)
+        self.assertEqual([a["name"] for a in r["artifacts"]], ["CPs.txt"])
+        self.assertGreater(len(r["result"]["cps"]), 0)
+        with tempfile.TemporaryDirectory() as td:
+            p = subprocess.run([CLI, "topo", h2o, "--search", "2", "--search", "3", "--cps-txt", "--delete-cps", "-1",
+                                "--load-cps", "CPs.txt", "--summary", "--json-envelope"], cwd=td, check=True,
+                               capture_output=True, text=True)
+            cli = json.loads(p.stdout)
+            self.assertEqual((Path(td) / "CPs.txt").read_text(), r["artifacts"][0]["content"])
+            self.assertEqual(cli["result"], r["result"])
+            self.assertEqual(cli["report"], r["report"])
+        with self.assertRaises(ValueError):
+            openmtf.run("weak", h2o, option=3)
+        with self.assertRaises(RuntimeError):
+            openmtf.run("topo", h2o, steps=[("search", 2), ("load_cps", "no_such_file.txt")])
+
+    @unittest.skipUnless(CLI, "set OPENMTF_CLI to enable CLI parity tests")
+    def test_run_batch4_artifacts_match_cli(self):
+        """P8-M4 batch 4: ordered modwfn actions return the same wavefunction file as the CLI."""
+        h2o = str(EXAMPLES / "H2O.fch")
+        steps = [("write_wfn", "new.wfn"), ("list_orb", True)]
+        r = openmtf.run("modwfn", h2o, steps=steps)
+        self.assertEqual([a["name"] for a in r["artifacts"]], ["new.wfn"])
+        with tempfile.TemporaryDirectory() as td:
+            p = subprocess.run([CLI, "modwfn", h2o, "--write-wfn", "new.wfn", "--list-orb", "--json-envelope"],
+                               cwd=td, check=True, capture_output=True, text=True)
+            cli = json.loads(p.stdout)
+            self.assertEqual((Path(td) / "new.wfn").read_text(), r["artifacts"][0]["content"])
+            self.assertEqual(cli["result"], r["result"])
+            self.assertEqual(cli["report"], r["report"])
+        with self.assertRaises(ValueError):
+            openmtf.run("modwfn", h2o, steps=[("write_wfn", "--json")])
+
+    @unittest.skipUnless(CLI, "set OPENMTF_CLI to enable CLI parity tests")
+    def test_run_batch5_artifacts_match_cli(self):
+        """P8-M4 batch 5: export/intgrid return the same files as the CLI."""
+        h2o = str(EXAMPLES / "H2O.fch")
+        for command, kwargs, name in (("export", {"format": "xyz", "out": "new.xyz"}, "new.xyz"),
+                                      ("intgrid", {"radpot": 2, "sphpot": 6, "out": "intpt.txt"}, "intpt.txt")):
+            r = openmtf.run(command, h2o, **kwargs)
+            self.assertEqual([a["name"] for a in r["artifacts"]], [name])
+            with tempfile.TemporaryDirectory() as td:
+                args = [CLI, command, h2o]
+                for key, value in kwargs.items():
+                    args += ["--" + key.replace("_", "-"), str(value)]
+                p = subprocess.run(args + ["--json-envelope"], cwd=td, check=True, capture_output=True, text=True)
+                cli = json.loads(p.stdout)
+                self.assertEqual((Path(td) / name).read_text(), r["artifacts"][0]["content"])
+                self.assertEqual(cli["result"], r["result"])
+                self.assertEqual(cli["report"], r["report"])
+
 
 if __name__ == "__main__":
     unittest.main()

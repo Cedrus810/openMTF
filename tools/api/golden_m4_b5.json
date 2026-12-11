@@ -1,0 +1,8292 @@
+{
+"2026-12-07_P6R_M5_aomcmd_graphene": [
+"aom",
+"{ex}/graphene.fch",
+"--nthreads",
+"1"
+],
+"2026-12-07_P6R_M5_err_gra_fch_esp_grid": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"12",
+"--quality",
+"low"
+],
+"2026-12-07_P6R_M5_fz1_lapl_graphene": [
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"1",
+"--func",
+"3",
+"--pbc-spacing",
+"0.3"
+],
+"2026-12-07_P6R_M5_fz1_rho_bzbox": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--task",
+"1",
+"--func",
+"1",
+"--pbc-spacing",
+"0.4"
+],
+"2026-12-07_P6R_M5_fz1_rho_graphene": [
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"1",
+"--func",
+"1"
+],
+"2026-12-07_P6R_M5_fz1_rho_h2o1d": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--task",
+"1",
+"--func",
+"1",
+"--pbc-spacing",
+"0.25"
+],
+"2026-12-07_P6R_M5_fza33_graphene": [
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"33",
+"--frag1",
+"1",
+"--frag2",
+"2"
+],
+"2026-12-07_P6R_M5_fza33m1_graphene": [
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"33",
+"--frag1",
+"1"
+],
+"2026-12-07_P6R_M5_fza33m3_h2o1d": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--task",
+"33",
+"--frag1",
+"1",
+"--fom-mayer",
+"0.1",
+"--pbc-spacing",
+"0.3"
+],
+"2026-12-07_P6R_M5_fza3_graphene": [
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"3"
+],
+"2026-12-07_P6R_M5_fza44_bzbox": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--task",
+"44",
+"--frag1",
+"1-6",
+"--frag2",
+"7-12",
+"--pbc-spacing",
+"0.4"
+],
+"2026-12-07_P6R_M5_fza44_h2o1d": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--task",
+"44",
+"--frag1",
+"1",
+"--frag2",
+"2,3",
+"--pbc-spacing",
+"0.3"
+],
+"2026-12-07_P6R_M5_fza4_bzbox": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--task",
+"4",
+"--pbc-spacing",
+"0.4"
+],
+"2026-12-07_P6R_M5_fza4_graphene": [
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"4"
+],
+"2026-12-07_P6R_M5_fza4_h2o1d": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--task",
+"4",
+"--pbc-spacing",
+"0.3"
+],
+"2026-12-07_P6R_M5_fza5_bzbox": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--task",
+"5",
+"--ring",
+"1,2,3,4,5,6",
+"--pbc-spacing",
+"0.4"
+],
+"2026-12-07_P6R_M5_fza6_bzbox": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--task",
+"6",
+"--ring",
+"1,2,3,4,5,6",
+"--pbc-spacing",
+"0.4"
+],
+"2026-12-07_P6R_M5_fza7_bzbox": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--task",
+"7",
+"--orbitals",
+"17,20,21",
+"--ring",
+"1,2,3,4,5,6",
+"--pbc-spacing",
+"0.4"
+],
+"2026-12-07_P6R_M5_fza9_graphene": [
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"9"
+],
+"2026-12-07_P6R_M5_fzp4_t1_bzbox": {
+"links": {
+"atmrad": "{ex}/atmrad"
+},
+"calls": [
+[
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--task",
+"1",
+"--func",
+"1",
+"--pbc-spacing",
+"0.4",
+"--partition",
+"4",
+"--pbc-partition-spacing",
+"0.4",
+"--atmrad",
+"{ex}/atmrad"
+]
+]
+},
+"2026-12-07_P6R_M5_fzp4_t4_graphene": {
+"links": {
+"atmrad": "{ex}/atmrad"
+},
+"calls": [
+[
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"4",
+"--partition",
+"4",
+"--atmrad",
+"{ex}/atmrad"
+]
+]
+},
+"2026-12-07_P6R_M5_fzp5_t1_graphene": [
+"fuzzy",
+"{ex}/graphene.fch",
+"--task",
+"1",
+"--func",
+"1",
+"--partition",
+"5"
+],
+"2026-12-07_P6R_M5_fzp5_t4_bzbox": [
+"fuzzy",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--task",
+"4",
+"--pbc-spacing",
+"0.4",
+"--partition",
+"5",
+"--pbc-partition-spacing",
+"0.4"
+],
+"2026-12-07_P6R_M5_gr_COF_PBC_f1_o1": [
+"grid",
+"{ex}/COF_PBC.mol2",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_Urea_f1_o1": [
+"grid",
+"{ex}/Urea.cif",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_bzbox_wfn_f13_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--func",
+"13",
+"--quality",
+"low",
+"--cube",
+"RDG.cub"
+],
+"2026-12-07_P6R_M5_gr_bzbox_wfn_f14_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--func",
+"14",
+"--quality",
+"low",
+"--cube",
+"RDGprodens.cub"
+],
+"2026-12-07_P6R_M5_gr_bzbox_wfn_f1_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_bzbox_wfn_f22_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--func",
+"22",
+"--quality",
+"low",
+"--cube",
+"Delta_g.cub"
+],
+"2026-12-07_P6R_M5_gr_bzbox_wfn_f3_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--func",
+"3",
+"--quality",
+"low",
+"--cube",
+"laplacian.cub"
+],
+"2026-12-07_P6R_M5_gr_bzbox_wfn_f9_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--func",
+"9",
+"--quality",
+"low",
+"--cube",
+"ELF.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f13_o1": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"13",
+"--quality",
+"low",
+"--cube",
+"RDG.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f14_o1": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"14",
+"--quality",
+"low",
+"--cube",
+"RDGprodens.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f1_o1": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f1_o2": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--quality",
+"medium",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f1_o4": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--spacing",
+"0.3",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f1_o9": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--origin",
+"0,0,-3",
+"--lengths",
+"0,0,6",
+"--spacing",
+"0.2",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f22_o1": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"22",
+"--quality",
+"low",
+"--cube",
+"Delta_g.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f3_o1": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"3",
+"--quality",
+"low",
+"--cube",
+"laplacian.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_fch_f9_o1": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"9",
+"--quality",
+"low",
+"--cube",
+"ELF.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_molden_f1_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.molden",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_molden_f1_o9": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.molden",
+"--func",
+"1",
+"--origin",
+"0,0,-3",
+"--lengths",
+"0,0,6",
+"--spacing",
+"0.2",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_mwfn_f1_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.mwfn",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_mwfn_f1_o9": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.mwfn",
+"--func",
+"1",
+"--origin",
+"0,0,-3",
+"--lengths",
+"0,0,6",
+"--spacing",
+"0.2",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_wfn_f1_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.wfn",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_gra_wfn_f1_o9": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.wfn",
+"--func",
+"1",
+"--origin",
+"0,0,-3",
+"--lengths",
+"0,0,6",
+"--spacing",
+"0.2",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_h2o1d_fch_f1_o1": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_gr_h2o1d_fch_f1_o9": [
+"grid",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--func",
+"1",
+"--origin",
+"-2,-3,-3",
+"--lengths",
+"0,6,6",
+"--spacing",
+"0.25",
+"--cube",
+"density.cub"
+],
+"2026-12-07_P6R_M5_ln_bzbox_wfn": [
+"line",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--func",
+"1",
+"--atoms",
+"1,2",
+"--out",
+"line.txt"
+],
+"2026-12-07_P6R_M5_ln_gra_fch": [
+"line",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--atoms",
+"1,2",
+"--out",
+"line.txt"
+],
+"2026-12-07_P6R_M5_ln_gra_fch_f9": [
+"line",
+"{ex}/graphene.fch",
+"--func",
+"9",
+"--atoms",
+"1,2",
+"--out",
+"line.txt"
+],
+"2026-12-07_P6R_M5_ln_gra_fch_pts": [
+"line",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--points",
+" -3,-1,0.5,6,7,0.5",
+"--out",
+"line.txt"
+],
+"2026-12-07_P6R_M5_ln_gra_molden": [
+"line",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.molden",
+"--func",
+"1",
+"--atoms",
+"1,2",
+"--out",
+"line.txt"
+],
+"2026-12-07_P6R_M5_ln_gra_mwfn": [
+"line",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.mwfn",
+"--func",
+"1",
+"--atoms",
+"1,2",
+"--out",
+"line.txt"
+],
+"2026-12-07_P6R_M5_ln_gra_wfn": [
+"line",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.wfn",
+"--func",
+"1",
+"--atoms",
+"1,2",
+"--out",
+"line.txt"
+],
+"2026-12-07_P6R_M5_ln_h2o1d_fch": [
+"line",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--func",
+"1",
+"--atoms",
+"1,2",
+"--out",
+"line.txt"
+],
+"2026-12-07_P6R_M5_pl_bzbox_wfn_t5": [
+"plane",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--func",
+"1",
+"--n",
+"60,60",
+"--points",
+"0,0,0;14,0,0;0,15,0",
+"--out",
+"plane.txt"
+],
+"2026-12-07_P6R_M5_pl_gra_fch_t1": [
+"plane",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--n",
+"80,90",
+"--axis",
+"xy",
+"--at",
+"0.4",
+"--out",
+"plane.txt"
+],
+"2026-12-07_P6R_M5_pl_gra_fch_t5": [
+"plane",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--n",
+"100,100",
+"--points",
+"0,0,0.3;4.6,0,0.3;-2.3,4,0.3",
+"--out",
+"plane.txt"
+],
+"2026-12-07_P6R_M5_pt_COF_PBC": [
+"point-report",
+"{ex}/COF_PBC.mol2",
+"--xyz",
+"0.3",
+"0.2",
+"0.1"
+],
+"2026-12-07_P6R_M5_pt_Urea": [
+"point-report",
+"{ex}/Urea.cif",
+"--xyz",
+"0.3",
+"0.2",
+"0.1"
+],
+"2026-12-07_P6R_M5_pt_bzbox_wfn_0": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--xyz",
+"0.5",
+"0.4",
+"0.3"
+],
+"2026-12-07_P6R_M5_pt_bzbox_wfn_1": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--xyz",
+"13.9",
+"-0.5",
+"1.0"
+],
+"2026-12-07_P6R_M5_pt_gra_fch_0": [
+"point-report",
+"{ex}/graphene.fch",
+"--xyz",
+"0.3",
+"0.2",
+"0.1"
+],
+"2026-12-07_P6R_M5_pt_gra_fch_1": [
+"point-report",
+"{ex}/graphene.fch",
+"--xyz",
+"-1.1",
+"3.9",
+"0.6"
+],
+"2026-12-07_P6R_M5_pt_gra_fch_2": [
+"point-report",
+"{ex}/graphene.fch",
+"--xyz",
+"4.7",
+"-0.2",
+"-1.2"
+],
+"2026-12-07_P6R_M5_pt_gra_molden_0": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.molden",
+"--xyz",
+"0.3",
+"0.2",
+"0.1"
+],
+"2026-12-07_P6R_M5_pt_gra_molden_1": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.molden",
+"--xyz",
+"-1.1",
+"3.9",
+"0.6"
+],
+"2026-12-07_P6R_M5_pt_gra_molden_2": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.molden",
+"--xyz",
+"4.7",
+"-0.2",
+"-1.2"
+],
+"2026-12-07_P6R_M5_pt_gra_mwfn_0": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.mwfn",
+"--xyz",
+"0.3",
+"0.2",
+"0.1"
+],
+"2026-12-07_P6R_M5_pt_gra_mwfn_1": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.mwfn",
+"--xyz",
+"-1.1",
+"3.9",
+"0.6"
+],
+"2026-12-07_P6R_M5_pt_gra_mwfn_2": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.mwfn",
+"--xyz",
+"4.7",
+"-0.2",
+"-1.2"
+],
+"2026-12-07_P6R_M5_pt_gra_wfn_0": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.wfn",
+"--xyz",
+"0.3",
+"0.2",
+"0.1"
+],
+"2026-12-07_P6R_M5_pt_gra_wfn_1": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.wfn",
+"--xyz",
+"-1.1",
+"3.9",
+"0.6"
+],
+"2026-12-07_P6R_M5_pt_gra_wfn_2": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.wfn",
+"--xyz",
+"4.7",
+"-0.2",
+"-1.2"
+],
+"2026-12-07_P6R_M5_pt_h2o1d_fch_0": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--xyz",
+"0.1",
+"0.2",
+"0.3"
+],
+"2026-12-07_P6R_M5_pt_h2o1d_fch_1": [
+"point-report",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--xyz",
+"5.8",
+"1.4",
+"-1.1"
+],
+"2026-12-07_P6R_M5_w20vdw_bzbox": [
+"vdwpot",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--grid-quality",
+"1",
+"--cubes"
+],
+"2026-12-07_P6R_M5_w20vdw_gra": [
+"vdwpot",
+"{ex}/graphene.fch",
+"--grid-quality",
+"1",
+"--cubes"
+],
+"2026-12-07_P6R_M6_c2kS_H2O_1d_fch": [
+"export",
+"{data}/2026-12-07_P6R_M6/../2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--format",
+"cp2k-overlap",
+"--out",
+"CP2K_overlap.txt"
+],
+"2026-12-07_P6R_M6_c2kS_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k-overlap",
+"--out",
+"CP2K_overlap.txt"
+],
+"2026-12-07_P6R_M6_c2kS_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k-overlap",
+"--out",
+"CP2K_overlap.txt"
+],
+"2026-12-07_P6R_M6_c2k_addedmos_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"ot;addedmos=20",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_addedmos_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"addedmos=-1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b-1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=-1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b-2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=-2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b-3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=-3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b-4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=-4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b-5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=-5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b-6_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=-6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b10_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b11_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=11",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b12_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=12",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b12m-6_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=12;method=-6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b13_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=13",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b13ot_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=13;ot",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b14_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=14",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b15_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=15",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b16_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=16",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b19_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=19",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b20_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=20",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b20m20_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=20;basis=20",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b21_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=21",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b22_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=22",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b4lri_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=4;lrigpw",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b7_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b8_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_b9_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=9",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_berr_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=21;basis=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_bm28_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=28;disp=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cdft0_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cdft=1-6/3/-0.5;cdft=0",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cdft1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cdft=1-6/3/-0.5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cdft3_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cdft=1,2/1/0.25|3-5,8/2/1.5|1,3,5,7,9/4/0",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_center_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"center;center;center",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_center_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"center",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg1_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg3_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg4_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg5_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg6_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg6_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg7_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_chg7_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"charges=7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_combo_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=3;smear;mixing=4;kpoints=2,2,2;task=4;charges=7;finexc;hyperfine;sbas",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_combo_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-6;disp=2;task=3;charges=3;cube=1;molden;orbene;pdos;freeze=1,4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cube-1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cube=-1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cube1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cube=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cube2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cube=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cube3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cube=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cube4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cube=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cube5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cube=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cube6_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cube=6,-1,5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cube7_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cube=7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_cutconv_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"cutconv.inp"
+],
+"2026-12-07_P6R_M6_c2k_cutconvp_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"printlevel=1",
+"--out",
+"cutconv.inp"
+],
+"2026-12-07_P6R_M6_c2k_cutoff_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"cutoff=500,60",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_d0_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"disp=1;disp=0",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_Au_def2TZVP_fch": [
+"export",
+"{ex}/Au_def2TZVP.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_DNA_pdb": [
+"export",
+"{ex}/DNA.pdb",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_H2O_1d_fch": [
+"export",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_Li6_fch": [
+"export",
+"{ex}/Li6.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_def_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_dftu_Au_def2TZVP_fch": [
+"export",
+"{ex}/Au_def2TZVP.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"dftu",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_dftu_Li6_fch": [
+"export",
+"{ex}/Li6.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"dftu",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_dftu_c2k_CeFeLiO_xyz": [
+"export",
+"{data}/2026-12-07_P6R_M6/inputs/c2k_CeFeLiO.xyz",
+"--format",
+"cp2k",
+"--cp2k",
+"dftu",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_dftu_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"dftu",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_dip1_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"dipcorr=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_dip2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"dipcorr=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_dip3_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"dipcorr=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_efield_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"efield=0,0,0.01",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_efield_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"efield=0.002,0,0.0015",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_efieldnone_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;efield=0.003,0.001,0",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_finexc_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"finexc",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_gcscf_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"gcscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_gcscf_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"gcscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_gcscf_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"gcscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_gcscf_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"gcscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_gcscfoff_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"gcscf;gcscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_hyperfine_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"hyperfine",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_kp_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=4,4,5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_kp_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=6,6,1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_kpconv_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"kpconv.inp"
+],
+"2026-12-07_P6R_M6_c2k_kpconvkp_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=3,3,1",
+"--out",
+"kpconv.inp"
+],
+"2026-12-07_P6R_M6_c2k_lrigpw_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"lrigpw",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_lsscf_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"ot;lsscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_lsscfoff_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"lsscf;lsscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-10_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-6_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-6_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-7_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-7d2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-7;disp=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-80_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-80,60",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-8_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m-9_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-9",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m100_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=100",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m100_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=100",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m100none_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;method=100;task=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m100rep_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=100;nrep=2,1,3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m10_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m11_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=11",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m12_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=12",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m12d2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=12;disp=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m13_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=13",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m13d3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=13;disp=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m14_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=14",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m14d1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=14;disp=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m15_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=15",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m15d1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=15;disp=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m16_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=16",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m16d1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=16;disp=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m17_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=17",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m18_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=18",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m18d2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=18;disp=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m20_H2O_1d_fch": [
+"export",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=20",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m20_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=20",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m21_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=21",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m22_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=22",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m22_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=22",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m22_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=22",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m24_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=24",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m25_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=25",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m25d1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=25;disp=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m26_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=26",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m26d2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=26;disp=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m27_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=27",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m27d1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=27;disp=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m28_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=28",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m28d2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=28;disp=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m2d5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=2;disp=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m30_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=30",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m30_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=30",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m30none_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;method=30",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m30ot_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=30;outerscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m31_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=31",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m31_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=31",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m32_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=32",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m32_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=32",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m3d2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=3;disp=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m40_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=40",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m40_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=40",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m40_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=40",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m4d1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=4;disp=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m50_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=50",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m50_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=50",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m50_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"nrep=2,2,1;method=50",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m5d5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=5;disp=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m60g1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=60,1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m60g2_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=60,2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m60kp_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=2,2,2;method=60,1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m61g3_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=61,3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m6_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m6d3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=6;disp=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m6kp_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=2,2,3;method=6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m7_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m7d1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=7;disp=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m80_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=80,33.5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m8_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m8_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m8_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"method=8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_m9_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=9",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_mag2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mag=1,2|2|3|1|C_1 Cfoo|*h|0.5|5-6|1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_mag_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mag=*C|1.5|7,9|-0.5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_mag_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"mag=*Si|0.3;smear",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_magerr_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mag=1,7|*Fe|2,4|0.75",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_magq_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mag=",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_magren_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mag=O Ow|H Hw",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_magtd_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mag=1|1;tddft;smear",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_mix1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mixing=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_mix2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mixing=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_mix3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mixing=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_mix4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mixing=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_mix5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"mixing=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_molden_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"molden",
+"--out",
+"new.inp",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_c2k_molden_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"molden",
+"--out",
+"new.inp",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_c2k_moldenkp_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=2,2,2;molden",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_moldenoff_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"molden;molden",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_moments_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"moments",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_moments_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"moments",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_multi_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"multi=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_netchg_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"netchg=1;multi=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_nrep_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"nrep=2,2,1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_orbene_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"orbene",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_ot_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"ot",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_otback_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"ot;ot",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_oterrkp_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=2,1,1;ot",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_oterrsmear_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"smear;ot",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_otkp_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"ot;kpoints=1,2,2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_otouter_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"ot;outerscf",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcNONE_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcXY_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=XY",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcXY_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=XY",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcXYt9_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=9;pbc=XY",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcXZ_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=XZ",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcX_H2O_1d_fch": [
+"export",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=X",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcX_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=X",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcYZ_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=YZ",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcY_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=Y",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcZ_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=Z",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcbad_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;pbc=abc",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcenter_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pbcxz_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=xz",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_pdos_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"pdos",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_prt0_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"printlevel=0",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_prt2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"printlevel=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_prt3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"printlevel=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_ps1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;psolver=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_ps2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"psolver=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_ps2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;psolver=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_ps3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;psolver=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_ps3t10_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=10;pbc=XZ;psolver=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_ps4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;psolver=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_ps4_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"psolver=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_rihfx-6_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"rihfx;method=-6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_rihfx-8kp_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=4,4,1;rihfx;method=-8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_rihfx6_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"rihfx;method=6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_rihfx6kp_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"kpoints=3,3,2;rihfx;method=6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_rihfx7_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"rihfx;method=7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_sbas_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"sbas;ksbas",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_sccs1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"sccs=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_sccs2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"sccs=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_shortcut_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_smear1_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"smear;smeartype=1,400",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_smear2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"smear;smeartype=2,500",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_smear3_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"smear;smeartype=3,600",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_smear4_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"smear;smeartype=4,700",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_smear_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"smear",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_smear_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"smear",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_smearoff_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"smear;smear",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_smearopen_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"smear;smeartype=2,1000",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_struct_H2O_1d_fch": [
+"export",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"structfile",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_struct_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"structfile",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_struct_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"structfile",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_struct_c2k_CeFeLiO_xyz": [
+"export",
+"{data}/2026-12-07_P6R_M6/inputs/c2k_CeFeLiO.xyz",
+"--format",
+"cp2k",
+"--cp2k",
+"structfile",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_struct_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"cp2k",
+"--cp2k",
+"structfile",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_struct_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"cp2k",
+"--cp2k",
+"structfile;method=100",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t10_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t10_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t10_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t11_PhenolDimer_wfn": [
+"export",
+"{ex}/PhenolDimer.wfn",
+"--format",
+"cp2k",
+"--cp2k",
+"task=11|1-13|0|1|14-17,19,21-26|1|2|2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t11b_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=11|1-6|0|1|7-12|0|1|1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t13_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=13",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t13_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=13",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t14_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=14",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t14_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=14;mdfreq=10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t15_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=15|1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t15b_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=15|1,3,5;xassoc;gw2x",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t15e_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=15|2;xassoc",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t15then1_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=15|1;task=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t15u_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=15|2,10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t2tight_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=2;tight",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t3cg_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=3;optimizer=3;freeze=optH;traj=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t3dna_DNA_pdb": [
+"export",
+"{ex}/DNA.pdb",
+"--format",
+"cp2k",
+"--cp2k",
+"task=3;ot",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t3freeze14_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"cp2k",
+"--cp2k",
+"task=3;freeze=1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,30,31,40",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t3freeze1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=3;freeze=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t3freeze24_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"cp2k",
+"--cp2k",
+"task=3;freeze=1-12,14-25",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t3freezeerr_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=3;freeze=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t3opt_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=3;optimizer=2;tight;freeze=1,3,5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t4_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t4cg_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=4;optimizer=3;cellfix=XY;pressure=150;tight",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t4lbfgs_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=4;optimizer=2;ptens=1,3,250.4|2,2,-30",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t4traj_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=4;traj=-2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t5_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t5_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t5keep_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=5;keepcell",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t5kp_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=5;kpoints=2,2,2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t5raman_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=5;raman;vibmol",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6nvt_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6;thermostat=2;noscfinfo;mdfreq=5;traj=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6th0ba2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6;thermostat=0;barostat=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6th1ba0_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6;thermostat=1;barostat=0",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6th1ba2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6;thermostat=1;barostat=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6th2ba1_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6;thermostat=2;barostat=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6th3ba0_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6;thermostat=3;barostat=0",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t6th4ba1_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=6;thermostat=4;barostat=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t7_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t7tight_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=7;tight;freeze=1-2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t8_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"task=8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t8_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t8freeze_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=8;freeze=7-12",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t9_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=9",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t9_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=9",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_t9b12_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"basis=12;task=9",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_td5_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=5;tddft",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_td_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"tddft",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdadmm_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-7;tddft",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdadmmopt_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-6;task=3;tddft;stateforce=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdforce_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"task=2;tddft;stateforce=3;nto",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdmolden_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"ot;tddft=40;nstates=10;triplet",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdoff_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"tddft;tddft",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdopen_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"tddft;triplet",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdstda10_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=10;tddft;stda",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdstda80_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=80,40;tddft;stda",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdstda9_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=-9;tddft;stda",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdstda_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cp2k",
+"--cp2k",
+"tddft;stda",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_tdstda_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"method=6;tddft;stda;soc",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacNONE_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;vacuum=6.5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacNONEa_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=NONE;psolver=2;vacuum=7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacXYZ_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"vacuum=8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacXY_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=XY;vacuum=9",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacXZ_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=XZ;vacuum=10.5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacX_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=X;vacuum=5.0,6.5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacYZ_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=YZ;vacuum=11",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacY_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=Y;vacuum=4.2,7",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_c2k_vacZ_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cp2k",
+"--cp2k",
+"pbc=Z;vacuum=3,8",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g1013_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"bndmat-gjf",
+"--bndmat",
+"../bndmat.txt",
+"--out",
+"gau.gjf"
+],
+"2026-12-07_P6R_M6_g1013_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"bndmat-gjf",
+"--bndmat",
+"../bndmat.txt",
+"--out",
+"gau.gjf"
+],
+"2026-12-07_P6R_M6_g10_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_HNO2_FOD_molden": [
+"export",
+"{ex}/HNO2_FOD.molden.input",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_ethanol_water_mol": [
+"export",
+"{ex}/ethanol_water.mol",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10b_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gjf",
+"--bq",
+"0;1;1-6",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10c_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gjf",
+"--custom",
+"1;2;1,3-5,7",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10g_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"gjf",
+"--guess",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10g_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"gjf",
+"--guess",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10g_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"gjf",
+"--guess",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10g_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"gjf",
+"--guess",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10t_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gjf",
+"--template",
+"../template.gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10t_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"gjf",
+"--template",
+"../template.gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z2_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"gjf",
+"--zmat",
+"2",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z2_HNO2_FOD_molden": [
+"export",
+"{ex}/HNO2_FOD.molden.input",
+"--format",
+"gjf",
+"--zmat",
+"2",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z2_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"gjf",
+"--zmat",
+"2",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gjf",
+"--zmat",
+"2",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z2_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"gjf",
+"--zmat",
+"2",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z2_ethanol_water_mol": [
+"export",
+"{ex}/ethanol_water.mol",
+"--format",
+"gjf",
+"--zmat",
+"2",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z2_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"gjf",
+"--zmat",
+"2",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z2_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"gjf",
+"--zmat",
+"2",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"gjf",
+"--zmat",
+"1",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z_HNO2_FOD_molden": [
+"export",
+"{ex}/HNO2_FOD.molden.input",
+"--format",
+"gjf",
+"--zmat",
+"1",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"gjf",
+"--zmat",
+"1",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gjf",
+"--zmat",
+"1",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"gjf",
+"--zmat",
+"1",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z_ethanol_water_mol": [
+"export",
+"{ex}/ethanol_water.mol",
+"--format",
+"gjf",
+"--zmat",
+"1",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"gjf",
+"--zmat",
+"1",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g10z_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"gjf",
+"--zmat",
+"1",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_g11_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"gamess",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g11_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"gamess",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g11_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gamess",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g11_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"gamess",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g11_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"gamess",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g11g_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gamess",
+"--guess",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g11g_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"gamess",
+"--guess",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g13_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"nwchem",
+"--out",
+"new.nw"
+],
+"2026-12-07_P6R_M6_g13_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"nwchem",
+"--out",
+"new.nw"
+],
+"2026-12-07_P6R_M6_g13_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"nwchem",
+"--out",
+"new.nw"
+],
+"2026-12-07_P6R_M6_g13_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"nwchem",
+"--out",
+"new.nw"
+],
+"2026-12-07_P6R_M6_g13_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"nwchem",
+"--out",
+"new.nw"
+],
+"2026-12-07_P6R_M6_g14_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"mopac",
+"--out",
+"new.mop"
+],
+"2026-12-07_P6R_M6_g14_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"mopac",
+"--out",
+"new.mop"
+],
+"2026-12-07_P6R_M6_g14_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"mopac",
+"--out",
+"new.mop"
+],
+"2026-12-07_P6R_M6_g14_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"mopac",
+"--out",
+"new.mop"
+],
+"2026-12-07_P6R_M6_g14_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"mopac",
+"--out",
+"new.mop"
+],
+"2026-12-07_P6R_M6_g14f_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"mopac",
+"--mopac",
+"method=3;task=3",
+"--out",
+"new.mop"
+],
+"2026-12-07_P6R_M6_g14o_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"mopac",
+"--mopac",
+"method=4;eps=78.3553;mozyme;frozen=1,3-5",
+"--out",
+"new.mop"
+],
+"2026-12-07_P6R_M6_g14s_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"mopac",
+"--mopac",
+"method=2;eps=4.9;task=1",
+"--out",
+"new.mop"
+],
+"2026-12-07_P6R_M6_g16_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"mrcc",
+"--out",
+"MINP"
+],
+"2026-12-07_P6R_M6_g16_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"mrcc",
+"--out",
+"MINP"
+],
+"2026-12-07_P6R_M6_g16_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"mrcc",
+"--out",
+"MINP"
+],
+"2026-12-07_P6R_M6_g16_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"mrcc",
+"--out",
+"MINP"
+],
+"2026-12-07_P6R_M6_g16_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"mrcc",
+"--out",
+"MINP"
+],
+"2026-12-07_P6R_M6_g17_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"cfour",
+"--out",
+"ZMAT"
+],
+"2026-12-07_P6R_M6_g17_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"cfour",
+"--out",
+"ZMAT"
+],
+"2026-12-07_P6R_M6_g17_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cfour",
+"--out",
+"ZMAT"
+],
+"2026-12-07_P6R_M6_g17_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"cfour",
+"--out",
+"ZMAT"
+],
+"2026-12-07_P6R_M6_g17_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"cfour",
+"--out",
+"ZMAT"
+],
+"2026-12-07_P6R_M6_g18_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"molpro",
+"--out",
+"new.com"
+],
+"2026-12-07_P6R_M6_g18_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"molpro",
+"--out",
+"new.com"
+],
+"2026-12-07_P6R_M6_g18_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"molpro",
+"--out",
+"new.com"
+],
+"2026-12-07_P6R_M6_g18_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"molpro",
+"--out",
+"new.com"
+],
+"2026-12-07_P6R_M6_g18_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"molpro",
+"--out",
+"new.com"
+],
+"2026-12-07_P6R_M6_g19_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"dalton",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g19_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"dalton",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g19_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"dalton",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g19_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"dalton",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g19_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"dalton",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g19g1_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"dalton",
+"--dalton-guess",
+"1",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g19g1_sulfur_cc-pVTZ_fch": [
+"export",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--format",
+"dalton",
+"--dalton-guess",
+"1",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g19g2_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"dalton",
+"--dalton-guess",
+"2",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g19g2_sulfur_cc-pVTZ_fch": [
+"export",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--format",
+"dalton",
+"--dalton-guess",
+"2",
+"--out",
+"new.dal",
+"--mol-out",
+"new.mol"
+],
+"2026-12-07_P6R_M6_g20_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"molcas",
+"--out",
+"new.input"
+],
+"2026-12-07_P6R_M6_g20_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"molcas",
+"--out",
+"new.input"
+],
+"2026-12-07_P6R_M6_g20_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"molcas",
+"--out",
+"new.input"
+],
+"2026-12-07_P6R_M6_g20_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"molcas",
+"--out",
+"new.input"
+],
+"2026-12-07_P6R_M6_g20_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"molcas",
+"--out",
+"new.input"
+],
+"2026-12-07_P6R_M6_g21_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"qchem",
+"--out",
+"new.in"
+],
+"2026-12-07_P6R_M6_g21_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"qchem",
+"--out",
+"new.in"
+],
+"2026-12-07_P6R_M6_g21_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"qchem",
+"--out",
+"new.in"
+],
+"2026-12-07_P6R_M6_g21_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"qchem",
+"--out",
+"new.in"
+],
+"2026-12-07_P6R_M6_g21_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"qchem",
+"--out",
+"new.in"
+],
+"2026-12-07_P6R_M6_g26_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"qe",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g26_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"qe",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g26_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"qe",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_g26_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"qe",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_ccsd_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"orca",
+"--orca-input",
+"level=10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_cp-7_6b_PhenolDimer_wfn": [
+"export",
+"{ex}/PhenolDimer.wfn",
+"--format",
+"orca",
+"--orca-input",
+"task=-7;frag1=1-13;frag2=14-26;level=6b",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_cp7_PhenolDimer_wfn": [
+"export",
+"{ex}/PhenolDimer.wfn",
+"--format",
+"orca",
+"--orca-input",
+"task=7;frag1=1-13;frag2=14-26;level=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_cpcm_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"orca",
+"--orca-input",
+"cpcm=Toluene;task=3;level=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_cpcm_custom_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"orca",
+"--orca-input",
+"cpcm-custom=80,1.33;level=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_dif_opt22_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"diffuse;task=4;level=22",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_dif_smd_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"orca",
+"--orca-input",
+"diffuse;smd=ethanol;level=6b",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_dlpno13_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"orca",
+"--orca-input",
+"level=13",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_efield_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"efield=0.002,0,0.0015;level=20",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_eom24_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"orca",
+"--orca-input",
+"level=24",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_err_cpsolv_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"smd;task=7;frag1=1-6;frag2=7-12;level=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_err_dif1_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"diffuse;level=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_freq5_v4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"version=0;task=3;level=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_md6a_v4_ethanol_water_mol": [
+"export",
+"{ex}/ethanol_water.mol",
+"--format",
+"orca",
+"--orca-input",
+"version=0;task=6a;level=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_md_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"task=6;level=1b",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_mixbas_CH3Cl_fchk": [
+"export",
+"{ex}/CH3Cl.fchk",
+"--format",
+"orca",
+"--orca-input",
+"basis=1-2:def2-QZVP|Cl:def2-TZVPD;level=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_nmr5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"task=8;level=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_opt22_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"task=2;level=22",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_optfreq_frz_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"task=4;frozen=1,3;level=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_res_stab_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"orca",
+"--orca-input",
+"nprocs=16;maxcore=3000;task=9;level=22",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_shortcut_oi_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"level=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_smd_water_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"orca",
+"--orca-input",
+"smd;task=2;level=7c",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_sp4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"level=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_tmpl_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--template",
+"../template.inp",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_o_ts_h_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"orca",
+"--orca-input",
+"task=5;frozen=H;level=1b",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_opt10_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=3;level=10",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_opt11_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=3;level=11",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_opt21_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=3;level=21",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_opt3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=3;level=3",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_opt4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=3;level=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_opt9_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"psi4",
+"--psi4",
+"kind=3;level=9",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sapt1_PhenolDimer_wfn": [
+"export",
+"{ex}/PhenolDimer.wfn",
+"--format",
+"psi4",
+"--psi4",
+"kind=1;level=1;frag1=14-26;frag2=1-13",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sapt20_PhenolDimer_wfn": [
+"export",
+"{ex}/PhenolDimer.wfn",
+"--format",
+"psi4",
+"--psi4",
+"kind=1;level=20;frag1=1-13;frag2=14-26",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sapt3_PhenolDimer_wfn": [
+"export",
+"{ex}/PhenolDimer.wfn",
+"--format",
+"psi4",
+"--psi4",
+"kind=1;level=3;frag1=1-13;frag2=14-26",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_shortcut_pi_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=2;level=4",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sp12_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=2;level=12",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sp19_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=2;level=19",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sp20_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=2;level=20",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sp22_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=2;level=22",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sp2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=2;level=2",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sp_fch1_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=2;fch;level=1",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_sp_fch5_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"psi4",
+"--psi4",
+"kind=2;fch;level=5",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_p_tmpl_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"psi4",
+"--template",
+"../template.inp",
+"--out",
+"new.inp"
+],
+"2026-12-07_P6R_M6_rd31_37_wfn": [
+"export",
+"{ex}/NH2COH.37",
+"--format",
+"wfn",
+"--out",
+"new.wfn"
+],
+"2026-12-07_P6R_M6_rd31_37_wfx": [
+"export",
+"{ex}/NH2COH.37",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_rdgms_fch": [
+"export",
+"{ex}/UKS_cc-pVDZ.gms",
+"--format",
+"fch",
+"--out",
+"new.fch"
+],
+"2026-12-07_P6R_M6_rdgms_molden": [
+"export",
+"{ex}/UKS_cc-pVDZ.gms",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_rdgms_wfn": [
+"export",
+"{ex}/UKS_cc-pVDZ.gms",
+"--format",
+"wfn",
+"--out",
+"new.wfn"
+],
+"2026-12-07_P6R_M6_rdt_cp2k_diamond_gjf": [
+"export",
+"{ex}/PBC/CP2K_diamond_2x2_DZVP-MOLOPT.inp",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_cp2k_diamond_xyz": [
+"export",
+"{ex}/PBC/CP2K_diamond_2x2_DZVP-MOLOPT.inp",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_gau_bodipy_gjf": [
+"export",
+"{ex}/excit/BODIPY_S1_opt.out",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_gau_bodipy_xyz": [
+"export",
+"{ex}/excit/BODIPY_S1_opt.out",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_gau_dmnao_gjf": [
+"export",
+"{ex}/H2CO_DMNAO.out",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_gau_dmnao_xyz": [
+"export",
+"{ex}/H2CO_DMNAO.out",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_gau_irc_gjf": [
+"export",
+"{ex}/IRC/DA_IRC.out",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_gau_irc_xyz": [
+"export",
+"{ex}/IRC/DA_IRC.out",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_gau_polar_gjf": [
+"export",
+"{ex}/DFT_polar_freq.out",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_gau_polar_xyz": [
+"export",
+"{ex}/DFT_polar_freq.out",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_orcainp_cp_gjf": [
+"export",
+"{data}/2026-12-07_P6R_M6/cases/o_cp7_PhenolDimer_wfn/new.inp",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_orcainp_cp_xyz": [
+"export",
+"{data}/2026-12-07_P6R_M6/cases/o_cp7_PhenolDimer_wfn/new.inp",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_orcainp_hno2_gjf": [
+"export",
+"{ex}/HNO2_FOD.inp",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_orcainp_hno2_xyz": [
+"export",
+"{ex}/HNO2_FOD.inp",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_orcainp_mixbas_gjf": [
+"export",
+"{data}/2026-12-07_P6R_M6/cases/o_res_stab_O2_fch/new.inp",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_orcainp_mixbas_xyz": [
+"export",
+"{data}/2026-12-07_P6R_M6/cases/o_res_stab_O2_fch/new.inp",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_orcaout_at_gjf": [
+"export",
+"{ex}/ETS-NOCV/AT/AT.out",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_orcaout_at_xyz": [
+"export",
+"{ex}/ETS-NOCV/AT/AT.out",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_orcaout_tddft_gjf": [
+"export",
+"{ex}/excit/g_factor/TDDFT_S0geom_ORCA.out",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_orcaout_tddft_xyz": [
+"export",
+"{ex}/excit/g_factor/TDDFT_S0geom_ORCA.out",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_qe_urea_gjf": [
+"export",
+"{data}/2026-12-07_P6R_M6/cases/g26_Urea_cif/new.inp",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_qe_urea_xyz": [
+"export",
+"{data}/2026-12-07_P6R_M6/cases/g26_Urea_cif/new.inp",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_rdt_qe_zeolite_gjf": [
+"export",
+"{data}/2026-12-07_P6R_M6/cases/g26_zeolite_cif/new.inp",
+"--format",
+"gjf",
+"--out",
+"new.gjf"
+],
+"2026-12-07_P6R_M6_rdt_qe_zeolite_xyz": [
+"export",
+"{data}/2026-12-07_P6R_M6/cases/g26_zeolite_cif/new.inp",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_scf_dpia": [
+"scfmon",
+"{ex}/excit/D-pi-A_get47.out",
+"--nthreads",
+"1"
+],
+"2026-12-07_P6R_M6_scf_irc": [
+"scfmon",
+"{ex}/IRC/DA_IRC.out",
+"--nthreads",
+"1"
+],
+"2026-12-07_P6R_M6_scf_polar_freq": [
+"scfmon",
+"{ex}/DFT_polar_freq.out",
+"--nthreads",
+"1"
+],
+"2026-12-07_P6R_M6_scf_polar_static": [
+"scfmon",
+"{ex}/DFT_polar_static.out",
+"--nthreads",
+"1"
+],
+"2026-12-07_P6R_M6_x1a_COF_12000N2_cif": [
+"export",
+"{ex}/COF_12000N2.cif",
+"--format",
+"pdb-boundary",
+"--out",
+"mol.pdb"
+],
+"2026-12-07_P6R_M6_x1a_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"pdb-boundary",
+"--out",
+"mol.pdb"
+],
+"2026-12-07_P6R_M6_x1a_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"pdb-boundary",
+"--out",
+"mol.pdb"
+],
+"2026-12-07_P6R_M6_x1a_indigo_crystal_pdb": [
+"export",
+"{ex}/indigo_crystal.pdb",
+"--format",
+"pdb-boundary",
+"--out",
+"mol.pdb"
+],
+"2026-12-07_P6R_M6_x1a_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"pdb-boundary",
+"--out",
+"mol.pdb"
+],
+"2026-12-07_P6R_M6_x1p_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_ClF3_chg": [
+"export",
+"{ex}/ClF3.chg",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_DNA_pdb": [
+"export",
+"{ex}/DNA.pdb",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_ethanol_water_mol": [
+"export",
+"{ex}/ethanol_water.mol",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_polyyne_pqr": [
+"export",
+"{ex}/polyyne.pqr",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1p_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"pdb",
+"--out",
+"new.pdb"
+],
+"2026-12-07_P6R_M6_x1q_ClF3_chg": [
+"export",
+"{ex}/ClF3.chg",
+"--format",
+"pqr",
+"--out",
+"new.pqr"
+],
+"2026-12-07_P6R_M6_x27_COF_12000N2_cif": [
+"export",
+"{ex}/COF_12000N2.cif",
+"--format",
+"poscar",
+"--out",
+"POSCAR"
+],
+"2026-12-07_P6R_M6_x27_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"poscar",
+"--out",
+"POSCAR"
+],
+"2026-12-07_P6R_M6_x27_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"poscar",
+"--out",
+"POSCAR"
+],
+"2026-12-07_P6R_M6_x27_err_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"poscar",
+"--out",
+"POSCAR"
+],
+"2026-12-07_P6R_M6_x27_indigo_crystal_pdb": [
+"export",
+"{ex}/indigo_crystal.pdb",
+"--format",
+"poscar",
+"--out",
+"POSCAR"
+],
+"2026-12-07_P6R_M6_x27_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"poscar",
+"--out",
+"POSCAR"
+],
+"2026-12-07_P6R_M6_x2_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_ClF3_chg": [
+"export",
+"{ex}/ClF3.chg",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_DNA_pdb": [
+"export",
+"{ex}/DNA.pdb",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_ethanol_water_mol": [
+"export",
+"{ex}/ethanol_water.mol",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_polyyne_pqr": [
+"export",
+"{ex}/polyyne.pqr",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x2_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"2026-12-07_P6R_M6_x31_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_ClF3_chg": [
+"export",
+"{ex}/ClF3.chg",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_DNA_pdb": [
+"export",
+"{ex}/DNA.pdb",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_ethanol_water_mol": [
+"export",
+"{ex}/ethanol_water.mol",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_polyyne_pqr": [
+"export",
+"{ex}/polyyne.pqr",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x31_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cml",
+"--out",
+"new.cml"
+],
+"2026-12-07_P6R_M6_x33_COF_12000N2_cif": [
+"export",
+"{ex}/COF_12000N2.cif",
+"--format",
+"cif",
+"--out",
+"new.cif"
+],
+"2026-12-07_P6R_M6_x33_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"cif",
+"--out",
+"new.cif"
+],
+"2026-12-07_P6R_M6_x33_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"cif",
+"--out",
+"new.cif"
+],
+"2026-12-07_P6R_M6_x33_indigo_crystal_pdb": [
+"export",
+"{ex}/indigo_crystal.pdb",
+"--format",
+"cif",
+"--out",
+"new.cif"
+],
+"2026-12-07_P6R_M6_x33_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"cif",
+"--out",
+"new.cif"
+],
+"2026-12-07_P6R_M6_x34_COF_12000N2_cif": [
+"export",
+"{ex}/COF_12000N2.cif",
+"--format",
+"gro",
+"--out",
+"new.gro"
+],
+"2026-12-07_P6R_M6_x34_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"gro",
+"--out",
+"new.gro"
+],
+"2026-12-07_P6R_M6_x34_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"gro",
+"--out",
+"new.gro"
+],
+"2026-12-07_P6R_M6_x34_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"gro",
+"--out",
+"new.gro"
+],
+"2026-12-07_P6R_M6_x34_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"gro",
+"--out",
+"new.gro"
+],
+"2026-12-07_P6R_M6_x34_indigo_crystal_pdb": [
+"export",
+"{ex}/indigo_crystal.pdb",
+"--format",
+"gro",
+"--out",
+"new.gro"
+],
+"2026-12-07_P6R_M6_x34_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"gro",
+"--out",
+"new.gro"
+],
+"2026-12-07_P6R_M6_x35_H2O_fch": [
+"grid",
+"{ex}/H2O.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"new.cub"
+],
+"2026-12-07_P6R_M6_x35_graphene_fch": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"new.cub"
+],
+"2026-12-07_P6R_M6_x36_H2O_fch": [
+"grid",
+"{ex}/H2O.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--vti",
+"new.vti"
+],
+"2026-12-07_P6R_M6_x36_graphene_fch": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--vti",
+"new.vti"
+],
+"2026-12-07_P6R_M6_x37_H2O_fch": [
+"grid",
+"{ex}/H2O.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--vasp",
+"CHGCAR"
+],
+"2026-12-07_P6R_M6_x37_graphene_fch": [
+"grid",
+"{ex}/graphene.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--vasp",
+"CHGCAR"
+],
+"2026-12-07_P6R_M6_x3_COF_PBC_mol2": [
+"export",
+"{ex}/COF_PBC.mol2",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_ClF3_chg": [
+"export",
+"{ex}/ClF3.chg",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_DNA_pdb": [
+"export",
+"{ex}/DNA.pdb",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_Urea_cif": [
+"export",
+"{ex}/Urea.cif",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_ethanol_water_mol": [
+"export",
+"{ex}/ethanol_water.mol",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_helicene_xyz": [
+"export",
+"{ex}/helicene.xyz",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_phenanthrene_pdb": [
+"export",
+"{ex}/phenanthrene.pdb",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_polyyne_pqr": [
+"export",
+"{ex}/polyyne.pqr",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x3_zeolite_cif": [
+"export",
+"{ex}/zeolite.cif",
+"--format",
+"chg",
+"--out",
+"new.chg"
+],
+"2026-12-07_P6R_M6_x4_2-pyridoxine_2-aminopyridine_wfn": [
+"export",
+"{ex}/2-pyridoxine_2-aminopyridine.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_Au_def2TZVP_fch": [
+"export",
+"{ex}/Au_def2TZVP.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_C2H2_wfn": [
+"export",
+"{ex}/C2H2.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_C2H4_HF_wfn": [
+"export",
+"{ex}/C2H4_HF.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_C2H5F_wfn": [
+"export",
+"{ex}/C2H5F.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_C4H8-UNO_wfn": [
+"export",
+"{ex}/C4H8-UNO.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_C4H8_wfn": [
+"export",
+"{ex}/C4H8.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_C6H5Br_mwfn": [
+"export",
+"{ex}/C6H5Br.mwfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_CH3COCl_wfn": [
+"export",
+"{ex}/CH3COCl.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_CH3CONH2_fch": [
+"export",
+"{ex}/CH3CONH2.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_CH3Cl_631+Gxx_fch": [
+"export",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_CH3Cl_fchk": [
+"export",
+"{ex}/CH3Cl.fchk",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_CH3NH2_wfn": [
+"export",
+"{ex}/CH3NH2.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_COBH3_CCSD_wfn": [
+"export",
+"{ex}/COBH3_CCSD.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_COCl2_wfn": [
+"export",
+"{ex}/COCl2.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_ClF3_wfn": [
+"export",
+"{ex}/ClF3.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_ClPO2_fch": [
+"export",
+"{ex}/ClPO2.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_Cl_lanl2_wfx": [
+"export",
+"{ex}/Cl_lanl2.wfx",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_FOX-7_wfn": [
+"export",
+"{ex}/FOX-7.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_GC_wfn": [
+"export",
+"{ex}/GC.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_G_wfn": [
+"export",
+"{ex}/G.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_H2CO_aVTZ_fch": [
+"export",
+"{ex}/H2CO_aVTZ.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_H2CO_wfn": [
+"export",
+"{ex}/H2CO.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_H2O2_fch": [
+"export",
+"{ex}/H2O2.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_H2O_iijj_fch": [
+"export",
+"{ex}/H2O_iijj.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_H2O_m3ub3lyp_wfn": [
+"export",
+"{ex}/H2O_m3ub3lyp.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_H2_CCSD_wfn": [
+"export",
+"{ex}/H2_CCSD.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_H2_fch": [
+"export",
+"{ex}/H2.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_HCN_wfn": [
+"export",
+"{ex}/HCN.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_HF_HF_wfn": [
+"export",
+"{ex}/HF_HF.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_HNO2_FOD_molden": [
+"export",
+"{ex}/HNO2_FOD.molden.input",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_He2_fch": [
+"export",
+"{ex}/He2.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_Li6_fch": [
+"export",
+"{ex}/Li6.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_LiF_wfn": [
+"export",
+"{ex}/LiF.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_N-phenylpyrrole_fch": [
+"export",
+"{ex}/N-phenylpyrrole.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_N2_fch": [
+"export",
+"{ex}/N2.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_Ni(NH3)2(OH)2_mwfn": [
+"export",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_PH3_wfn": [
+"export",
+"{ex}/PH3.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_PhenolDimer_wfn": [
+"export",
+"{ex}/PhenolDimer.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_Pt(NH3)2Cl2_wfn": [
+"export",
+"{ex}/Pt(NH3)2Cl2.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_Pt_lanl2_wfx": [
+"export",
+"{ex}/Pt_lanl2.wfx",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_Re2Cl82-_fchk": [
+"export",
+"{ex}/Re2Cl82-.fchk",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_ThioformicAcid_wfn": [
+"export",
+"{ex}/ThioformicAcid.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_acetic_acid_wfn": [
+"export",
+"{ex}/acetic_acid.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_acrolein_wfn": [
+"export",
+"{ex}/acrolein.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_benzene_wfn": [
+"export",
+"{ex}/benzene.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_biphenyl_fch": [
+"export",
+"{ex}/biphenyl.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_butadiene_fch": [
+"export",
+"{ex}/butadiene.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_cycloheptatriene_fch": [
+"export",
+"{ex}/cycloheptatriene.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_dopamine_wfn": [
+"export",
+"{ex}/dopamine.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_ethane_wfn": [
+"export",
+"{ex}/ethane.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_ethene_wfn": [
+"export",
+"{ex}/ethene.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_ferrocene_mwfn": [
+"export",
+"{ex}/ferrocene.mwfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_formamide-m3_wfn": [
+"export",
+"{ex}/formamide-m3.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_oxirane_fchk": [
+"export",
+"{ex}/oxirane.fchk",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_phenanthrene_fch": [
+"export",
+"{ex}/phenanthrene.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_phenanthrene_wfn": [
+"export",
+"{ex}/phenanthrene.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_phenol_631Gxx_wfn": [
+"export",
+"{ex}/phenol_631Gxx.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_phenol_N+1_wfn": [
+"export",
+"{ex}/phenol_N+1.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_phenol_N-1_wfn": [
+"export",
+"{ex}/phenol_N-1.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_phenol_wfn": [
+"export",
+"{ex}/phenol.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_polyyne_field_wfn": [
+"export",
+"{ex}/polyyne_field.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_polyyne_wfn": [
+"export",
+"{ex}/polyyne.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_solvatedelectron_wfn": [
+"export",
+"{ex}/solvatedelectron.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_sulfur_cc-pVTZ_fch": [
+"export",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x4_uracil_wfn": [
+"export",
+"{ex}/uracil.wfn",
+"--format",
+"wfx",
+"--out",
+"new.wfx"
+],
+"2026-12-07_P6R_M6_x6_Au_def2TZVP_fch": [
+"export",
+"{ex}/Au_def2TZVP.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_C6H5Br_mwfn": [
+"export",
+"{ex}/C6H5Br.mwfn",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_CH3CONH2_fch": [
+"export",
+"{ex}/CH3CONH2.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_CH3Cl_631+Gxx_fch": [
+"export",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_CH3Cl_fchk": [
+"export",
+"{ex}/CH3Cl.fchk",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_ClPO2_fch": [
+"export",
+"{ex}/ClPO2.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_H2CO_aVTZ_fch": [
+"export",
+"{ex}/H2CO_aVTZ.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_H2O2_fch": [
+"export",
+"{ex}/H2O2.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_H2O_iijj_fch": [
+"export",
+"{ex}/H2O_iijj.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_H2_fch": [
+"export",
+"{ex}/H2.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_HNO2_FOD_molden": [
+"export",
+"{ex}/HNO2_FOD.molden.input",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_He2_fch": [
+"export",
+"{ex}/He2.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_Li6_fch": [
+"export",
+"{ex}/Li6.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_N-phenylpyrrole_fch": [
+"export",
+"{ex}/N-phenylpyrrole.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_N2_fch": [
+"export",
+"{ex}/N2.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_Ni(NH3)2(OH)2_mwfn": [
+"export",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_Re2Cl82-_fchk": [
+"export",
+"{ex}/Re2Cl82-.fchk",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_biphenyl_fch": [
+"export",
+"{ex}/biphenyl.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_butadiene_fch": [
+"export",
+"{ex}/butadiene.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_cycloheptatriene_fch": [
+"export",
+"{ex}/cycloheptatriene.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_ferrocene_mwfn": [
+"export",
+"{ex}/ferrocene.mwfn",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_oxirane_fchk": [
+"export",
+"{ex}/oxirane.fchk",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_phenanthrene_fch": [
+"export",
+"{ex}/phenanthrene.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x6_sulfur_cc-pVTZ_fch": [
+"export",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--format",
+"molden",
+"--out",
+"new.molden",
+"--date",
+"2000-01-01"
+],
+"2026-12-07_P6R_M6_x8_Au_def2TZVP_fch": [
+"export",
+"{ex}/Au_def2TZVP.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_C6H5Br_mwfn": [
+"export",
+"{ex}/C6H5Br.mwfn",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_CH3CONH2_fch": [
+"export",
+"{ex}/CH3CONH2.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_CH3Cl_631+Gxx_fch": [
+"export",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_CH3Cl_fchk": [
+"export",
+"{ex}/CH3Cl.fchk",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_ClPO2_fch": [
+"export",
+"{ex}/ClPO2.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_H2CO_aVTZ_fch": [
+"export",
+"{ex}/H2CO_aVTZ.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_H2O2_fch": [
+"export",
+"{ex}/H2O2.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_H2O_iijj_fch": [
+"export",
+"{ex}/H2O_iijj.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_H2_fch": [
+"export",
+"{ex}/H2.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_He2_fch": [
+"export",
+"{ex}/He2.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_Li6_fch": [
+"export",
+"{ex}/Li6.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_N-phenylpyrrole_fch": [
+"export",
+"{ex}/N-phenylpyrrole.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_N2_fch": [
+"export",
+"{ex}/N2.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_Ni(NH3)2(OH)2_mwfn": [
+"export",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_Re2Cl82-_fchk": [
+"export",
+"{ex}/Re2Cl82-.fchk",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_biphenyl_fch": [
+"export",
+"{ex}/biphenyl.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_butadiene_fch": [
+"export",
+"{ex}/butadiene.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_cycloheptatriene_fch": [
+"export",
+"{ex}/cycloheptatriene.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_ferrocene_mwfn": [
+"export",
+"{ex}/ferrocene.mwfn",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_oxirane_fchk": [
+"export",
+"{ex}/oxirane.fchk",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_phenanthrene_fch": [
+"export",
+"{ex}/phenanthrene.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8_sulfur_cc-pVTZ_fch": [
+"export",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--format",
+"47",
+"--fock",
+"gen",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_Au_def2TZVP_fch": [
+"export",
+"{ex}/Au_def2TZVP.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_C6H5Br_mwfn": [
+"export",
+"{ex}/C6H5Br.mwfn",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_CH3CONH2_fch": [
+"export",
+"{ex}/CH3CONH2.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_CH3Cl_631+Gxx_fch": [
+"export",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_CH3Cl_fchk": [
+"export",
+"{ex}/CH3Cl.fchk",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_ClPO2_fch": [
+"export",
+"{ex}/ClPO2.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_H2CO_aVTZ_fch": [
+"export",
+"{ex}/H2CO_aVTZ.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_H2O2_fch": [
+"export",
+"{ex}/H2O2.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_H2O_iijj_fch": [
+"export",
+"{ex}/H2O_iijj.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_H2_fch": [
+"export",
+"{ex}/H2.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_HNO2_FOD_molden": [
+"export",
+"{ex}/HNO2_FOD.molden.input",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_He2_fch": [
+"export",
+"{ex}/He2.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_Li6_fch": [
+"export",
+"{ex}/Li6.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_N-phenylpyrrole_fch": [
+"export",
+"{ex}/N-phenylpyrrole.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_N2_fch": [
+"export",
+"{ex}/N2.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_Ni(NH3)2(OH)2_mwfn": [
+"export",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_Re2Cl82-_fchk": [
+"export",
+"{ex}/Re2Cl82-.fchk",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_biphenyl_fch": [
+"export",
+"{ex}/biphenyl.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_butadiene_fch": [
+"export",
+"{ex}/butadiene.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_cycloheptatriene_fch": [
+"export",
+"{ex}/cycloheptatriene.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_ferrocene_mwfn": [
+"export",
+"{ex}/ferrocene.mwfn",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_oxirane_fchk": [
+"export",
+"{ex}/oxirane.fchk",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_phenanthrene_fch": [
+"export",
+"{ex}/phenanthrene.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x8n_sulfur_cc-pVTZ_fch": [
+"export",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--format",
+"47",
+"--out",
+"new.47"
+],
+"2026-12-07_P6R_M6_x9_Au_def2TZVP_fch": [
+"export",
+"{ex}/Au_def2TZVP.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_C6H5Br_mwfn": [
+"export",
+"{ex}/C6H5Br.mwfn",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_CH3CONH2_fch": [
+"export",
+"{ex}/CH3CONH2.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_CH3Cl_631+Gxx_fch": [
+"export",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_CH3Cl_fchk": [
+"export",
+"{ex}/CH3Cl.fchk",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_ClPO2_fch": [
+"export",
+"{ex}/ClPO2.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_H2CO_aVTZ_fch": [
+"export",
+"{ex}/H2CO_aVTZ.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_H2O2_fch": [
+"export",
+"{ex}/H2O2.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_H2O_iijj_fch": [
+"export",
+"{ex}/H2O_iijj.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_H2_fch": [
+"export",
+"{ex}/H2.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_HNO2_FOD_molden": [
+"export",
+"{ex}/HNO2_FOD.molden.input",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_He2_fch": [
+"export",
+"{ex}/He2.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_Li6_fch": [
+"export",
+"{ex}/Li6.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_N-phenylpyrrole_fch": [
+"export",
+"{ex}/N-phenylpyrrole.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_N2_fch": [
+"export",
+"{ex}/N2.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_Ni(NH3)2(OH)2_mwfn": [
+"export",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_Re2Cl82-_fchk": [
+"export",
+"{ex}/Re2Cl82-.fchk",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_biphenyl_fch": [
+"export",
+"{ex}/biphenyl.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_butadiene_fch": [
+"export",
+"{ex}/butadiene.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_cycloheptatriene_fch": [
+"export",
+"{ex}/cycloheptatriene.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_ferrocene_mwfn": [
+"export",
+"{ex}/ferrocene.mwfn",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_oxirane_fchk": [
+"export",
+"{ex}/oxirane.fchk",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_phenanthrene_fch": [
+"export",
+"{ex}/phenanthrene.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9_sulfur_cc-pVTZ_fch": [
+"export",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--format",
+"mkl",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_Au_def2TZVP_fch": [
+"export",
+"{ex}/Au_def2TZVP.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_C6H5Br_mwfn": [
+"export",
+"{ex}/C6H5Br.mwfn",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_CH3CONH2_fch": [
+"export",
+"{ex}/CH3CONH2.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_CH3Cl_631+Gxx_fch": [
+"export",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_CH3Cl_fchk": [
+"export",
+"{ex}/CH3Cl.fchk",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_CO_fch": [
+"export",
+"{ex}/CO.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_ClPO2_fch": [
+"export",
+"{ex}/ClPO2.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_H2CO_aVTZ_fch": [
+"export",
+"{ex}/H2CO_aVTZ.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_H2O2_fch": [
+"export",
+"{ex}/H2O2.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_H2O_fch": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_H2O_iijj_fch": [
+"export",
+"{ex}/H2O_iijj.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_H2_fch": [
+"export",
+"{ex}/H2.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_HNO2_FOD_molden": [
+"export",
+"{ex}/HNO2_FOD.molden.input",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_He2_fch": [
+"export",
+"{ex}/He2.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_Li6_fch": [
+"export",
+"{ex}/Li6.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_N-phenylpyrrole_fch": [
+"export",
+"{ex}/N-phenylpyrrole.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_N2_fch": [
+"export",
+"{ex}/N2.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_Ni(NH3)2(OH)2_mwfn": [
+"export",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_O2_fch": [
+"export",
+"{ex}/O2.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_Re2Cl82-_fchk": [
+"export",
+"{ex}/Re2Cl82-.fchk",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_benzene_fch": [
+"export",
+"{ex}/benzene.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_biphenyl_fch": [
+"export",
+"{ex}/biphenyl.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_butadiene_fch": [
+"export",
+"{ex}/butadiene.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_cycloheptatriene_fch": [
+"export",
+"{ex}/cycloheptatriene.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_ethanol_triplet_fch": [
+"export",
+"{ex}/ethanol_triplet.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_ferrocene_mwfn": [
+"export",
+"{ex}/ferrocene.mwfn",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_graphene_fch": [
+"export",
+"{ex}/graphene.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_oxirane_fchk": [
+"export",
+"{ex}/oxirane.fchk",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_phenanthrene_fch": [
+"export",
+"{ex}/phenanthrene.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"2026-12-07_P6R_M6_x9o_sulfur_cc-pVTZ_fch": [
+"export",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--format",
+"mkl",
+"--orca",
+"--out",
+"new.mkl"
+],
+"manual_intgrid": [
+"intgrid",
+"{ex}/H2O.fch",
+"--radpot",
+"5",
+"--sphpot",
+"26",
+"--out",
+"intpt.txt"
+],
+"manual_aom": [
+"aom",
+"{ex}/H2O.fch",
+"--out",
+"AOM.txt"
+],
+"manual_nbo": [
+"nbo",
+"{ex}/H2CO_DMNAO.out"
+],
+"manual_nbo_json": [
+"nbo",
+"{ex}/H2CO_DMNAO.out",
+"--json"
+],
+"manual_point_report": [
+"point-report",
+"{ex}/H2O.fch",
+"--atom",
+"1"
+],
+"manual_point_report_json": [
+"point-report",
+"{ex}/H2O.fch",
+"--xyz",
+"0.1",
+"0.2",
+"0.3",
+"--json"
+],
+"manual_line": [
+"line",
+"{ex}/H2O.fch",
+"--func",
+"1",
+"--atoms",
+"1,2",
+"--out",
+"line.txt"
+],
+"manual_plane": [
+"plane",
+"{ex}/H2O.fch",
+"--func",
+"1",
+"--atoms",
+"1,2,3",
+"--n",
+"5,6",
+"--out",
+"plane.txt"
+],
+"manual_grid": [
+"grid",
+"{ex}/H2O.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"rho.cub"
+],
+"manual_grid_json": [
+"grid",
+"{ex}/H2O.fch",
+"--func",
+"1",
+"--quality",
+"low",
+"--cube",
+"rho.cub",
+"--json"
+],
+"manual_aigm": [
+"aigm",
+"{data}/2026-12-04_P4R_M2/gen/waterdimer_traj.xyz",
+"--grid-quality",
+"1",
+"--type",
+"1",
+"--frag",
+"1-3",
+"--frag",
+"c",
+"--scatter",
+"--cubes",
+"--avgrdg",
+"--tfi",
+"--std"
+],
+"manual_anci": [
+"anci",
+"{data}/2026-12-04_P4R_M2/gen/waterdimer_traj.xyz",
+"--grid-quality",
+"1",
+"--frames",
+"1,4",
+"--scatter",
+"--cubes",
+"--tfi",
+"--avgdens"
+],
+"manual_vdwpot": [
+"vdwpot",
+"{ex}/benzene.fch",
+"--probe",
+"6",
+"--cubes"
+],
+"manual_fuzzy": [
+"fuzzy",
+"{ex}/H2O.fch",
+"--task",
+"3"
+],
+"manual_fuzzy_json": [
+"fuzzy",
+"{ex}/H2O.fch",
+"--task",
+"3",
+"--json"
+],
+"manual_export": [
+"export",
+"{ex}/H2O.fch",
+"--format",
+"xyz",
+"--out",
+"new.xyz"
+],
+"manual_scfmon": [
+"scfmon",
+"{ex}/DFT_polar_static.out",
+"--last",
+"3"
+],
+"b5_unknown_option": [
+"line",
+"{ex}/H2O.fch",
+"--func",
+"1",
+"--bogus"
+],
+"b5_missing_value": [
+"grid",
+"{ex}/H2O.fch",
+"--func"
+],
+"b5_bad_integer": [
+"intgrid",
+"{ex}/H2O.fch",
+"--radpot",
+"x"
+],
+"b5_missing_file": [
+"point-report",
+"/nonexistent/x.fch",
+"--atom",
+"1"
+]
+}

@@ -1,0 +1,6124 @@
+{
+"m1_avgbond_C60": [
+"geom",
+"{ex}/C60.xyz",
+"--avgbond",
+",,1.5,cn"
+],
+"m1_avgbond_phenol": [
+"geom",
+"{ex}/phenol.xyz",
+"--avgbond",
+"C,H,1.2,cn"
+],
+"m1_avgbond_urea_cif": [
+"geom",
+"{ex}/Urea.cif",
+"--avgbond",
+"c,o,1.4"
+],
+"m1_bla_O2_open": [
+"geom",
+"{ex}/O2.fch",
+"--bla",
+"1,2;1,2"
+],
+"m1_bla_benzene_closed": [
+"geom",
+"{ex}/benzene.fch",
+"--bla",
+"1-6;1,1;angles"
+],
+"m1_bla_butadiene": [
+"geom",
+"{ex}/butadiene.fch",
+"--bla",
+"1,4,6,8;1,8"
+],
+"m1_bla_polyyne": [
+"geom",
+"{ex}/polyyne.wfn",
+"--bla",
+"2-15;2,15;angles"
+],
+"m1_chg_ClF3": [
+"geom",
+"{ex}/ClF3.chg",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_cif_COF": [
+"geom",
+"{ex}/COF_12000N2.cif",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_cif_urea": [
+"geom",
+"{ex}/Urea.cif",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_cif_zeolite": [
+"geom",
+"{ex}/zeolite.cif",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_cif_zeolite_mol": [
+"geom",
+"{ex}/zeolite-mol.cif",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_connect_benzene_file": [
+"geom",
+"{ex}/benzene.fch",
+"--connect",
+"0.05",
+"--connmat"
+],
+"m1_connect_phenol": [
+"geom",
+"{ex}/phenol.xyz",
+"--connect"
+],
+"m1_connect_urea_cif": [
+"geom",
+"{ex}/Urea.cif",
+"--connect"
+],
+"m1_ct29_COF_exact": [
+"geom",
+"{ex}/COF_12000N2.cif",
+"--orthocell",
+"",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_COFmol2_exact": [
+"geom",
+"{ex}/COF_PBC.mol2",
+"--orthocell",
+"",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_Si_exact": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_POSCAR",
+"--orthocell",
+"",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_crysin_cancel": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/crysin.mol2",
+"--orthocell",
+"",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_crysin_more": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/crysin.mol2",
+"--orthocell",
+"24,48;select=3;force",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_indigo_keep": [
+"geom",
+"{ex}/indigo_crystal.pdb",
+"--orthocell",
+"select=4",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_rot_align": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/rot_POSCAR",
+"--orthocell",
+"",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_tv2_exact": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv2.xyz",
+"--orthocell",
+"",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_urea_aligned": [
+"geom",
+"{ex}/Urea.cif",
+"--orthocell",
+"",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct29_zeolite_force": [
+"geom",
+"{ex}/zeolite.cif",
+"--orthocell",
+"select=2;force",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_enter_rows": [
+"geom",
+"{ex}/Urea.cif",
+"--transform-cell",
+";1,1,0;",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_tv2": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv2.xyz",
+"--transform-cell",
+"1,1;-1,1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_urea_frac": [
+"geom",
+"{ex}/Urea.cif",
+"--transform-cell",
+"1/2,1/2,0;-1/2,1/2,0;0,0,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_urea_int": [
+"geom",
+"{ex}/Urea.cif",
+"--transform-cell",
+"1,1,0;-1,1,0;0,0,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_urea_neg": [
+"geom",
+"{ex}/Urea.cif",
+"--transform-cell",
+"0,1,0;1,0,0;0,0,1;neg",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_urea_neg_cancel": [
+"geom",
+"{ex}/Urea.cif",
+"--transform-cell",
+"0,1,0;1,0,0;0,0,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_urea_noalign": [
+"geom",
+"{ex}/Urea.cif",
+"--transform-cell",
+"2,0,0;0,1,0;0,0,1;noalign",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_zeolite_frac_cancel": [
+"geom",
+"{ex}/zeolite.cif",
+"--transform-cell",
+"1/3,0,0;;",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_zeolite_frac_force": [
+"geom",
+"{ex}/zeolite.cif",
+"--transform-cell",
+"1/3,0,0;;;force",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct30_zeolite_int": [
+"geom",
+"{ex}/zeolite.cif",
+"--transform-cell",
+"1,0,1;0,1,0;-1,0,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct31_COF": [
+"geom",
+"{ex}/COF_12000N2.cif",
+"--primcell",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct31_COFmol2": [
+"geom",
+"{ex}/COF_PBC.mol2",
+"--primcell",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct31_Si_super": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_POSCAR",
+"--supercell",
+"2,2,2",
+"--primcell",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct31_tv2_super": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv2.xyz",
+"--supercell",
+"3,2",
+"--primcell",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct31_urea_221": [
+"geom",
+"{ex}/Urea.cif",
+"--supercell",
+"2,2,1",
+"--primcell",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct31_urea_neg_tol": [
+"geom",
+"{ex}/Urea.cif",
+"--supercell",
+"-2,1,3",
+"--primcell",
+"0.05",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct31_zeolite_prim": [
+"geom",
+"{ex}/zeolite.cif",
+"--primcell",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_COF_001": [
+"geom",
+"{ex}/COF_12000N2.cif",
+"--slab",
+"0,0,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_NaCl_100_tol_clamp": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/NaCl_POSCAR",
+"--slab",
+"1,0,0;tol=0.5;vac=3;zbot=5",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_NaCl_111_cut2": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/NaCl_POSCAR",
+"--slab",
+"1,1,1;cut=2",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_NaCl_111_shift": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/NaCl_POSCAR",
+"--slab",
+"1,1,1;shift=1.3",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_Si_100_noprim_ortho": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_conv_POSCAR",
+"--slab",
+"1,0,0;noprim;ortho",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_Si_110_rep3_vac10_2x2": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_conv_POSCAR",
+"--slab",
+"1,1,0;rep=3;vac=10;size=2,2",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_Si_111": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_conv_POSCAR",
+"--slab",
+"1,1,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_Si_111_noprim_rep2": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_conv_POSCAR",
+"--slab",
+"1,1,1;noprim;rep=2",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_Si_111_vac0": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_conv_POSCAR",
+"--slab",
+"1,1,1;vac=0",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_Si_224_reduce": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_conv_POSCAR",
+"--slab",
+"2,2,4",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_Si_vac0_sub_err": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_conv_POSCAR",
+"--slab",
+"1,1,1;vac=0;sub=5",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_TiO2_101": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/TiO2_POSCAR",
+"--slab",
+"1,0,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_TiO2_110_thick_zbot": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/TiO2_POSCAR",
+"--slab",
+"1,1,0;thick=12.5;zbot=3.0",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_ZnO_0001": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/ZnO_POSCAR",
+"--slab",
+"0,0,0,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_ZnO_0001_ortho_len": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/ZnO_POSCAR",
+"--slab",
+"0,0,0,1;ortho;len=12,15",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_ZnO_10m10_sub5": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/ZnO_POSCAR",
+"--slab",
+"1,0,-1,0;sub=5",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_tv2_err": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv2.xyz",
+"--slab",
+"1,1,1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_urea_001_len": [
+"geom",
+"{ex}/Urea.cif",
+"--slab",
+"0,0,1;len=12,15",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_urea_211": [
+"geom",
+"{ex}/Urea.cif",
+"--slab",
+"2,1,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ct32_zeolite_100": [
+"geom",
+"{ex}/zeolite.cif",
+"--slab",
+"1,0,0",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_dm_acetic_rho": [
+"geom",
+"{ex}/acetic_acid.wfn",
+"--distmap",
+"surf=2;iso=0.01;x=-4,4;y=-3.5,3.5;nx=50;ny=40;zstep=0.02;zstart=3;zend=-3"
+],
+"m1_dm_c60_vdw": [
+"geom",
+"{ex}/C60.xyz",
+"--distmap",
+"surf=3;scale=0.8;nx=50;ny=50"
+],
+"m1_dm_phenol_atom_start": [
+"geom",
+"{ex}/phenol.xyz",
+"--distmap",
+"iso=0.02;zstart=a7;zend=-2.5;nx=45;ny=45"
+],
+"m1_dm_phenol_default": [
+"geom",
+"{ex}/phenol.xyz",
+"--distmap",
+""
+],
+"m1_dm_phenol_promol": [
+"geom",
+"{ex}/phenol.xyz",
+"--distmap",
+"nx=80;ny=60"
+],
+"m1_dm_urea_cif_vdw": [
+"geom",
+"{ex}/Urea.cif",
+"--distmap",
+"surf=3;scale=1.0;nx=40;ny=30;zstep=0.1"
+],
+"m1_fch_H2O": [
+"geom",
+"{ex}/H2O.fch",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_fragdist_oxazolidinone": [
+"geom",
+"{ex}/oxazolidinone_trimer.xyz",
+"--fragdist",
+"1-10;11-20"
+],
+"m1_fragdist_phenol": [
+"geom",
+"{ex}/phenol.xyz",
+"--fragdist",
+"1-6;7-13"
+],
+"m1_gjf_C60": [
+"geom",
+"{ex}/C60.gjf",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_gjf_FeCN6": [
+"geom",
+"{ex}/Fe(CN)6_3-.gjf",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_gjf_H2O": [
+"geom",
+"{ex}/H2O.gjf",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_gjf_ferrocene": [
+"geom",
+"{ex}/Ferrocene.gjf",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_gjf_phenol": [
+"geom",
+"{ex}/phenol.gjf",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_axis_a_hint": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/slab_a_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/hBN_POSCAR;axes=1,3;select=1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_err_1d": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv1.gjf",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_err_b_isolated": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/water.xyz",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_gr_hbn_avg_sort2_sel2": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/hBN_POSCAR;mode=3;strain=1.5;sort=2;select=2",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_gr_hbn_gamma90": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/hBN_POSCAR;gamma=90;select=1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_gr_hbn_inspect": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/hBN_POSCAR;inspect=2",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_gr_hbn_sel1": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/hBN_POSCAR;select=1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_gr_mos2_cart_zbot_area": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/MoS2_POSCAR;cart=1.0,0.5;zbot=2.5;maxarea=60;mode=2;select=1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_gr_mos2_nomatch": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/MoS2_POSCAR;strain=0.01;maxatoms=20",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_gr_mos2_twist": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/MoS2_POSCAR;twist=0,1.0;maxatoms=200;select=1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_gr_sq_gamma_custom": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/square_POSCAR;gamma=70,110;strain=5;maxatoms=100;select=1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_hbn_gr_swap_flip_rot_shift": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/hBN_POSCAR;swap;flip;rot180;frac=0.25,0.5;inter=3.3;vac=12;select=1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_sq_gr_all": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/square_POSCAR",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/graphene_POSCAR;maxatoms=150;all",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_ht_tv2_sq_pareto": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv2.xyz",
+"--hetero",
+"{data}/2026-12-05_P6R_M1/inputs/square_POSCAR;strain=6;sort=4;select=1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_mc_c60_m1_i12": [
+"geom",
+"{ex}/C60.xyz",
+"--mcvol",
+"1;12"
+],
+"m1_mc_err_m2_xyz": [
+"geom",
+"{ex}/phenol.xyz",
+"--mcvol",
+"2;9;0.001;1.7"
+],
+"m1_mc_h2o_m2": [
+"geom",
+"{ex}/H2O.fch",
+"--mcvol",
+"2;10;0.002;2.0"
+],
+"m1_mc_phenol_m1_i10": [
+"geom",
+"{ex}/phenol.xyz",
+"--mcvol",
+"1;10"
+],
+"m1_mc_phenol_m2": [
+"geom",
+"{ex}/phenol.wfn",
+"--mcvol",
+"2;9;0.001;1.7"
+],
+"m1_mol2_COF": [
+"geom",
+"{ex}/COF_PBC.mol2",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_mol_ethanol_water": [
+"geom",
+"{ex}/ethanol_water.mol",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_mpp_annulene_list": [
+"geom",
+"{ex}/[14]annulene.xyz",
+"--mpp",
+"1-10"
+],
+"m1_mpp_helicene_heavy": [
+"geom",
+"{ex}/helicene.xyz",
+"--mpp",
+"h"
+],
+"m1_mpp_phenol_all": [
+"geom",
+"{ex}/phenol.xyz",
+"--mpp",
+"a:pqr mpp.pqr"
+],
+"m1_mpp_urea_cif": [
+"geom",
+"{ex}/Urea.cif",
+"--mpp",
+"a:pqr u.pqr"
+],
+"m1_op01_translate_all": [
+"geom",
+"{ex}/phenol.xyz",
+"--translate",
+";1,2,3",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op01_translate_sub": [
+"geom",
+"{ex}/phenol.xyz",
+"--translate",
+"1-3;0.5,-1.2,2.0",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op02_center_geom_sub": [
+"geom",
+"{ex}/phenol.xyz",
+"--center",
+"1;1-6",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op02_center_mass": [
+"geom",
+"{ex}/phenol.xyz",
+"--center",
+"2;",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op02_center_nuc_sub": [
+"geom",
+"{ex}/helicene.xyz",
+"--center",
+"3;7-13",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op03_rot_bond": [
+"geom",
+"{ex}/helicene.xyz",
+"--rotate",
+";4;123;1,4",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op03_rot_vec": [
+"geom",
+"{ex}/phenol.xyz",
+"--rotate",
+";5;45;-1.05,0.26,8.3",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op03_rot_x": [
+"geom",
+"{ex}/phenol.xyz",
+"--rotate",
+";1;37.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op03_rot_y": [
+"geom",
+"{ex}/phenol.xyz",
+"--rotate",
+";2;-61",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op03_rot_z_sub": [
+"geom",
+"{ex}/phenol.xyz",
+"--rotate",
+"1-6;3;-120",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op04_matrix_col": [
+"geom",
+"{ex}/phenol.xyz",
+"--apply-matrix",
+";0,1,0,-1,0,0,0,0,1;1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op04_matrix_row_nonorth": [
+"geom",
+"{ex}/phenol.xyz",
+"--apply-matrix",
+"2-5;1.1,0.2,0,0,0.9,0,0,0,1;2",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op05_bond_antiparallel": [
+"geom",
+"{ex}/phenol.xyz",
+"--align",
+"5;4,1;1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op05_bond_vec": [
+"geom",
+"{ex}/helicene.xyz",
+"--align",
+"5;2,7;4;2.5,0,-0.2",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op05_bond_z": [
+"geom",
+"{ex}/phenol.xyz",
+"--align",
+"5;1,4;3",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op06_vec_x": [
+"geom",
+"{ex}/phenol.xyz",
+"--align",
+"6;1,1,1;1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op08_longest_all": [
+"geom",
+"{ex}/helicene.xyz",
+"--align",
+"8;;1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op08_longest_sub": [
+"geom",
+"{ex}/phenol.xyz",
+"--align",
+"8;1-6;2",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op09_mirror_sub": [
+"geom",
+"{ex}/phenol.xyz",
+"--mirror",
+"1-3;2",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op09_mirror_xy": [
+"geom",
+"{ex}/phenol.xyz",
+"--mirror",
+";1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op10_invert_all": [
+"geom",
+"{ex}/phenol.xyz",
+"--invert",
+"",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op10_invert_sub": [
+"geom",
+"{ex}/phenol.xyz",
+"--invert",
+"5,6",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op11_plane_xy": [
+"geom",
+"{ex}/phenol.xyz",
+"--plane",
+"1-6;1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op11_plane_xz_helicene": [
+"geom",
+"{ex}/helicene.xyz",
+"--plane",
+";3",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op12_scale_all": [
+"geom",
+"{ex}/phenol.xyz",
+"--scale",
+";0;0.95",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op12_scale_cell": [
+"geom",
+"{ex}/Urea.cif",
+"--scale",
+";1;1.1;cell",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op12_scale_y_sub": [
+"geom",
+"{ex}/phenol.xyz",
+"--scale",
+"1-4;2;1.3",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_H_last": [
+"geom",
+"{ex}/helicene.xyz",
+"--reorder",
+"6",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_bonding": [
+"geom",
+"{ex}/oxazolidinone_trimer.xyz",
+"--reorder",
+"4",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_by_x": [
+"geom",
+"{ex}/phenol.xyz",
+"--reorder",
+"1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_by_z": [
+"geom",
+"{ex}/helicene.xyz",
+"--reorder",
+"3",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_element": [
+"geom",
+"{ex}/phenol.xyz",
+"--reorder",
+"5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_exchange": [
+"geom",
+"{ex}/phenol.xyz",
+"--reorder",
+"7;5-8,1-2",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_first": [
+"geom",
+"{ex}/phenol.xyz",
+"--reorder",
+"9;7,8,9",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_list_file": [
+"geom",
+"{ex}/phenol.xyz",
+"--reorder",
+"8;13,12,11,10,9,1-8",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_list_file_short": [
+"geom",
+"{ex}/phenol.xyz",
+"--reorder",
+"8;13,9,1-8",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op13_reverse": [
+"geom",
+"{ex}/phenol.xyz",
+"--reorder",
+"-1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op15_add": [
+"geom",
+"{ex}/phenol.xyz",
+"--add-atom",
+"Fe;1.0,2.0,3.0",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op16_remove": [
+"geom",
+"{ex}/phenol.xyz",
+"--remove",
+"2,4-6",
+"--export-xyz",
+"out.xyz"
+],
+"m1_op17_crop": [
+"geom",
+"{ex}/phenol.xyz",
+"--crop",
+"1-5,9",
+"--export-xyz",
+"out.xyz"
+],
+"m1_opseq_chain": [
+"geom",
+"{ex}/phenol.xyz",
+"--rotate",
+";1;30",
+"--translate",
+";0.1,0.2,0.3",
+"--align",
+"8;;3",
+"--scale",
+";0;1.05",
+"--export-xyz",
+"out.xyz"
+],
+"m1_opseq_restore": [
+"geom",
+"{ex}/phenol.xyz",
+"--rotate",
+";1;30",
+"--restore",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc19_tv1": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv1.gjf",
+"--supercell",
+"-3",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc19_tv2": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv2.xyz",
+"--supercell",
+"3,-2",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc19_urea_221": [
+"geom",
+"{ex}/Urea.cif",
+"--supercell",
+"2,2,1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc19_urea_neg": [
+"geom",
+"{ex}/Urea.cif",
+"--supercell",
+"-2,1,3",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc20_COF_mol2": [
+"geom",
+"{ex}/COF_PBC.mol2",
+"--whole",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc20_indigo": [
+"geom",
+"{ex}/indigo_crystal.pdb",
+"--whole",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc20_urea_crystal": [
+"geom",
+"{ex}/Urea_crystal.pdb",
+"--whole"
+],
+"m1_pc21_urea_all": [
+"geom",
+"{ex}/Urea.cif",
+"--scale-cell",
+"0;1.1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc21_urea_b": [
+"geom",
+"{ex}/Urea.cif",
+"--scale-cell",
+"2;0.9",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc22_translate_wrap": [
+"geom",
+"{ex}/Urea.cif",
+"--translate-axes",
+"3.0,-2.0,7.5",
+"--wrap",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc23_tv2": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv2.xyz",
+"--translate-axes",
+"0.5,-0.3",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc23_urea": [
+"geom",
+"{ex}/Urea.cif",
+"--translate-axes",
+"0.6,0.35,-0.79",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc24_indigo_all": [
+"geom",
+"{ex}/indigo_crystal.pdb",
+"--center-cell",
+"",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc24_urea": [
+"geom",
+"{ex}/Urea.cif",
+"--center-cell",
+"1-4",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc25_indigo_mol": [
+"geom",
+"{ex}/indigo_crystal.pdb",
+"--extract",
+"5;0",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc25_urea": [
+"geom",
+"{ex}/Urea.cif",
+"--extract",
+"1",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc26_gamma": [
+"geom",
+"{ex}/Urea.cif",
+"--set-cell",
+"6;100",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc26_hidden11": [
+"geom",
+"{ex}/zeolite.cif",
+"--set-cell",
+"11",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc26_len_a": [
+"geom",
+"{ex}/Urea.cif",
+"--set-cell",
+"1;8.0",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc26_restore": [
+"geom",
+"{ex}/Urea.cif",
+"--set-cell",
+"1;8.0",
+"--set-cell",
+"-1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc26_vec2_align": [
+"geom",
+"{ex}/Urea.cif",
+"--set-cell",
+"8;0.5,5.6,0.3",
+"--set-cell",
+"10",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc27_urea": [
+"geom",
+"{ex}/Urea.cif",
+"--boundary",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc27_zeolite": [
+"geom",
+"{ex}/zeolite.cif",
+"--boundary",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc28_ab": [
+"geom",
+"{ex}/Urea.cif",
+"--swap-axes",
+"1",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pc28_bc_indigo": [
+"geom",
+"{ex}/indigo_crystal.pdb",
+"--swap-axes",
+"3",
+"--export-cif",
+"out.cif",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_C60coronene": [
+"geom",
+"{ex}/C60_coronene.pdb",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_DNA": [
+"geom",
+"{ex}/DNA.pdb",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_GC": [
+"geom",
+"{ex}/GC.pdb",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_Ge12Au": [
+"geom",
+"{ex}/Ge12Au.pdb",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_anthracene": [
+"geom",
+"{ex}/anthracene.pdb",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_coal": [
+"geom",
+"{ex}/coal.pdb",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_cyclodextrin": [
+"geom",
+"{ex}/alpha-cyclodextrin.pdb",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_indigo": [
+"geom",
+"{ex}/indigo_crystal.pdb",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pdb_urea": [
+"geom",
+"{ex}/Urea_crystal.pdb",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_pqr_polyyne": [
+"geom",
+"{ex}/polyyne.pqr",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_props_C60_all": [
+"geom",
+"{ex}/C60.xyz",
+"--props",
+"all"
+],
+"m1_props_ClF3_chg": [
+"geom",
+"{ex}/ClF3.chg",
+"--props",
+"all"
+],
+"m1_props_DNA": [
+"geom",
+"{ex}/DNA.pdb",
+"--props",
+"all"
+],
+"m1_props_H2O_sub": [
+"geom",
+"{ex}/H2O.fch",
+"--props",
+"1,2"
+],
+"m1_props_acetic_sub": [
+"geom",
+"{ex}/acetic_acid.wfn",
+"--props",
+"1-4,7"
+],
+"m1_props_cif_urea": [
+"geom",
+"{ex}/Urea.cif",
+"--props",
+"all"
+],
+"m1_props_phenol_all": [
+"geom",
+"{ex}/phenol.xyz",
+"--props",
+"all"
+],
+"m1_props_single": [
+"geom",
+"{ex}/phenol.xyz",
+"--props",
+"3"
+],
+"m1_ring_C60": [
+"geom",
+"{ex}/C60.xyz",
+"--ring",
+"1,2,3,4,5"
+],
+"m1_ring_annulene": [
+"geom",
+"{ex}/[14]annulene.xyz",
+"--ring",
+"1-14"
+],
+"m1_ring_phenol": [
+"geom",
+"{ex}/phenol.xyz",
+"--ring",
+"1,2,3,4,5,6"
+],
+"m1_size_C60": [
+"geom",
+"{ex}/C60.xyz",
+"--size"
+],
+"m1_size_helicene": [
+"geom",
+"{ex}/helicene.xyz",
+"--size",
+"--size-pdb"
+],
+"m1_size_phenol": [
+"geom",
+"{ex}/phenol.xyz",
+"--size",
+"--size-pdb"
+],
+"m1_syn_crysin_mol2": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/crysin.mol2",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_freeze_gjf": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/freeze.gjf",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_gro": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/box.gro",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_lattice_xyz": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/lattice.xyz",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_mop": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/mopac.mop",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_names_xyz": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/names.xyz",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_noelem_pdb": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/noelem.pdb",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_poscar_cart": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Cart_POSCAR",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_poscar_direct": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/Si_POSCAR",
+"--export-cif",
+"out.cif",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_tv1_gjf": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv1.gjf",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_syn_tv2_xyz": [
+"geom",
+"{data}/2026-12-05_P6R_M1/inputs/tv2.xyz",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wfn_acetic": [
+"geom",
+"{ex}/acetic_acid.wfn",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_Au_mirror": [
+"geom",
+"{ex}/Au_def2TZVP.fch",
+"--mirror",
+";2",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_C6H5Br_bond": [
+"geom",
+"{ex}/C6H5Br.mwfn",
+"--align",
+"5;1,7;3",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_H2O_dipole": [
+"geom",
+"{ex}/H2O.fch",
+"--align",
+"7;;1",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_H2O_rotvec": [
+"geom",
+"{ex}/H2O.fch",
+"--rotate",
+";5;47;-1.05,0.26,8.3",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_O2_invert": [
+"geom",
+"{ex}/O2.fch",
+"--invert",
+"",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_aVTZ_rotx": [
+"geom",
+"{ex}/H2CO_aVTZ.fch",
+"--rotate",
+";1;33",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_acetic_wfn_roty": [
+"geom",
+"{ex}/acetic_acid.wfn",
+"--rotate",
+";2;-75",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_benzene_matrix_row": [
+"geom",
+"{ex}/benzene.fch",
+"--apply-matrix",
+";0,0,1,1,0,0,0,1,0;2",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_benzene_plane": [
+"geom",
+"{ex}/benzene.fch",
+"--plane",
+"1-6;2",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_molden_longest": [
+"geom",
+"{ex}/HNO2_FOD.molden.input",
+"--align",
+"8;;1",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_subset_note": [
+"geom",
+"{ex}/H2O.fch",
+"--rotate",
+"1;3;20",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_wt_uhf_wfn_rotbond": [
+"geom",
+"{ex}/H2O_m3ub3lyp.wfn",
+"--rotate",
+";4;100;1,2",
+"--point-report",
+"0.3,-0.2,0.5",
+"--export-xyz",
+"out.xyz"
+],
+"m1_xyz_C60": [
+"geom",
+"{ex}/C60.xyz",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_xyz_adamantane": [
+"geom",
+"{ex}/adamantane.xyz",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_xyz_annulene": [
+"geom",
+"{ex}/[14]annulene.xyz",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_xyz_helicene": [
+"geom",
+"{ex}/helicene.xyz",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_xyz_oxazolidinone": [
+"geom",
+"{ex}/oxazolidinone_trimer.xyz",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m1_xyz_phenol": [
+"geom",
+"{ex}/phenol.xyz",
+"--export-pdb",
+"out.pdb",
+"--export-xyz",
+"out.xyz"
+],
+"m2_a25_errors_benzene": [
+"geom",
+"{ex}/benzene.fch",
+"--homa",
+"homa:1,2,7;bird:1,2,3,4"
+],
+"m2_a25_homa_bird_anthracene": [
+"geom",
+"{ex}/anthracene.pdb",
+"--homa",
+"homa:1,2,3,4,5,6/9,15,14,13,11,10/3,7,10,9,8,4;bird:1-6/3,7,10,9,8,4"
+],
+"m2_a25_homac_homer_phenanthrene": [
+"geom",
+"{ex}/phenanthrene.pdb",
+"--homa",
+"homac:1,2,3,4,5,6/8,9,11,13,14,15;homer:3,7,10,9,8,4"
+],
+"m2_a25_params_benzene": [
+"geom",
+"{ex}/benzene.fch",
+"--homa",
+"homapar:6,6,1.40,250.0/6,1,1.09,80;homa:1-6;birdab:6,6,6.9,1.75;birdv:6,33.0;bird:1,2,3,4,5,6;birdv:3,40"
+],
+"m2_ad_B11": [
+"adndp",
+"{ex}/AdNDP/B11-.out",
+"--actions",
+"search;search;thres:1.85;search;pick:1-3,5;pick:999;show;del:2,3;show;resid"
+],
+"m2_ad_B11_comp": [
+"adndp",
+"{ex}/AdNDP/B11-.out",
+"--actions",
+"search;search;thres:1.85;search;pick:1,2;comp:1,2,12;ene:nofock.txt"
+],
+"m2_ad_Li5": [
+"adndp",
+"{ex}/AdNDP/Li5+.out",
+"--actions",
+"search;ncen:3;thres:0.5;search;pick:1;show;resid;save;comb:1,2,3;pick:1;show;load;show;dmnao"
+],
+"m2_ad_Li5_comp_ene": [
+"adndp",
+"{ex}/AdNDP/Li5+.out",
+"--actions",
+"search;ncen:3;thres:0.5;search;pick:1;comp:1,9;ene:{ex}/AdNDP/Li5+.47;ene:"
+],
+"m2_ad_Li5_cube": [
+"adndp",
+"{ex}/AdNDP/Li5+.out",
+"--actions",
+"search;ncen:3;thres:0.5;search;pick:1;cubesaved:1:1"
+],
+"m2_ad_Li5_mwfn": [
+"adndp",
+"{ex}/AdNDP/Li5+.out",
+"--actions",
+"search;ncen:3;thres:0.5;search;pick:1;mwfn"
+],
+"m2_ad_phenanthrene_comp_ene": [
+"adndp",
+"{ex}/AdNDP/phenanthrene.out",
+"--actions",
+"ncen:2;search;pick:24;comp:1,24;ene:{ex}/AdNDP/phenanthrene.47"
+],
+"m2_ad_phenanthrene_cube": [
+"adndp",
+"{ex}/AdNDP/phenanthrene.out",
+"--actions",
+"ncen:2;search;cubecandi:1:1,24;pick:24;cubesaved:1:1,24"
+],
+"m2_ad_phenanthrene_list": [
+"adndp",
+"{ex}/AdNDP/phenanthrene.out",
+"--actions",
+"list:de H/list/a 15/d 1-3/ae Zz/x;ncen:2;search;pick:3;detail;nprint:5;comb:4,5;resid"
+],
+"m2_ad_phenanthrene_mwfn": [
+"adndp",
+"{ex}/AdNDP/phenanthrene.out",
+"--actions",
+"ncen:2;search;pick:24;mwfn"
+],
+"m2_cd_CH3CH3_RO": [
+"cda",
+"{ex}/CDA/CH3CH3/ethane.fch",
+"--frags",
+"{ex}/CDA/CH3CH3/CH3_1.fch;{ex}/CDA/CH3CH3/CH3_2.fch",
+"--actions",
+"comp:9"
+],
+"m2_cd_CH3CH3_UKS": [
+"cda",
+"{ex}/CDA/CH3CH3/ethane.fch",
+"--frags",
+"{ex}/CDA/CH3CH3/CH3_1_UKS.fch;{ex}/CDA/CH3CH3/CH3_2_UKS.fch",
+"--actions",
+"flip=n;flip=y;comp:9;out;dec:9=0.0001;out"
+],
+"m2_cd_CH3NH2": [
+"cda",
+"{ex}/CDA/CH3NH2/CH3NH2.fch",
+"--frags",
+"{ex}/CDA/CH3NH2/CH3.fch;{ex}/CDA/CH3NH2/NH2.fch",
+"--actions",
+"flip=n;flip=y;comp:5/2,3;dec:5=;cofo;ovlp"
+],
+"m2_cd_COBH3": [
+"cda",
+"{ex}/CDA/COBH3/COBH3.fch",
+"--frags",
+"{ex}/CDA/COBH3/CO.fch;{ex}/CDA/COBH3/BH3.fch",
+"--actions",
+"comp:7/1,5/99/2,99/3,1;cofo;ovlp;dec:9=/10=0.01;thres:0.01;cda;out;cda;out"
+],
+"m2_cd_COBH3_ORCA": [
+"cda",
+"{ex}/CDA/COBH3_ORCA/COBH3.molden",
+"--frags",
+"{ex}/CDA/COBH3_ORCA/CO.molden;{ex}/CDA/COBH3_ORCA/BH3.molden",
+"--actions",
+"comp:11"
+],
+"m2_cd_Pt": [
+"cda",
+"{ex}/CDA/Pt(NH3)2Cl2/Pt(NH3)2Cl2.fch",
+"--frags",
+"{ex}/CDA/Pt(NH3)2Cl2/Pt.fch;{ex}/CDA/Pt(NH3)2Cl2/Cl2.fch;{ex}/CDA/Pt(NH3)2Cl2/(NH3)2.fch",
+"--actions",
+"cda:1,2;cda:1,4;full:2,3;dec:1,3:5=;comp:3,2"
+],
+"m2_cd_Pt_badorder": [
+"cda",
+"{ex}/CDA/Pt(NH3)2Cl2/Pt(NH3)2Cl2.fch",
+"--frags",
+"{ex}/CDA/Pt(NH3)2Cl2/Pt.fch;{ex}/CDA/Pt(NH3)2Cl2/(NH3)2.fch;{ex}/CDA/Pt(NH3)2Cl2/Cl2.fch",
+"--actions",
+""
+],
+"m2_cdft_benzene_ow": [
+"cdft",
+"{ex}/benzene.fch",
+"--actions",
+"owweights;delta=0.05;owweights;owcond;superdeloc;owgrid=1/5/6/-1,2/7/8;degen=",
+"--nthreads",
+"1"
+],
+"m2_cdft_ddd_benzene": [
+"cdft",
+"{ex}/benzene.fch",
+"--actions",
+"ddd=2||1,2/1,4/2,3",
+"--nthreads",
+"1"
+],
+"m2_cdft_phenol": {
+"links": {
+"N+1.wfn": "{ex}/phenol_N+1.wfn",
+"N-1.wfn": "{ex}/phenol_N-1.wfn",
+"N.wfn": "{ex}/phenol.wfn"
+},
+"calls": [
+[
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"indices;fukui=1/5/6/-1,0.5/7/8;bdd=y;fukuipot=1/5/6/7/8;degen=;wcubic",
+"--nthreads",
+"1"
+]
+]
+},
+"m2_cdft_wfn_ow_error": [
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"owweights;superdeloc;prog=2",
+"--nthreads",
+"1"
+],
+"m2_eff_C3GC": {
+"links": {
+"C.txt": "{ex}/EDA/EDA_FF/C3GC/C.txt",
+"C3.txt": "{ex}/EDA/EDA_FF/C3GC/C3.txt",
+"G.txt": "{ex}/EDA/EDA_FF/C3GC/G.txt",
+"fragdef.txt": "{data}/2026-12-05_P6R_M2/cases/eff_C3GC/fragdef.txt",
+"mollist.txt": "{data}/2026-12-05_P6R_M2/cases/eff_C3GC/mollist.txt"
+},
+"calls": [
+[
+"geom",
+"{ex}/EDA/EDA_FF/C3GC/C3GC.xyz",
+"--eda-ff",
+"fragfile=;load=;pqr;pairs;start"
+]
+]
+},
+"m2_eff_water_amber": {
+"links": {
+"mollist.txt": "{ex}/EDA/EDA_FF/waterdimer/mollist.txt",
+"water.txt": "{ex}/EDA/EDA_FF/waterdimer/water.txt"
+},
+"calls": [
+[
+"geom",
+"{ex}/EDA/EDA_FF/waterdimer/dimer.mol",
+"--eda-ff",
+"start;frag=1-3/4-6;load=;show;pairs;pqr;start;ele=2;start"
+]
+]
+},
+"m2_eff_water_uff": {
+"links": {
+"dimer.chg": "{data}/2026-12-05_P6R_M2/cases/eff_water_uff/dimer.chg"
+},
+"calls": [
+[
+"geom",
+"{data}/2026-12-05_P6R_M2/cases/eff_water_uff/dimer.chg",
+"--eda-ff",
+"vdw=1;show;frag=1,2,3/4-6;show;start;ele=2;pairs;start"
+]
+]
+},
+"m2_f0gen_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--fock",
+"gen;intmat.txt"
+],
+"m2_f0gen_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--fock",
+"gen;intmat.txt"
+],
+"m2_f0gen_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--fock",
+"gen;intmat.txt"
+],
+"m2_f0gen_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--fock",
+"gen;intmat.txt"
+],
+"m2_f0gen_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--fock",
+"gen;intmat.txt"
+],
+"m2_f0gen_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--fock",
+"gen;intmat.txt"
+],
+"m2_f0load_47_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--fock",
+"{data}/2026-12-05_P6R_M2/inputs/fock_H2O_fch.47;intmat.txt"
+],
+"m2_f0load_47_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--fock",
+"{data}/2026-12-05_P6R_M2/inputs/fock_ethanol_triplet_fch.47;intmat.txt"
+],
+"m2_f0load_alphaonly_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--fock",
+"{data}/2026-12-05_P6R_M2/inputs/fock_ethanol_triplet_fch_alphaonly.txt;intmat.txt"
+],
+"m2_f0load_mwfn_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--fock",
+"{data}/2026-12-05_P6R_M2/inputs/fock_H2O_fch.mwfn;intmat.txt"
+],
+"m2_f0load_mwfn_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--fock",
+"{data}/2026-12-05_P6R_M2/inputs/fock_ethanol_triplet_fch.mwfn;intmat.txt"
+],
+"m2_f0load_txt_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--fock",
+"{data}/2026-12-05_P6R_M2/inputs/fock_H2O_fch.txt;intmat.txt"
+],
+"m2_f0load_txt_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--fock",
+"{data}/2026-12-05_P6R_M2/inputs/fock_ethanol_triplet_fch.txt;intmat.txt"
+],
+"m2_l19_becke_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orbloc",
+"isel=1;method=3"
+],
+"m2_l19_becke_set_CH3Cl": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--orbloc",
+"isel=3;type=1;orbs=5-13;method=3;comp=1"
+],
+"m2_l19_boys_U_set_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orbloc",
+"isel=3;type=3;orbs=4-12;method=10;comp=0"
+],
+"m2_l19_boys_becke_nocore_benzene": [
+"modwfn",
+"{ex}/benzene.fch",
+"--orbloc",
+"isel=1;method=10;comp=3;core=0"
+],
+"m2_l19_cen_all_CH3Cl": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--orbloc",
+"isel=2;lmocen=1"
+],
+"m2_l19_cen_dip_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orbloc",
+"isel=1;lmocen=2"
+],
+"m2_l19_cen_dip_U_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orbloc",
+"isel=1;lmocen=2"
+],
+"m2_l19_lowdin_ene_scpa_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orbloc",
+"isel=2;method=2;ene=1;comp=1"
+],
+"m2_l19_pm4_set_CH3Cl": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--orbloc",
+"isel=3;type=1;orbs=5-13;exp=4"
+],
+"m2_l19_pm_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orbloc",
+"isel=1"
+],
+"m2_l19_pm_U_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orbloc",
+"isel=1"
+],
+"m2_l19_pm_all_benzene": [
+"modwfn",
+"{ex}/benzene.fch",
+"--orbloc",
+"isel=2"
+],
+"m2_l19_pm_set_CH3Cl": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--orbloc",
+"isel=3;type=1;orbs=5-13;crit1c=0.9;crit2c=0.85;crit=1E-6"
+],
+"m2_m_aufbau_FOD": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--aufbau",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_aufbau_occ_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--occ",
+"9-12;0.5",
+"--aufbau",
+"--write-wfn",
+"new.wfn",
+"--write-fch",
+"new.fch"
+],
+"m2_m_drop_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--drop-atoms",
+"1",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_eneocc_Ha_O2": [
+"modwfn",
+"{ex}/O2.fch",
+"--ene-occ",
+"2",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_eneocc_eV_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--ene-occ",
+"1",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_energy_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--energy",
+"1-3;2;1.5",
+"--energy",
+"4;4;1.1",
+"--energy",
+"2;0",
+"--energy",
+"1;1;-3.6",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_invert_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--invert",
+"2,4-5",
+"--write-wfn",
+"new.wfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_m_irrep_discard_sym": [
+"modwfn",
+"{data}/2026-12-05_P6R_M2/inputs/C6H5Br_sym.mwfn",
+"--irrep",
+"1:2,4",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_irrep_q_C6H5Br": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--irrep",
+"1:1",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_irrep_recover_sym": [
+"modwfn",
+"{data}/2026-12-05_P6R_M2/inputs/C6H5Br_sym.mwfn",
+"--occ",
+"1-5;0",
+"--irrep",
+"1:1;2;1:4",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_irrep_reverse_sym": [
+"modwfn",
+"{data}/2026-12-05_P6R_M2/inputs/C6H5Br_sym.mwfn",
+"--irrep",
+"1:3;3",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_keep_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--keep-atoms",
+"1-6",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_occ_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--occ",
+"1-3;1.5",
+"--occ",
+"4;+0.5",
+"--occ",
+"5;*0.5",
+"--occ",
+"2;i",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_occ_div_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--occ",
+"0;/2",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_occ_noa_O2": [
+"modwfn",
+"{ex}/O2.fch",
+"--occ",
+"noa",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_occ_odd_FOD": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--occ",
+"0;odd",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_orbtype_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orbtype",
+"2-4;1",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_orbtype_all_O2": [
+"modwfn",
+"{ex}/O2.fch",
+"--orbtype",
+"0;0",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_rotate_all_CH3Cl": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--rotate-xyz",
+"0;coords",
+"--write-wfn",
+"new.wfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_m_rotate_one_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--rotate-xyz",
+"5",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_setcoef_bas_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--set-coef",
+"2;;2;S;1,4;0",
+"--write-wfn",
+"new.wfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_m_setcoef_gtf_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--set-coef",
+"1;5-30;;P;;0.1",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_setcoef_gtf_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--set-coef",
+"1;;1;-S;1-3;0.25",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_setgtf_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--gtf-center",
+"5,2",
+"--gtf-type",
+"6;XXXX",
+"--gtf-type",
+"7;YZ",
+"--gtf-exp",
+"8,0.5",
+"--gtf-coef",
+"9,3,0.123",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_split_FOD": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--split-spin",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_split_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--split-spin",
+"--write-wfn",
+"new.wfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_m_swapgtf_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--swap-gtf",
+"3,8,1",
+"--swap-gtf",
+"4,20,2",
+"--swap-gtf",
+"5,6,3",
+"--swap-gtf",
+"9,30,4",
+"--swap-gtf",
+"10,11,5",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_swaporb_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--swap-orb",
+"3,7",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_translate_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--translate",
+"1.0,2.0,3.0;A",
+"--translate",
+"-0.5,0,0.25",
+"--write-wfn",
+"new.wfn"
+],
+"m2_m_translatedup_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--translate-dup",
+"6,0,0;2;A",
+"--write-wfn",
+"new.wfn",
+"--write-fch",
+"new.fch"
+],
+"m2_m_zeroinner_CH3Cl": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--zero-inner",
+"--write-wfn",
+"new.wfn",
+"--write-fch",
+"new.fch"
+],
+"m2_m_zeroinner_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--zero-inner",
+"--write-wfn",
+"new.wfn",
+"--write-fch",
+"new.fch"
+],
+"m2_nocv_C2H2_TS": [
+"etsnocv",
+"{ex}/ETS-NOCV/C2H2_trimerization_TS/TS.fch",
+"--frags",
+"{ex}/ETS-NOCV/C2H2_trimerization_TS/1.fch;{ex}/ETS-NOCV/C2H2_trimerization_TS/2.fch;{ex}/ETS-NOCV/C2H2_trimerization_TS/3.fch",
+"--actions",
+"genfock;popvar"
+],
+"m2_nocv_COBH3": [
+"etsnocv",
+"{ex}/ETS-NOCV/COBH3/COBH3.fch",
+"--frags",
+"{ex}/ETS-NOCV/COBH3/CO.fch;{ex}/ETS-NOCV/COBH3/BH3.fch",
+"--actions",
+"genfock;print;export;thres=0.01;print;grid=1;pair=1/2-3;pauli;orbdef;edd;popvar;comp=1,4"
+],
+"m2_nocv_COBH3_orb": [
+"etsnocv",
+"{ex}/ETS-NOCV/COBH3/COBH3.fch",
+"--frags",
+"{ex}/ETS-NOCV/COBH3/CO.fch;{ex}/ETS-NOCV/COBH3/BH3.fch",
+"--actions",
+"grid=1;orbcube=1;orbcube=51;pairdef=2:2,49"
+],
+"m2_nocv_CrCH2": [
+"etsnocv",
+"{ex}/ETS-NOCV/(CO)5CrCH2/(CO)5CrCH2.fch",
+"--frags",
+"{ex}/ETS-NOCV/(CO)5CrCH2/(CO)5Cr.fch;{ex}/ETS-NOCV/(CO)5CrCH2/CH2.fch",
+"--actions",
+"genfock"
+],
+"m2_nocv_ethane": [
+"etsnocv",
+"{ex}/ETS-NOCV/ethane/ethane.fch",
+"--frags",
+"{ex}/ETS-NOCV/ethane/CH3_1.fch;{ex}/ETS-NOCV/ethane/CH3_2.fch",
+"--actions",
+"flip=n;flip=y;genfock;export"
+],
+"m2_nocv_ethene": [
+"etsnocv",
+"{ex}/ETS-NOCV/ethene/ethene.fch",
+"--frags",
+"{ex}/ETS-NOCV/ethene/CH2_1.fch;{ex}/ETS-NOCV/ethene/CH2_2.fch",
+"--actions",
+"flip=n;flip=y;genfock"
+],
+"m2_o10100_1_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--sanity",
+"1"
+],
+"m2_o10100_1_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--sanity",
+"1"
+],
+"m2_o10100_1_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--sanity",
+"1"
+],
+"m2_o10100_2_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--sanity",
+"2"
+],
+"m2_o10100_2_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--sanity",
+"2"
+],
+"m2_o10100_3_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--sanity",
+"3"
+],
+"m2_o10100_3_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--sanity",
+"3"
+],
+"m2_o1015_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-as-basis",
+"15",
+"--write-wfn",
+"new.wfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_o1015_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orb-as-basis",
+"15",
+"--write-wfn",
+"new.wfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_o1015_nobasis_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb-as-basis",
+"15"
+],
+"m2_o1015m_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-as-basis",
+"-15",
+"--write-wfn",
+"new.wfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_o1015m_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orb-as-basis",
+"-15",
+"--write-wfn",
+"new.wfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_o1017_n_phenol_xyz": {
+"links": {
+"atomwfn": "{ex}/atomwfn"
+},
+"calls": [
+[
+"modwfn",
+"{ex}/phenol.xyz",
+"--promol-wfn",
+"{ex}/atomwfn;n"
+]
+]
+},
+"m2_o1017_y_acrylonitrile_xyz": {
+"links": {
+"atomwfn": "{ex}/atomwfn"
+},
+"calls": [
+[
+"modwfn",
+"{ex}/acrylonitrile.xyz",
+"--promol-wfn",
+"{ex}/atomwfn;y",
+"--write-wfn",
+"new.wfn"
+]
+]
+},
+"m2_o1017_y_anthracene_pdb": {
+"links": {
+"atomwfn": "{ex}/atomwfn"
+},
+"calls": [
+[
+"modwfn",
+"{ex}/anthracene.pdb",
+"--promol-wfn",
+"{ex}/atomwfn;y",
+"--write-wfn",
+"new.wfn"
+]
+]
+},
+"m2_o1017_y_benzene_wfn": {
+"links": {
+"atomwfn": "{ex}/atomwfn"
+},
+"calls": [
+[
+"modwfn",
+"{ex}/benzene.wfn",
+"--promol-wfn",
+"{ex}/atomwfn;y"
+]
+]
+},
+"m2_o1017_y_dopamine_xyz": {
+"links": {
+"atomwfn": "{ex}/atomwfn"
+},
+"calls": [
+[
+"modwfn",
+"{ex}/dopamine.xyz",
+"--promol-wfn",
+"{ex}/atomwfn;y",
+"--write-wfn",
+"new.wfn"
+]
+]
+},
+"m2_o1017_y_phenol_xyz": {
+"links": {
+"atomwfn": "{ex}/atomwfn"
+},
+"calls": [
+[
+"modwfn",
+"{ex}/phenol.xyz",
+"--promol-wfn",
+"{ex}/atomwfn;y",
+"--write-wfn",
+"new.wfn"
+]
+]
+},
+"m2_o1087_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--hf-energy"
+],
+"m2_o1087_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--hf-energy"
+],
+"m2_o1087_CH3Cl_fchk": [
+"modwfn",
+"{ex}/CH3Cl.fchk",
+"--hf-energy"
+],
+"m2_o1087_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--hf-energy"
+],
+"m2_o1087_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--hf-energy"
+],
+"m2_o1087_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--hf-energy"
+],
+"m2_o1087_acetic_acid_wfn": [
+"modwfn",
+"{ex}/acetic_acid.wfn",
+"--hf-energy"
+],
+"m2_o1087_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--hf-energy"
+],
+"m2_o1087_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--hf-energy"
+],
+"m2_o1087_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--hf-energy"
+],
+"m2_o1088_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--gtf-eri",
+"1,2,3,4;5,5,7,9;12,30,8,20"
+],
+"m2_o1088_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--gtf-eri",
+"1,10,50,100;33,33,33,33"
+],
+"m2_o1089_H2O_t1": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-eri",
+"3,3,5,5;1,2,3,4;5,6,5,6"
+],
+"m2_o1089_H2O_t4": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-eri",
+"3,3,5,5;1,2,3,4;5,6,5,6"
+],
+"m2_o1090_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--frag-nucatt",
+"3;1"
+],
+"m2_o1090_benzene": [
+"modwfn",
+"{ex}/benzene.fch",
+"--frag-nucatt",
+"21;1-6"
+],
+"m2_o1091_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--swap-occ-ene",
+"--write-wfn",
+"new.wfn"
+],
+"m2_o1091_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--swap-occ-ene",
+"--write-wfn",
+"new.wfn"
+],
+"m2_o1099_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--edf-info"
+],
+"m2_o1099_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--edf-info"
+],
+"m2_o1099_Pt_lanl2_wfx": [
+"modwfn",
+"{ex}/Pt_lanl2.wfx",
+"--edf-info"
+],
+"m2_o115_COBH3": [
+"modwfn",
+"{ex}/ETS-NOCV/COBH3/COBH3.fch",
+"--intermol-ovlp",
+"{ex}/ETS-NOCV/COBH3/CO.fch;{ex}/ETS-NOCV/COBH3/BH3.fch;7,8;1,99;o"
+],
+"m2_o115_badorder_COBH3": [
+"modwfn",
+"{ex}/ETS-NOCV/COBH3/COBH3.fch",
+"--intermol-ovlp",
+"{ex}/ETS-NOCV/COBH3/BH3.fch;{ex}/ETS-NOCV/COBH3/CO.fch;q"
+],
+"m2_o115_badsum_COBH3": [
+"modwfn",
+"{ex}/ETS-NOCV/COBH3/COBH3.fch",
+"--intermol-ovlp",
+"{ex}/ETS-NOCV/COBH3/CO.fch;{ex}/ETS-NOCV/COBH3/CO.fch;q"
+],
+"m2_o115_ethane": [
+"modwfn",
+"{ex}/ETS-NOCV/ethane/ethane.fch",
+"--intermol-ovlp",
+"{ex}/ETS-NOCV/ethane/CH3_1.fch;{ex}/ETS-NOCV/ethane/CH3_2.fch;5,5;9,24;99,1;o"
+],
+"m2_o119_fch_ethane_flip": [
+"modwfn",
+"{ex}/ETS-NOCV/ethane/CH3_1.fch",
+"--combine",
+"3;{ex}/ETS-NOCV/ethane/CH3_2.fch;flip=2"
+],
+"m2_o119_fch_mixed": [
+"modwfn",
+"{ex}/ETS-NOCV/ethane/CH3_1.fch",
+"--combine",
+"3;{ex}/water_tetramer/fch/1.fch"
+],
+"m2_o119_fch_water4": [
+"modwfn",
+"{ex}/water_tetramer/fch/1.fch",
+"--combine",
+"3;{ex}/water_tetramer/fch/2.fch;{ex}/water_tetramer/fch/3.fch;{ex}/water_tetramer/fch/4.fch"
+],
+"m2_o119_mwfn_ethane": [
+"modwfn",
+"{ex}/ETS-NOCV/ethane/CH3_1.fch",
+"--combine",
+"2;{ex}/ETS-NOCV/ethane/CH3_2.fch"
+],
+"m2_o119_mwfn_mixed": [
+"modwfn",
+"{ex}/ETS-NOCV/ethane/CH3_1.fch",
+"--combine",
+"2;{ex}/water_tetramer/fch/1.fch"
+],
+"m2_o119_mwfn_water4": [
+"modwfn",
+"{ex}/water_tetramer/fch/1.fch",
+"--combine",
+"2;{ex}/water_tetramer/fch/2.fch;{ex}/water_tetramer/fch/3.fch;{ex}/water_tetramer/fch/4.fch"
+],
+"m2_o119_same_fch_ethane": [
+"modwfn",
+"{ex}/ETS-NOCV/ethane/ethane.fch",
+"--combine",
+"3;{ex}/ETS-NOCV/ethane/ethane.fch;same"
+],
+"m2_o119_same_mwfn_ethane": [
+"modwfn",
+"{ex}/ETS-NOCV/ethane/ethane.fch",
+"--combine",
+"2;{ex}/ETS-NOCV/ethane/ethane.fch;same"
+],
+"m2_o119_same_wfn_CH3": [
+"modwfn",
+"{ex}/ETS-NOCV/ethane/CH3_1.fch",
+"--combine",
+"1;{ex}/ETS-NOCV/ethane/CH3_1.fch;same;flip=2"
+],
+"m2_o119_wfn_water4": [
+"modwfn",
+"{ex}/water_tetramer/fch/1.fch",
+"--combine",
+"1;{ex}/water_tetramer/fch/2.fch;{ex}/water_tetramer/fch/3.fch;{ex}/water_tetramer/fch/4.fch"
+],
+"m2_o119_wfn_wfnfrags": [
+"modwfn",
+"{ex}/water_tetramer/wfn/water1.wfn",
+"--combine",
+"1;{ex}/benzene.wfn"
+],
+"m2_o11_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-centroid",
+"3,5"
+],
+"m2_o11_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb-centroid",
+"17,21"
+],
+"m2_o11_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orb-centroid",
+"13,40"
+],
+"m2_o11dummy_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-centroid",
+"3,5;dummy",
+"--export-xyz",
+"out.xyz",
+"--export-xyz",
+"out.xyz"
+],
+"m2_o12_all_gen_order_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--biortho",
+"2;1;order"
+],
+"m2_o12_all_noene_O2": [
+"modwfn",
+"{ex}/O2.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--biortho",
+"2;0"
+],
+"m2_o12_occ_gen_O2": [
+"modwfn",
+"{ex}/O2.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--biortho",
+"1;1"
+],
+"m2_o12_occ_noene_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--biortho",
+"1;0"
+],
+"m2_o17_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--fock-export",
+"Fock.txt"
+],
+"m2_o17_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--fock-export",
+"Fock.txt"
+],
+"m2_o17_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--fock-export",
+"Fock.txt"
+],
+"m2_o202_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--atm-bond-dip",
+"1:-1;1:2;2:b;2:1,2;3:-1;10"
+],
+"m2_o202_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--atm-bond-dip",
+"1:-1;1:2;2:b;2:1,2;3:-1;10"
+],
+"m2_o202_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--atm-bond-dip",
+"1:-1;1:2;2:b;2:1,2;3:-1;10"
+],
+"m2_o202_nobasis_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--atm-bond-dip",
+"10"
+],
+"m2_o206_H2O_m3": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-corres",
+"{ex}/H2O_m3ub3lyp.wfn;1,10;;3;-3;-1"
+],
+"m2_o206_phenol_631": [
+"modwfn",
+"{ex}/phenol.wfn",
+"--orb-corres",
+"{ex}/phenol_631Gxx.wfn;2,20;1,24;5;99;-1"
+],
+"m2_o206_phenol_N+1": [
+"modwfn",
+"{ex}/phenol.wfn",
+"--orb-corres",
+"{ex}/phenol_N+1.wfn;;;10;-1;-2;-3"
+],
+"m2_o210_t1_occ_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb-int",
+"1;1"
+],
+"m2_o210_t1_occ_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orb-int",
+"1;1"
+],
+"m2_o210_t1_pairs_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-int",
+"1;6;3,5;2,2"
+],
+"m2_o210_t2_all_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-int",
+"2;3"
+],
+"m2_o210_t2_occ_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb-int",
+"2;1"
+],
+"m2_o210_t3_occ_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb-int",
+"3;1"
+],
+"m2_o210_t3_occvir_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-int",
+"3;2"
+],
+"m2_o210_t4_occ_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb-int",
+"4;1"
+],
+"m2_o210_t4_pairs_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-int",
+"4;6;3,5;2,2"
+],
+"m2_o210_t4_same_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-int",
+"4;4"
+],
+"m2_o210_t5_FOD": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--orb-int",
+"5;3"
+],
+"m2_o210_t5_occ_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb-int",
+"5;1"
+],
+"m2_o210_t5_range_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-int",
+"5;5;1,3;2,6"
+],
+"m2_o216_CH3Cl_fchk": [
+"modwfn",
+"{ex}/CH3Cl.fchk",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--fch-no",
+"SCF;1;y"
+],
+"m2_o216_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--fch-no",
+"SCF;1;y"
+],
+"m2_o216_O2_t1": [
+"modwfn",
+"{ex}/O2.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--fch-no",
+"SCF;1;y"
+],
+"m2_o216_O2_t2": [
+"modwfn",
+"{ex}/O2.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--fch-no",
+"SCF;2;y"
+],
+"m2_o216_O2_t3": [
+"modwfn",
+"{ex}/O2.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--fch-no",
+"SCF;3;y"
+],
+"m2_o216_ethanol_t1": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--fch-no",
+"SCF;1;y"
+],
+"m2_o216_ethanol_t2": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--write-mwfn",
+"S_orig.mwfn;2",
+"--fch-no",
+"SCF;2;y"
+],
+"m2_o216_noMP2_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--fch-no",
+"MP2;1"
+],
+"m2_o216_wfn_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--fch-no",
+"SCF;1"
+],
+"m2_o217_H2CO_04_self": [
+"modwfn",
+"{ex}/H2CO.wfn",
+"--coul-exc",
+"2,2;5:0.4;1;3"
+],
+"m2_o217_H2CO_05": [
+"modwfn",
+"{ex}/H2CO.wfn",
+"--coul-exc",
+"5,8;5:0.5;1;3"
+],
+"m2_o217_H2CO_box_crit": [
+"modwfn",
+"{ex}/H2CO.wfn",
+"--coul-exc",
+"6,7;7:-5,-5,-6,0.45,0.45,0.5,23,23,25;2=1E-8;4=1E-7;1;3"
+],
+"m2_o221_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--lowdin-occ"
+],
+"m2_o221_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--lowdin-occ",
+"--write-fch",
+"new.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_o221_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--lowdin-occ",
+"--write-fch",
+"new.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_o221_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--lowdin-occ",
+"--write-fch",
+"new.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_o221_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--lowdin-occ",
+"--write-fch",
+"new.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_o305_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--multipole"
+],
+"m2_o305_CH3Cl_fchk": [
+"modwfn",
+"{ex}/CH3Cl.fchk",
+"--multipole"
+],
+"m2_o305_ClF3_chg": [
+"modwfn",
+"{ex}/ClF3.chg",
+"--multipole"
+],
+"m2_o305_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--multipole"
+],
+"m2_o305_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--multipole"
+],
+"m2_o305_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--multipole"
+],
+"m2_o305_acetic_acid_wfn": [
+"modwfn",
+"{ex}/acetic_acid.wfn",
+"--multipole"
+],
+"m2_o305_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--multipole"
+],
+"m2_o305_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--multipole"
+],
+"m2_o305_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--multipole"
+],
+"m2_o306_47_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orb-energy",
+"{data}/2026-12-05_P6R_M2/inputs/fock_ethanol_triplet_fch.47;3",
+"--write-fch",
+"new.fch"
+],
+"m2_o306_alphaonly_ethanol": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orb-energy",
+"{data}/2026-12-05_P6R_M2/inputs/fock_ethanol_triplet_fch_alphaonly.txt;2",
+"--write-fch",
+"new.fch"
+],
+"m2_o306_mwfn_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-energy",
+"{data}/2026-12-05_P6R_M2/inputs/fock_H2O_fch.mwfn;1"
+],
+"m2_o306_nobasis_benzene": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb-energy",
+"x;0"
+],
+"m2_o306_txt_H2O": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb-energy",
+"{data}/2026-12-05_P6R_M2/inputs/fock_H2O_fch.txt;3",
+"--write-fch",
+"new.fch"
+],
+"m2_o5a_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--ab-overlap",
+"1;ovlpmat.txt"
+],
+"m2_o5a_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--ab-overlap",
+"1;ovlpmat.txt"
+],
+"m2_o5b_C4H8-UNO_wfn": [
+"modwfn",
+"{ex}/C4H8-UNO.wfn",
+"--ab-overlap",
+"2"
+],
+"m2_o5b_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--ab-overlap",
+"2"
+],
+"m2_o5b_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--ab-overlap",
+"2"
+],
+"m2_of_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--write-fch",
+"new.fch"
+],
+"m2_of_CH3CONH2_fch": [
+"modwfn",
+"{ex}/CH3CONH2.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_CH3Cl_fchk": [
+"modwfn",
+"{ex}/CH3Cl.fchk",
+"--write-fch",
+"new.fch"
+],
+"m2_of_CO_fch": [
+"modwfn",
+"{ex}/CO.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_ClPO2_fch": [
+"modwfn",
+"{ex}/ClPO2.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_H2CO_aVTZ_fch": [
+"modwfn",
+"{ex}/H2CO_aVTZ.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_H2O2_fch": [
+"modwfn",
+"{ex}/H2O2.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_H2O_iijj_fch": [
+"modwfn",
+"{ex}/H2O_iijj.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_H2_fch": [
+"modwfn",
+"{ex}/H2.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--write-fch",
+"new.fch"
+],
+"m2_of_He2_fch": [
+"modwfn",
+"{ex}/He2.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_Li6_fch": [
+"modwfn",
+"{ex}/Li6.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_N-phenylpyrrole_fch": [
+"modwfn",
+"{ex}/N-phenylpyrrole.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_N2_fch": [
+"modwfn",
+"{ex}/N2.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_Ni(NH3)2(OH)2_mwfn": [
+"modwfn",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--write-fch",
+"new.fch"
+],
+"m2_of_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_Re2Cl82-_fchk": [
+"modwfn",
+"{ex}/Re2Cl82-.fchk",
+"--write-fch",
+"new.fch"
+],
+"m2_of_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_biphenyl_fch": [
+"modwfn",
+"{ex}/biphenyl.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_butadiene_fch": [
+"modwfn",
+"{ex}/butadiene.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_cycloheptatriene_fch": [
+"modwfn",
+"{ex}/cycloheptatriene.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_ferrocene_mwfn": [
+"modwfn",
+"{ex}/ferrocene.mwfn",
+"--write-fch",
+"new.fch"
+],
+"m2_of_oxirane_fchk": [
+"modwfn",
+"{ex}/oxirane.fchk",
+"--write-fch",
+"new.fch"
+],
+"m2_of_phenanthrene_fch": [
+"modwfn",
+"{ex}/phenanthrene.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_of_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--write-fch",
+"new.fch"
+],
+"m2_om_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_CH3CONH2_fch": [
+"modwfn",
+"{ex}/CH3CONH2.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_CH3Cl_fchk": [
+"modwfn",
+"{ex}/CH3Cl.fchk",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_CO_fch": [
+"modwfn",
+"{ex}/CO.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_ClPO2_fch": [
+"modwfn",
+"{ex}/ClPO2.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_H2CO_aVTZ_fch": [
+"modwfn",
+"{ex}/H2CO_aVTZ.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_H2O2_fch": [
+"modwfn",
+"{ex}/H2O2.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_H2O_iijj_fch": [
+"modwfn",
+"{ex}/H2O_iijj.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_H2_fch": [
+"modwfn",
+"{ex}/H2.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_He2_fch": [
+"modwfn",
+"{ex}/He2.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_Li6_fch": [
+"modwfn",
+"{ex}/Li6.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_N-phenylpyrrole_fch": [
+"modwfn",
+"{ex}/N-phenylpyrrole.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_N2_fch": [
+"modwfn",
+"{ex}/N2.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_Ni(NH3)2(OH)2_mwfn": [
+"modwfn",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_Re2Cl82-_fchk": [
+"modwfn",
+"{ex}/Re2Cl82-.fchk",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_biphenyl_fch": [
+"modwfn",
+"{ex}/biphenyl.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_butadiene_fch": [
+"modwfn",
+"{ex}/butadiene.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_cycloheptatriene_fch": [
+"modwfn",
+"{ex}/cycloheptatriene.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_ferrocene_mwfn": [
+"modwfn",
+"{ex}/ferrocene.mwfn",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_oxirane_fchk": [
+"modwfn",
+"{ex}/oxirane.fchk",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_phenanthrene_fch": [
+"modwfn",
+"{ex}/phenanthrene.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_om_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m2_ow_2-pyridoxine_2-aminopyridine_wfn": [
+"modwfn",
+"{ex}/2-pyridoxine_2-aminopyridine.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_C2H2_wfn": [
+"modwfn",
+"{ex}/C2H2.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_C2H4_HF_wfn": [
+"modwfn",
+"{ex}/C2H4_HF.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_C2H5F_wfn": [
+"modwfn",
+"{ex}/C2H5F.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_C4H8-UNO_wfn": [
+"modwfn",
+"{ex}/C4H8-UNO.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_C4H8_wfn": [
+"modwfn",
+"{ex}/C4H8.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_CH3COCl_wfn": [
+"modwfn",
+"{ex}/CH3COCl.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_CH3CONH2_fch": [
+"modwfn",
+"{ex}/CH3CONH2.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_CH3Cl_fchk": [
+"modwfn",
+"{ex}/CH3Cl.fchk",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_CH3NH2_wfn": [
+"modwfn",
+"{ex}/CH3NH2.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_COBH3_CCSD_wfn": [
+"modwfn",
+"{ex}/COBH3_CCSD.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_COCl2_wfn": [
+"modwfn",
+"{ex}/COCl2.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_CO_fch": [
+"modwfn",
+"{ex}/CO.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_ClF3_wfn": [
+"modwfn",
+"{ex}/ClF3.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_ClPO2_fch": [
+"modwfn",
+"{ex}/ClPO2.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_Cl_lanl2_wfx": [
+"modwfn",
+"{ex}/Cl_lanl2.wfx",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_FOX-7_wfn": [
+"modwfn",
+"{ex}/FOX-7.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_GC_wfn": [
+"modwfn",
+"{ex}/GC.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_G_wfn": [
+"modwfn",
+"{ex}/G.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_H2CO_aVTZ_fch": [
+"modwfn",
+"{ex}/H2CO_aVTZ.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_H2CO_wfn": [
+"modwfn",
+"{ex}/H2CO.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_H2O2_fch": [
+"modwfn",
+"{ex}/H2O2.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_H2O_iijj_fch": [
+"modwfn",
+"{ex}/H2O_iijj.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_H2O_m3ub3lyp_wfn": [
+"modwfn",
+"{ex}/H2O_m3ub3lyp.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_H2_CCSD_wfn": [
+"modwfn",
+"{ex}/H2_CCSD.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_H2_fch": [
+"modwfn",
+"{ex}/H2.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_HCN_wfn": [
+"modwfn",
+"{ex}/HCN.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_HF_HF_wfn": [
+"modwfn",
+"{ex}/HF_HF.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_He2_fch": [
+"modwfn",
+"{ex}/He2.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_Li6_fch": [
+"modwfn",
+"{ex}/Li6.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_LiF_wfn": [
+"modwfn",
+"{ex}/LiF.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_N-phenylpyrrole_fch": [
+"modwfn",
+"{ex}/N-phenylpyrrole.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_N2_fch": [
+"modwfn",
+"{ex}/N2.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_Ni(NH3)2(OH)2_mwfn": [
+"modwfn",
+"{ex}/Ni(NH3)2(OH)2.mwfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_PH3_wfn": [
+"modwfn",
+"{ex}/PH3.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_PhenolDimer_wfn": [
+"modwfn",
+"{ex}/PhenolDimer.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_Pt(NH3)2Cl2_wfn": [
+"modwfn",
+"{ex}/Pt(NH3)2Cl2.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_Pt_lanl2_wfx": [
+"modwfn",
+"{ex}/Pt_lanl2.wfx",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_Re2Cl82-_fchk": [
+"modwfn",
+"{ex}/Re2Cl82-.fchk",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_ThioformicAcid_wfn": [
+"modwfn",
+"{ex}/ThioformicAcid.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_acetic_acid_wfn": [
+"modwfn",
+"{ex}/acetic_acid.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_acrolein_wfn": [
+"modwfn",
+"{ex}/acrolein.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_benzene_fch": [
+"modwfn",
+"{ex}/benzene.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_biphenyl_fch": [
+"modwfn",
+"{ex}/biphenyl.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_butadiene_fch": [
+"modwfn",
+"{ex}/butadiene.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_cycloheptatriene_fch": [
+"modwfn",
+"{ex}/cycloheptatriene.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_dopamine_wfn": [
+"modwfn",
+"{ex}/dopamine.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_ethane_wfn": [
+"modwfn",
+"{ex}/ethane.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_ethene_wfn": [
+"modwfn",
+"{ex}/ethene.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_ferrocene_mwfn": [
+"modwfn",
+"{ex}/ferrocene.mwfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_formamide-m3_wfn": [
+"modwfn",
+"{ex}/formamide-m3.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_oxirane_fchk": [
+"modwfn",
+"{ex}/oxirane.fchk",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_phenanthrene_fch": [
+"modwfn",
+"{ex}/phenanthrene.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_phenanthrene_wfn": [
+"modwfn",
+"{ex}/phenanthrene.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_phenol_631Gxx_wfn": [
+"modwfn",
+"{ex}/phenol_631Gxx.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_phenol_N+1_wfn": [
+"modwfn",
+"{ex}/phenol_N+1.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_phenol_N-1_wfn": [
+"modwfn",
+"{ex}/phenol_N-1.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_phenol_wfn": [
+"modwfn",
+"{ex}/phenol.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_polyyne_field_wfn": [
+"modwfn",
+"{ex}/polyyne_field.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_polyyne_wfn": [
+"modwfn",
+"{ex}/polyyne.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_solvatedelectron_wfn": [
+"modwfn",
+"{ex}/solvatedelectron.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m2_ow_uracil_wfn": [
+"modwfn",
+"{ex}/uracil.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m2_sbl_eclipsed": [
+"modwfn",
+"{ex}/EDA/EDA_SBL/ethane_eclipsed.fch",
+"--eda-sbl",
+"{ex}/EDA/EDA_SBL/ethane_eclipsed.out"
+],
+"m2_sbl_noET": [
+"modwfn",
+"{ex}/EDA/EDA_SBL/ethane_eclipsed.fch",
+"--eda-sbl",
+"{ex}/EDA/EDA_SBL/ethane_eclipsed.gjf"
+],
+"m2_sbl_staggered": [
+"modwfn",
+"{ex}/EDA/EDA_SBL/ethane_staggered.fch",
+"--eda-sbl",
+"{ex}/EDA/EDA_SBL/ethane_staggered.out"
+],
+"m2_v1_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--list-gtf"
+],
+"m2_v1_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--list-gtf"
+],
+"m2_v1_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--list-gtf"
+],
+"m2_v1_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--list-gtf"
+],
+"m2_v1_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--list-gtf"
+],
+"m2_v1_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--list-gtf"
+],
+"m2_v1_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--list-gtf"
+],
+"m2_v1_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--list-gtf"
+],
+"m2_v1_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--list-gtf"
+],
+"m2_v2_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--list-basis"
+],
+"m2_v2_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--list-basis"
+],
+"m2_v2_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--list-basis"
+],
+"m2_v2_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--list-basis"
+],
+"m2_v2_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--list-basis"
+],
+"m2_v2_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--list-basis"
+],
+"m2_v2_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--list-basis"
+],
+"m2_v2_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--list-basis"
+],
+"m2_v3_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--list-orb"
+],
+"m2_v3_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--list-orb"
+],
+"m2_v3_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--list-orb"
+],
+"m2_v3_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--list-orb"
+],
+"m2_v3_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--list-orb"
+],
+"m2_v3_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--list-orb"
+],
+"m2_v3_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--list-orb"
+],
+"m2_v3_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--list-orb"
+],
+"m2_v3_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--list-orb"
+],
+"m2_v4_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--orb",
+"3"
+],
+"m2_v4_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--orb",
+"3"
+],
+"m2_v4_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--orb",
+"3"
+],
+"m2_v4_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--orb",
+"3"
+],
+"m2_v4_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--orb",
+"3"
+],
+"m2_v4_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--orb",
+"3"
+],
+"m2_v4_benzene_wfn": [
+"modwfn",
+"{ex}/benzene.wfn",
+"--orb",
+"3"
+],
+"m2_v4_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--orb",
+"3"
+],
+"m2_v4_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--orb",
+"3"
+],
+"m2_v5_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--cmat",
+"Cmat.txt"
+],
+"m2_v5_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--cmat",
+"Cmat.txt"
+],
+"m2_v5_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--cmat",
+"Cmat.txt"
+],
+"m2_v5_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--cmat",
+"Cmat.txt"
+],
+"m2_v5_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--cmat",
+"Cmat.txt"
+],
+"m2_v5_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--cmat",
+"Cmat.txt"
+],
+"m2_v5_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--cmat",
+"Cmat.txt"
+],
+"m2_v5_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--cmat",
+"Cmat.txt"
+],
+"m2_v6_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--pmat",
+"Pmat.txt"
+],
+"m2_v6_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--pmat",
+"Pmat.txt"
+],
+"m2_v6_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--pmat",
+"Pmat.txt"
+],
+"m2_v6_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--pmat",
+"Pmat.txt"
+],
+"m2_v6_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--pmat",
+"Pmat.txt"
+],
+"m2_v6_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--pmat",
+"Pmat.txt"
+],
+"m2_v6_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--pmat",
+"Pmat.txt"
+],
+"m2_v6_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--pmat",
+"Pmat.txt"
+],
+"m2_v71_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--intmat",
+"1;intmat.txt"
+],
+"m2_v71_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--intmat",
+"1;intmat.txt"
+],
+"m2_v71_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--intmat",
+"1;intmat.txt"
+],
+"m2_v71_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--intmat",
+"1;intmat.txt"
+],
+"m2_v71_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--intmat",
+"1;intmat.txt"
+],
+"m2_v71_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--intmat",
+"1;intmat.txt"
+],
+"m2_v71_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--intmat",
+"1;intmat.txt"
+],
+"m2_v71_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--intmat",
+"1;intmat.txt"
+],
+"m2_v72_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--intmat",
+"2;intmat.txt"
+],
+"m2_v72_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--intmat",
+"2;intmat.txt"
+],
+"m2_v72_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--intmat",
+"2;intmat.txt"
+],
+"m2_v72_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--intmat",
+"2;intmat.txt"
+],
+"m2_v72_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--intmat",
+"2;intmat.txt"
+],
+"m2_v72_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--intmat",
+"2;intmat.txt"
+],
+"m2_v72_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--intmat",
+"2;intmat.txt"
+],
+"m2_v72_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--intmat",
+"2;intmat.txt"
+],
+"m2_v73_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--intmat",
+"3;intmat.txt"
+],
+"m2_v73_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--intmat",
+"3;intmat.txt"
+],
+"m2_v73_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--intmat",
+"3;intmat.txt"
+],
+"m2_v73_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--intmat",
+"3;intmat.txt"
+],
+"m2_v73_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--intmat",
+"3;intmat.txt"
+],
+"m2_v73_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--intmat",
+"3;intmat.txt"
+],
+"m2_v73_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--intmat",
+"3;intmat.txt"
+],
+"m2_v73_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--intmat",
+"3;intmat.txt"
+],
+"m2_v74_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--intmat",
+"4;intmat.txt"
+],
+"m2_v74_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--intmat",
+"4;intmat.txt"
+],
+"m2_v74_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--intmat",
+"4;intmat.txt"
+],
+"m2_v74_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--intmat",
+"4;intmat.txt"
+],
+"m2_v74_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--intmat",
+"4;intmat.txt"
+],
+"m2_v74_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--intmat",
+"4;intmat.txt"
+],
+"m2_v74_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--intmat",
+"4;intmat.txt"
+],
+"m2_v74_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--intmat",
+"4;intmat.txt"
+],
+"m2_v75_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--intmat",
+"5;intmat.txt"
+],
+"m2_v75_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--intmat",
+"5;intmat.txt"
+],
+"m2_v75_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--intmat",
+"5;intmat.txt"
+],
+"m2_v75_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--intmat",
+"5;intmat.txt"
+],
+"m2_v75_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--intmat",
+"5;intmat.txt"
+],
+"m2_v75_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--intmat",
+"5;intmat.txt"
+],
+"m2_v75_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--intmat",
+"5;intmat.txt"
+],
+"m2_v75_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--intmat",
+"5;intmat.txt"
+],
+"m2_v76_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--intmat",
+"6;intmat.txt"
+],
+"m2_v76_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--intmat",
+"6;intmat.txt"
+],
+"m2_v76_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--intmat",
+"6;intmat.txt"
+],
+"m2_v76_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--intmat",
+"6;intmat.txt"
+],
+"m2_v76_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--intmat",
+"6;intmat.txt"
+],
+"m2_v76_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--intmat",
+"6;intmat.txt"
+],
+"m2_v76_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--intmat",
+"6;intmat.txt"
+],
+"m2_v76_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--intmat",
+"6;intmat.txt"
+],
+"m2_v77_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--intmat",
+"7;intmat.txt"
+],
+"m2_v77_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--intmat",
+"7;intmat.txt"
+],
+"m2_v77_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--intmat",
+"7;intmat.txt"
+],
+"m2_v77_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--intmat",
+"7;intmat.txt"
+],
+"m2_v77_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--intmat",
+"7;intmat.txt"
+],
+"m2_v77_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--intmat",
+"7;intmat.txt"
+],
+"m2_v77_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--intmat",
+"7;intmat.txt"
+],
+"m2_v77_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--intmat",
+"7;intmat.txt"
+],
+"m2_v78_Au_def2TZVP_fch": [
+"modwfn",
+"{ex}/Au_def2TZVP.fch",
+"--intmat",
+"8;intmat.txt"
+],
+"m2_v78_C6H5Br_mwfn": [
+"modwfn",
+"{ex}/C6H5Br.mwfn",
+"--intmat",
+"8;intmat.txt"
+],
+"m2_v78_CH3Cl_631+Gxx_fch": [
+"modwfn",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--intmat",
+"8;intmat.txt"
+],
+"m2_v78_H2O_fch": [
+"modwfn",
+"{ex}/H2O.fch",
+"--intmat",
+"8;intmat.txt"
+],
+"m2_v78_HNO2_FOD_molden": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--intmat",
+"8;intmat.txt"
+],
+"m2_v78_O2_fch": [
+"modwfn",
+"{ex}/O2.fch",
+"--intmat",
+"8;intmat.txt"
+],
+"m2_v78_ethanol_triplet_fch": [
+"modwfn",
+"{ex}/ethanol_triplet.fch",
+"--intmat",
+"8;intmat.txt"
+],
+"m2_v78_sulfur_cc-pVTZ_fch": [
+"modwfn",
+"{ex}/sulfur_cc-pVTZ.fch",
+"--intmat",
+"8;intmat.txt"
+],
+"m5_cav_C60_adj0": [
+"geom",
+"{ex}/C60.xyz",
+"--cavity",
+"cen=2;pt=0.1,0.2,0.3;adjust=0"
+],
+"m5_cav_C60_adj1": [
+"geom",
+"{ex}/C60.xyz",
+"--cavity",
+"cen=1;adjust=1"
+],
+"m5_cav_cof_cell_z": [
+"geom",
+"{ex}/COF_PBC.mol2",
+"--cavity",
+"cen=3;adjust=4"
+],
+"m5_cav_urea_cell": [
+"geom",
+"{ex}/Urea.cif",
+"--cavity",
+"cen=3;adjust=1"
+],
+"m5_cav_urea_sel_shortcut": [
+"geom",
+"{ex}/Urea.cif",
+"--cavity",
+"atoms=1-4;cen=1;adjust=1"
+],
+"m5_cav_zeolite_cell": [
+"geom",
+"{ex}/zeolite.cif",
+"--cavity",
+"cen=3;adjust=1"
+],
+"m5_cav_zeolite_fract_xy": [
+"geom",
+"{ex}/zeolite.cif",
+"--cavity",
+"cen=4;pt=0.25,0.3,0.5;adjust=5"
+],
+"m5_dm_cof_promol": [
+"geom",
+"{ex}/COF_PBC.mol2",
+"--distmap",
+"iso=0.02;nx=40;ny=40;zstep=0.1"
+],
+"m5_dm_graphene_rho": [
+"geom",
+"{ex}/graphene.fch",
+"--distmap",
+"surf=2;iso=0.01;nx=30;ny=30;zstep=0.05"
+],
+"m5_dm_urea_cif_promol": [
+"geom",
+"{ex}/Urea.cif",
+"--distmap",
+"nx=40;ny=30;zstep=0.1"
+],
+"m5_f0gen_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--fock",
+"gen;intmat.txt"
+],
+"m5_f0gen_h2o1d_fch": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--fock",
+"gen;intmat.txt"
+],
+"m5_fr_cof_mol2": [
+"geom",
+"{ex}/COF_PBC.mol2",
+"--free-region",
+"erf=0.5;spc=0.5"
+],
+"m5_fr_urea_becke_nopbc": [
+"geom",
+"{ex}/Urea.cif",
+"--free-region",
+"pbc=0;method=2;becke=2;spc=0.3"
+],
+"m5_fr_urea_def": [
+"geom",
+"{ex}/Urea.cif",
+"--free-region",
+""
+],
+"m5_fr_urea_gauss": [
+"geom",
+"{ex}/Urea.cif",
+"--free-region",
+"method=1;fwhm=1.8;scale=1.2;close=0;org=0.5,0.5,0.5;len=4,4,4;spc=0.3"
+],
+"m5_fr_urea_nosmooth": [
+"geom",
+"{ex}/Urea.cif",
+"--free-region",
+"smooth=0;org=-1,-1,-1;spc=0.2"
+],
+"m5_fr_zeolite": [
+"geom",
+"{ex}/zeolite.cif",
+"--free-region",
+"spc=0.6"
+],
+"m5_l19_lowdin_h2o1d_fch": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--orbloc",
+"isel=1;method=2"
+],
+"m5_l19_pm_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--orbloc",
+"isel=1"
+],
+"m5_l19_pm_h2o1d_fch": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--orbloc",
+"isel=1"
+],
+"m5_l19_pm_hirsh_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--orbloc",
+"isel=1;comp=2"
+],
+"m5_l19_pm_hirsh_h2o1d_fch": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--orbloc",
+"isel=1;comp=2"
+],
+"m5_o10100_1_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--sanity",
+"1"
+],
+"m5_o10100_2_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--sanity",
+"2"
+],
+"m5_o10100_2_h2o1d_fch": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--sanity",
+"2"
+],
+"m5_o10100_3_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--sanity",
+"3"
+],
+"m5_o10100_3_h2o1d_fch": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--sanity",
+"3"
+],
+"m5_of_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--write-fch",
+"new.fch"
+],
+"m5_om2_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m5_om2_gra_mwfn": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/graphene.mwfn",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m5_om2_h2o1d_fch": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--write-mwfn",
+"new.mwfn;2"
+],
+"m5_om_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--write-mwfn",
+"new.mwfn;0"
+],
+"m5_ow_bzbox_wfn": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/benzene_box.wfn",
+"--write-wfn",
+"new.wfn"
+],
+"m5_ow_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--write-wfn",
+"new.wfn"
+],
+"m5_v71_gra_fch": [
+"modwfn",
+"{ex}/graphene.fch",
+"--intmat",
+"1;intmat.txt"
+],
+"m5_v71_h2o1d_fch": [
+"modwfn",
+"{data}/2026-12-07_P6R_M5/inputs/H2O_1d.fch",
+"--intmat",
+"1;intmat.txt"
+],
+"m6_cdg_default_phenol_wfn": [
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"gen="
+],
+"m6_cdg_degen_benzene_fch": [
+"cdft",
+"{ex}/benzene.fch",
+"--actions",
+"degen;gen=||-1 2|"
+],
+"m6_cdg_degen_both_benzene_fch": [
+"cdft",
+"{ex}/benzene.fch",
+"--actions",
+"degen;gen=||-1 2|1 2"
+],
+"m6_cdg_genbas_phenol_wfn": [
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"gen=B3LYP/gen"
+],
+"m6_cdg_kw_phenol_wfn": [
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"gen=PBE0/def2SVP|0 2|-1,1|1 1"
+],
+"m6_cdg_orca_kw_phenol_wfn": [
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"prog=2;gen=PBE0 def2-TZVP|0 1|-1 2|1 2"
+],
+"m6_cdg_orca_phenol_wfn": [
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"prog=2;gen="
+],
+"m6_cdg_wcubic_phenol_wfn": [
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"wcubic;gen="
+],
+"m6_cdg_wcubic_q_phenol_wfn": [
+"cdft",
+"{ex}/phenol.wfn",
+"--actions",
+"wcubic;gen=|0 1|-1 2|1 2|2 3"
+],
+"m6_cdo_default_ethanol_triplet_fch": [
+"cdft",
+"{ex}/ethanol_triplet.fch",
+"--actions",
+"opsh-gen"
+],
+"m6_cdo_degen_kw_O2_fch": [
+"cdft",
+"{ex}/O2.fch",
+"--actions",
+"opsh-degen;opsh-gen=PBE0/def2SVP"
+],
+"m6_cdo_degen_set_ethanol_triplet_fch": [
+"cdft",
+"{ex}/ethanol_triplet.fch",
+"--actions",
+"opsh-degen=2,1,1,2;opsh-gen=B3LYP/gen"
+],
+"m7_ci_C4H8_UNO_wfn": [
+"other",
+"{ex}/C4H8-UNO.wfn",
+"--actions",
+"corridx"
+],
+"m7_ci_COBH3_CCSD_wfn": [
+"other",
+"{ex}/COBH3_CCSD.wfn",
+"--actions",
+"corridx"
+],
+"m7_ci_H2O_m3ub3lyp_wfn": [
+"other",
+"{ex}/H2O_m3ub3lyp.wfn",
+"--actions",
+"corridx"
+],
+"m7_ci_H2_CCSD_wfn": [
+"other",
+"{ex}/H2_CCSD.wfn",
+"--actions",
+"corridx"
+],
+"m7_ci_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"corridx"
+],
+"m7_cvb_HF_HF_wfn": [
+"other",
+"{ex}/HF_HF.wfn",
+"--actions",
+"cvb=2,1,3"
+],
+"m7_dom_iri_HFHF_wfn": [
+"other",
+"{ex}/HF_HF.wfn",
+"--actions",
+"domain=1:1|2:2:1|1:1:1|5:1:|6:|6:a 1,3|4|2b::0:1|12:1|11:1|10:1|0|0"
+],
+"m7_dom_merge_HFHF_wfn": [
+"other",
+"{ex}/HF_HF.wfn",
+"--actions",
+"domain=1:1|-1:2,3|2:1|10:1|12:2|0|0"
+],
+"m7_dom_rdg_HFHF_wfn": [
+"other",
+"{ex}/HF_HF.wfn",
+"--actions",
+"domain=2:13|3:<0.6|1:-10:3:5:0.15|2:1|6b:1:|2b:1:3:-0.05,0.05:1|5:1:1.1|0|0"
+],
+"m7_dsp_all_xyz_benzene": [
+"geom",
+"{ex}/benzene.wfn",
+"--displace",
+";7;0.05;200"
+],
+"m7_dsp_sel_x_benzene": [
+"geom",
+"{ex}/benzene.wfn",
+"--displace",
+"1-3,8;1;0.02;300"
+],
+"m7_dsp_xz_C60": [
+"geom",
+"{ex}/C60.xyz",
+"--displace",
+"1-30;6;0.1;40"
+],
+"m7_dsp_yz_H2O": [
+"geom",
+"{ex}/H2O.fch",
+"--displace",
+"1;5;;500"
+],
+"m7_ei_Au_def2TZVP_fch": [
+"other",
+"{ex}/Au_def2TZVP.fch",
+"--actions",
+"ei=1"
+],
+"m7_ei_CH3F_fch": [
+"other",
+"{ex}/EI_BPI/CH3F.fch",
+"--actions",
+"ei=1,2,5"
+],
+"m7_ei_CH3_fch": [
+"other",
+"{ex}/EI_BPI/CH3.fch",
+"--actions",
+"ei=1,2"
+],
+"m7_ei_COBH3_CCSD_wfn": [
+"other",
+"{ex}/COBH3_CCSD.wfn",
+"--actions",
+"ei=1"
+],
+"m7_ei_F_fch": [
+"other",
+"{ex}/EI_BPI/F.fch",
+"--actions",
+"ei=1"
+],
+"m7_ei_N2H4_fch": [
+"other",
+"{ex}/EI_BPI/N2H4.fch",
+"--actions",
+"ei=1,3"
+],
+"m7_ei_ethane_fch": [
+"other",
+"{ex}/EI_BPI/ethane.fch",
+"--actions",
+"ei=1,3"
+],
+"m7_fad_abs_noscale_Cl": [
+"other",
+"{ex}/atomwfn/Cl.wfn",
+"--actions",
+"fitatm=3:7|8:1|7|5:300|6:0.02|1|5|0|0"
+],
+"m7_fad_comb_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:7:10:1,2|11|10|5:200|6:0.02|1|-1|0|0"
+],
+"m7_fad_gtf10fix_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:5|9|4:1E-6|13:5000|5:200|6:0.02|1|-2|0|0"
+],
+"m7_fad_gtf15_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:4|5:300|6:0.02|1|8|0|0"
+],
+"m7_fad_gtf30fix_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:3|5:200|6:0.02|12:30|1|-2|0|0"
+],
+"m7_fad_gtf7_Ar": [
+"other",
+"{ex}/atomwfn/Ar.wfn",
+"--actions",
+"fitatm=3:7|5:300|6:0.02|1|-2|8|0|0"
+],
+"m7_fad_load_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:1:guess.txt|5:400|6:0.01|1|5|0|0"
+],
+"m7_fad_sto_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:2|5:400|6:0.01|1|-1|6|7:0.5|5|0|0"
+],
+"m7_fad_sw_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:2|2|5:400|6:0.01|1|-1|0|0"
+],
+"m7_fadq1_sto_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:2|5:400|6:0.01|1|1|0|0"
+],
+"m7_fadq6_sto_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:2|5:400|6:0.01|1|6|0|0"
+],
+"m7_fadq7_sto_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:2|5:400|6:0.01|1|7:0.5|0|0"
+],
+"m7_fadqm1_sto_Be": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"fitatm=3:2|5:400|6:0.01|1|-1|0|0"
+],
+"m7_fe_CH3_fch": [
+"other",
+"{ex}/EI_BPI/CH3.fch",
+"--actions",
+"fermi=|5000"
+],
+"m7_fe_COBH3_CCSD_wfn": [
+"other",
+"{ex}/COBH3_CCSD.wfn",
+"--actions",
+"fermi=q"
+],
+"m7_fe_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"fermi=298.15"
+],
+"m7_fe_N2_fch": [
+"other",
+"{ex}/N2.fch",
+"--actions",
+"fermi=0||300"
+],
+"m7_fe_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"fermi=|1000|thres=1E-9|50"
+],
+"m7_fet_r": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/fet_r/orbene.txt",
+"--actions",
+"fermi=|1000|q"
+],
+"m7_fet_u": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/fet_u/orbene.txt",
+"--actions",
+"fermi=|1000|q"
+],
+"m7_ff_addcen_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"fitfunc=-2:cen.txt|5:u|1:12|n"
+],
+"m7_ff_au_radius_Au_fch": [
+"other",
+"{ex}/Au_def2TZVP.fch",
+"--actions",
+"fitfunc=1:1|3.4|n"
+],
+"m7_ff_cons_bug_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"fitfunc=-1:vals.txt|5:0.3|1:1|n"
+],
+"m7_ff_esp_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"fitfunc=1:12|y"
+],
+"m7_ff_extpt_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"fitfunc=-1:pts.txt|1:9|y"
+],
+"m7_ff_extval_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"fitfunc=-1:vals.txt|5:2|1:1|n"
+],
+"m7_ff_rho_set_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"fitfunc=3:2|4:1.5,2.0|2:3|5:2|1:1|n"
+],
+"m7_fod_all_COBH3": [
+"modwfn",
+"{ex}/COBH3_CCSD.wfn",
+"--fod",
+"--write-wfn",
+"new.wfn"
+],
+"m7_fod_all_H2O_m3ub3lyp": [
+"modwfn",
+"{ex}/H2O_m3ub3lyp.wfn",
+"--fod",
+"--write-wfn",
+"new.wfn"
+],
+"m7_fod_all_HNO2": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--fod",
+"--write-wfn",
+"new.wfn"
+],
+"m7_fod_sel_HNO2": [
+"modwfn",
+"{ex}/HNO2_FOD.molden.input",
+"--occ",
+"1-12;fod",
+"--write-wfn",
+"new.wfn"
+],
+"m7_fs_phenol_wfn": [
+"other",
+"{ex}/phenol.wfn",
+"--actions",
+"fukui-shannon={ex}/phenol_N+1.wfn"
+],
+"m7_hf_Au_def2TZVP_fch": [
+"other",
+"{ex}/Au_def2TZVP.fch",
+"--actions",
+"hfforce"
+],
+"m7_hf_CH3Cl_631pGxx_fch": [
+"other",
+"{ex}/CH3Cl_631+Gxx.fch",
+"--actions",
+"hfforce"
+],
+"m7_hf_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"hfforce"
+],
+"m7_hf_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"hfforce"
+],
+"m7_id2_rho_benzene_fch": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/id2_rho_benzene_fch/benzene.fch",
+"--actions",
+"intdiff2=1|{ex}/benzene.wfn|0"
+],
+"m7_id2_rho_phenol_wfn": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/id2_rho_phenol_wfn/phenol.wfn",
+"--actions",
+"intdiff2=1|{ex}/phenol_N+1.wfn|0"
+],
+"m7_id5_elf_cut_phenol_wfn": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/id5_elf_cut_phenol_wfn/phenol.wfn",
+"--actions",
+"intdiffabs=9|{ex}/phenol_N-1.wfn|0.5"
+],
+"m7_id5_orb_benzene_fch": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/id5_orb_benzene_fch/benzene.fch",
+"--actions",
+"intdiffabs=4:21|{ex}/benzene.wfn|0.2"
+],
+"m7_ipt_n_CO_fch": [
+"other",
+"{ex}/CO.fch",
+"--actions",
+"intpt=n"
+],
+"m7_ipt_y_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"intpt=y"
+],
+"m7_ked_Au_def2TZVP_fch": [
+"other",
+"{ex}/Au_def2TZVP.fch",
+"--actions",
+"ked"
+],
+"m7_ked_CH3_fch": [
+"other",
+"{ex}/EI_BPI/CH3.fch",
+"--actions",
+"ked"
+],
+"m7_ked_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"ked"
+],
+"m7_ked_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"ked"
+],
+"m7_lp_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"lolipop=1:17,20,21|0:1-6|-1"
+],
+"m7_lp_err_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"lolipop=0|-1"
+],
+"m7_lp_side1_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"lolipop=1:17,20,21|2:0.12|5:1|0:1-6|-1"
+],
+"m7_lp_side_pt_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"lolipop=1:17,20,21|2:0.15|3:1.5|4:0.7|5:2|6|0:1,2,3,4,5,6|-1"
+],
+"m7_mc_box_CO_fch": [
+"other",
+"{ex}/CO.fch",
+"--actions",
+"multicube=5|5:-3,-3,-4:0.2,0.2,0.25:31,31,33|1"
+],
+"m7_mc_cnt_CO_fch": [
+"other",
+"{ex}/CO.fch",
+"--actions",
+"multicube=5,7|4:40,41,50|2"
+],
+"m7_mc_frag_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"multicube=l|11:1-2:3.5 A:|1"
+],
+"m7_mc_lab_CH3_fch": [
+"other",
+"{ex}/EI_BPI/CH3.fch",
+"--actions",
+"multicube=lb+1|7:1,2:20,20,20:3,3,3|1"
+],
+"m7_mc_lab_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"multicube=h-1|6:0,0,0.5:30,30,20:4,4,3|1"
+],
+"m7_mc_one_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"multicube=20,21|-10:4.5:4:0.3|2"
+],
+"m7_mc_sep_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"multicube=1-3|1|1"
+],
+"m7_mcs3_H2O2_fch": [
+"other",
+"{ex}/H2O2.fch",
+"--actions",
+"mcbo-search=3|0.001"
+],
+"m7_mcs3_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"mcbo-search=3|0.001"
+],
+"m7_mcs4_CH3_fch": [
+"other",
+"{ex}/EI_BPI/CH3.fch",
+"--actions",
+"mcbo-search=4|0.001"
+],
+"m7_mcs4_butadiene_fch": [
+"other",
+"{ex}/butadiene.fch",
+"--actions",
+"mcbo-search=4|0.01"
+],
+"m7_mcs5_CH3CONH2_fch": [
+"other",
+"{ex}/CH3CONH2.fch",
+"--actions",
+"mcbo-search=5|0.0005"
+],
+"m7_mcs6_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"mcbo-search=6|0.02"
+],
+"m7_mem_4b_sdi_fminus": [
+"other",
+"{data}/2026-12-08_P6R_M7/prep_edd/fminus.cub",
+"--actions",
+"fukui-shannon-grid;sdi=3"
+],
+"m7_mem_dom_fminus": [
+"other",
+"{data}/2026-12-08_P6R_M7/prep_edd/fminus.cub",
+"--actions",
+"domain=3:>0.004|-1|2:1|1:1:1|12:1|0|0"
+],
+"m7_mem_sdi_fminus": [
+"other",
+"{data}/2026-12-08_P6R_M7/prep_edd/fminus.cub",
+"--actions",
+"sdi=3"
+],
+"m7_mem_sdi_p15_fminus": [
+"other",
+"{data}/2026-12-08_P6R_M7/prep_edd/fminus.cub",
+"--actions",
+"sdi=-1:1.5|3"
+],
+"m7_mom_abscenter_orb_CO_fch": [
+"other",
+"{ex}/CO.fch",
+"--actions",
+"moment=3:4:5|5:y|0"
+],
+"m7_mom_center_CO_fch": [
+"other",
+"{ex}/CO.fch",
+"--actions",
+"moment=2:n|0"
+],
+"m7_mom_elf_abs_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"moment=-1|3:9|1|0"
+],
+"m7_mom_lapl_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"moment=3:3|1|0"
+],
+"m7_mom_rho_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"moment=1|0"
+],
+"m7_mom_rho_cen_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"moment=4:0.5,0,1|1|0"
+],
+"m7_mom_spin_CH3_fch": [
+"other",
+"{ex}/EI_BPI/CH3.fch",
+"--actions",
+"moment=3:5|1|0"
+],
+"m7_of_cons_mem": [
+"other",
+"{ex}/orb_densdiff/butadiene/butadiene.fch",
+"--actions",
+"orbfit={data}/2026-12-08_P6R_M7/prep_edd/fminus.cub|0:13-15|1|0|-1"
+],
+"m7_of_file_mode": [
+"other",
+"{ex}/orb_densdiff/butadiene/butadiene.fch",
+"--actions",
+"orbfit={data}/2026-12-08_P6R_M7/prep_edd/fminus.cub|2|0:13-15|0|n|-1"
+],
+"m7_of_occ_cons": [
+"other",
+"{ex}/orb_densdiff/butadiene/butadiene.fch",
+"--actions",
+"orbfit={data}/2026-12-08_P6R_M7/prep_edd/fminus.cub|0:o|1|0|-1"
+],
+"m7_of_sel_cons2": [
+"other",
+"{ex}/orb_densdiff/butadiene/butadiene.fch",
+"--actions",
+"orbfit={data}/2026-12-08_P6R_M7/prep_edd/fminus.cub|1:2:0.8|0:12,14,15|1|0|-1"
+],
+"m7_of_sel_nocons": [
+"other",
+"{ex}/orb_densdiff/butadiene/butadiene.fch",
+"--actions",
+"orbfit={data}/2026-12-08_P6R_M7/prep_edd/fminus.cub|1:1|0:11-15|0|-1"
+],
+"m7_rad_Ar_wfn": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/rad_Ar_wfn/cpp/Ar.wfn",
+"--actions",
+"atmrad"
+],
+"m7_rad_Be_wfn": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/rad_Be_wfn/cpp/Be.wfn",
+"--actions",
+"atmrad"
+],
+"m7_rad_Fe_wfn": [
+"other",
+"{data}/2026-12-08_P6R_M7/cases/rad_Fe_wfn/cpp/Fe.wfn",
+"--actions",
+"atmrad"
+],
+"m7_rdf_elf_set_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"rdf=1:9|2:0,0,0.5|3:0.2,4|4:302|5:120|0|5|6|7|0|-1"
+],
+"m7_rdf_rho_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"rdf=0|5|6|7|0|-1"
+],
+"m7_rot_C18": [
+"other",
+"{ex}/C18_MD_500.xyz",
+"--actions",
+"ringrot=500|2.0|1-18|1-18|3.7"
+],
+"m7_rr1_C18": [
+"other",
+"{ex}/C18_MD_500.xyz",
+"--actions",
+"ringring=1|500|1-9|10-18"
+],
+"m7_rr2_C18": [
+"other",
+"{ex}/C18_MD_500.xyz",
+"--actions",
+"ringring=2|500|1,3,5,7,9,11,13,15,17"
+],
+"m7_sc_iri_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"scatter=15,24|6:0,0,0:30,30,30:3,3,3|-3:-0.02,0.02:5|3|0"
+],
+"m7_sc_lapl_lol_CO_fch": [
+"other",
+"{ex}/CO.fch",
+"--actions",
+"scatter=3,10|-10:4:2|8:0.3,0.6|0"
+],
+"m7_sc_mem_bad": [
+"other",
+"{data}/2026-12-08_P6R_M7/prep_edd/N.cub",
+"--actions",
+"scatter=0,0|{data}/2026-12-08_P6R_M7/cases/sc_iri_H2O_fch/func1.cub|0"
+],
+"m7_sc_mem_fminus": [
+"other",
+"{data}/2026-12-08_P6R_M7/prep_edd/N.cub",
+"--actions",
+"scatter=0,0|{data}/2026-12-08_P6R_M7/prep_edd/Nm1.cub|2|3|0"
+],
+"m7_sc_nci_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"scatter=15,13|1|-2:-0.01,0.01:100|3|-4|2|0"
+],
+"m7_sc_orb_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"scatter=4:5,1|4:40,40,40|9|2|0"
+],
+"m7_sc_promol_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"scatter=16,14|1|2|0"
+],
+"m7_sc_rho_elf_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"scatter=1,9|1|2|3|0"
+],
+"m7_sdi_elf_p15_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"sdi=-1:1.5|1:9"
+],
+"m7_sdi_orb_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"sdi=2:1-5"
+],
+"m7_sdi_orb_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"sdi=2:1-21"
+],
+"m7_sdi_orbsel_H2O_fch": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"sdi=2:3,5"
+],
+"m7_sdi_rho_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"sdi=1:1"
+],
+"m7_sra_Ar_wfn": [
+"other",
+"{ex}/atomwfn/Ar.wfn",
+"--actions",
+"sphrad"
+],
+"m7_sra_Be_wfn": [
+"other",
+"{ex}/atomwfn/Be.wfn",
+"--actions",
+"sphrad"
+],
+"m7_sra_Cl_wfn": [
+"other",
+"{ex}/atomwfn/Cl.wfn",
+"--actions",
+"sphrad"
+],
+"m7_stm_bias_CH3_fch": [
+"other",
+"{ex}/EI_BPI/CH3.fch",
+"--actions",
+"stm=2:-9|5:2|6:-4,4|4:50,50|7:1.5|0|-4:2|-2|-1|-1"
+],
+"m7_stm_c_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"stm=1|4:1|0|2|0|-1"
+],
+"m7_stm_cc_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"stm=1|4:40,40,30|7:0.5,2.5|0|3:0.004|-1|0|-1"
+],
+"m7_stm_ef_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"stm=3:-5|4:40,40|0|-1|-1"
+],
+"m7_stm_efnone_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"stm=3:-3|4:40,40|0|-1"
+],
+"m7_stm_h_benzene_fch": [
+"other",
+"{ex}/benzene.fch",
+"--actions",
+"stm=4:60,60|0|-2|-1|-1"
+],
+"m7_stm_wfn_benzene_wfn": [
+"other",
+"{ex}/benzene.wfn",
+"--actions",
+"stm=4:40,40|0|-1|-1"
+],
+"geom_json_props": [
+"geom",
+"{ex}/H2O.fch",
+"--props",
+"all",
+"--json"
+],
+"geom_json_export": [
+"geom",
+"{ex}/H2O.fch",
+"--size",
+"--export-xyz",
+"r.xyz",
+"--connect",
+"--connmat",
+"--json"
+],
+"modwfn_json_write": [
+"modwfn",
+"{ex}/H2O.fch",
+"--write-wfn",
+"new.wfn",
+"--json"
+],
+"modwfn_json_listorb": [
+"modwfn",
+"{ex}/H2O.fch",
+"--list-orb",
+"--json"
+],
+"geom_unknown_option": [
+"geom",
+"{ex}/H2O.fch",
+"--bogus"
+],
+"geom_unknown_option_json": [
+"geom",
+"{ex}/H2O.fch",
+"--bogus",
+"--json"
+],
+"geom_missing_value": [
+"geom",
+"{ex}/H2O.fch",
+"--rotate"
+],
+"geom_bad_list": [
+"geom",
+"{ex}/H2O.fch",
+"--ring",
+"x"
+],
+"modwfn_unknown_option": [
+"modwfn",
+"{ex}/H2O.fch",
+"--bogus"
+],
+"modwfn_missing_value": [
+"modwfn",
+"{ex}/H2O.fch",
+"--write-wfn"
+],
+"modwfn_missing_value_json": [
+"modwfn",
+"{ex}/H2O.fch",
+"--write-wfn",
+"--json"
+],
+"adndp_unknown_option": [
+"adndp",
+"{ex}/benzene.fch",
+"--bogus"
+],
+"adndp_missing_value": [
+"adndp",
+"{ex}/benzene.fch",
+"--actions"
+],
+"adndp_no_actions": [
+"adndp",
+"{ex}/benzene.fch"
+],
+"cda_unknown_option": [
+"cda",
+"{ex}/benzene.fch",
+"--bogus"
+],
+"cda_no_frags": [
+"cda",
+"{ex}/benzene.fch",
+"--actions",
+"1"
+],
+"cdft_unknown_option": [
+"cdft",
+"{ex}/benzene.fch",
+"--bogus"
+],
+"cdft_json_flag": [
+"cdft",
+"{ex}/benzene.fch",
+"--actions",
+"ddd=2||1,2/1,4/2,3",
+"--json"
+],
+"etsnocv_unknown_option": [
+"etsnocv",
+"{ex}/benzene.fch",
+"--bogus"
+],
+"other_unknown_option": [
+"other",
+"{ex}/H2O.fch",
+"--bogus"
+],
+"other_missing_value": [
+"other",
+"{ex}/H2O.fch",
+"--actions"
+],
+"other_bad_action": [
+"other",
+"{ex}/H2O.fch",
+"--actions",
+"nosuchaction"
+],
+"other_nthreads_bad": [
+"other",
+"{ex}/H2O.fch",
+"--nthreads",
+"x",
+"--actions",
+"nosuchaction"
+],
+"missing_file": [
+"geom",
+"/nonexistent/x.fch",
+"--props"
+]
+}

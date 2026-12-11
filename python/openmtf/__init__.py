@@ -16,7 +16,28 @@ Cite: T. Lu, F. Chen, J. Comput. Chem. 33, 580-592 (2012); T. Lu, J. Chem. Phys.
     stats = openmtf.gridproc(cube, 17)              # main menu 13 (process grid data), option 17
     becke = openmtf.becke_grid(w)
     t = openmtf.Topology(w); t.select_function(1); t.search_nuclei(); t.search_pairs()  # main menu 2
+    result = openmtf.run("func", "x.fch", func=1, points=[[0, 0, 0]])  # same envelope as CLI --json-envelope
+    text = openmtf.render_text(result)
 """
-from ._core import other, Basins, BasinGridSetup, Surface, NaoInfo, ParseError, Topology, TopoParams, aim_charges, aim_di, Unsupported, Wavefunction, becke_grid, aigm, anci, chg_interaction, gridproc, load, read_cube, read_grid_file, read_nbo_output, scf_monitor_text
+from pathlib import Path as _Path
 
-__all__ = ["load", "other", "read_cube", "read_grid_file", "scf_monitor_text", "read_nbo_output", "chg_interaction", "gridproc", "anci", "aigm", "becke_grid", "Wavefunction", "Topology", "TopoParams", "Basins", "BasinGridSetup", "Surface", "aim_charges", "aim_di", "NaoInfo", "ParseError", "Unsupported"]
+from ._core import command_help, command_specs, run, other, Basins, BasinGridSetup, Surface, NaoInfo, ParseError, Topology, TopoParams, aim_charges, aim_di, Unsupported, Wavefunction, becke_grid, aigm, anci, chg_interaction, gridproc, load, read_cube, read_grid_file, read_nbo_output, scf_monitor_text
+
+__all__ = ["run", "render_text", "write_artifacts", "command_specs", "command_help", "load", "other", "read_cube", "read_grid_file", "scf_monitor_text", "read_nbo_output", "chg_interaction", "gridproc", "anci", "aigm", "becke_grid", "Wavefunction", "Topology", "TopoParams", "Basins", "BasinGridSetup", "Surface", "aim_charges", "aim_di", "NaoInfo", "ParseError", "Unsupported"]
+
+
+def render_text(result):
+    """Text report of a result returned by run() (the CLI screen output)."""
+    return result["report"]
+
+
+def write_artifacts(result, directory="."):
+    """Write the file products of a result returned by run(); returns the written paths."""
+    out = _Path(directory)
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    for artifact in result["artifacts"]:
+        path = out / artifact["name"]
+        path.write_text(artifact["content"])
+        written.append(str(path))
+    return written
