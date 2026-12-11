@@ -3,6 +3,7 @@ add_executable(openmtf_tests
   test_fortran_io.cpp
   test_wfn.cpp
   test_density.cpp
+  test_result.cpp
   test_point_report.cpp
   test_grids.cpp
   test_integrals.cpp

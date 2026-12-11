@@ -18,6 +18,8 @@
 #include <vector>
 
 #include "fortran_fmt.hpp"
+#include "openmtf/command_spec.hpp"
+#include "openmtf/population_commands.hpp"
 #include "openmtf/density.hpp"
 #include "openmtf/elements.hpp"
 #include "openmtf/errors.hpp"
@@ -55,6 +57,10 @@
 #include "openmtf/intgrid.hpp"
 #include "openmtf/realspace.hpp"
 #include "openmtf/point_report.hpp"
+#include "openmtf/pilot_commands.hpp"
+#include "openmtf/batch5_commands.hpp"
+#include "openmtf/render.hpp"
+#include "openmtf/session_commands.hpp"
 
 using namespace openmtf;
 
@@ -63,54 +69,64 @@ namespace {
 void usage() {
   std::fprintf(stderr,
                "usage:\n"
-               "  openmtf info  <file> [--json] [--with-coef]\n"
-               "  openmtf orthonorm <file> [--json]     (T4: max |C S C^T - I| over orbitals present in the file)\n"
+               "  openmtf help <command>      (options generated from the command registry)\n"
+               "  openmtf commands [--json]   (list the command registry)\n"
+               "  openmtf info  <file> [--json] [--json-envelope] [--with-coef]\n"
+               "  openmtf orthonorm <file> [--json] [--json-envelope]     (T4: max |C S C^T - I| over orbitals present in the file)\n"
                "  openmtf point <file> (--xyz X Y Z | --points-file F) [--unit bohr|angstrom] [--deriv 0|1|2]\n"
-               "                [--orbitals i,j,...] [--nthreads N] [--json]\n"
+               "                [--orbitals i,j,...] [--nthreads N] [--json] [--json-envelope]\n"
                "  openmtf func  <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstrom]\n"
-               "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json]\n"
+               "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]\n"
                "                (Multiwfn real-space function N = 1..25 or 44; k is 1-based as in Multiwfn)\n"
                "  openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--func N]\n"
-               "                [--orbital k] [--alie-decomp] [--json]\n"
-               "  openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--nthreads N] [--json]\n"
-               "  openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt]\n"
+               "                [--orbital k] [--alie-decomp] [--json] [--json-envelope]\n"
+               "  openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--orbital k] [--edr-d D]\n"
+               "                [--ref x,y,z[A]] [--nthreads N] [--json] [--json-envelope]\n"
+               "  openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt] [--nthreads N] [--json] [--json-envelope]\n"
                "  openmtf line  <file> --func N (--atoms a,b [--aug 1.5] | --points x1,y1,z1,x2,y2,z2[A]) [--unit bohr|angstrom]\n"
-               "                [--npts N] [--out line.txt]\n"
+               "                [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]\n"
                "  openmtf plane <file> --func N (--points \"P1;P2;P3\" | --atoms a,b,c | --axis xy|xz|yz --at V)\n"
                "                [--unit bohr|angstrom] [--n 100,100] [--aug 4.5] [--parallel-atoms a,b,c --distance D --length L] [--out plane.txt]\n"
+                "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]\n"
                "  openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | --origin x,y,z --spacing d[,dy,dz] --n nx,ny,nz)\n"
-               "                [--unit bohr|angstrom] [--aug 6] [--cube out.cub] [--stats]\n"
+               "                [--unit bohr|angstrom] [--aug 6] [--cube out.cub] [--vti out.vti] [--vasp out.vasp] [--stats]\n"
+                "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]\n"
                "                (periodic systems: --quality and --spacing D alone cover the cell along its vectors;\n"
                "                 --origin x,y,z --lengths a,b,c [--spacing D] is setgrid option 9)\n"
                "                (common: --orbital k --ref x,y,z[A] --esp-code --nthreads N)\n"
-                "  openmtf charge <file> --method 1|2|5|6|7|8|9|10|11|12|13|15|16|-16|17|18|19|20|21|22|23|24 [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--net-charge Q] [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2] [--mk-density D] [--mk-layers a,b,..] [--chelpg-spacing B] [--chelpg-extension B] [--resp-one-stage] [--resp-grid 1|2] [--resp-eqv 0|2] [--resp-eqv-file F] [--resp-chgcons-file F] [--cmbis-grid Q] [--cmbis-constraint N] [--cmbis-dblint] [--cmbis-plot FILE] [--cmbis-mpl] [--nthreads N] [--json]\n"
-                "  openmtf orbcomp <file> --method 1|2|3|4|5|6|8|9|10|100 [--orbitals 1,2] [--loba-threshold P] [--mloba] [--frag1 ...] [--frag2 ...] [--atmrad DIR] [--nthreads N] [--json]\n"
-                "  openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json]\n"
-                "  openmtf aom <file> [--out AOM.txt] [--nthreads N]\n"
-                "  openmtf bondorder <file> --method 1|2|3|4|5|6|7|8|10|11|20 [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--nthreads N] [--json]\n"
-                "  openmtf nbo <NBO-output> [--json]\n"
+                "  openmtf charge <file> --method 1|2|5|6|7|8|9|10|11|12|13|15|16|-16|17|18|19|20|21|22|23|24 [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--net-charge Q] [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2] [--mk-density D] [--mk-layers a,b,..] [--chelpg-spacing B] [--chelpg-extension B] [--resp-one-stage] [--resp-grid 1|2] [--resp-eqv 0|2] [--resp-eqv-file F] [--resp-chgcons-file F] [--cmbis-grid Q] [--cmbis-constraint N] [--cmbis-dblint] [--cmbis-plot FILE] [--cmbis-mpl] [--pbc-grid 1] [--pbc-spacing 0.2] [--out FILE] [--nthreads N] [--json | --json-envelope]\n"
+                "  openmtf orbcomp <file> --method 1|2|3|4|5|6|8|9|10|100 [--orbitals 1,2] [--loba-threshold P] [--mloba] [--frag1 ...] [--frag2 ...] [--atmrad DIR] [--nthreads N] [--json | --json-envelope]\n"
+                "  openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json | --json-envelope]\n"
+                "  openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json] [--json-envelope]\n"
+                "  openmtf bondorder <file> --method 1|2|3|4|5|6|7|8|10|11|20 [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--orbital K] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope]\n"
+                "  openmtf nbo <NBO-output> [--json] [--json-envelope]\n"
                 "  openmtf weak <file> --option 1|2|4|5 [--grid-quality 1-3] [--scatter] [--cubes] [--set-within lo,hi,v]\n"
                 "                [--set-outside lo,hi,v] [--restore] [--screen-covalent] [--f2-range lo,hi] [--nthreads N]\n"
+                "                [--json | --json-envelope]\n"
                 "  openmtf igm <file> --type 1|-1|2 --frag LIST [--frag LIST ...] [--sl2r 1|2] [--grid-quality 1-3] [--vdwscl S]\n"
                 "                [--screen-intra lo,hi] [--set-dg lo,hi,v] [--set-dginter lo,hi,v] [--scatter] [--cubes]\n"
-                "                [--pairs i,j] [--pair-grid 1-5] [--pdb] [--nthreads N]   (main menu 20 -> 10/-10/11)\n"
+                "                [--pairs i,j] [--pair-grid 1-5] [--pdb] [--nthreads N] [--json | --json-envelope]\n"
+                "                (main menu 20 -> 10/-10/11)\n"
                 "  openmtf aigm <traj.xyz> --type 1|-1 --frag LIST --frag LIST [...] [--frames first,last] [--grid-quality 1-3]\n"
-                "                [--vdwscl S] [--scatter] [--cubes] [--avgrdg] [--tfi] [--std] [--nthreads N]   (main menu 20 -> 12/-12)\n"
+                "                [--vdwscl S] [--scatter] [--cubes] [--avgrdg] [--tfi] [--std] [--nthreads N] [--json] [--json-envelope]   (main menu 20 -> 12/-12)\n"
                 "  openmtf anci <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter] [--cubes] [--tfi] [--avgdens]\n"
-                "                [--nthreads N]   (main menu 20 -> 3)\n"
-                "  openmtf vdwpot <file> [--probe Z] [--grid-quality 1-3] [--cubes] [--nthreads N]   (main menu 20 -> 6)\n"
+                "                [--nthreads N] [--json] [--json-envelope]   (main menu 20 -> 3)\n"
+                "  openmtf vdwpot <file> [--probe Z] [--grid-quality 1-3] [--cubes] [--nthreads N] [--json] [--json-envelope]   (main menu 20 -> 6)\n"
                 "  openmtf fuzzy <file> --task 1|2|3|33|4|44|5|6|7|8|9|10|11|12|13|101|99|102|103|104 [--partition 1-5] [--radius -1|1|2|3|4]\n"
                 "                [--radius-set Z,R] [--becke-iter N] [--aom-grid 1|2] [--atoms LIST] [--flu-ref Z1,Z2,V] [--func N]\n"
                 "                [--orbital k] [--frag1 LIST] [--frag2 LIST] [--ring LIST]... [--set LIST]... [--orbitals LIST]\n"
                 "                [--info 1|2|3] [--free Z=path]... [--to-file] [--atomwfn DIR] [--atmrad DIR] [--all-orbitals] [--ispecial2]\n"
-                "                [--radpot N --sphpot N --radcut R] [--no-auto-grid] [--no-files] [--nthreads N] [--json]   (main menu 15)\n"
-                "  openmtf topo <file> [actions in menu order]   (main menu 2): --func N [--orbital k --iri-type 1|2 first]\n"
+                "                [--radpot N --sphpot N --radcut R] [--no-auto-grid] [--no-files] [--nthreads N] [--json] [--json-envelope]\n"
+                "                [--pbc-spacing S] [--pbc-partition-spacing S] [--fom-mayer T]   (main menu 15)\n"
+                "  openmtf topo <file> [actions in menu order]   (main menu 2; also --nthreads N, --json | --json-envelope):\n"
+                "                --func N [--orbital k --iri-type 1|2 first] --cps-full\n"
                 "                --set name=value --restore-defaults --search-atoms LIST --search-frags L1 L2 --search 2|3|4|5\n"
                 "                --start x,y,z[,A] --start-atoms i[,j] --start-file F --sphere center|all|LIST --paths 8|9\n"
                 "                --summary --cp-summary b|a --cps-txt --load-cps F --add-cp x,y,z,t --delete-cps MODE[:ARGS]\n"
                 "                --cpprop N --paths-summary --path-detail N --delete-paths LIST --paths-txt --load-paths F\n"
                 "                --retain L1 L2 y|n --bpcp --surfaces N --surpath N --shannon LIST --curvature P DIR --measure SPEC\n"
-                "  openmtf basin <file> [actions in menu order]  (main menu 17): --method 1|2|3 --minima --clus-value PCT\n"
+                "  openmtf basin <file> [actions in menu order]  (main menu 17; also --nthreads N, --json | --json-envelope):\n"
+                "                --method 1|2|3 --minima --clus-value PCT\n"
                 "                --clus-dist N --lowval 1|2|3 [grid: --grid-mode 1-8 --grid-ext 1:D|2:S|3:ISO --spacing D\n"
                 "                --counts nx,ny,nz --origin x,y,z --step dx,dy,dz --center x,y,z[,A]|aI[,aJ] --lengths a,b,c]\n"
                 "                --gen FUNC [--orbital k first] --regen --load --cluster LIST --info --info-nosort --measure SPEC\n"
@@ -119,24 +135,28 @@ void usage() {
                 "                --extbasin A:B[,A:B] --help-helv LIST[:ELF:RHO] --orbcomp Q[;Q...] --elf-labels\n"
                 "                --centers-from basinana.txt (option 3 expansion centers of another session)\n"
                 "                --aim-charges QUALITY [--chg] --aim-di QUALITY\n"
-                "  openmtf surface <file> [actions in menu order]  (main menu 12): --surface 1:ISO|2:FUNC:ISO|5:ATOMS|6:ATOMS|10:CUBE:ISO\n"
+                "  openmtf surface <file> [actions in menu order]  (main menu 12; also --nthreads N, --json | --json-envelope):\n"
+                "                --surface 1:ISO|2:FUNC:ISO|5:ATOMS|6:ATOMS|10:CUBE:ISO\n"
                 "                [--orbital k] --mapped N[:ARG] (3:file.chg, 5:d, 6:n,start,inc) --spacing D --vdw-scale S\n"
                 "                --toggle-elim [CRIT] --nbisec N --analyze | --analyze-nomap; post-processing: --surf-cube\n"
                 "                --extrema-txt --extrema-pdb --discard-min R --discard-max R --vtx-pdb [S] --vtx-pdb-conect [S]\n"
                 "                --vtx-txt --vtx-pqr --area-range FRAG;lo,hi;n[;unit] --dist SPEC --atom-props [y] --frag-props LIST[:y]\n"
                 "                --mapfunc-cube --extreme-area type,idx,crit --surf-basins --tri-pdb --discard-ext T:LIST\n"
                 "                --merge-ext T:LIST --contact-in LIST[:EL] --contact-out LIST[:EL] --contacts [files] --element-contacts\n"
-                "  openmtf gridproc <file.cub> --option 0-20 [--value V] [--value2 V] [--range a,b] [--range2 a,b] [--file2 F]\n"
+                "  openmtf gridproc <grid-file> --option 0-20 [--value V] [--value2 V] [--range a,b] [--range2 a,b] [--file2 F]\n"
                 "                [--calc 1-22] [--var X|Y|Z] [--atoms LIST] [--frag1 LIST] [--frag2 LIST] [--points 9 numbers]\n"
                 "                [--tol T] [--no-project] [--region 0-3] [--vrange a,b] [--cyl 7 numbers] [--sphere 4 numbers]\n"
                 "                [--dir X|Y|Z] [--interp curve,pos] [--fractions a,b,c] [--wrap] [--dup n1,n2,n3] [--dup-atoms]\n"
-                "                [--export out.cub]   (main menu 13; lengths in Angstrom as in the original prompts)\n"
+                "                [--export out.cub] [--vasp-second] [--chg-density] [--locpot-esp] [--locpot-au]\n"
+                "                [--nthreads N] [--json | --json-envelope]   (main menu 13; lengths in Angstrom as in the original prompts)\n"
                 "  openmtf geom <file> [actions in menu order]  (structure files and main menu 26/25): --export-xyz|pdb|cif F\n"
                 "                --size --size-pdb --mpp --ring --fragdist --avgbond --bla --props --point-report --distmap --mcvol --free-region --cavity\n"
                 "                --homa ACTS; operations: --translate --center --rotate --apply-matrix --align --mirror --invert\n"
                 "                --plane --scale --reorder --add-atom --remove --crop --connect --restore; cells: --set-cell\n"
                 "                --supercell --whole --scale-cell --wrap --translate-axes --center-cell --extract --boundary\n"
-                "                --swap-axes --orthocell --transform-cell --primcell --slab --hetero (argument syntax: geometry.hpp)\n"
+                "                --swap-axes --orthocell --transform-cell --primcell --slab --hetero --displace SPEC --eda-ff\n"
+                "                --connmat --export-xyz F --export-pdb F --export-cif F [--nthreads N] [--json] [--json-envelope]\n"
+                "                (argument syntax: geometry.hpp)\n"
                 "  openmtf modwfn <file> [actions in order]  (main menu 6, 100/200/300/1000 items, 19): --write-wfn|fch|mwfn F\n"
                 "                --list-gtf --list-basis --list-orb --orb --cmat --pmat --intmat --fock --fock-export; edits:\n"
                 "                --keep-atoms --drop-atoms --swap-gtf --gtf-center|type|exp|coef --set-coef --occ --orbtype --energy\n"
@@ -144,18 +164,23 @@ void usage() {
                 "                --split-spin --aufbau; orbital tools: --ab-overlap --orb-centroid --biortho --orb-energy\n"
                 "                --lowdin-occ --fch-no --orb-int --combine --intermol-ovlp --orb-corres --coul-exc --atm-bond-dip\n"
                 "                --multipole --orb-as-basis --frag-nucatt --swap-occ-ene --edf-info --sanity --hf-energy --gtf-eri\n"
-                "                --orb-eri --promol-wfn --orbloc KEYS (argument syntax: modwfn.hpp, orbtools.hpp, orbloc.hpp)\n"
+                "                --orb-eri --promol-wfn --orbloc KEYS --eda-sbl --export-xyz F --fod --gtf-type T --gtf-exp E --gtf-coef C\n"
+                "                --write-wfn F --write-fch F --write-mwfn F [--nthreads N] [--json] [--json-envelope]\n"
+                "                (argument syntax: modwfn.hpp, orbtools.hpp, orbloc.hpp)\n"
                 "  openmtf export <file> --format pdb|pqr|pdb-boundary|xyz|chg|cml|cif|gro|poscar|wfx|wfn|molden|fch|mwfn|mkl|47|cp2k-overlap|gjf|gamess|nwchem|mopac|mrcc|cfour|molpro|molcas|qchem|dalton|qe|orca|psi4|cp2k|bndmat-gjf\n"
-                "                --out F [--orca] [--fock gen|FILE] [--mwfn-matrices 0|1|2] [--bohr] [--cp2k KEYS] (100 -> 2 file writers)\n"
-                "  openmtf scfmon <Gaussian output> [--last N]   (100 -> 6 SCF convergence table)\n"
-                "  openmtf adndp <NBO-output> --actions \"A;B;...\"   (main menu 14; actions: adndp.hpp)\n"
-                "  openmtf cdft <file> --actions \"A;B;...\"   (main menu 22; actions: cdft.hpp)\n"
-                "  openmtf other <file> --actions \"A;B;...\"  (100/200/300 analyses of P6 M7; actions: otherfunc.hpp)\n"
+                "                --out F [--orca] [--bohr] [--fock gen|FILE] [--date TEXT] [--mwfn-matrices 0|1|2]\n"
+                "                [--zmat 0|1|2] [--guess] [--custom Q,M,ATOMS] [--bq Q,M,ATOMS] [--template FILE]\n"
+                "                [--mopac KEYS] [--dalton-guess N] [--mol-out FILE] [--bndmat FILE] [--orca-input KEYS]\n"
+                "                [--psi4 KEYS] [--cp2k KEYS] [--nthreads N] [--json] [--json-envelope] (100 -> 2 file writers)\n"
+                "  openmtf scfmon <Gaussian output> [--last N] [--nthreads N] [--json] [--json-envelope]   (100 -> 6 SCF convergence table)\n"
+                "  openmtf adndp <NBO-output> --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]   (main menu 14; actions: adndp.hpp)\n"
+                "  openmtf cdft <file> --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]   (main menu 22; actions: cdft.hpp)\n"
+                "  openmtf other <file> --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]  (100/200/300 analyses of P6 M7; actions: otherfunc.hpp)\n"
                 "                actions: hfforce corridx ei=I,J fermi=.. sphrad moment=.. sdi=.. cvb=D,H,A rdf=.. intdiff2=.. intdiffabs=..\n"
                 "                fukui-shannon=FILE2 fukui-shannon-grid ked intpt=y|n atmrad multicube=.. lolipop=.. orbfit=.. scatter=..\n"
                 "                stm=.. fitfunc=.. domain=.. mcbo-search=N|THRES ringring=.. ringrot=.. fitatm=..  (syntax: otherfunc.hpp)\n"
-                "  openmtf etsnocv <complex> --frags \"F1;F2;...\" --actions \"A;B;...\"   (main menu 23; actions: ets_nocv.hpp)\n"
-                "  openmtf cda <complex> --frags \"F1;F2;...\" --actions \"A;B;...\"   (main menu 16; actions: cda.hpp)\n"
+                "  openmtf etsnocv <complex> --frags \"F1;F2;...\" --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]   (main menu 23; actions: ets_nocv.hpp)\n"
+                "  openmtf cda <complex> --frags \"F1;F2;...\" --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]   (main menu 16; actions: cda.hpp)\n"
                 "  --nthreads N: number of threads, default 1; 0 = number of physical cores (OMP_NUM_THREADS is not used)\n");
 }
 
@@ -235,66 +260,14 @@ struct CliOutput {
 };
 CliOutput g_out;
 
-int cmd_info(const Wavefunction& w, bool json, bool with_coef) {
-  if (!json) {
-    std::printf("format: %s\ntitle: %s\n%s\n", w.format.c_str(), w.title.c_str(), to_string(w.kind));
-    std::printf("atoms: %d  basis functions: %d  GTFs: %d  orbitals: %d\n", w.natoms(),
-                w.basis ? w.basis->nbasis() : 0, w.nprims(), w.nmo());
-    for (const auto& msg : w.warnings) std::printf("warning: %s\n", msg.c_str());
-    std::printf("electrons total/alpha/beta: %.4f %.4f %.4f\n", w.n_electrons(), w.n_alpha(), w.n_beta());
-    std::printf("total energy: %.12f  virial ratio: %.8f\n", w.total_energy, w.virial_ratio);
-    if (w.has_edf())
-      std::printf("EDF: %zu primitives from %s\n", w.edf.size(), w.edf_source.c_str());
-    else if (w.needs_edf())
-      std::printf("note: ECP atoms present but no EDF was supplied\n");
-    for (int i = 0; i < w.natoms(); ++i) {
-      const auto& a = w.atoms[static_cast<size_t>(i)];
-      std::printf("%5d %-2s Z=%3d q=%6.2f %16.8f %16.8f %16.8f\n", i + 1, a.symbol.c_str(), a.Z, a.nuclear_charge,
-                  a.xyz_bohr[0], a.xyz_bohr[1], a.xyz_bohr[2]);
-    }
-    return 0;
-  }
-  std::string o = "{";
-  o += "\"format\":" + json_str(w.format) + ",\"title\":" + json_str(w.title);
-  o += ",\"kind\":" + std::to_string(static_cast<int>(w.kind)) + ",\"kind_name\":" + json_str(to_string(w.kind));
-  o += ",\"natoms\":" + std::to_string(w.natoms()) + ",\"nprims\":" + std::to_string(w.nprims()) +
-       ",\"nmo\":" + std::to_string(w.nmo());
-  o += ",\"nbasis\":" + std::to_string(w.basis ? w.basis->nbasis() : 0);
-  o += ",\"nelec\":" + g17(w.n_electrons()) + ",\"nalpha\":" + g17(w.n_alpha()) + ",\"nbeta\":" + g17(w.n_beta());
-  o += ",\"total_energy\":" + g17(w.total_energy) + ",\"virial_ratio\":" + g17(w.virial_ratio);
-  o += std::string(",\"needs_edf\":") + (w.needs_edf() ? "true" : "false");
-  o += ",\"edf_prims\":" + std::to_string(w.edf.size()) + ",\"edf_source\":" + json_str(w.edf_source);
-  o += ",\"atoms\":[";
-  for (int i = 0; i < w.natoms(); ++i) {
-    const auto& a = w.atoms[static_cast<size_t>(i)];
-    o += (i ? "," : "") + std::string("{\"Z\":") + std::to_string(a.Z) + ",\"symbol\":" + json_str(a.symbol) +
-         ",\"charge\":" + g17(a.nuclear_charge) + ",\"xyz\":[" + g17(a.xyz_bohr[0]) + "," + g17(a.xyz_bohr[1]) +
-         "," + g17(a.xyz_bohr[2]) + "]}";
-  }
-  o += "],\"gtf\":[";
-  for (int j = 0; j < w.nprims(); ++j) {
-    const auto& g = w.gtf.prims[static_cast<size_t>(j)];
-    o += (j ? "," : "") + std::string("[") + std::to_string(g.center + 1) + "," + json_str(std::string(gtf_name(g.type))) +
-         "," + g17(g.exp) + "]";
-  }
-  o += "],\"orbitals\":[";
-  for (int i = 0; i < w.nmo(); ++i) {
-    o += (i ? "," : "") + std::string("[") + g17(w.energy[static_cast<size_t>(i)]) + "," +
-         g17(w.occ[static_cast<size_t>(i)]) + "," + std::to_string(static_cast<int>(w.spin[static_cast<size_t>(i)])) +
-         "]";
-  }
-  o += "]";
-  if (with_coef) {  // GTF-level orbital coefficients, row per orbital (diagnostics)
-    o += ",\"gtf_coef\":[";
-    for (int i = 0; i < w.nmo(); ++i) {
-      o += i ? ",[" : "[";
-      for (int j = 0; j < w.nprims(); ++j) o += (j ? "," : "") + g17(w.gtf.coef(i, j));
-      o += "]";
-    }
-    o += "]";
-  }
-  o += "}\n";
-  std::fputs(o.c_str(), stdout);
+int cmd_info(const Wavefunction& w, bool json, bool with_coef, bool envelope) {
+  const auto result = run_info(w, with_coef);
+  if (envelope)
+    std::fputs(render_json(result, JsonMode::envelope).c_str(), stdout);
+  else if (json)
+    std::fputs(render_json(result, JsonMode::legacy).c_str(), stdout);
+  else
+    std::fputs(render_text(result).c_str(), stdout);
   return 0;
 }
 
@@ -307,76 +280,14 @@ int cmd_info(const Wavefunction& w, bool json, bool with_coef) {
 //   dS/dx by central differences of the libcint overlap. Print precisions:
 //   fch/fchk/mwfn: 1PE16.8 (9 significant digits) -> relative 5e-9 for MO coefs, exponents, contraction coefs;
 //   molden (ORCA orca_2mkl): MO coefs 12 decimals -> abs 5e-13; exponents and contraction coefs 10 decimals -> abs 5e-11.
-int cmd_orthonorm(const Wavefunction& w, bool json) {
-  if (!w.basis) throw std::invalid_argument("orthonorm: this format has no basis-function layer");
-  const BasisSet& B0 = *w.basis;
-  const Eigen::MatrixXd S = overlap(B0, w.atoms);
-  const Eigen::MatrixXd& C = w.basis_coef;
-  const Eigen::MatrixXd M = C * S * C.transpose();
-  const bool molden = (w.format == "molden");
-  const Eigen::MatrixXd dC = molden ? Eigen::MatrixXd::Constant(C.rows(), C.cols(), 5e-13)
-                                    : Eigen::MatrixXd(5e-9 * C.cwiseAbs());
-  Eigen::MatrixXd Bnd = dC * (S * C.transpose()).cwiseAbs() + (C * S).cwiseAbs() * dC.transpose();
-  for (size_t ish = 0; ish < B0.shells.size(); ++ish) {
-    for (size_t p = 0; p < B0.shells[ish].exps.size(); ++p) {
-      for (int which = 0; which < 2; ++which) {  // 0: exponent, 1: contraction coefficient
-        const double x = which == 0 ? B0.shells[ish].exps[p] : B0.shells[ish].coefs[p];
-        if (x == 0) continue;
-        const double eps = molden ? 5e-11 : 5e-9 * std::abs(x);
-        const double h = 1e-5 * std::abs(x);
-        BasisSet Bp = B0, Bm = B0;
-        (which == 0 ? Bp.shells[ish].exps[p] : Bp.shells[ish].coefs[p]) = x + h;
-        (which == 0 ? Bm.shells[ish].exps[p] : Bm.shells[ish].coefs[p]) = x - h;
-        const Eigen::MatrixXd dS = (overlap(Bp, w.atoms) - overlap(Bm, w.atoms)) / (2 * h);
-        Bnd += eps * (C * dS * C.transpose()).cwiseAbs();
-      }
-    }
-  }
-  Bnd.array() += 1e-12;
-  std::vector<int> present, occd;
-  for (int i = 0; i < w.nmo(); ++i)
-    if (C.row(i).squaredNorm() > 0) {
-      present.push_back(i);
-      if (w.occ[static_cast<size_t>(i)] != 0) occd.push_back(i);
-    }
-  struct Res {
-    double dev = 0, ratio = 0, dev_at = 0, bnd_at = 0;
-    int a = -1, b = -1;
-  };
-  auto scan = [&](const std::vector<int>& idx) {
-    Res r;
-    for (int a : idx)
-      for (int b : idx) {
-        const Spin sa = w.spin[static_cast<size_t>(a)], sb = w.spin[static_cast<size_t>(b)];
-        if (sa != sb && sa != Spin::AlphaBeta && sb != Spin::AlphaBeta) continue;
-        const double d = std::abs(M(a, b) - (a == b ? 1.0 : 0.0));
-        r.dev = std::max(r.dev, d);
-        const double q = d / Bnd(a, b);
-        if (q > r.ratio) {
-          r.ratio = q;
-          r.a = a;
-          r.b = b;
-          r.dev_at = d;
-          r.bnd_at = Bnd(a, b);
-        }
-      }
-    return r;
-  };
-  const Res all = scan(present), occ = scan(occd);
-  const double smin = S.diagonal().minCoeff(), smax = S.diagonal().maxCoeff();
-  if (json)
-    std::printf("{\"nbasis\":%d,\"n_present\":%zu,\"n_occupied\":%zu,\"max_dev_present\":%.17g,"
-                "\"max_dev_occupied\":%.17g,\"max_ratio_present\":%.17g,\"worst_pair\":[%d,%d],"
-                "\"dev_at_worst\":%.17g,\"bound_at_worst\":%.17g,"
-                "\"max_ratio_occupied\":%.17g,\"diagS_min\":%.17g,\"diagS_max\":%.17g,\"pass\":%s}\n",
-                static_cast<int>(S.rows()), present.size(), occd.size(), all.dev, occ.dev, all.ratio, all.a + 1,
-                all.b + 1, all.dev_at, all.bnd_at, occ.ratio, smin, smax, all.ratio <= 1.0 ? "true" : "false");
+int cmd_orthonorm(const Wavefunction& w, bool json, bool envelope) {
+  const auto result = run_orthonorm(w);
+  if (envelope)
+    std::fputs(render_json(result, JsonMode::envelope).c_str(), stdout);
+  else if (json)
+    std::fputs(render_json(result, JsonMode::legacy).c_str(), stdout);
   else
-    std::printf("nbasis %d  orbitals present %zu (occupied %zu)\nmax |CSC^T - I|: present %.3e  occupied %.3e\n"
-                "worst |CSC^T - I| / bound: %.3f at orbitals %d,%d (|dev| %.3e, bound %.3e); occupied %.3f -> %s\n"
-                "diag(S) range: %.15f .. %.15f\n",
-                static_cast<int>(S.rows()), present.size(), occd.size(), all.dev, occ.dev, all.ratio, all.a + 1,
-                all.b + 1, all.dev_at, all.bnd_at, occ.ratio, all.ratio <= 1.0 ? "PASS" : "FAIL", smin, smax);
+    std::fputs(render_text(result).c_str(), stdout);
   return 0;
 }
 
@@ -396,66 +307,14 @@ std::vector<Vec3> read_points(const std::string& f) {
 }
 
 int cmd_point(const Wavefunction& w, std::vector<Vec3> pts, double unit, int deriv, const std::vector<int>& orbs1,
-              int nthreads, bool json) {
-  for (auto& p : pts)
-    for (double& x : p) x *= unit;
-  EvalOptions opt;
-  opt.nthreads = nthreads;
-  auto D = density(w, pts, deriv, opt);
-  std::vector<int> orbs0;
-  for (int k : orbs1) orbs0.push_back(k - 1);
-  Eigen::MatrixXd Oscale;
-  Eigen::MatrixXd O = orbital_values(w, pts, orbs0, opt, &Oscale);
-  if (!json) {
-    for (size_t p = 0; p < pts.size(); ++p) {
-      const auto i = static_cast<Eigen::Index>(p);
-      std::printf("point %zu (Bohr): %.10f %.10f %.10f\n", p + 1, pts[p][0], pts[p][1], pts[p][2]);
-      std::printf("  rho %.10E  alpha %.10E  beta %.10E  spin %.10E\n", D.rho(i), D.rho_alpha(i), D.rho_beta(i),
-                  D.rho_alpha(i) - D.rho_beta(i));
-      if (deriv >= 1) std::printf("  grad %.10E %.10E %.10E\n", D.grad(i, 0), D.grad(i, 1), D.grad(i, 2));
-      if (deriv >= 2) {
-        const auto& H = D.hess[p];
-        std::printf("  laplacian %.10E\n", H.trace());
-        for (int r = 0; r < 3; ++r) std::printf("  hess %.10E %.10E %.10E\n", H(r, 0), H(r, 1), H(r, 2));
-      }
-      for (size_t k = 0; k < orbs1.size(); ++k)
-        std::printf("  orbital %d: %.10E\n", orbs1[k], O(i, static_cast<Eigen::Index>(k)));
-    }
-    return 0;
-  }
-  std::string o = "{\"npoints\":" + std::to_string(pts.size()) + ",\"points\":[";
-  auto arr = [&](auto get) {
-    std::string s = "[";
-    for (size_t p = 0; p < pts.size(); ++p) s += (p ? "," : "") + get(static_cast<Eigen::Index>(p));
-    return s + "]";
-  };
-  for (size_t p = 0; p < pts.size(); ++p)
-    o += (p ? "," : "") + std::string("[") + g17(pts[p][0]) + "," + g17(pts[p][1]) + "," + g17(pts[p][2]) + "]";
-  o += "],\"rho\":" + arr([&](auto i) { return g17(D.rho(i)); });
-  o += ",\"rho_alpha\":" + arr([&](auto i) { return g17(D.rho_alpha(i)); });
-  o += ",\"rho_beta\":" + arr([&](auto i) { return g17(D.rho_beta(i)); });
-  if (deriv >= 1)
-    o += ",\"grad\":" + arr([&](auto i) {
-      return "[" + g17(D.grad(i, 0)) + "," + g17(D.grad(i, 1)) + "," + g17(D.grad(i, 2)) + "]";
-    });
-  if (deriv >= 2)
-    o += ",\"hess\":" + arr([&](auto i) {
-      const auto& H = D.hess[static_cast<size_t>(i)];
-      std::string s = "[";
-      for (int r = 0; r < 3; ++r)
-        for (int c = 0; c < 3; ++c) s += (r || c ? "," : "") + g17(H(r, c));
-      return s + "]";
-    });
-  o += ",\"orbitals\":{";
-  for (size_t k = 0; k < orbs1.size(); ++k)
-    o += (k ? "," : "") + std::string("\"") + std::to_string(orbs1[k]) +
-         "\":" + arr([&](auto i) { return g17(O(i, static_cast<Eigen::Index>(k))); });
-  o += "},\"orbital_abs_scale\":{";
-  for (size_t k = 0; k < orbs1.size(); ++k)
-    o += (k ? "," : "") + std::string("\"") + std::to_string(orbs1[k]) +
-         "\":" + arr([&](auto i) { return g17(Oscale(i, static_cast<Eigen::Index>(k))); });
-  o += "}}\n";
-  std::fputs(o.c_str(), stdout);
+              int nthreads, bool json, bool envelope) {
+  const auto result = run_point(w, std::move(pts), unit, deriv, orbs1, nthreads);
+  if (envelope)
+    std::fputs(render_json(result, JsonMode::envelope).c_str(), stdout);
+  else if (json)
+    std::fputs(render_json(result, JsonMode::legacy).c_str(), stdout);
+  else
+    std::fputs(render_text(result).c_str(), stdout);
   return 0;
 }
 
@@ -463,36 +322,14 @@ int cmd_point(const Wavefunction& w, std::vector<Vec3> pts, double unit, int der
 std::string fortran_E(double x, int w, int d) { return detail::fmt_E(x, w, d); }  // Fortran Ew.d
 
 int cmd_integrate(const Wavefunction& w, int func, const FuncParams& par, int radpot, int sphpot, double radcut,
-                  int nthreads, bool json) {
-  if (!is_standard_func(func)) throw std::invalid_argument("--func must be 1..25 or 44");
-  const MolecularGrid g = becke_grid(w, radpot, sphpot, radcut, nthreads);
-  EvalOptions opt;
-  opt.nthreads = nthreads;
-  const IntegralResult R = integrate(w, static_cast<Func>(func), g, par, opt);
-  if (json) {
-    std::string o = "{\"func\":" + std::to_string(func) + ",\"radpot\":" + std::to_string(radpot) +
-                    ",\"sphpot\":" + std::to_string(sphpot) + ",\"iradcut\":" + std::to_string(g.iradcut) +
-                    ",\"npoints\":" + std::to_string(g.pts.size()) + ",\"total\":" + g17(R.total) + ",\"per_atom\":[";
-    for (size_t i = 0; i < R.per_atom.size(); ++i) o += (i ? "," : "") + g17(R.per_atom[i]);
-    o += "],\"accumulated\":[";
-    for (size_t i = 0; i < R.accumulated.size(); ++i) o += (i ? "," : "") + g17(R.accumulated[i]);
-    o += "]";
-    if (func == 9 || func == 10) o += ",\"elf_sqr\":" + g17(R.elf_sqr) + ",\"elf_sqr_r2\":" + g17(R.elf_sqr_r2);
-    o += "}\n";
-    std::fputs(o.c_str(), stdout);
-    return 0;
-  }
-  std::printf(" Radial points:%5d    Angular points:%5d   Total:%10d per center\n", radpot, sphpot, radpot * sphpot);
-  for (size_t i = 0; i < R.per_atom.size(); ++i)
-    std::printf(" Accumulated value:%20.10f  Current center:%20.10f\n", R.accumulated[i], R.per_atom[i]);
-  std::printf("\n Final result:%20.10f\n", R.total);
-  if (func == 9 || func == 10) {  // intfunc extra lines for ELF / LOL
-    const char* nm = func == 9 ? "ELF" : "LOL";
-    std::printf("\n int(%s*r2*%s):%s Bohr\n", nm, nm, detail::fmt_E(R.elf_sqr_r2, 14, 6).c_str());
-    std::printf(" int(%s*%s):   %s\n", nm, nm, detail::fmt_E(R.elf_sqr, 14, 6).c_str());
-    std::printf(" Spherically symmetric average %s:%s Bohr\n", nm,
-                detail::fmt_F(std::sqrt(R.elf_sqr_r2 / R.elf_sqr), 12, 6).c_str());
-  }
+                  int nthreads, bool json, bool envelope) {
+  const auto result = run_integrate(w, func, par, radpot, sphpot, radcut, nthreads);
+  if (envelope)
+    std::fputs(render_json(result, JsonMode::envelope).c_str(), stdout);
+  else if (json)
+    std::fputs(render_json(result, JsonMode::legacy).c_str(), stdout);
+  else
+    std::fputs(render_text(result).c_str(), stdout);
   return 0;
 }
 
@@ -549,21 +386,14 @@ std::string num_json(double x) {  // JSON number; non-finite as NaN/Infinity (ac
 }
 
 int cmd_func(const Wavefunction& w, std::vector<Vec3> pts, double unit, int func, const FuncParams& par, int nthreads,
-             bool json) {
-  if (!is_standard_func(func)) throw std::invalid_argument("--func must be 1..25 or 44");
-  for (auto& p : pts)
-    for (double& c : p) c *= unit;
-  EvalOptions opt;
-  opt.nthreads = nthreads;
-  const Eigen::VectorXd v = evaluate(w, static_cast<Func>(func), pts, par, opt);
-  if (!json) {
-    for (Eigen::Index i = 0; i < v.size(); ++i) std::printf("%.17g\n", v(i));
-    return 0;
-  }
-  std::string o = "{\"func\":" + std::to_string(func) + ",\"values\":[";
-  for (Eigen::Index i = 0; i < v.size(); ++i) o += (i ? "," : "") + num_json(v(i));
-  o += "]}\n";
-  std::fputs(o.c_str(), stdout);
+             bool json, bool envelope) {
+  const auto result = run_func(w, std::move(pts), unit, func, par, nthreads);
+  if (envelope)
+    std::fputs(render_json(result, JsonMode::envelope).c_str(), stdout);
+  else if (json)
+    std::fputs(render_json(result, JsonMode::legacy).c_str(), stdout);
+  else
+    std::fputs(render_text(result).c_str(), stdout);
   return 0;
 }
 
@@ -844,330 +674,6 @@ int cmd_vdwpot(int argc, char** argv) {
   return g_out.finish();
 }
 
-// Main menu 20 options 10 / -10 / 11 (IGM, mIGM, IGMH). Fragments: repeated --frag LIST ("a" = whole system for a single
-// fragment, "c" = atoms not in the previous fragments, last fragment only). Post-processing in this order:
-// --screen-intra (5), --set-dg (7), --set-dginter (8), then --scatter (2: output.txt), --cubes (3), --pairs i,j (6).
-int cmd_igm(int argc, char** argv) {
-  const std::string file = argv[2];
-  int type = 1, quality = 1, sl2r = 0, nthreads = 1, pair_grid = 2;
-  double vdwscl = 0;
-  bool scatter = false, cubes = false, pdb = false;
-  std::vector<std::string> frags;
-  std::string screen, setdg, setinter, pairs;
-  for (int i = 3; i < argc; ++i) {
-    const std::string a = argv[i];
-    auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument("missing value after " + a);
-      return argv[++i];
-    };
-    if (a == "--type") type = std::stoi(next());
-    else if (a == "--frag") frags.push_back(next());
-    else if (a == "--sl2r") sl2r = std::stoi(next());
-    else if (a == "--grid-quality") quality = std::stoi(next());
-    else if (a == "--vdwscl") vdwscl = std::stod(next());
-    else if (a == "--nthreads") nthreads = resolve_nthreads(std::stoi(next()));
-    else if (a == "--scatter") scatter = true;
-    else if (a == "--cubes") cubes = true;
-    else if (a == "--screen-intra") screen = next();
-    else if (a == "--set-dg") setdg = next();
-    else if (a == "--set-dginter") setinter = next();
-    else if (a == "--pairs") pairs = next();
-    else if (a == "--pair-grid") pair_grid = std::stoi(next());
-    else if (a == "--pdb") pdb = true;
-    else throw std::invalid_argument("unknown option " + a);
-  }
-  auto write_file = [](const std::string& path, const std::string& text) { g_out.file(path, text); };
-  const Wavefunction w = read_wavefunction(file);
-  IgmOptions o;
-  o.type = type;
-  o.sl2r = sl2r;
-  o.vdw_scale = vdwscl;
-  o.nthreads = nthreads;
-  if (frags.empty()) throw std::invalid_argument("define fragments with --frag");
-  for (size_t f = 0; f < frags.size(); ++f) {
-    std::vector<int> atoms;
-    if (frags[f].find('a') != std::string::npos) {
-      for (int i = 1; i <= w.natoms(); ++i) atoms.push_back(i);
-    } else if (frags[f].find('c') != std::string::npos && frags.size() > 1 && f + 1 == frags.size()) {
-      for (int i = 1; i <= w.natoms(); ++i) {
-        bool used = false;
-        for (const auto& prev : o.fragments) used = used || std::find(prev.begin(), prev.end(), i) != prev.end();
-        if (!used) atoms.push_back(i);
-      }
-      g_out.print(strf("%5d atoms have been selected as fragment%3d\n", static_cast<int>(atoms.size()), static_cast<int>(f + 1)));
-    } else {
-      for (int x : fragment_arg(frags[f])) atoms.push_back(x);
-    }
-    o.fragments.push_back(atoms);
-  }
-  IgmResult r = igm_analysis(w, igm_grid(w, quality), o);
-  const GridSpec& g = r.grid;
-  if (g.vectors)  // periodic: setgrid_for_PBC (grid vectors along the cell)
-    g_out.print(grid_setup_text(g));
-  else
-    g_out.print(strf(" Grid spacing in X,Y,Z is%s%s%s Bohr\n", detail::fmt_F(g.dx, 12, 6).c_str(), detail::fmt_F(g.dy, 12, 6).c_str(),
-                detail::fmt_F(g.dz, 12, 6).c_str()));
-  g_out.print(r.report);
-  auto three = [](const std::string& spec, const char* what) {
-    const auto v = parse_list(spec);
-    if (v.size() != 3) throw std::invalid_argument(std::string(what) + " needs low,high,value");
-    return v;
-  };
-  if (!screen.empty()) {
-    const auto v = parse_list(screen);
-    if (v.size() != 2) throw std::invalid_argument("--screen-intra needs low,high");
-    igm_screen_intra(r, v[0], v[1]);
-  }
-  if (!setdg.empty()) {
-    const auto v = three(setdg, "--set-dg");
-    igm_set_outside(r, false, v[0], v[1], v[2]);
-  }
-  if (!setinter.empty()) {
-    const auto v = three(setinter, "--set-dginter");
-    igm_set_outside(r, true, v[0], v[1], v[2]);
-  }
-  if (scatter) write_file("output.txt", igm_scatter_text(r));
-  if (cubes) {
-    write_file("sl2r.cub", igm_cube_text(w, r, "sl2r"));
-    write_file("dg_inter.cub", igm_cube_text(w, r, "dg_inter"));
-    if (vdwscl == 0) {
-      write_file("dg_intra.cub", igm_cube_text(w, r, "dg_intra"));
-      write_file("dg.cub", igm_cube_text(w, r, "dg"));
-    }
-  }
-  if (!pairs.empty()) {
-    const auto v = parse_list(pairs);
-    if (v.size() != 2) throw std::invalid_argument("--pairs needs i,j");
-    const int fi = static_cast<int>(v[0]), fj = static_cast<int>(v[1]);
-    const IgmAtomPairs ap = igm_atom_pairs(w, r, fi, fj, pair_grid);
-    g_out.print(ap.warning);
-    write_file("atmdg.txt", ap.atmdg_txt);
-    write_file("IBSIW.txt", ap.ibsiw_txt);
-    if (pdb) write_file("atmdg.pdb", ap.atmdg_pdb);
-  }
-  g_out.add_grid(g.org, {g.dx, g.dy, g.dz}, g.nx, g.ny, g.nz);
-  return g_out.finish();
-}
-
-// Main menu 20 options 1/2/4/5 (funcvsfunc): grid of sign(lambda2)rho and RDG / IRI / DORI, then the post-processing
-// steps in this order: --set-within (-2), --set-outside (-3), --restore (-4), --screen-covalent (9), outputs
-// (--scatter: output.txt (2), --cubes: func1.cub/func2.cub (3), --f2-range: output.txt (8)).
-int cmd_weak(int argc, char** argv) {
-  const std::string file = argv[2];
-  int option = 0, quality = 1, nthreads = 1;
-  bool scatter = false, cubes = false, restore = false, screen = false;
-  std::string within, outside, f2range;
-  for (int i = 3; i < argc; ++i) {
-    const std::string a = argv[i];
-    auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument("missing value after " + a);
-      return argv[++i];
-    };
-    if (a == "--option") option = std::stoi(next());
-    else if (a == "--grid-quality") quality = std::stoi(next());
-    else if (a == "--nthreads") nthreads = resolve_nthreads(std::stoi(next()));
-    else if (a == "--scatter") scatter = true;
-    else if (a == "--cubes") cubes = true;
-    else if (a == "--set-within") within = next();
-    else if (a == "--set-outside") outside = next();
-    else if (a == "--restore") restore = true;
-    else if (a == "--screen-covalent") screen = true;
-    else if (a == "--f2-range") f2range = next();
-    else throw std::invalid_argument("unknown option " + a);
-  }
-  auto write_file = [](const std::string& path, const std::string& text) { g_out.file(path, text); };
-  const Wavefunction w = read_wavefunction(file);
-  EvalOptions eo;
-  eo.nthreads = nthreads;
-  WeakScatter sc = weak_scatter(w, option, weak_grid(w, quality), {}, eo);
-  const GridSpec& g = sc.grid;
-  if (g.vectors)  // periodic: setgrid_for_PBC (grid vectors along the cell)
-    g_out.print(grid_setup_text(g));
-  else
-    g_out.print(strf(" Grid spacing in X,Y,Z is%s%s%s Bohr\n", detail::fmt_F(g.dx, 12, 6).c_str(), detail::fmt_F(g.dy, 12, 6).c_str(),
-                detail::fmt_F(g.dz, 12, 6).c_str()));
-  auto setf = [&](const std::string& spec, bool in) {
-    const auto v = parse_list(spec);
-    if (v.size() != 3) throw std::invalid_argument("--set-within/--set-outside need low,high,value");
-    weak_set_f2(sc, in, v[0], v[1], v[2]);
-  };
-  if (!within.empty()) setf(within, true);
-  if (!outside.empty()) setf(outside, false);
-  if (restore) weak_restore_f2(sc);
-  if (screen) weak_screen_covalent(sc);
-  if (scatter) write_file("output.txt", weak_scatter_text(sc));
-  if (cubes) {
-    write_file("func1.cub", weak_cube_text(w, sc, 1));
-    write_file("func2.cub", weak_cube_text(w, sc, 2));
-  }
-  if (!f2range.empty()) {
-    const auto v = parse_list(f2range);
-    if (v.size() != 2) throw std::invalid_argument("--f2-range needs low,high");
-    const GridProcText r = weak_points_in_f2_range(sc, v[0], v[1]);
-    write_file("output.txt", r.file);
-    g_out.print(r.report);
-  }
-  g_out.add_grid(g.org, {g.dx, g.dy, g.dz}, g.nx, g.ny, g.nz);
-  return g_out.finish();
-}
-
-// Main menu 13 (procgriddata) on a cube file: one option per run; the files the original writes (output.txt, grid.xyz,
-// intcurve.txt, locintcurve.txt, pleavgcurve.txt) go to the current folder, --export writes the grid afterwards.
-int cmd_gridproc(int argc, char** argv) {
-  const std::string file = argv[2];
-  int option = -100, calc = -1, region = 0, nthreads_unused = 1;
-  VaspGridOptions vasp;
-  (void)nthreads_unused;
-  double value = 0, value2 = 0, tol = 0;
-  bool project = true, wrap = false, dup_atoms = false, have_value = false, have_value2 = false;
-  std::string file2, var = "X", atoms, frag1, frag2, points, range, range2, vrange, cyl, sphere, dir = "Z", fractions,
-      dup, exportpath;
-  std::vector<std::string> interps;
-  for (int i = 3; i < argc; ++i) {
-    const std::string a = argv[i];
-    auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument("missing value after " + a);
-      return argv[++i];
-    };
-    if (a == "--option") option = std::stoi(next());
-    else if (a == "--calc") calc = std::stoi(next());
-    else if (a == "--value") value = std::stod(next()), have_value = true;
-    else if (a == "--value2") value2 = std::stod(next()), have_value2 = true;
-    else if (a == "--file2") file2 = next();
-    else if (a == "--var") var = next();
-    else if (a == "--atoms") atoms = next();
-    else if (a == "--frag1") frag1 = next();
-    else if (a == "--frag2") frag2 = next();
-    else if (a == "--points") points = next();
-    else if (a == "--tol") tol = std::stod(next());
-    else if (a == "--no-project") project = false;
-    else if (a == "--range") range = next();
-    else if (a == "--range2") range2 = next();
-    else if (a == "--vrange") vrange = next();
-    else if (a == "--region") region = std::stoi(next());
-    else if (a == "--cyl") cyl = next();
-    else if (a == "--sphere") sphere = next();
-    else if (a == "--dir") dir = next();
-    else if (a == "--interp") interps.push_back(next());
-    else if (a == "--fractions") fractions = next();
-    else if (a == "--wrap") wrap = true;
-    else if (a == "--dup") dup = next();
-    else if (a == "--dup-atoms") dup_atoms = true;
-    else if (a == "--export") exportpath = next();
-    else if (a == "--vasp-second") vasp.second = true;  // VASP grid files: the original's y/n questions
-    else if (a == "--chg-density") vasp.chg_density = true;
-    else if (a == "--locpot-esp") vasp.locpot_esp = true;
-    else if (a == "--locpot-au") vasp.locpot_au = true;
-    else if (a == "--nthreads") nthreads_unused = std::stoi(next());
-    else throw std::invalid_argument("unknown option " + a);
-  }
-  auto pair_arg = [](const std::string& s, const char* what) {
-    const auto v = parse_list(s);
-    if (v.size() != 2) throw std::invalid_argument(std::string(what) + " needs two numbers");
-    return std::pair<double, double>{v[0], v[1]};
-  };
-  auto ints = [](const std::string& s) {
-    std::vector<int> r;
-    for (int x : fragment_arg(s)) r.push_back(x);
-    return r;
-  };
-  auto write_file = [](const std::string& path, const std::string& text) { g_out.file(path, text); };
-  Cube c = read_grid_file(file, vasp);
-  GridProcText r;
-  if (option == 0) {
-    if (exportpath.empty()) throw std::invalid_argument("option 0 needs --export PATH");
-  } else if (option == 1) {
-    r = gridproc_all_points(c);
-  } else if (option >= 2 && option <= 4) {
-    if (!have_value) throw std::invalid_argument("options 2-4 need --value (Angstrom)");
-    r = gridproc_plane(c, option, value);
-  } else if (option >= 5 && option <= 7) {
-    const auto p = pair_arg(range, "--range");
-    r = gridproc_plane_average(c, option, p.first, p.second);
-  } else if (option == 8) {
-    const auto v = ints(atoms);
-    if (v.size() != 3) throw std::invalid_argument("option 8 needs --atoms i,j,k");
-    r = gridproc_plane_atoms(c, {v[0], v[1], v[2]}, tol, project);
-  } else if (option == 9) {
-    const auto v = parse_list(points);
-    if (v.size() != 9) throw std::invalid_argument("option 9 needs --points x1,y1,z1,x2,y2,z2,x3,y3,z3 (Angstrom)");
-    r = gridproc_plane_points(c, {Vec3{v[0], v[1], v[2]}, Vec3{v[3], v[4], v[5]}, Vec3{v[6], v[7], v[8]}}, tol, project);
-  } else if (option == 10) {
-    const auto p = pair_arg(range, "--range");
-    r = gridproc_value_range(c, p.first, p.second);
-  } else if (option == 11) {
-    std::optional<Cube> other;
-    if (!file2.empty()) other = read_cube(file2);
-    r = gridproc_calculate(c, calc, value, other ? &*other : nullptr, var.empty() ? 'X' : var[0]);
-  } else if (option == 12) {
-    if (file2.empty() || !have_value || !have_value2)
-      throw std::invalid_argument("option 12 needs --value V --value2 DEVIATION% --file2 F");
-    r = gridproc_map_isosurface(c, value, value2, read_cube(file2));
-  } else if (option == 13) {
-    r = gridproc_set_by_atom_distance(c, value, value2, ints(atoms));
-  } else if (option == 14) {
-    r = gridproc_set_outside_overlap(c, value, value2, ints(frag1), ints(frag2));
-  } else if (option == 15) {
-    const auto p = pair_arg(range, "--range");
-    r = gridproc_set_range(c, p.first, p.second, value2);
-  } else if (option == 16) {
-    const auto p = pair_arg(range, "--range"), q = pair_arg(range2, "--range2");
-    r = gridproc_scale_range(c, p.first, p.second, q.first, q.second);
-  } else if (option == 17) {
-    GridStatOptions o;
-    o.region = region;
-    if (!vrange.empty()) o.value_range = pair_arg(vrange, "--vrange");
-    if (region == 2) {
-      const auto v = parse_list(cyl);
-      if (v.size() != 7) throw std::invalid_argument("--cyl x1,y1,z1,x2,y2,z2,radius (Angstrom)");
-      o.cylinder_end1_angstrom = {v[0], v[1], v[2]};
-      o.cylinder_end2_angstrom = {v[3], v[4], v[5]};
-      o.cylinder_radius_angstrom = v[6];
-    } else if (region == 3) {
-      const auto v = parse_list(sphere);
-      if (v.size() != 4) throw std::invalid_argument("--sphere x,y,z,radius (Angstrom)");
-      o.sphere_center_angstrom = {v[0], v[1], v[2]};
-      o.sphere_radius_angstrom = v[3];
-    }
-    r = gridproc_statistics(c, o);
-    if (region != 0) write_file("grid.xyz", r.file);
-    r.file.clear();
-  } else if (option == 18) {
-    std::optional<std::pair<double, double>> rg;
-    if (!range.empty()) rg = pair_arg(range, "--range");
-    const IntegralCurves ic = gridproc_integral_curves(c, dir.empty() ? 'Z' : dir[0], rg);
-    r.report = ic.report;
-    write_file("intcurve.txt", ic.intcurve_txt);
-    write_file("locintcurve.txt", ic.locintcurve_txt);
-    write_file("pleavgcurve.txt", ic.pleavgcurve_txt);
-    for (const std::string& s : interps) {  // "curve,position_bohr"
-      const auto p = pair_arg(s, "--interp");
-      r.report += " The value is " + detail::fmt_1PE(ic.interpolate(static_cast<int>(p.first), p.second), 18, 8, 2) + "\n";
-    }
-  } else if (option == 19) {
-    const auto v = parse_list(fractions);
-    if (v.size() != 3) throw std::invalid_argument("option 19 needs --fractions a,b,c (0 = no translation)");
-    r = gridproc_translate(c, v[0], v[1], v[2], wrap);
-  } else if (option == 20) {
-    const auto v = parse_list(dup);
-    if (v.size() != 3) throw std::invalid_argument("option 20 needs --dup n1,n2,n3");
-    r = gridproc_duplicate(c, static_cast<int>(v[0]), static_cast<int>(v[1]), static_cast<int>(v[2]), dup_atoms);
-  } else {
-    throw std::invalid_argument("--option must be 0-20");
-  }
-  if (!r.file.empty()) write_file("output.txt", r.file);
-  g_out.print(r.report);
-  if (!exportpath.empty()) {
-    const GridProcText e = gridproc_export_cube(c);
-    g_out.print(e.report);
-    write_file(exportpath, e.file);
-  }
-  g_out.add("grid", "{\"origin_bohr\":" + json_vec3(c.org) + ",\"axes_bohr\":[" + json_vec3(c.axes[0]) + "," +
-                        json_vec3(c.axes[1]) + "," + json_vec3(c.axes[2]) + "],\"n\":[" + std::to_string(c.nx) + "," +
-                        std::to_string(c.ny) + "," + std::to_string(c.nz) + "]}");
-  return g_out.finish();
-}
-
 // Main menu 15 (fuzzy atomic space analysis): one task per call; the report goes to stdout, files (AOM.txt, LIDI.txt,
 // FOM.txt, intovlp.txt, CLRK.txt, multipole.txt, atom_moment.txt) to the working directory.
 int cmd_fuzzy(int argc, char** argv) {
@@ -1275,566 +781,6 @@ int cmd_fuzzy(int argc, char** argv) {
   s += "],\"report\":" + json_str(r.report) + "}\n";
   std::fputs(s.c_str(), stdout);
   return 0;
-}
-
-// Main menu 2 (topology analysis): the options are menu actions executed in the order given, on one session.
-// Files (CPs.txt, paths.txt, CPprop.txt, bpcp.txt, surpath.txt) are written to the working directory.
-int cmd_topo(int argc, char** argv) {
-  const std::string file = argv[2];
-  int nthreads = 1;
-  for (int i = 3; i < argc; ++i)
-    if (std::string(argv[i]) == "--nthreads" && i + 1 < argc) nthreads = resolve_nthreads(std::stoi(argv[i + 1]));
-  Topology t(read_wavefunction(file), nthreads);
-  std::string out = t.entry_report();
-  FuncParams par;
-  int iri_type = 1;
-  auto write_file = [](const std::string& path, const std::string& text) { g_out.file(path, text); };
-  auto read_text = [](const std::string& path) {
-    std::ifstream in(path);
-    if (!in) throw std::runtime_error("cannot read " + path);
-    std::stringstream ss;
-    ss << in.rdbuf();
-    return ss.str();
-  };
-  auto point_arg = [](const std::string& v) {  // x,y,z[,A]
-    std::string s = v;
-    bool ang = false;
-    for (char& c : s)
-      if (c == 'A' || c == 'a') {
-        ang = true;
-        c = ' ';
-      }
-    const auto x = parse_list(s);
-    if (x.size() != 3) throw std::invalid_argument("point needs x,y,z");
-    Vec3 p{x[0], x[1], x[2]};
-    if (ang)
-      for (auto& c : p) c /= 0.529177210903;
-    return p;
-  };
-  for (int i = 3; i < argc; ++i) {
-    const std::string a = argv[i];
-    auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument("missing value after " + a);
-      return argv[++i];
-    };
-    TopoParams& p = t.params();
-    if (a == "--nthreads") next();
-    else if (a == "--orbital") par.orbital = std::stoi(next()) - 1;
-    else if (a == "--iri-type") iri_type = std::stoi(next());
-    else if (a == "--func") out += t.select_function(std::stoi(next()), par, iri_type);
-    else if (a == "--set") {
-      const std::string kv = next();
-      const size_t eq = kv.find('=');
-      if (eq == std::string::npos) throw std::invalid_argument("--set needs name=value");
-      const std::string k = kv.substr(0, eq), v = kv.substr(eq + 1);
-      const auto x = parse_list(v);
-      if (k == "maxcyc") p.maxcyc = std::stoi(v);
-      else if (k == "stepscale") p.stepscale = std::stod(v);
-      else if (k == "gradconv") p.gradconv = std::stod(v);
-      else if (k == "dispconv") p.dispconv = std::stod(v);
-      else if (k == "minicpdis") p.minicpdis = std::stod(v);
-      else if (k == "vdwsumcrit") p.vdwsumcrit = std::stod(v);
-      else if (k == "singularcrit") p.singularcrit = std::stod(v);
-      else if (k == "trustrad") p.trustrad = std::stod(v);
-      else if (k == "method") p.method = std::stoi(v);
-      else if (k == "range" && x.size() == 2) { p.value_low = x[0]; p.value_high = x[1]; }
-      else if (k == "maxpathpt") p.maxpathpttry = std::stoi(v);
-      else if (k == "pathstep") p.pathstepsize = std::stod(v);
-      else if (k == "pathfin") p.discritpathfin = std::stod(v);
-      else if (k == "nsurfpt") p.nsurfpt = std::stoi(v);
-      else if (k == "nsurfpath") p.nsurfpathpercp = std::stoi(v);
-      else if (k == "surfstep") p.surfpathstpsiz = std::stod(v);
-      else if (k == "sphrad") p.sphrad = std::stod(v);
-      else if (k == "numsearchpt") p.numsearchpt = std::stoi(v);
-      else if (k == "sphcen" && x.size() == 3) p.sphcen = {x[0], x[1], x[2]};
-      else throw std::invalid_argument("unknown parameter " + k);
-    } else if (a == "--restore-defaults") t.restore_search_defaults();
-    else if (a == "--search-atoms") out += t.set_search_atoms(fragment_arg(next()));
-    else if (a == "--search-frags") {
-      const Fragment f1 = fragment_arg(next());
-      out += t.set_search_fragments(f1, fragment_arg(next()));
-    } else if (a == "--search") {
-      const int m = std::stoi(next());
-      if (m == 2) out += t.search_nuclei();
-      else if (m == 3) out += t.search_pairs();
-      else if (m == 4) out += t.search_triangles();
-      else if (m == 5) out += t.search_pyramids();
-      else throw std::invalid_argument("--search takes 2, 3, 4 or 5");
-    } else if (a == "--start") out += t.search_from_points({point_arg(next())});
-    else if (a == "--start-atoms") {
-      const Fragment f = fragment_arg(next());
-      const auto& at = t.wavefunction().atoms;
-      Vec3 s = at.at(static_cast<size_t>(f.at(0) - 1)).xyz_bohr;
-      if (f.size() == 2) {
-        const Vec3& b = at.at(static_cast<size_t>(f[1] - 1)).xyz_bohr;
-        s = {(s[0] + b[0]) / 2, (s[1] + b[1]) / 2, (s[2] + b[2]) / 2};
-      }
-      out += t.search_from_points({s});
-    } else if (a == "--start-file") {  // one x y z (Bohr) per line
-      std::istringstream in(read_text(next()));
-      std::string line;
-      std::vector<Vec3> pts;
-      std::vector<std::string> lines;
-      while (std::getline(in, line)) {
-        if (line.find_first_not_of(" \t\r") == std::string::npos) continue;
-        const auto x = parse_list(line);
-        if (x.size() < 3) throw std::invalid_argument("bad starting point line: " + line);
-        pts.push_back({x[0], x[1], x[2]});
-        lines.push_back(" Doing starting point:" + detail::fmt_F(static_cast<double>(pts.size()), 0, 0).substr(0, 0) +
-                        std::string(6 - std::min<size_t>(6, std::to_string(pts.size()).size()), ' ') + std::to_string(pts.size()) +
-                        "   X,Y,Z:" + detail::fmt_F(x[0], 12, 6) + detail::fmt_F(x[1], 12, 6) + detail::fmt_F(x[2], 12, 6) + " Bohr\n");
-      }
-      out += t.search_from_points(pts, lines);
-    } else if (a == "--sphere") {
-      const std::string v = next();
-      std::vector<int> cen;
-      if (v == "all") for (int k = 1; k <= t.wavefunction().natoms(); ++k) cen.push_back(k);
-      else if (v != "center") for (int k : fragment_arg(v)) cen.push_back(k);
-      out += t.search_sphere(cen);
-    } else if (a == "--paths") {
-      const int k = std::stoi(next());
-      out += t.generate_paths(k == 9 ? 2 : 1);
-    } else if (a == "--summary") out += t.summary();
-    else if (a == "--cp-summary") out += t.cp_summary(next() == "a");
-    else if (a == "--cps-full") {  // full-precision CP list (index x y z type), Bohr
-      for (size_t k = 0; k < t.cps().size(); ++k)
-        out += std::to_string(k + 1) + " " + g17(t.cps()[k].r[0]) + " " + g17(t.cps()[k].r[1]) + " " + g17(t.cps()[k].r[2]) +
-               " " + std::to_string(t.cps()[k].type) + "\n";
-    }
-    else if (a == "--cps-txt") {
-      write_file("CPs.txt", t.cps_txt());
-      out += " Done, CP information has been saved to CPs.txt in current folder\n Note: The last column is CP type, 1=(3,-3) 2=(3,-1) 3=(3,+1) 4=(3,+3)\n";
-    } else if (a == "--load-cps") out += t.load_cps_txt(read_text(next()));
-    else if (a == "--add-cp") {
-      const auto x = parse_list(next());
-      if (x.size() != 4) throw std::invalid_argument("--add-cp needs x,y,z,type");
-      out += t.add_cp({x[0], x[1], x[2]}, static_cast<int>(x[3]));
-    } else if (a == "--delete-cps") {  // mode[:args]: -1 | 1:LIST | 2:lo,hi | 3..6 | 7:factor:LIST
-      const std::string v = next();
-      const size_t c1 = v.find(':');
-      const int mode = std::stoi(v.substr(0, c1));
-      if (mode == 1) out += t.delete_cps(1, fragment_arg(v.substr(c1 + 1)));
-      else if (mode == 2) { const auto x = parse_list(v.substr(c1 + 1)); out += t.delete_cps(2, {}, x.at(0), x.at(1)); }
-      else if (mode == 7) {
-        const size_t c2 = v.find(':', c1 + 1);
-        out += t.delete_cps(7, fragment_arg(v.substr(c2 + 1)), 0, 0, std::stod(v.substr(c1 + 1, c2 - c1 - 1)));
-      } else out += t.delete_cps(mode);
-    } else if (a == "--cpprop") {
-      const int k = std::stoi(next());
-      std::string ft;
-      out += t.cp_properties(k, &ft);
-      if (k == 0 || k == -1) write_file("CPprop.txt", ft);
-    } else if (a == "--paths-summary") out += t.path_summary();
-    else if (a == "--path-detail") out += t.path_detail(std::stoi(next()));
-    else if (a == "--delete-paths") {
-      const std::string v = next();
-      out += t.delete_paths(v == "0" ? std::vector<int>{0} : fragment_arg(v));
-    } else if (a == "--paths-txt") {
-      write_file("paths.txt", t.paths_txt());
-      out += " Done, path information has been saved to paths.txt in current folder\n Units are in Bohr. The first line corresponds to the number of paths\n";
-    } else if (a == "--load-paths") out += t.load_paths_txt(read_text(next()));
-    else if (a == "--retain") {
-      const Fragment f1 = fragment_arg(next());
-      const Fragment f2 = fragment_arg(next());
-      out += t.retain_paths(f1, f2, next() == "y");
-    } else if (a == "--bpcp") {
-      std::string ft;
-      out += t.bpcp_txt(&ft);
-      write_file("bpcp.txt", ft);
-    } else if (a == "--surfaces") out += t.surfaces(std::stoi(next()));
-    else if (a == "--surpath") {
-      std::string ft;
-      out += t.surpath_txt(std::stoi(next()), &ft);
-      if (!ft.empty()) write_file("surpath.txt", ft);
-    } else if (a == "--shannon") out += t.shannon_aromaticity(fragment_arg(next()));
-    else if (a == "--curvature") {  // (N | x,y,z[,A]) (dir:x,y,z | plane:LIST)
-      const std::string at = next(), d = next();
-      int icp = 0;
-      Vec3 pt{0, 0, 0};
-      if (at.find(',') == std::string::npos) icp = std::stoi(at);
-      else pt = point_arg(at);
-      if (d.rfind("plane:", 0) == 0) out += t.curvature(icp, pt, {0, 0, 0}, fragment_arg(d.substr(6)));
-      else if (d.rfind("dir:", 0) == 0) { const auto x = parse_list(d.substr(4)); out += t.curvature(icp, pt, {x.at(0), x.at(1), x.at(2)}); }
-      else throw std::invalid_argument("--curvature direction must be dir:x,y,z or plane:LIST");
-    } else if (a == "--measure") out += t.measure(next());
-    else throw std::invalid_argument("unknown option " + a);
-  }
-  g_out.print(out);
-  {
-    static const char* kType[] = {"?", "(3,-3)", "(3,-1)", "(3,+1)", "(3,+3)"};
-    std::string c = "[";
-    for (size_t k = 0; k < t.cps().size(); ++k) {
-      const auto& cp = t.cps()[k];
-      c += std::string(k ? "," : "") + "{\"index\":" + std::to_string(k + 1) + ",\"type\":" +
-           json_str(cp.type >= 1 && cp.type <= 4 ? kType[cp.type] : kType[0]) + ",\"xyz_bohr\":" + json_vec3(cp.r) + "}";
-    }
-    g_out.add("cps", c + "]");
-    g_out.add("num_paths", std::to_string(t.paths().size()));
-  }
-  return g_out.finish();
-}
-
-// Main menu 17 (basin analysis): actions run in the given order on one Basins session; the screen text goes to stdout
-// and the files the original writes (basinana.txt/.cub, LIDI.txt, BOM.txt, AOM.txt, multipole.txt, atom_moment.txt,
-// attractors.*, basin*.cub, orbcomp.txt, <name>.chg) are written to the current directory.
-int cmd_basin(int argc, char** argv) {
-  const std::string file = argv[2];
-  int nthreads = 1;
-  for (int i = 3; i < argc; ++i)
-    if (std::string(argv[i]) == "--nthreads" && i + 1 < argc) nthreads = resolve_nthreads(std::stoi(argv[i + 1]));
-  const bool cube_input = file.size() > 4 && (file.substr(file.size() - 4) == ".cub" || file.substr(file.size() - 5) == ".cube");
-  Wavefunction wfn;
-  Cube cube_in;
-  if (cube_input) {  // grid data as the main input: atoms only (Multiwfn readcube)
-    cube_in = read_cube(file);
-    wfn.atoms = cube_in.atoms;
-    for (auto& at : wfn.atoms) at.symbol = std::string(element_symbol(at.Z));
-  } else {
-    wfn = read_wavefunction(file);
-  }
-  Basins b(wfn, nthreads);
-  if (cube_input) b.set_grid(cube_in);
-  std::string out;
-  BasinGridSetup g;
-  FuncParams par;
-  auto write_file = [](const std::string& path, const std::string& text) { g_out.file(path, text); };
-  auto read_text = [](const std::string& path) {
-    std::ifstream in(path);
-    if (!in) throw std::runtime_error("cannot read " + path);
-    std::stringstream ss;
-    ss << in.rdbuf();
-    return ss.str();
-  };
-  auto vec3 = [](const std::string& v) {
-    const auto x = parse_list(v);
-    if (x.size() != 3) throw std::invalid_argument("need x,y,z");
-    return Vec3{x[0], x[1], x[2]};
-  };
-  std::string stem = file;  // path2filename: name without folder and extension
-  if (const size_t sl = stem.find_last_of("/\\"); sl != std::string::npos) stem = stem.substr(sl + 1);
-  if (const size_t dot = stem.find('.'); dot != std::string::npos) stem = stem.substr(0, dot);
-  for (int i = 3; i < argc; ++i) {
-    const std::string a = argv[i];
-    auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument("missing value after " + a);
-      return argv[++i];
-    };
-    if (a == "--nthreads") next();
-    else if (a == "--method") b.method = std::stoi(next());
-    else if (a == "--minima") b.locate_minima = !b.locate_minima;
-    else if (a == "--clus-value") b.valcritclus = std::stod(next()) / 100.0;
-    else if (a == "--clus-dist") b.mergeattdist = std::stoi(next());
-    else if (a == "--lowval") b.low_value_action = std::stoi(next());
-    else if (a == "--orbital") par.orbital = std::stoi(next()) - 1;
-    else if (a == "--grid-mode") g.mode = std::stoi(next());
-    else if (a == "--grid-ext") {
-      const std::string v = next();
-      g.extension = std::stoi(v.substr(0, 1));
-      const std::string x = v.size() > 2 ? v.substr(2) : "";
-      if (g.extension == 1) g.ext_distance = std::stod(x);
-      else if (g.extension == 2) g.ext_scale = std::stod(x);
-      else if (!x.empty()) {
-        static const double iso[10] = {1e-4, 1e-5, 5e-6, 3e-6, 1e-6, 5e-7, 1e-7, 5e-8, 1e-8, 0};
-        const int k = std::stoi(x);  // menu choice 1-9
-        g.rho_iso = (k >= 1 && k <= 9) ? iso[k - 1] : std::stod(x);
-      }
-    } else if (a == "--spacing") g.spacing = std::stod(next());
-    else if (a == "--counts") {
-      const auto x = parse_list(next());
-      g.n = {static_cast<int>(x.at(0)), static_cast<int>(x.at(1)), static_cast<int>(x.at(2))};
-    } else if (a == "--origin") g.origin = vec3(next());
-    else if (a == "--step") g.step = vec3(next());
-    else if (a == "--lengths") g.lengths = vec3(next());
-    else if (a == "--center") {  // x,y,z in Angstrom, or aI, or aI,aJ (midpoint)
-      const std::string v = next();
-      if (v[0] == 'a') {
-        const size_t c = v.find(',');
-        const Vec3 p = wfn.atoms.at(static_cast<size_t>(std::stoi(v.substr(1, c == std::string::npos ? std::string::npos : c - 1)) - 1)).xyz_bohr;
-        if (c == std::string::npos) g.center = p;
-        else {
-          const Vec3 q = wfn.atoms.at(static_cast<size_t>(std::stoi(v.substr(c + 2)) - 1)).xyz_bohr;
-          g.center = {(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0, (p[2] + q[2]) / 2.0};
-        }
-      } else {
-        const Vec3 p = vec3(v);
-        g.center = {p[0] / 0.529177210903, p[1] / 0.529177210903, p[2] / 0.529177210903};
-      }
-    } else if (a == "--gen") out += b.generate(std::stoi(next()), g, par);
-    else if (a == "--regen") out += b.regenerate();
-    else if (a == "--load") out += b.load_basinana(read_text("basinana.txt"), read_cube("basinana.cub"));
-    else if (a == "--cluster") out += b.cluster(fragment_arg(next()));
-    else if (a == "--info") out += b.attractor_info(true);
-    else if (a == "--info-nosort") out += b.attractor_info(false);
-    else if (a == "--measure") out += b.measure(next());
-    else if (a == "--attfile") {
-      const int k = std::stoi(next());
-      static const char* names[5] = {"", "attractors.pdb", "attractors.pqr", "attractors.txt", "attractors.gjf"};
-      write_file(names[k], b.attractors_file(k));
-    } else if (a == "--cubes") {
-      const std::string v = next();
-      std::vector<std::pair<std::string, std::string>> files;
-      if (v == "a") out += b.basin_cubes("a", files);
-      else if (v.rfind("b:", 0) == 0) {
-        const size_t c2 = v.find(':', 2);
-        out += b.basin_cubes("b:" + v.substr(2, c2 - 2), files, 1, fragment_arg(v.substr(c2 + 1)));
-      } else if (v.rfind("c:", 0) == 0) {
-        const size_t c2 = v.find(':', 2);
-        out += b.basin_cubes("c", files, 1, fragment_arg(v.substr(2, c2 - 2)), std::stod(v.substr(c2 + 1)));
-      } else {
-        const size_t c = v.find(':');
-        out += b.basin_cubes(v.substr(0, c), files, c == std::string::npos ? 1 : std::stoi(v.substr(c + 1)));
-      }
-      for (const auto& [n, t] : files) write_file(n, t);
-    } else if (a == "--export") {
-      std::string txt, cub;
-      out += b.export_basinana(&txt, &cub);
-      write_file("basinana.cub", cub);
-      write_file("basinana.txt", txt);
-    } else if (a == "--integrate") {
-      const std::string v = next();
-      if (v.rfind("-1:", 0) == 0) {
-        const Cube c = read_cube(v.substr(3));
-        out += b.integrate(-1, par, &c.values);
-      } else {
-        out += b.integrate(std::stoi(v), par);
-      }
-    } else if (a == "--multipoles") {  // one menu entry: N[,N...] (-1 all on screen, -2 all into multipole.txt)
-      bool first = true;
-      for (double kd : parse_list(next())) {
-        const int k = static_cast<int>(kd);
-        std::string f;
-        out += b.multipoles(k, &f, first);
-        first = false;
-        if (k == -2) write_file("multipole.txt", f);
-      }
-    } else if (a == "--lidi") {
-      const std::string v = next();
-      std::string f;
-      const bool y = v.find(":y") != std::string::npos;
-      out += b.lidi(std::stoi(v.substr(0, 1)), y ? &f : nullptr);
-      if (y) write_file("LIDI.txt", f);
-    } else if (a == "--bom" || a == "--aom") {
-      std::string f;
-      out += a == "--bom" ? b.bom_txt(std::stoi(next()), &f) : b.aom_txt(std::stoi(next()), &f);
-      write_file(a == "--bom" ? "BOM.txt" : "AOM.txt", f);
-    } else if (a == "--mixed") {
-      const std::string v = next();
-      const size_t c = v.find(':');
-      out += b.integrate_mixed(std::stoi(v.substr(0, c)), std::stoi(v.substr(c + 1)), par);
-    } else if (a == "--mixed-multipoles") {
-      const bool y = i + 1 < argc && std::string(argv[i + 1]) == "y";
-      if (y) ++i;
-      std::string m, am;
-      out += b.multipoles_mixed(y ? &m : nullptr, y ? &am : nullptr);
-      if (y) {
-        write_file("multipole.txt", m);
-        write_file("atom_moment.txt", am);
-      }
-    } else if (a == "--extbasin") {
-      std::vector<std::pair<int, int>> q;
-      const std::string v = next();
-      std::stringstream ss(v == "none" ? "" : v);
-      std::string t;
-      while (std::getline(ss, t, ',')) {
-        const size_t c = t.find(':');
-        q.emplace_back(std::stoi(t.substr(0, c)), std::stoi(t.substr(c + 1)));
-      }
-      out += b.external_basin(read_cube("basin.cub"), q);
-    } else if (a == "--help-helv") {
-      const std::string v = next();
-      const size_t c1 = v.find(':');
-      double elf = 0.5, rho = 0.001;
-      if (c1 != std::string::npos) {
-        const size_t c2 = v.find(':', c1 + 1);
-        elf = std::stod(v.substr(c1 + 1, c2 - c1 - 1));
-        rho = std::stod(v.substr(c2 + 1));
-      }
-      out += b.help_helv(fragment_arg(v.substr(0, c1)), elf, rho);
-    } else if (a == "--orbcomp") {
-      std::vector<std::string> q;
-      std::stringstream ss(next());
-      std::string t;
-      while (std::getline(ss, t, ';')) q.push_back(t);
-      std::string f;
-      out += b.orbital_composition(q, &f);
-      if (!f.empty()) write_file("orbcomp.txt", f);
-    } else if (a == "--elf-labels") out += b.elf_labels();
-    else if (a == "--centers-from") b.set_multipole_centers_from(read_text(next()));  // option 3 centers of another session
-    else if (a == "--aim-charges") {
-      std::string chg;
-      out += aim_charges(wfn, std::stoi(next()), nullptr, &chg, nthreads);
-      if (i + 1 < argc && std::string(argv[i + 1]) == "--chg") {
-        ++i;
-        write_file(stem + ".chg", chg);
-        out += " Result have been saved to " + stem + ".chg in current folder\n"
-               " Columns 1 to 5 are name,X,Y,Z,charge respectively, coordinates are in Angstrom\n";
-      }
-    } else if (a == "--aim-di") out += aim_di(wfn, std::stoi(next()), 0.05, nullptr, nthreads);
-    else throw std::invalid_argument("unknown option " + a);
-  }
-  g_out.print(out);
-  {
-    std::string at = "[";
-    for (int k = 0; k < b.num_attractors(); ++k)
-      at += std::string(k ? "," : "") + "{\"index\":" + std::to_string(k + 1) + ",\"xyz_bohr\":" +
-            json_vec3(b.attractor_positions()[static_cast<size_t>(k)]) + ",\"value\":" +
-            json_num(b.attractor_values()[static_cast<size_t>(k)]) + "}";
-    g_out.add("function", std::to_string(b.function()));
-    g_out.add("attractors", at + "]");
-    const auto& v = b.grid_vectors();
-    const auto& n = b.grid_size();
-    g_out.add("grid", "{\"origin_bohr\":" + json_vec3(b.grid_origin()) + ",\"axes_bohr\":[" + json_vec3(v[0]) + "," +
-                          json_vec3(v[1]) + "," + json_vec3(v[2]) + "],\"n\":[" + std::to_string(n[0]) + "," +
-                          std::to_string(n[1]) + "," + std::to_string(n[2]) + "]}");
-  }
-  return g_out.finish();
-}
-
-std::string trim_copy(const std::string& s) {
-  const size_t a = s.find_first_not_of(" \t");
-  if (a == std::string::npos) return "";
-  return s.substr(a, s.find_last_not_of(" \t") - a + 1);
-}
-
-// Main menu 12 (quantitative molecular surface analysis): actions run in the given order on one Surface session.
-int cmd_surface(int argc, char** argv) {
-  const std::string file = argv[2];
-  int nthreads = 1;
-  for (int i = 3; i < argc; ++i)
-    if (std::string(argv[i]) == "--nthreads" && i + 1 < argc) nthreads = resolve_nthreads(std::stoi(argv[i + 1]));
-  const Wavefunction wfn = read_wavefunction(file);
-  Surface sf(wfn, nthreads);
-  std::string out;
-  FuncParams par;
-  auto write_file = [](const std::string& path, const std::string& text) { g_out.file(path, text); };
-  auto split = [](const std::string& v, char c) {
-    std::vector<std::string> r;
-    std::string t;
-    std::stringstream ss(v);
-    while (std::getline(ss, t, c)) r.push_back(t);
-    if (!v.empty() && v.back() == c) r.push_back("");
-    return r;
-  };
-  auto opt_value = [&](int& i) -> std::string {  // optional value that does not start with "--"
-    if (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0) return argv[++i];
-    return "";
-  };
-  for (int i = 3; i < argc; ++i) {
-    const std::string a = argv[i];
-    auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument("missing value after " + a);
-      return argv[++i];
-    };
-    std::string f;
-    if (a == "--nthreads") next();
-    else if (a == "--orbital") par.orbital = std::stoi(next()) - 1;
-    else if (a == "--surface") {
-      const auto t = split(next(), ':');
-      const int type = std::stoi(t.at(0));
-      if (type == 1) out += sf.set_surface(1, std::stod(t.at(1)));
-      else if (type == 2) out += sf.set_surface(2, std::stod(t.at(2)), std::stoi(t.at(1)), par);
-      else if (type == 5 || type == 6) out += sf.set_surface(type, 0.5, 1, {}, fragment_arg(t.at(1)));
-      else if (type == 10) {
-        const Cube c = read_cube(t.at(1));
-        out += sf.set_surface(10, std::stod(t.at(2)), 1, {}, {}, &c);
-      } else throw std::invalid_argument("--surface type must be 1, 2, 5, 6 or 10");
-    } else if (a == "--mapped") {
-      const std::string v = next();
-      const size_t c = v.find(':');
-      const int m = std::stoi(v.substr(0, c));
-      const std::string arg = c == std::string::npos ? "" : v.substr(c + 1);
-      if (m == 3) {
-        std::vector<std::pair<std::string, double>> q;
-        std::ifstream in(arg);
-        if (!in) throw std::runtime_error("cannot read " + arg);
-        std::string line;
-        while (static_cast<int>(q.size()) < wfn.natoms() && std::getline(in, line)) {
-          std::istringstream ls(line);
-          std::string nm;
-          double x, y, z, ch;
-          if (ls >> nm >> x >> y >> z >> ch) q.emplace_back(nm, ch);
-        }
-        out += sf.set_mapped(3, q);
-      } else if (m == 5) out += sf.set_mapped(5, {}, std::stod(arg));
-      else if (m == 6) {
-        const auto x = parse_list(arg);
-        if (x.size() == 3) out += sf.set_mapped(6, {}, 0.85, static_cast<int>(x[0]), x[1], x[2]);
-        else out += sf.set_mapped(6);
-      } else out += sf.set_mapped(m);
-    } else if (a == "--spacing") sf.set_spacing(std::stod(next()));
-    else if (a == "--vdw-scale") sf.set_vdw_scale(std::stod(next()));
-    else if (a == "--toggle-elim") {
-      const std::string v = opt_value(i);
-      sf.toggle_elimination(v.empty() ? 0 : std::stod(v));
-    } else if (a == "--nbisec") sf.set_bisections(std::stoi(next()));
-    else if (a == "--analyze") out += sf.analyze(true);
-    else if (a == "--analyze-nomap") out += sf.analyze(false);
-    else if (a == "--surf-cube") { out += sf.surf_cube(&f); write_file("surf.cub", f); }
-    else if (a == "--extrema-txt") { out += sf.extrema_txt(&f); write_file("surfanalysis.txt", f); }
-    else if (a == "--extrema-pdb") { out += sf.extrema_pdb(&f); write_file("surfanalysis.pdb", f); }
-    else if (a == "--discard-min") out += sf.discard_minima(next());
-    else if (a == "--discard-max") out += sf.discard_maxima(next());
-    else if (a == "--vtx-pdb" || a == "--vtx-pdb-conect") {
-      const std::string v = opt_value(i);
-      out += sf.vtx_pdb(a == "--vtx-pdb-conect", v.empty() ? 1.0 : std::stod(v), &f);
-      write_file("vtx.pdb", f);
-    } else if (a == "--vtx-txt") { out += sf.vtx_txt(&f); write_file("vtx.txt", f); }
-    else if (a == "--vtx-pqr") {
-      std::string e;
-      out += sf.vtx_pqr(&f, &e);
-      write_file("extrema.pqr", e);
-      write_file("vtx.pqr", f);
-    } else if (a == "--area-range") {  // FRAG;lo,hi;n[;unit]  (FRAG empty or "all" = whole surface)
-      const auto t = split(next(), ';');
-      const std::string fr = trim_copy(t.at(0));
-      const auto r = parse_list(t.at(1));
-      out += sf.area_in_range(fr.empty() || fr == "all" ? std::vector<int>{} : fragment_arg(fr), r.at(0), r.at(1), std::stoi(t.at(2)),
-                              t.size() > 3 ? std::stoi(t[3]) : 1);
-    } else if (a == "--dist") out += sf.distances(next());
-    else if (a == "--atom-props") {
-      const bool y = opt_value(i) == "y";
-      out += sf.local_properties({}, true, y ? &f : nullptr);
-      if (y) write_file("locsurf.pqr", f);
-    } else if (a == "--frag-props") {
-      const std::string v = next();
-      const size_t c = v.find(":y");
-      out += sf.local_properties(fragment_arg(v.substr(0, c)), false, c != std::string::npos ? &f : nullptr);
-      if (c != std::string::npos) write_file("locsurf.pqr", f);
-    } else if (a == "--mapfunc-cube") { out += sf.mapfunc_cube(&f); write_file("mapfunc.cub", f); }
-    else if (a == "--extreme-area") {
-      const auto x = parse_list(next());
-      out += sf.extreme_area(static_cast<int>(x.at(0)), static_cast<int>(x.at(1)), x.at(2), &f);
-      write_file("selsurf.pqr", f);
-    } else if (a == "--surf-basins") { out += sf.surface_basins(&f); write_file("surfbasin.pdb", f); }
-    else if (a == "--tri-pdb") { out += sf.tri_pdb(&f); write_file("tri.pdb", f); }
-    else if (a == "--discard-ext" || a == "--merge-ext") {
-      const std::string v = next();
-      const size_t c = v.find(':');
-      const int t = std::stoi(v.substr(0, c));
-      out += a == "--discard-ext" ? sf.discard_extrema(t, fragment_arg(v.substr(c + 1))) : sf.merge_extrema(t, fragment_arg(v.substr(c + 1)));
-    } else if (a == "--contact-in" || a == "--contact-out") {
-      const std::string v = next();
-      const size_t c = v.find(':');
-      const std::string l = v.substr(0, c);
-      out += sf.set_contact_atoms(a == "--contact-in", l.empty() ? std::vector<int>{} : fragment_arg(l), c == std::string::npos ? "" : v.substr(c + 1));
-    } else if (a == "--contacts") {
-      const bool fl = opt_value(i) == "files";
-      std::vector<std::pair<std::string, std::string>> files;
-      out += sf.contact_analysis(fl ? &files : nullptr);
-      for (const auto& [n, t] : files) write_file(n, t);
-    } else if (a == "--element-contacts") out += sf.element_contacts();
-    else throw std::invalid_argument("unknown option " + a);
-  }
-  g_out.print(out);
-  {
-    int ntri = 0;
-    for (char e : sf.eliminated_triangles()) ntri += e ? 0 : 1;
-    g_out.add("num_vertices", std::to_string(sf.num_vertices()));
-    g_out.add("num_triangles", std::to_string(ntri));
-    g_out.add("area_bohr2", json_num(sf.area()));
-    g_out.add("volume_bohr3", json_num(sf.volume()));
-  }
-  return g_out.finish();
 }
 
 // 100 -> 2 file writers: --format pdb|pqr|pdb-boundary|xyz|chg|cml|cif|gro|poscar|wfx|wfn|molden|fch|mwfn|mkl|47
@@ -2055,836 +1001,250 @@ int cmd_scfmon(int argc, char** argv) {
   std::fputs(scf_monitor_text(argv[2], last).c_str(), stdout);
   return 0;
 }
-
-// Main menu 26 (geometry) on any loadable file, including structure-only files (xyz, pdb, pqr, chg, gro, gjf/com,
-// mop, mol/sdf, mol2, cif, POSCAR). Actions run in the given order: --export-xyz/--export-pdb/--export-cif PATH
-// (26 -> 2 -> -1/-2/-4). --json adds the atoms (Z, xyz_bohr), the cell and the electron counts.
-int cmd_geom(int argc, char** argv) {
-  const std::string file = argv[2];
-  Wavefunction w = read_wavefunction(file);
-  const Wavefunction w_org = w;
-  bool wfn_transformed = false;
-  auto print = [&](const std::string& t) {  // geometry operations: remember a wavefunction transformation
-    if (t.find("Wavefunction has been correspondingly transformed") != std::string::npos) wfn_transformed = true;
-    g_out.print(t);
-  };
-  for (const auto& m : w.warnings) g_out.print(" Warning: " + m + "\n");
-  auto fields = [](const std::string& v) {  // ';'-separated, empty fields kept
-    std::vector<std::string> r;
-    size_t b = 0;
-    while (true) {
-      const size_t e = v.find(';', b);
-      r.push_back(v.substr(b, e == std::string::npos ? std::string::npos : e - b));
-      if (e == std::string::npos) break;
-      b = e + 1;
-    }
-    return r;
-  };
-  auto atoms_of = [](const std::string& v) { return v.empty() ? std::vector<int>{} : std::vector<int>(fragment_arg(v)); };
-  auto vec3_of = [](const std::string& v) {
-    const auto x = parse_list(v);
-    if (x.size() != 3) throw std::invalid_argument("expected x,y,z: " + v);
-    return Vec3{x[0], x[1], x[2]};
-  };
-  for (int i = 3; i < argc; ++i) {
-    const std::string a = argv[i];
-    auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument("missing value after " + a);
-      return argv[++i];
-    };
-    if (a == "--nthreads") next();
-    else if (a == "--export-xyz") g_out.file(next(), xyz_text(w));
-    else if (a == "--export-pdb") g_out.file(next(), pdb_text(w));
-    else if (a == "--export-cif") g_out.file(next(), cif_text(w));
-    else if (a == "--mpp") {  // 26 -> 3: LIST | a | h [:pqr PATH]
-      std::string v = next(), path;
-      if (const size_t c = v.find(":pqr "); c != std::string::npos) {
-        path = v.substr(c + 5);
-        v = v.substr(0, c);
-      }
-      std::string f;
-      const bool all = v.find('a') != std::string::npos, heavy = !all && v.find('h') != std::string::npos;
-      g_out.print(planarity(w, all || heavy ? std::vector<int>{} : fragment_arg(v), heavy, path.empty() ? nullptr : &f));
-      if (!path.empty()) g_out.file(path, f);
-    } else if (a == "--size") {  // 26 -> 8 [new.pdb with --size-pdb]
-      g_out.print(molecular_size(w));
-    } else if (a == "--size-pdb") {
-      std::string f;
-      molecular_size(w, &f);
-      g_out.file("new.pdb", f);
-    } else if (a == "--ring") g_out.print(ring_size(w, fragment_arg(next())));  // 26 -> 16, atoms in order
-    else if (a == "--fragdist") {  // 26 -> 17: "LIST1;LIST2"
-      const std::string v = next();
-      const size_t c = v.find(';');
-      if (c == std::string::npos) throw std::invalid_argument("--fragdist needs LIST1;LIST2");
-      g_out.print(fragment_distance(w, fragment_arg(v.substr(0, c)), fragment_arg(v.substr(c + 1))));
-    }
-    // ---- 26 -> 2 geometry operations, applied in order to the system in memory
-    else if (a == "--restore") {  // -9 (disabled once the wavefunction has been transformed)
-      if (wfn_transformed) g_out.print(" Error: Restoring the original geometry is disabled because the wavefunction has already been transformed!\n");
-      else { w = w_org; g_out.print(" Current geometry has been restored to the original one\n"); }
-    } else if (a == "--point-report") {  // main menu 1 at x,y,z (Bohr) on the current system
-      g_out.print(format_point_report(point_report(w, vec3_of(next()))));
-    }
-    else if (a == "--displace") {  // 18: "LIST;TYPE;SIGMA(A, empty 0.03);N(empty 1)[;SEED]" -> new.xyz
-      const auto f = fields(next());
-      std::string x;
-      const double sg = f.size() > 2 && !f[2].empty() ? std::stod(f[2]) : 0.03;
-      const int n = f.size() > 3 && !f[3].empty() ? std::stoi(f[3]) : 1;
-      const unsigned long long seed = f.size() > 4 && !f[4].empty() ? std::stoull(f[4]) : 1ULL;
-      print(geom_random_displace(w, atoms_of(f.at(0)), std::stoi(f.at(1)), sg, n, seed, &x));
-      g_out.file("new.xyz", x);
-    }
-    else if (a == "--translate") {  // 1: "LIST;x,y,z" (Angstrom)
-      const auto f = fields(next());
-      print(geom_translate(w, atoms_of(f.at(0)), vec3_of(f.at(1))));
-    } else if (a == "--center") {  // 2: "TYPE;LIST"
-      const auto f = fields(next());
-      print(geom_center_at_origin(w, std::stoi(f.at(0)), atoms_of(f.size() > 1 ? f[1] : "")));
-    } else if (a == "--rotate") {  // 3: "LIST;HOW;DEG[;i,j | ;x,y,z]"
-      const auto f = fields(next());
-      const int how = std::stoi(f.at(1));
-      std::array<int, 2> bond{0, 0};
-      Vec3 ax{0, 0, 0};
-      if (how == 4) {
-        const auto x = parse_list(f.at(3));
-        bond = {static_cast<int>(x.at(0)), static_cast<int>(x.at(1))};
-      } else if (how == 5) ax = vec3_of(f.at(3));
-      print(geom_rotate(w, atoms_of(f.at(0)), how, std::stod(f.at(2)), bond, ax));
-    } else if (a == "--apply-matrix") {  // 4: "LIST;m11,...,m33;APPLY"
-      const auto f = fields(next());
-      const auto x = parse_list(f.at(1));
-      if (x.size() != 9) throw std::invalid_argument("--apply-matrix needs 9 matrix elements");
-      Mat33 m{};
-      for (int k = 0; k < 9; ++k) m[static_cast<size_t>(k / 3)][static_cast<size_t>(k % 3)] = x[static_cast<size_t>(k)];
-      print(geom_apply_matrix(w, atoms_of(f.at(0)), m, std::stoi(f.at(2))));
-    } else if (a == "--align") {  // 5/6/8: "WHAT;ARG;AXIS[;x,y,z]" (ARG: 5 "i,j", 6 "x,y,z", 8 LIST)
-      const auto f = fields(next());
-      const int what = std::stoi(f.at(0));
-      std::vector<int> at;
-      Vec3 v{0, 0, 0};
-      if (what == 5 || what == 8) at = atoms_of(f.at(1));
-      else if (what == 6) v = vec3_of(f.at(1));
-      const int axis = std::stoi(f.at(2));
-      print(geom_align(w, what, at, v, axis, axis == 4 ? vec3_of(f.at(3)) : Vec3{0, 0, 0}));
-    } else if (a == "--mirror") {  // 9: "LIST;PLANE"
-      const auto f = fields(next());
-      print(geom_mirror(w, atoms_of(f.at(0)), std::stoi(f.at(1))));
-    } else if (a == "--invert") print(geom_invert(w, atoms_of(next())));  // 10: LIST ("" = all)
-    else if (a == "--plane") {  // 11: "LIST;PLANE"
-      const auto f = fields(next());
-      print(geom_plane_parallel(w, atoms_of(f.at(0)), std::stoi(f.at(1))));
-    } else if (a == "--scale") {  // 12: "LIST;COORD;FACTOR[;cell]"
-      const auto f = fields(next());
-      print(geom_scale(w, atoms_of(f.at(0)), std::stoi(f.at(1)), std::stod(f.at(2)), f.size() > 3 && f[3] == "cell"));
-    } else if (a == "--reorder") {  // 13: "MODE[;LIST | ;i-j,k-l for mode 7]"
-      const auto f = fields(next());
-      const int mode = std::stoi(f.at(0));
-      std::vector<std::array<int, 2>> pairs;
-      std::vector<int> list;
-      if (mode == 7) {
-        std::stringstream ss(f.at(1));
-        std::string t;
-        while (std::getline(ss, t, ',')) {
-          const size_t d = t.find('-');
-          pairs.push_back({std::stoi(t.substr(0, d)), std::stoi(t.substr(d + 1))});
-        }
-      } else if (f.size() > 1) list = atoms_of(f[1]);
-      print(geom_reorder(w, mode, list, pairs));
-    } else if (a == "--add-atom") {  // 15: "El;x,y,z" (Angstrom)
-      const auto f = fields(next());
-      print(geom_add_atom(w, f.at(0), vec3_of(f.at(1))));
-    } else if (a == "--supercell") {  // 19: "n1,n2,n3"
-      const auto x = parse_list(next());
-      print(geom_supercell(w, static_cast<int>(x.at(0)), x.size() > 1 ? static_cast<int>(x[1]) : 1, x.size() > 2 ? static_cast<int>(x[2]) : 1));
-    } else if (a == "--whole") print(geom_make_molecules_whole(w));  // 20
-    else if (a == "--scale-cell") {  // 21: "WHICH;FACTOR"
-      const auto f = fields(next());
-      print(geom_scale_cell(w, std::stoi(f.at(0)), std::stod(f.at(1))));
-    } else if (a == "--wrap") print(geom_wrap(w));  // 22
-    else if (a == "--translate-axes") {  // 23: "d1[,d2[,d3]]" (Angstrom)
-      const auto x = parse_list(next());
-      print(geom_translate_cell_axes(w, x.at(0), x.size() > 1 ? x[1] : 0, x.size() > 2 ? x[2] : 0));
-    } else if (a == "--center-cell") print(geom_center_in_cell(w, atoms_of(next())));  // 24: LIST ("" = all)
-    else if (a == "--extract") {  // 25: "ATOM[;CRIT]"
-      const auto f = fields(next());
-      print(geom_extract_cluster(w, std::stoi(f.at(0)), f.size() > 1 && !f[1].empty() ? std::stod(f[1]) : 1.2));
-    } else if (a == "--set-cell") {  // 26: "OPT[;v1,v2,v3]"
-      const auto f = fields(next());
-      print(geom_set_cell(w, std::stoi(f.at(0)), f.size() > 1 ? parse_list(f[1]) : std::vector<double>{}, &w_org.cell));
-    } else if (a == "--orthocell") {  // 29: "[N1,N2,...][;select=K][;force]" (N: max multiplier of each search round)
-      std::vector<int> rounds;
-      int sel = 0;
-      bool force = false;
-      for (const auto& fld : fields(next())) {
-        if (fld.empty()) continue;
-        if (fld == "force") force = true;
-        else if (fld.rfind("select=", 0) == 0) sel = std::stoi(fld.substr(7));
-        else
-          for (double x : parse_list(fld)) rounds.push_back(static_cast<int>(x));
-      }
-      print(geom_orthogonal_cell(w, rounds.empty() ? std::vector<int>{24} : rounds, sel, force));
-    } else if (a == "--slab") {  // 32: "H,K,L[;rep=N|sub=N|thick=X][;vac=X][;cut=K|shift=W][;size=NA[,NB]|len=LA[,LB]][;zbot=Z][;noprim][;ortho][;tol=X]"
-      SlabOptions so;
-      const auto f = fields(next());
-      for (double x : parse_list(f.at(0))) {
-        if (x != std::floor(x)) throw std::invalid_argument("--slab: Miller indices must be integers");
-        so.miller.push_back(static_cast<int>(x));
-      }
-      for (size_t j = 1; j < f.size(); ++j) {
-        const std::string& fld = f[j];
-        const auto eq = fld.find('=');
-        const std::string key = fld.substr(0, eq), val = eq == std::string::npos ? "" : fld.substr(eq + 1);
-        if (key.empty()) continue;
-        auto two = [&](double& x1, double& x2) {
-          const auto v = parse_list(val);
-          if (v.empty() || v.size() > 2) throw std::invalid_argument("--slab: " + key + " takes 1 or 2 values");
-          x1 = v[0];
-          x2 = v.size() > 1 ? v[1] : v[0];
-        };
-        if (key == "rep") { so.thickness_mode = 1; so.thickness_count = std::stoi(val); }
-        else if (key == "sub") { so.thickness_mode = 2; so.thickness_count = std::stoi(val); }
-        else if (key == "thick") { so.thickness_mode = 3; so.min_thickness = std::stod(val); }
-        else if (key == "vac") so.vacuum = std::stod(val);
-        else if (key == "cut") so.cut = std::stoi(val);
-        else if (key == "shift") { so.cut = -1; so.shift = std::stod(val); }
-        else if (key == "size") {
-          double x1, x2;
-          two(x1, x2);
-          if (x1 < 0.5 || x2 < 0.5 || std::abs(x1 - std::round(x1)) >= 1e-6 || std::abs(x2 - std::round(x2)) >= 1e-6)
-            throw std::invalid_argument("Please input 1 or 2 positive integers!");
-          so.size_na = static_cast<int>(std::lround(x1));
-          so.size_nb = static_cast<int>(std::lround(x2));
-          so.target_a = so.target_b = 0;
-        } else if (key == "len") {
-          two(so.target_a, so.target_b);
-          if (!(so.target_a > 0 && so.target_b > 0)) throw std::invalid_argument("Please input 1 or 2 positive real numbers!");
-        } else if (key == "zbot") so.bottom_z = std::stod(val);
-        else if (key == "noprim") so.use_primitive = false;
-        else if (key == "ortho") so.orthogonal = true;
-        else if (key == "tol") so.layer_tolerance = std::stod(val);
-        else throw std::invalid_argument("--slab: unknown field '" + fld + "'");
-      }
-      print(geom_cleave_slab(w, so));
-    } else if (a == "--hetero") {  // 33: "FILE_B[;strain=P][;maxatoms=N][;mode=1|2|3][;gamma=90|hex|LO,HI][;twist=T,TOL]
-                                   //  [;inter=D][;vac=V][;frac=DU,DV|cart=DX,DY][;flip][;rot180][;swap][;axes=A,B][;zbot=Z]
-                                   //  [;maxarea=X][;sort=K][;all][;inspect=K][;select=K]"
-      const auto f = fields(next());
-      const Wavefunction wb = read_wavefunction(f.at(0));
-      HeteroOptions ho;
-      for (size_t j = 1; j < f.size(); ++j) {
-        const std::string& fld = f[j];
-        const auto eq = fld.find('=');
-        const std::string key = fld.substr(0, eq), val = eq == std::string::npos ? "" : fld.substr(eq + 1);
-        auto two = [&](double& x1, double& x2) {
-          const auto v = parse_list(val);
-          if (v.size() != 2) throw std::invalid_argument("--hetero: " + key + " takes 2 values");
-          x1 = v[0];
-          x2 = v[1];
-        };
-        if (key.empty()) continue;
-        if (key == "strain") ho.max_strain_pct = std::stod(val);
-        else if (key == "maxatoms") ho.max_atoms = std::stoi(val);
-        else if (key == "mode") ho.strain_mode = std::stoi(val);
-        else if (key == "gamma") {
-          if (val == "90") ho.gamma_mode = 2;
-          else if (val == "hex") ho.gamma_mode = 3;
-          else { ho.gamma_mode = 4; two(ho.gamma_min, ho.gamma_max); }
-        } else if (key == "twist") { ho.twist = true; two(ho.twist_target, ho.twist_tolerance); }
-        else if (key == "inter") ho.interlayer = std::stod(val);
-        else if (key == "vac") ho.vacuum = std::stod(val);
-        else if (key == "frac") { ho.shift_mode = 1; two(ho.shift1, ho.shift2); }
-        else if (key == "cart") { ho.shift_mode = 2; two(ho.shift1, ho.shift2); }
-        else if (key == "flip") ho.flip_b = true;
-        else if (key == "rot180") ho.rot180_b = true;
-        else if (key == "swap") ho.swap = true;
-        else if (key == "axes") {
-          double x1, x2;
-          two(x1, x2);
-          ho.axis_a = static_cast<int>(x1);
-          ho.axis_b = static_cast<int>(x2);
-        } else if (key == "zbot") ho.bottom_z = std::stod(val);
-        else if (key == "maxarea") ho.max_area = std::stod(val);
-        else if (key == "sort") ho.sort_mode = std::stoi(val);
-        else if (key == "all") ho.show_all = true;
-        else if (key == "inspect") ho.inspect = std::stoi(val);
-        else if (key == "select") ho.select = std::stoi(val);
-        else throw std::invalid_argument("--hetero: unknown field '" + fld + "'");
-      }
-      print(geom_build_heterostructure(w, wb, ho));
-    } else if (a == "--distmap") {  // 26 -> 10: "[surf=1|2|3][;iso=X][;scale=S][;x=LO,HI][;y=LO,HI][;nx=N][;ny=N][;zstep=S]
-                                    //  [;zstart=Z|aN][;zend=Z][;out=PATH]" (Angstrom; PATH default distmap.txt)
-      DistMapOptions dm;
-      std::string outp = "distmap.txt";
-      for (const auto& fld : fields(next())) {
-        if (fld.empty()) continue;
-        const auto eq = fld.find('=');
-        const std::string key = fld.substr(0, eq), val = eq == std::string::npos ? "" : fld.substr(eq + 1);
-        auto two = [&]() {
-          const auto v = parse_list(val);
-          if (v.size() != 2) throw std::invalid_argument("--distmap: " + key + " takes 2 values");
-          return std::array<double, 2>{v[0], v[1]};
-        };
-        if (key == "surf") dm.surface = std::stoi(val);
-        else if (key == "iso") dm.isovalue = std::stod(val);
-        else if (key == "scale") dm.vdw_scale = std::stod(val);
-        else if (key == "x") dm.x_range = two();
-        else if (key == "y") dm.y_range = two();
-        else if (key == "nx") dm.nx = std::stoi(val);
-        else if (key == "ny") dm.ny = std::stoi(val);
-        else if (key == "zstep") dm.zstep = std::stod(val);
-        else if (key == "zstart") {
-          if (!val.empty() && (val[0] == 'a' || val[0] == 'A')) dm.zstart_atom = std::stoi(val.substr(1));
-          else dm.zstart = std::stod(val);
-        } else if (key == "zend") dm.zend = std::stod(val);
-        else if (key == "out") outp = val;
-        else throw std::invalid_argument("--distmap: unknown field '" + fld + "'");
-      }
-      std::string txt;
-      print(surface_distance_map(w, dm, &txt));
-      g_out.file(outp, txt);
-    } else if (a == "--free-region") {  // 26 -> 11 / 300 -> 1: "[pbc=0|1][;smooth=0|1][;method=1|2|3][;fwhm=X][;becke=N]
-                                        //  [;erf=X][;close=0|1][;scale=X][;org=x,y,z][;len=a,b,c][;spc=X]" (Angstrom)
-      FreeRegionOptions fo;
-      for (const auto& fld : fields(next())) {
-        if (fld.empty()) continue;
-        const auto eq = fld.find('=');
-        const std::string key = fld.substr(0, eq), val = eq == std::string::npos ? "" : fld.substr(eq + 1);
-        auto three = [&]() {
-          const auto v = parse_list(val);
-          if (v.size() != 3) throw std::invalid_argument("--free-region: " + key + " takes 3 values");
-          return Vec3{v[0], v[1], v[2]};
-        };
-        if (key == "pbc") fo.pbc = std::stoi(val) != 0;
-        else if (key == "smooth") fo.smooth = std::stoi(val) != 0;
-        else if (key == "method") fo.smooth_method = std::stoi(val);
-        else if (key == "fwhm") fo.fwhm = std::stod(val);
-        else if (key == "becke") fo.becke_iter = std::stoi(val);
-        else if (key == "erf") fo.erf_scale = std::stod(val);
-        else if (key == "close") fo.close_boundary = std::stoi(val) != 0;
-        else if (key == "scale") fo.scale = std::stod(val);
-        else if (key == "org") fo.origin = three();
-        else if (key == "len") fo.lengths = three();
-        else if (key == "spc") fo.spacing = std::stod(val);
-        else throw std::invalid_argument("--free-region: unknown field '" + fld + "'");
-      }
-      std::map<std::string, std::string> files;
-      print(free_region(w, fo, &files));
-      for (const auto& [fn, t] : files) g_out.file(fn, t);
-    } else if (a == "--cavity") {  // 26 -> 15 / cav: "[atoms=LIST][;cen=1|2|3|4][;pt=x,y,z][;adjust=0-7]" (pt: Angstrom or fractional)
-      std::vector<int> atoms;
-      int cen = 1, adj = 1;
-      Vec3 pt{0, 0, 0};
-      for (const auto& fld : fields(next())) {
-        if (fld.empty()) continue;
-        const auto eq = fld.find('=');
-        const std::string key = fld.substr(0, eq), val = eq == std::string::npos ? "" : fld.substr(eq + 1);
-        if (key == "atoms") {
-          for (int x : fragment_arg(val)) atoms.push_back(x);
-        }
-        else if (key == "cen") cen = std::stoi(val);
-        else if (key == "adjust") adj = std::stoi(val);
-        else if (key == "pt") {
-          const auto v = parse_list(val);
-          if (v.size() != 3) throw std::invalid_argument("--cavity: pt takes 3 values");
-          pt = {v[0], v[1], v[2]};
-        } else throw std::invalid_argument("--cavity: unknown field '" + fld + "'");
-      }
-      print(cavity_diameter(w, atoms, cen, pt, adj));
-    } else if (a == "--homa") {  // 25 -> 6/6a/6b: "ACTION[;ACTION...]" (see homa_bird_session)
-      g_out.print(homa_bird_session(w, fields(next())));
-    } else if (a == "--eda-ff") {  // 21 -> 1: "ACTION[;ACTION...]" (see eda_ff_session)
-      std::map<std::string, std::string> files;
-      g_out.print(eda_ff_session(w, fields(next()), &files));
-      for (const auto& [fn, t] : files) g_out.file(fn, t);
-    } else if (a == "--mcvol") {  // 26 -> 13: "METHOD;I[;ISO;K][;seed=N]" (method 1 vdW spheres, 2 density isosurface)
-      const auto f = fields(next());
-      const int meth = std::stoi(f.at(0));
-      const double pe = std::stod(f.at(1));
-      double iso = 0.001, k = 1.7;
-      unsigned long long seed = 0;
-      size_t j = 2;
-      if (meth == 2 && f.size() > 3 && f[2].find('=') == std::string::npos) {
-        iso = std::stod(f[2]);
-        k = std::stod(f[3]);
-        j = 4;
-      }
-      for (; j < f.size(); ++j) {
-        if (f[j].rfind("seed=", 0) == 0) seed = std::stoull(f[j].substr(5));
-        else if (!f[j].empty()) throw std::invalid_argument("--mcvol: unknown field '" + f[j] + "'");
-      }
-      print(vdw_volume_mc(w, meth, pe, iso, k, seed));
-    } else if (a == "--primcell") {  // 31: [SYMPREC] (Angstrom, default 0.01)
-      const std::string v = (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0) ? next() : "";
-      print(geom_primitive_cell(w, v.empty() ? 0.01 : std::stod(v)));
-    } else if (a == "--transform-cell") {  // 30: "ROW1;ROW2[;ROW3][;noalign][;neg][;force]", rows like "1,1/2,0" (empty = unchanged)
-      const auto f = fields(next());
-      Mat33 M{};
-      bool align = true, neg = false, force = false;
-      int irow = 0;
-      for (const auto& fld : f) {
-        if (fld == "noalign") { align = false; continue; }
-        if (fld == "neg") { neg = true; continue; }
-        if (fld == "force") { force = true; continue; }
-        if (irow > 2) throw std::invalid_argument("--transform-cell: too many rows");
-        std::string t = fld;
-        for (char& c : t)
-          if (c == ',' || c == '\t') c = ' ';
-        std::stringstream ss(t);
-        std::string tok;
-        int k = 0;
-        while (ss >> tok) {
-          if (k > 2) throw std::invalid_argument("--transform-cell: too many values in a row");
-          const size_t sl = tok.find('/');
-          M[static_cast<size_t>(irow)][static_cast<size_t>(k++)] = sl == std::string::npos ? std::stod(tok) : std::stod(tok.substr(0, sl)) / std::stod(tok.substr(sl + 1));
-        }
-        if (k == 0) M[static_cast<size_t>(irow)][static_cast<size_t>(irow)] = 1;  // ENTER: axis unchanged
-        ++irow;
-      }
-      print(geom_transform_cell(w, M, align, neg, force));
-    } else if (a == "--boundary") print(geom_add_boundary_atoms(w));  // 27
-    else if (a == "--swap-axes") print(geom_swap_axes(w, std::stoi(next())));  // 28
-    else if (a == "--remove") print(geom_remove_atoms(w, atoms_of(next())));  // 16
-    else if (a == "--crop") print(geom_crop_atoms(w, atoms_of(next())));        // 17
-    else if (a == "--connect") {  // 26 -> 4 [THRES] [--connmat writes connmat.txt]
-      std::string v = (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0) ? next() : "";
-      std::string f;
-      const bool file = i + 1 < argc && std::string(argv[i + 1]) == "--connmat";
-      if (file) ++i;
-      g_out.print(connectivity(w, v.empty() ? 0.1 : std::stod(v), file ? &f : nullptr));
-      if (file) g_out.file("connmat.txt", f);
-    } else if (a == "--avgbond") {  // 26 -> 5: "E1,E2,CUTOFF[,cn]" (elements may be empty for one-element systems)
-      std::vector<std::string> t;
-      std::stringstream ss(next());
-      std::string x;
-      while (std::getline(ss, x, ',')) t.push_back(x);
-      if (t.size() < 3) throw std::invalid_argument("--avgbond needs E1,E2,CUTOFF[,cn]");
-      g_out.print(average_bond_length(w, t[0], t[1], std::stod(t[2]), t.size() > 3 && t[3] == "cn"));
-    } else if (a == "--bla") {  // 26 -> 6: "CHAIN;BEGIN,END[;angles]" (CHAIN empty = all atoms)
-      const std::string v = next();
-      const size_t c1 = v.find(';'), c2 = v.find(';', c1 + 1);
-      if (c1 == std::string::npos) throw std::invalid_argument("--bla needs CHAIN;BEGIN,END[;angles]");
-      const std::string ch = v.substr(0, c1);
-      const auto be = parse_list(v.substr(c1 + 1, c2 == std::string::npos ? std::string::npos : c2 - c1 - 1));
-      if (be.size() != 2) throw std::invalid_argument("--bla needs two end atoms");
-      std::string f;
-      g_out.print(bla_boa(w, ch.empty() ? std::vector<int>{} : fragment_arg(ch), static_cast<int>(be[0]), static_cast<int>(be[1]),
-                          c2 != std::string::npos && v.substr(c2 + 1) == "angles", &f));
-      g_out.file("bondalter.txt", f);
-    }
-    else if (a == "--props") {  // 26 -> 1: atom list ("all" or empty = whole system)
-      const std::string v = next();
-      g_out.print(geometry_properties(w, v == "all" ? std::vector<int>{} : fragment_arg(v)) + " \n");
-    }
-    else throw std::invalid_argument("unknown option " + a);
+// P8-M4 batch 2 (charge, orbcomp, bondorder, chgint): arguments through the registry (ArgValues), computation in
+// population_commands.cpp, output through the renderers. Files are the result's artifacts, written before the
+// report as before; the CLI-only --out files keep their old behaviour (text mode only, write errors ignored).
+void write_cli_artifacts(const std::vector<Artifact>& artifacts) {
+  for (const auto& a : artifacts) {
+    std::ofstream out(a.name);
+    if (!out) throw std::runtime_error("cannot write " + a.name);
+    out << a.content;
+    out.close();
+    if (a.name.size() > 4 && a.name.compare(a.name.size() - 4, 4, "_mpl") == 0)
+      std::fprintf(stderr, " Atomic multipoles have been saved to %s in current folder\n", a.name.c_str());
   }
-  std::string at = "[";
-  for (int k = 0; k < w.natoms(); ++k)
-    at += std::string(k ? "," : "") + "{\"Z\":" + std::to_string(w.atoms[static_cast<size_t>(k)].Z) + ",\"charge\":" +
-          json_num(w.atoms[static_cast<size_t>(k)].nuclear_charge) + ",\"xyz_bohr\":" + json_vec3(w.atoms[static_cast<size_t>(k)].xyz_bohr) + "}";
-  g_out.add("format", json_str(w.format));
-  g_out.add("atoms", at + "]");
-  g_out.add("cell", "{\"dims\":" + std::to_string(w.cell.dims) + ",\"vectors_bohr\":[" + json_vec3(w.cell.v[0]) + "," +
-                        json_vec3(w.cell.v[1]) + "," + json_vec3(w.cell.v[2]) + "]}");
-  g_out.add("electrons", "[" + json_num(w.n_alpha()) + "," + json_num(w.n_beta()) + "]");
-  return g_out.finish();
 }
 
-// Main menu 6 (modify wavefunction) and the wavefunction writers. Actions run in the given order:
-// --write-wfn PATH (6 -> 0, outwfn with isortatmind=1), --write-fch PATH (100 -> 2 -> 7, outfch), --write-mwfn "PATH[;0|1|2]" (100 -> 2 -> 32, outmwfn).
-int cmd_modwfn(int argc, char** argv) {
-  Wavefunction w = read_wavefunction(argv[2]);
-  const Wavefunction w0 = w;  // MOocc_org / MOene_org
-  bool in6 = false;
-  int nthreads = 1;
-  for (const auto& m : w.warnings) g_out.print(" Warning: " + m + "\n");
-  for (int i = 3; i < argc; ++i) {
-    const std::string a = argv[i];
-    auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument(a + " needs a value");
-      return argv[++i];
-    };
-    if (a == "--nthreads") {
-      nthreads = resolve_nthreads(std::stoi(next()));
-      continue;
-    }
-    static const std::vector<std::string> not6 = {"--write-fch", "--write-mwfn", "--ab-overlap", "--orb-centroid", "--fock-export", "--export-xyz", "--biortho", "--orb-energy", "--lowdin-occ", "--fch-no", "--orb-int", "--combine", "--intermol-ovlp", "--orb-corres", "--coul-exc", "--atm-bond-dip", "--multipole", "--orb-as-basis", "--frag-nucatt", "--swap-occ-ene", "--edf-info", "--sanity", "--hf-energy", "--gtf-eri", "--orb-eri", "--promol-wfn", "--orbloc", "--eda-sbl", "--fod"};
-    if (!in6 && std::find(not6.begin(), not6.end(), a) == not6.end()) {  // entering menu 6 (updatenelec)
-      enter_modwfn(w);
-      in6 = true;
-    }
-    auto semis = [](const std::string& v) {  // ';'-separated fields, empty fields kept
-      std::vector<std::string> f;
-      size_t p = 0;
-      while (true) {
-        const auto q = v.find(';', p);
-        f.push_back(v.substr(p, q == std::string::npos ? std::string::npos : q - p));
-        if (q == std::string::npos) break;
-        p = q + 1;
-      }
-      return f;
-    };
-    auto nums = [&](const std::string& v) { return parse_list(v); };
-    if (a == "--keep-atoms" || a == "--drop-atoms") {  // 6 -> -3 / -4
-      g_out.print(wfn_keep_gtfs_of_atoms(w, next(), a == "--drop-atoms"));
-    } else if (a == "--swap-gtf") {  // 11: "I,J,WHAT"
-      const auto v = nums(next());
-      g_out.print(wfn_swap_gtfs(w, static_cast<int>(v.at(0)), static_cast<int>(v.at(1)), static_cast<int>(v.at(2))));
-    } else if (a == "--gtf-center") {  // 21: "I,CENTER"
-      const auto v = nums(next());
-      g_out.print(wfn_set_gtf_center(w, static_cast<int>(v.at(0)), static_cast<int>(v.at(1))));
-    } else if (a == "--gtf-type") {  // 22: "I;NAME"
-      const auto f = semis(next());
-      g_out.print(wfn_set_gtf_type(w, std::stoi(f.at(0)), f.at(1)));
-    } else if (a == "--gtf-exp") {  // 23: "I,EXP"
-      const auto v = nums(next());
-      g_out.print(wfn_set_gtf_exponent(w, static_cast<int>(v.at(0)), v.at(1)));
-    } else if (a == "--gtf-coef") {  // 24: "I,ORB,VALUE"
-      const auto v = nums(next());
-      g_out.print(wfn_set_gtf_coefficient(w, static_cast<int>(v.at(0)), static_cast<int>(v.at(1)), v.at(2)));
-    } else if (a == "--set-coef") {  // 25: "MODE;INDICES;ATOMS;TYPE;ORBITALS;VALUE"
-      const auto f = semis(next());
-      if (f.size() != 6) throw std::invalid_argument("--set-coef needs MODE;INDICES;ATOMS;TYPE;ORBITALS;VALUE");
-      g_out.print(wfn_set_coefficients(w, std::stoi(f[0]), f[1], f[2], f[3], f[4], std::stod(f[5])));
-    } else if (a == "--fod") {  // main-menu "fod" (FOD_wrapper): all orbitals
-      g_out.print(wfn_fod_all(w));
-    } else if (a == "--occ") {  // 26: "ORBITALS;VALUE" or "noa" / "nob"
-      const auto f = semis(next());
-      g_out.print(wfn_set_occupations(w, f.at(0), f.size() > 1 ? f[1] : "", w0));
-    } else if (a == "--orbtype") {  // 27: "ORBITALS;TYPE"
-      const auto f = semis(next());
-      g_out.print(wfn_set_orbital_types(w, f.at(0), std::stoi(f.at(1))));
-    } else if (a == "--energy") {  // 28: "ORBITALS;OP[;VALUE]"
-      const auto f = semis(next());
-      g_out.print(wfn_set_energies(w, f.at(0), std::stoi(f.at(1)), f.size() > 2 ? std::stod(f[2]) : 0.0, w0));
-    } else if (a == "--swap-orb") {  // 29: "I,J"
-      const auto v = nums(next());
-      g_out.print(wfn_swap_orbitals(w, static_cast<int>(v.at(0)), static_cast<int>(v.at(1))));
-    } else if (a == "--ene-occ") {  // 30: 1 eV, 2 Hartree
-      g_out.print(wfn_exchange_energies_occupations(w, std::stoi(next())));
-    } else if (a == "--translate" || a == "--translate-dup") {  // 31: "X,Y,Z[;A]"; 32: "X,Y,Z;N[;A]" (A: Angstrom)
-      const auto f = semis(next());
-      const auto v = nums(f.at(0));
-      const Vec3 t{v.at(0), v.at(1), v.at(2)};
-      if (a == "--translate") g_out.print(wfn_translate(w, t, f.size() > 1 && f[1] == "A"));
-      else g_out.print(wfn_translate_duplicate(w, t, f.size() > 2 && f[2] == "A", std::stoi(f.at(1))));
-    } else if (a == "--rotate-xyz") {  // 33: "ORB[;coords]" (ORB 0 = all)
-      const auto f = semis(next());
-      g_out.print(wfn_rotate_xyz(w, std::stoi(f.at(0)), f.size() > 1 && f[1] == "coords"));
-    } else if (a == "--zero-inner") {  // 34
-      g_out.print(wfn_zero_inner_occupations(w));
-    } else if (a == "--irrep") {  // 35: "ACTION[;ACTION...]" with ACTION 1:LIST (discard) / 2 (recover) / 3 (reverse)
-      std::vector<std::string> acts;
-      for (const auto& f : semis(next()))
-        if (!f.empty()) acts.push_back(f);
-      g_out.print(wfn_select_irreps(w, acts, w0));
-    } else if (a == "--invert") {  // 36: ORBITALS
-      g_out.print(wfn_invert_phases(w, next()));
-    } else if (a == "--split-spin") {  // 37
-      g_out.print(wfn_split_spins(w));
-    } else if (a == "--aufbau") {  // 38
-      g_out.print(wfn_aufbau_occupations(w));
-    } else if (a == "--ab-overlap") {  // 100 -> 5: "TYPE[;PATH]" (PATH: write ovlpmat.txt, the original's "y")
-      const auto f = semis(next());
-      std::string m;
-      g_out.print(alpha_beta_overlap(w, std::stoi(f.at(0)), f.size() > 1 ? &m : nullptr));
-      if (f.size() > 1) g_out.file(f[1], m);
-    } else if (a == "--orb-centroid") {  // 100 -> 11: "I,J[;dummy]"
-      const auto f = semis(next());
-      const auto v = nums(f.at(0));
-      g_out.print(orbital_overlap_centroid(w, static_cast<int>(v.at(0)), static_cast<int>(v.at(1)), f.size() > 1 && f[1] == "dummy", nthreads));
-    } else if (a == "--biortho") {  // 100 -> 12: "RANGE;ENERGIES[;FOCKFILE][;order][;load]" (writes biortho.txt, biortho.fch)
-      const auto f = semis(next());
-      const int range = std::stoi(f.at(0)), ene = std::stoi(f.at(1));
-      std::string fock, txt, fch;
-      bool order = false, load = false;
-      for (size_t k = 2; k < f.size(); ++k) {
-        if (f[k] == "order") order = true;
-        else if (f[k] == "load") load = true;
-        else if (!f[k].empty()) fock = f[k];
-      }
-      Wavefunction r;
-      g_out.print(biorthogonalize(w, range, ene, fock, order, &txt, &fch, &r));
-      if (!txt.empty()) g_out.file("biortho.txt", txt);
-      if (!fch.empty()) g_out.file("biortho.fch", fch);
-      if (load && !fch.empty()) w = r;
-    } else if (a == "--orbloc") {  // main function 19: "isel=1|2|3[;type=T;orbs=LIST][;method=1|2|10][;maxcyc=N][;crit=X][;core=0|1]
-      // [;ene=0|1|2:FOCKFILE][;comp=0|1|2|3][;crit1c=X;crit2c=X][;exp=2|4][;reload=0|1]"; writes new.fch (and reloads it)
-      OrbLocOptions o;
-      int isel = 1, type = 1, reload = 1, lmocen = 0;
-      std::vector<int> orbs;
-      for (const auto& kv : semis(next())) {
-        const auto e = kv.find('=');
-        const std::string k = kv.substr(0, e), v = e == std::string::npos ? "" : kv.substr(e + 1);
-        if (k == "isel") isel = std::stoi(v);
-        else if (k == "type") type = std::stoi(v);
-        else if (k == "orbs") { const Fragment fr = fragment_arg(v); orbs.assign(fr.begin(), fr.end()); }
-        else if (k == "method") o.method = std::stoi(v);
-        else if (k == "maxcyc") o.maxcyc = std::stoi(v);
-        else if (k == "crit") o.crit = std::stod(v);
-        else if (k == "core") o.docore = v != "0";
-        else if (k == "ene") { o.energies = std::stoi(v.substr(0, 1)); if (v.size() > 2) o.fock_file = v.substr(2); }
-        else if (k == "comp") o.compmethod = std::stoi(v);
-        else if (k == "crit1c") o.crit1c = std::stod(v);
-        else if (k == "crit2c") o.crit2c = std::stod(v);
-        else if (k == "exp") o.pm_exponent = std::stoi(v);
-        else if (k == "reload") reload = std::stoi(v);
-        else if (k == "lmocen") lmocen = std::stoi(v);  // -8 (needs reload): 1 centres, 2 centres and dipole analysis
-        else if (!k.empty()) throw std::invalid_argument("--orbloc: unknown key " + k);
-      }
-      std::string fch;
-      std::vector<std::array<int, 3>> cls;
-      g_out.print(localize_orbitals(w, isel, type, orbs, o, &fch, nthreads, &cls));
-      if (!fch.empty()) {
-        g_out.file("new.fch", fch);
-        if (reload) {
-          g_out.print(" Loading new.fch...\n");
-          w = read_wavefunction("new.fch");
-          g_out.print(" Loading finished!\n");
-          if (lmocen > 0) {
-            std::string c, dp;
-            g_out.print(lmo_centers_dipoles(w, isel, o.docore, cls, lmocen == 2, &c, &dp));
-            if (!c.empty()) g_out.file("LMOcen.txt", c);
-            if (!dp.empty()) g_out.file("LMOdip.txt", dp);
-          }
-        }
-      }
-    } else if (a == "--promol-wfn") {  // 1000 -> 17: "ATOMWFN_DIR[;y]"
-      const auto f = semis(next());
-      g_out.print(promolecular_wavefunction(w, f.at(0), f.size() > 1 && (f[1] == "y" || f[1] == "Y")));
-    } else if (a == "--eda-sbl") {  // 21 -> 2: Gaussian output with ExtraLinks=L608
-      g_out.print(eda_sbl(w, next(), 75, 434, 10.0, nthreads));
-    } else if (a == "--hf-energy") {  // 1000 -> 87
-      g_out.print(hf_energy_report(w, nthreads));
-    } else if (a == "--gtf-eri" || a == "--orb-eri") {  // 1000 -> 88 / 89: "I,J,K,L[;I,J,K,L...]"
-      std::vector<std::array<int, 4>> q;
-      for (const auto& x : semis(next())) {
-        const auto v = nums(x);
-        q.push_back({static_cast<int>(v.at(0)), static_cast<int>(v.at(1)), static_cast<int>(v.at(2)), static_cast<int>(v.at(3))});
-      }
-      g_out.print(a == "--gtf-eri" ? gtf_eri_report(w, q) : orbital_eri_report(w, q, nthreads));
-    } else if (a == "--orb-as-basis") {  // 1000 -> 15 / -15: "15" or "-15"
-      g_out.print(wfn_orbitals_as_basis(w, std::stoi(next()) < 0));
-    } else if (a == "--frag-nucatt") {  // 1000 -> 90: "ORB;ATOMS"
-      const auto f = semis(next());
-      const Fragment fr = fragment_arg(f.at(1));
-      const std::vector<int> at(fr.begin(), fr.end());
-      g_out.print(orbital_fragment_nuclear_attraction(w, std::stoi(f.at(0)), at, nthreads));
-    } else if (a == "--swap-occ-ene") {  // 1000 -> 91
-      g_out.print(wfn_swap_occupations_energies(w));
-    } else if (a == "--edf-info") {  // 1000 -> 99
-      g_out.print(edf_information(w));
-    } else if (a == "--sanity") {  // 1000 -> 100: 1|2|3
-      g_out.print(wfn_sanity(w, std::stoi(next())));
-    } else if (a == "--multipole") {  // 300 -> 5
-      g_out.print(multipole_moments(w));
-    } else if (a == "--atm-bond-dip") {  // 200 -> 2: "ACTION[;ACTION...]" (1:ATOM, 2:I,J | 2:b, 3:ATOM, 10)
-      const auto f = semis(next());
-      std::string dm[3];
-      g_out.print(atomic_bond_dipoles(w, f, dm));
-      if (!dm[0].empty()) {
-        g_out.file("dipmatx.txt", dm[0]);
-        g_out.file("dipmaty.txt", dm[1]);
-        g_out.file("dipmatz.txt", dm[2]);
-      }
-    } else if (a == "--coul-exc") {  // 200 -> 17: "I,J;5:SPACING|7:ox,oy,oz,dx,dy,dz,nx,ny,nz;ACTION..." (1, 3, 2=V, 4=V)
-      const auto f = semis(next());
-      const auto ij = nums(f.at(0));
-      const auto c = f.at(1).find(':');
-      const int sel = std::stoi(f[1].substr(0, c));
-      std::vector<double> gv;
-      {
-        std::string t = f[1].substr(c + 1);
-        size_t p = 0;
-        while (p <= t.size()) {
-          const auto q = t.find(',', p);
-          gv.push_back(std::stod(t.substr(p, q == std::string::npos ? std::string::npos : q - p)));
-          if (q == std::string::npos) break;
-          p = q + 1;
-        }
-      }
-      std::string scr;
-      const GridSpec g = grid_fixed_spacing(w, sel, gv, 6.0, &scr);
-      g_out.print(scr);
-      g_out.print(orbital_coulomb_exchange(w, static_cast<int>(ij.at(0)), static_cast<int>(ij.at(1)), g,
-                                           std::vector<std::string>(f.begin() + 2, f.end()), nthreads));
-    } else if (a == "--orb-corres") {  // 200 -> 6: "FILE2;RANGE1;RANGE2[;Q...]" (RANGE "" = all or "i,j"; Q orbital or -1/-2/-3)
-      const auto f = semis(next());
-      const Wavefunction w2 = read_wavefunction(f.at(0));
-      std::array<int, 4> r{0, 0, 0, 0};
-      for (int k = 0; k < 2; ++k)
-        if (f.size() > static_cast<size_t>(k + 1) && !f[static_cast<size_t>(k + 1)].empty()) {
-          const auto x = nums(f[static_cast<size_t>(k + 1)]);
-          r[static_cast<size_t>(2 * k)] = static_cast<int>(x.at(0));
-          r[static_cast<size_t>(2 * k + 1)] = static_cast<int>(x.at(1));
-        }
-      std::vector<int> q;
-      for (size_t k = 3; k < f.size(); ++k) q.push_back(std::stoi(f[k]));
-      std::string c1, c2, c3;
-      g_out.print(orbital_correspondence(w, w2, r, q, &c1, &c2, &c3, nthreads));
-      if (!c1.empty()) g_out.file("convmat.txt", c1);
-      if (!c2.empty()) g_out.file("Snormmat.txt", c2);
-      if (!c3.empty()) g_out.file("Snorm2mat.txt", c3);
-    } else if (a == "--intermol-ovlp") {  // 100 -> 15: "MONOMER1;MONOMER2;Q1[;Q2...]" (Q: "i,j" or "o" -> ovlpint.txt)
-      const auto f = semis(next());
-      const Wavefunction m1 = read_wavefunction(f.at(0)), m2 = read_wavefunction(f.at(1));
-      std::string t;
-      g_out.print(intermolecular_orbital_overlap(w, m1, m2, std::vector<std::string>(f.begin() + 2, f.end()), &t));
-      if (!t.empty()) g_out.file("ovlpint.txt", t);
-    } else if (a == "--combine") {  // 100 -> 19: "1|2|3;FILE2[;FILE3...][;same][;flip=I,J]" (fragment 1 = the loaded file)
-      const auto f = semis(next());
-      const int ifile = std::stoi(f.at(0));
-      std::vector<Wavefunction> frags{read_wavefunction(w.source_path)};  // the original reloads fragment 1 from disk
-      bool same = false;
-      std::vector<int> flip_idx;
-      for (size_t k = 1; k < f.size(); ++k) {
-        if (f[k] == "same") same = true;
-        else if (f[k].rfind("flip=", 0) == 0)
-          for (double x : nums(f[k].substr(5))) flip_idx.push_back(static_cast<int>(x));
-        else if (!f[k].empty()) frags.push_back(read_wavefunction(f[k]));
-      }
-      std::vector<int> flip(frags.size(), 0);
-      for (int x : flip_idx) flip.at(static_cast<size_t>(x - 1)) = 1;
-      Wavefunction c;
-      const std::string t = combine_fragments(frags, ifile, same, flip, &c);
-      g_out.print(t);
-      if (t.find("Error:") == std::string::npos) {
-        const char* name = ifile == 1 ? "combine.wfn" : ifile == 2 ? "combine.mwfn" : "combine.fch";
-        g_out.file(name, ifile == 1 ? wfn_text(c) : ifile == 2 ? mwfn_text(c, 0) : fch_text(c));
-        g_out.print(std::string(" Combined wavefunction has been outputted to ") + name + " in current folder\n");
-        if (ifile != 1) g_out.print(" The orbitals are sorted from occupation number from high to low\n");
-      }
-    } else if (a == "--orb-int") {  // 200 -> 10: "TYPE;RANGE[;I1,I2;J1,J2]" or "TYPE;6;I,J[;I,J...]" (writes orbint.txt)
-      const auto f = semis(next());
-      const int type = std::stoi(f.at(0)), range = std::stoi(f.at(1));
-      std::array<int, 4> bnd{0, 0, 0, 0};
-      std::vector<std::array<int, 2>> pairs;
-      if (range == 5) {
-        const auto x = nums(f.at(2)), y = nums(f.at(3));
-        bnd = {static_cast<int>(x.at(0)), static_cast<int>(x.at(1)), static_cast<int>(y.at(0)), static_cast<int>(y.at(1))};
-      } else if (range == 6) {
-        for (size_t k = 2; k < f.size(); ++k) {
-          const auto x = nums(f[k]);
-          pairs.push_back({static_cast<int>(x.at(0)), static_cast<int>(x.at(1))});
-        }
-      }
-      std::string t;
-      g_out.print(orbital_integrals(w, type, range, bnd, pairs, &t, nthreads));
-      if (range != 6 || w.kind == WfnKind::RestrictedMC || w.kind == WfnKind::UnrestrictedMC) g_out.file("orbint.txt", t);
-    } else if (a == "--fch-no") {  // 200 -> 16: "DENSTYPE;NOTYPE[;y]" (y: export new.mwfn and reload it)
-      const auto f = semis(next());
-      const std::string t = fch_natural_orbitals(w, f.at(0), f.size() > 1 ? std::stoi(f[1]) : 1);
-      g_out.print(t);
-      if (f.size() > 2 && f[2] == "y" && t.find(" Done!") != std::string::npos) {
-        int nzero = 0;
-        g_out.file("new.mwfn", mwfn_text(w, 0, &nzero));
-        g_out.print(" The NOs have been exported to new.mwfn in current folder\n Loading new.mwfn...\n");
-        w = read_wavefunction("new.mwfn");
-        g_out.print(" Loading finished, now you can use main function 0 to visualize NOs as isosurfaces, or perform various wavefunction analyses based on the NOs\n");
-      }
-    } else if (a == "--lowdin-occ") {  // 200 -> 21
-      g_out.print(lowdin_orthogonalize_occupied(w));
-    } else if (a == "--orb-energy") {  // 300 -> 6: "FOCKFILE;0|1|2|3" (1/3 write orbene.txt, 2/3 replace energies)
-      const auto f = semis(next());
-      std::string t;
-      g_out.print(orbital_energies_from_fock(w, f.at(0), f.size() > 1 ? std::stoi(f[1]) : 0, &t));
-      if (!t.empty()) g_out.file("orbene.txt", t);
-    } else if (a == "--fock-export") {  // 100 -> 17: PATH
-      const std::string path = next();
-      std::string note;
-      const std::string t = fock_export_text(w, &note);
-      g_out.print(note);
-      g_out.file(path, t);
-    } else if (a == "--export-xyz") {  // 26 -> 2 -> -1 on the current atoms
-      g_out.file(next(), xyz_text(w));
-    } else if (a == "--write-wfn") {
-      const std::string path = next();
-      int nzero = 0;
-      g_out.file(path, wfn_text(w, true, &nzero));
-      if (nzero > 0) g_out.print(" Note: Found" + strf("%10d", nzero) + " zero occupied orbitals and have discarded them\n");
-    } else if (a == "--write-fch") {
-      g_out.file(next(), fch_text(w));
-    } else if (a == "--write-mwfn") {  // "PATH[;0|1|2]" (2: with density and overlap matrices)
-      const std::string v = next();
-      const auto c = v.find(';');
-      int nzero = 0;
-      g_out.file(v.substr(0, c), mwfn_text(w, c == std::string::npos ? 0 : std::stoi(v.substr(c + 1)), &nzero));
-      if (nzero > 0) g_out.print(" Note: There are" + strf("%5d", nzero) + " orbitals with all-zero coefficients, which were not exported\n");
-    } else if (a == "--list-gtf") {  // 6 -> 1
-      g_out.print(list_gtfs(w));
-    } else if (a == "--list-basis") {  // 6 -> 2
-      g_out.print(list_basis_functions(w));
-    } else if (a == "--list-orb") {  // 6 -> 3
-      g_out.print(list_orbitals(w));
-    } else if (a == "--orb") {  // 6 -> 4: orbital index
-      g_out.print(orbital_details(w, std::stoi(next())));
-    } else if (a == "--fock") {  // 6 -> 7 -> 0: "gen|FILE[;PATH|-]" (gen: from orbital energies and coefficients)
-      std::string v = next();
-      const auto c = v.find(';');
-      const std::string src = v.substr(0, c), dest = c == std::string::npos ? "intmat.txt" : v.substr(c + 1);
-      std::string note;
-      const FockMatrices f = src == "gen" ? fock_from_orbitals(w, &note) : load_fock_file(w, src, &note);
-      g_out.print(note);
-      const std::string t = fock_matrix_text(w, f);
-      if (dest == "-") g_out.print(t);
-      else g_out.file(dest, t);
-    } else if (a == "--cmat" || a == "--pmat" || a == "--intmat") {  // 6 -> 5 / 6 / 7: "[TYPE;]PATH" (PATH "-" = screen)
-      std::string v = next();
-      int type = 0;
-      if (a == "--intmat") {
-        const auto c = v.find(';');
-        type = std::stoi(v.substr(0, c));
-        v = c == std::string::npos ? "intmat.txt" : v.substr(c + 1);
-      }
-      const std::string t = a == "--cmat" ? coefficient_matrix_text(w) : a == "--pmat" ? density_matrix_text(w) : integral_matrix_text(w, type);
-      if (v == "-") g_out.print(t);
-      else g_out.file(v, t);
-    } else {
-      throw std::invalid_argument("unknown option " + a);
-    }
+template <class T>
+void print_result(const Result<T>& r, bool json, bool envelope) {
+  const std::string out = json ? render_json(r, envelope ? JsonMode::envelope : JsonMode::legacy) : render_text(r);
+  std::fputs(out.c_str(), stdout);
+}
+
+int cmd_population(const std::string& cmd, const std::string& file, int argc, char** argv) {
+  const ArgValues v = collect_arguments(*find_command_spec(cmd), argc, argv, 3);
+  const bool envelope = v.flag("--json-envelope"), json = envelope || v.flag("--json");
+  if (cmd == "chgint") {
+    print_result(run_chgint(file, chgint_args(v)), json, envelope);
+    return 0;
   }
-  g_out.add("format", json_str(w.format));
-  g_out.add("nmo", std::to_string(w.nmo()));
-  g_out.add("nprims", std::to_string(w.nprims()));
-  return g_out.finish();
+  const Wavefunction w = read_wavefunction(file);
+  if (cmd == "charge") {
+    const auto r = run_charge(w, charge_args(v));
+    write_cli_artifacts(r.artifacts);
+    print_result(r, json, envelope);
+    if (!json && v.has("--out") && std::holds_alternative<ChargeResult>(r.value.value)) {
+      std::ofstream os(v.text("--out"));
+      os << r.report;
+    }
+    return 0;
+  }
+  if (cmd == "orbcomp") {
+    print_result(run_orbcomp(w, orbcomp_args(v)), json, envelope);
+    return 0;
+  }
+  const auto r = run_bondorder(w, bondorder_args(v));
+  print_result(r, json, envelope);
+  if (const auto* f = std::get_if<FuzzyBondResult>(&r.value.value); f && !json && v.has("--out")) {
+    std::ofstream out(v.text("--out"));
+    out << f->matrix_file;
+  }
+  return 0;
+}
+
+// P8-M4 batch 3 (gridproc, weak, igm, topo, basin, surface): arguments through the registry, computation in
+// p4_commands.cpp. As before, the files are written, the text (or the legacy JSON object) goes to stdout; a failure
+// after output was produced still writes the files and prints the text produced until then, then the error
+// (stderr; with --json also the {"command", "error", "report", "files"} object), exit 1.
+template <class T>
+int finish_p4(const Result<T>& r, bool json, bool envelope) {
+  write_cli_artifacts(r.artifacts);
+  print_result(r, json, envelope);
+  return 0;
+}
+
+int cmd_p4(const std::string& cmd, const std::string& file, int argc, char** argv) {
+  ArgValues v(*find_command_spec(cmd));
+  try {
+    v = collect_arguments(*find_command_spec(cmd), argc, argv, 3);
+  } catch (const UsageError& e) {  // with --json the commands also printed their error object for usage errors
+    for (int i = 3; i < argc; ++i)
+      if (std::string(argv[i]) == "--json") {
+        ResultMeta meta;
+        meta.command = cmd;
+        std::fputs(render_failure(meta, CommandFailure(e.what(), true, "", {}), JsonMode::legacy).c_str(), stdout);
+        break;
+      }
+    throw;
+  }
+  const bool envelope = v.flag("--json-envelope"), json = envelope || v.flag("--json");
+  try {
+    if (cmd == "weak") return finish_p4(run_weak(file, weak_args(v)), json, envelope);
+    if (cmd == "igm") return finish_p4(run_igm(file, igm_args(v)), json, envelope);
+    if (cmd == "gridproc") return finish_p4(run_gridproc(file, gridproc_args(v)), json, envelope);
+    if (cmd == "topo") return finish_p4(run_topo(file, session_args(v)), json, envelope);
+    if (cmd == "basin") return finish_p4(run_basin(file, session_args(v)), json, envelope);
+    return finish_p4(run_surface(file, session_args(v)), json, envelope);
+  } catch (const CommandFailure& f) {
+    write_cli_artifacts(f.artifacts);
+    if (!json) std::fputs(f.report.c_str(), stdout);
+    std::fprintf(stderr, "%s\n", f.what());
+    if (json) {
+      ResultMeta meta;
+      meta.command = cmd;
+      meta.input_path = file;
+      try {
+        meta.input_sha256 = file_sha256(file);
+      } catch (const std::exception&) {
+      }
+      std::fputs(render_failure(meta, f, envelope ? JsonMode::envelope : JsonMode::legacy).c_str(), stdout);
+    }
+    return 1;
+  }
+}
+
+// P8-M4 batch 4. geom and modwfn: as before, the files are written when produced and the text (or the legacy JSON
+// object) goes to stdout; an error prints the text produced until then, the message (stderr; with --json also the
+// {"command", "error", "report", "files"} object), exit 1. adndp, cda, cdft, etsnocv, other: the text, then the files
+// (write errors ignored, as before); --json is accepted and changes nothing, as before.
+int cmd_b4(const std::string& cmd, const std::string& file, int argc, char** argv) {
+  const bool legacy_json_object = cmd == "geom" || cmd == "modwfn";
+  ArgValues v(*find_command_spec(cmd));
+  try {
+    v = collect_arguments(*find_command_spec(cmd), argc, argv, 3);
+  } catch (const UsageError& e) {
+    for (int i = 3; legacy_json_object && i < argc; ++i)
+      if (std::string(argv[i]) == "--json") {
+        ResultMeta meta;
+        meta.command = cmd;
+        std::fputs(render_failure(meta, CommandFailure(e.what(), true, "", {}), JsonMode::legacy).c_str(), stdout);
+        break;
+      }
+    throw;
+  }
+  const bool envelope = v.flag("--json-envelope");
+  if (!legacy_json_object) {
+    const auto r = run_action_session(cmd, file, action_session_args(v));
+    if (envelope) print_result(r, true, true);
+    else std::fputs(r.report.c_str(), stdout);
+    for (const auto& a : r.artifacts) {
+      std::ofstream f(a.name);
+      f << a.content;
+    }
+    return 0;
+  }
+  const bool json = envelope || v.flag("--json");
+  try {
+    if (cmd == "geom") print_result(run_geom(file, session_args(v), true), json, envelope);
+    else print_result(run_modwfn(file, session_args(v), true), json, envelope);
+    return 0;
+  } catch (const CommandFailure& f) {  // the files are already written
+    if (!json) std::fputs(f.report.c_str(), stdout);
+    std::fprintf(stderr, "%s\n", f.what());
+    if (json) {
+      ResultMeta meta;
+      meta.command = cmd;
+      meta.input_path = file;
+      try {
+        meta.input_sha256 = file_sha256(file);
+      } catch (const std::exception&) {
+      }
+      std::fputs(render_failure(meta, f, envelope ? JsonMode::envelope : JsonMode::legacy).c_str(), stdout);
+    }
+    return 1;
+  }
+}
+
+int cmd_b5(const std::string& cmd, const std::string& file, int argc, char** argv) {
+  const CommandSpec& spec = *find_command_spec(cmd);
+  ArgValues v(spec);
+  try {
+    v = collect_arguments(spec, argc, argv, 3);
+  } catch (const UsageError& e) {
+    std::fprintf(stderr, "openmtf: error: %s\n", e.what());
+    return 2;
+  }
+  const bool envelope = v.flag("--json-envelope");
+  const bool json = envelope || v.flag("--json");
+  try {
+    Result<Batch5CommandResult> r;
+    if (cmd == "point-report") r = run_point_report(file, v);
+    else if (cmd == "intgrid") r = run_intgrid(file, v);
+    else if (cmd == "line") r = run_line(file, v);
+    else if (cmd == "plane") r = run_plane(file, v);
+    else if (cmd == "grid") r = run_grid(file, v);
+    else if (cmd == "aom") r = run_aom(file, v);
+    else if (cmd == "nbo") r = run_nbo(file, v);
+    else if (cmd == "aigm") r = run_aigm(file, v);
+    else if (cmd == "anci") r = run_anci(file, v);
+    else if (cmd == "vdwpot") r = run_vdwpot(file, v);
+    else if (cmd == "fuzzy") r = run_fuzzy(file, v);
+    else if (cmd == "export") r = run_export(file, v);
+    else r = run_scfmon(file, v);
+    for (const auto& a : r.artifacts) {
+      std::ofstream out(a.name);
+      if (!out) throw std::runtime_error("cannot write " + a.name);
+      out << a.content;
+    }
+    for (const auto& d : r.diagnostics) std::fputs(d.message.c_str(), stderr);
+    if (json) std::fputs(render_json(r, envelope ? JsonMode::envelope : JsonMode::legacy).c_str(), stdout);
+    else std::fputs(render_text(r).c_str(), stdout);
+    return 0;
+  } catch (const CommandFailure& f) {
+    for (const auto& a : f.artifacts) {
+      std::ofstream out(a.name);
+      if (!out) throw std::runtime_error("cannot write " + a.name);
+      out << a.content;
+    }
+    if (!json) std::fputs(f.report.c_str(), stdout);
+    const bool generic_error = cmd == "point-report" || cmd == "intgrid" || cmd == "line" || cmd == "plane" ||
+                               cmd == "grid" || cmd == "aom" || cmd == "nbo";
+    if (generic_error) std::fprintf(stderr, "openmtf: error: %s\n", f.what());
+    else std::fprintf(stderr, "%s\n", f.what());
+    if (json && (envelope || cmd == "aigm" || cmd == "anci" || cmd == "vdwpot")) {
+      ResultMeta meta;
+      meta.command = cmd;
+      meta.input_path = file;
+      try {
+        meta.input_sha256 = file_sha256(file);
+      } catch (const std::exception&) {
+      }
+      std::fputs(render_failure(meta, f, envelope ? JsonMode::envelope : JsonMode::legacy).c_str(), stdout);
+    }
+    return 1;
+  }
 }
 
 int main(int argc, char** argv) {
+  if (argc >= 2 && std::string(argv[1]) == "commands") {  // P8-M2: the command registry
+    if (argc == 3 && std::string(argv[2]) == "--json") {
+      std::fputs(command_specs_json().c_str(), stdout);
+      return 0;
+    }
+    if (argc != 2) {
+      std::fprintf(stderr, "openmtf: error: usage: openmtf commands [--json]\n");
+      return 2;
+    }
+    for (const auto& spec : command_specs())
+      std::printf("%-13s %-7s %s\n", spec.name.c_str(), to_string(spec.status), spec.summary.c_str());
+    return 0;
+  }
+  if (argc >= 2 && std::string(argv[1]) == "help") {
+    const CommandSpec* spec = argc == 3 ? find_command_spec(argv[2]) : nullptr;
+    if (!spec) {
+      std::fprintf(stderr, "openmtf: error: usage: openmtf help <command>; 'openmtf commands' lists the commands\n");
+      return 2;
+    }
+    std::fputs(command_help(*spec).c_str(), stdout);
+    return 0;
+  }
   if (argc < 3) {
     usage();
     return 2;
   }
   std::string cmd = argv[1], file = argv[2];
-  if (cmd == "fuzzy") {
-    try {
-      return cmd_fuzzy(argc, argv);
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "%s\n", e.what());
-      return 1;
-    }
-  }
-  {
-    using Cmd = int (*)(int, char**);
-    const std::vector<std::pair<std::string, Cmd>> p4 = {
-        {"aigm", cmd_aigm}, {"anci", cmd_anci},   {"vdwpot", cmd_vdwpot}, {"igm", cmd_igm},         {"weak", cmd_weak},
-        {"gridproc", cmd_gridproc}, {"topo", cmd_topo}, {"basin", cmd_basin}, {"surface", cmd_surface},
-        {"geom", cmd_geom}, {"modwfn", cmd_modwfn}, {"export", cmd_export}, {"scfmon", cmd_scfmon}};
-    for (const auto& [name, fn] : p4) {
-      if (cmd != name) continue;
-      std::vector<char*> args;  // --json is handled here, the command sees the other arguments
-      for (int i = 0; i < argc; ++i) {
-        if (i >= 3 && std::string(argv[i]) == "--json") g_out.json = true;
-        else args.push_back(argv[i]);
-      }
-      g_out.command = name;
-      try {
-        return fn(static_cast<int>(args.size()), args.data());
-      } catch (const std::exception& e) {
-        return g_out.fail(e.what());
-      }
-    }
-  }
-  bool json = false, with_coef = false, alie_decomp = false;
+  if (cmd == "fuzzy") return cmd_b5(cmd, file, argc, argv);
+  bool json = false, envelope = false, with_coef = false, alie_decomp = false;
   double unit = 1.0;
   int deriv = 2, nthreads = 1;
   std::vector<Vec3> pts;
@@ -2918,12 +1278,31 @@ int main(int argc, char** argv) {
   int method = 0, mcbo_type = 0;
   FuncParams fpar;
   try {
+    if (cmd == "charge" || cmd == "orbcomp" || cmd == "bondorder" || cmd == "chgint")
+      return cmd_population(cmd, file, argc, argv);  // P8-M4 batch 2: registry arguments, structured result
+    if (cmd == "weak" || cmd == "igm" || cmd == "gridproc" || cmd == "topo" || cmd == "basin" || cmd == "surface")
+      return cmd_p4(cmd, file, argc, argv);  // P8-M4 batch 3
+    if (cmd == "geom" || cmd == "modwfn" || cmd == "adndp" || cmd == "cda" || cmd == "cdft" || cmd == "etsnocv" ||
+        cmd == "other")
+      return cmd_b4(cmd, file, argc, argv);  // P8-M4 batch 4
+    if (cmd == "point-report" || cmd == "intgrid" || cmd == "line" || cmd == "plane" || cmd == "grid" ||
+        cmd == "aom" || cmd == "nbo" || cmd == "aigm" || cmd == "anci" || cmd == "vdwpot" || cmd == "fuzzy" ||
+        cmd == "export" || cmd == "scfmon")
+      return cmd_b5(cmd, file, argc, argv);  // P8-M4 batch 5
+    if (const CommandSpec* spec = find_command_spec(cmd); spec && spec->status == CommandStatus::stable)
+      validate_arguments(*spec, argc, argv, 3);  // P8-M2: stable commands are checked against the registry
     for (int i = 3; i < argc; ++i) {
       std::string a = argv[i];
       auto need = [&](int n) {
         if (i + n >= argc) throw std::invalid_argument("missing value after " + a);
       };
       if (a == "--json") json = true;
+      else if (a == "--json-envelope") {  // only the commands migrated to the P8 result framework emit the envelope
+        const CommandSpec* spec = find_command_spec(cmd);
+        if (!spec || !find_option(*spec, a)) throw std::invalid_argument("unknown option " + a);
+        json = true;
+        envelope = true;
+      }
       else if (a == "--with-coef") with_coef = true;
       else if (a == "--alie-decomp") alie_decomp = true;
       else if (a == "--stats" || a == "--per-atom") {  // retained output is always enabled
@@ -3146,114 +1525,13 @@ int main(int argc, char** argv) {
         fpar.edr_d = std::stod(argv[++i]);
       } else if (a == "--ref") {  // 1000 -> 1 reference point of functions 17/19: "x,y,z" Bohr, "x,y,z A" Angstrom
         need(1);
-        std::string s = argv[++i];
-        const bool ang = s.find('A') != std::string::npos;
-        for (char& ch : s)
-          if (ch == ',' || ch == 'A') ch = ' ';
-        std::istringstream in(s);
-        Vec3 r{};
-        if (!(in >> r[0] >> r[1] >> r[2])) throw std::invalid_argument("--ref needs x,y,z (Bohr) or \"x,y,z A\"");
-        if (ang)
-          for (double& x : r) x /= kBohrToAngstrom;
-        fpar.ref = r;
+        fpar.ref = parse_reference_point(argv[++i]);
       } else throw std::invalid_argument("unknown option " + a);
     }
     if (cmd == "nbo") return cmd_nbo(file, json);
-    if (cmd == "etsnocv") {  // main function 23: --frags "F1;F2;..." --actions "A;B;..." (see ets_nocv_session)
-      std::vector<std::string> acts, frs;
-      {
-        std::stringstream ss(adndp_actions);
-        for (std::string x; std::getline(ss, x, ';');)
-          if (!x.empty()) acts.push_back(x);
-        std::stringstream sf(cda_frags);
-        for (std::string x; std::getline(sf, x, ';');)
-          if (!x.empty()) frs.push_back(x);
-      }
-      std::map<std::string, std::string> files;
-      std::fputs(ets_nocv_session(file, frs, acts, &files, nthreads).c_str(), stdout);
-      for (const auto& [n, t] : files) {
-        std::ofstream f(n);
-        f << t;
-      }
-      return 0;
-    }
-    if (cmd == "cdft") {  // main function 22: --actions "A;B;..." (see cdft_session)
-      std::vector<std::string> acts;
-      {
-        std::stringstream ss(adndp_actions);
-        for (std::string x; std::getline(ss, x, ';');)
-          if (!x.empty()) acts.push_back(x);
-      }
-      std::map<std::string, std::string> files;
-      std::fputs(cdft_session(file, acts, &files, nthreads).c_str(), stdout);
-      for (const auto& [n, t] : files) {
-        std::ofstream f(n);
-        f << t;
-      }
-      return 0;
-    }
-    if (cmd == "other") {  // main functions 100/200/300 (P6 M7): --actions "A;B;..." (see other_session)
-      std::vector<std::string> acts;
-      {
-        std::stringstream ss(adndp_actions);
-        for (std::string x; std::getline(ss, x, ';');)
-          if (!x.empty()) acts.push_back(x);
-      }
-      std::map<std::string, std::string> files;
-      std::fputs(other_session(file, acts, &files, nthreads).c_str(), stdout);
-      for (const auto& [n, t] : files) {
-        std::ofstream f(n);
-        f << t;
-      }
-      return 0;
-    }
-    if (cmd == "cda") {  // main function 16: --frags "F1;F2;..." --actions "A;B;..." (see cda_session)
-      std::vector<std::string> acts, frs;
-      {
-        std::stringstream ss(adndp_actions);
-        for (std::string x; std::getline(ss, x, ';');)
-          if (!x.empty()) acts.push_back(x);
-        std::stringstream sf(cda_frags);
-        for (std::string x; std::getline(sf, x, ';');)
-          if (!x.empty()) frs.push_back(x);
-      }
-      std::map<std::string, std::string> files;
-      std::fputs(cda_session(file, frs, acts, &files).c_str(), stdout);
-      for (const auto& [n, t] : files) {
-        std::ofstream f(n);
-        f << t;
-      }
-      return 0;
-    }
-    if (cmd == "adndp") {  // main function 14: --actions "A;B;..." (see adndp_session)
-      std::vector<std::string> acts;
-      {
-        std::stringstream ss(adndp_actions);
-        for (std::string x; std::getline(ss, x, ';');)
-          if (!x.empty()) acts.push_back(x);
-      }
-      std::map<std::string, std::string> files;
-      std::fputs(adndp_session(file, acts, &files).c_str(), stdout);
-      for (const auto& [n, t] : files) {
-        std::ofstream f(n);
-        f << t;
-      }
-      return 0;
-    }
-    if (cmd == "chgint") {  // population menu 7 -> -2 on a .chg file
-      if (frag1_arg.empty() || frag2_arg.empty()) throw std::invalid_argument("chgint requires --frag1 and --frag2");
-      const auto at = read_chg_file(file);
-      const ChargeInteraction r = fragment_charge_interaction(at, fragment_arg(frag1_arg), fragment_arg(frag2_arg));
-      if (!json)
-        std::fputs(r.report.c_str(), stdout);
-      else
-        std::printf("{\"hartree\":%s,\"kj_mol\":%s,\"kcal_mol\":%s}\n", g17(r.hartree).c_str(), g17(r.kj_mol).c_str(),
-                    g17(r.kcal_mol).c_str());
-      return 0;
-    }
     Wavefunction w = read_wavefunction(file);
-    if (cmd == "info") return cmd_info(w, json, with_coef);
-    if (cmd == "orthonorm") return cmd_orthonorm(w, json);
+    if (cmd == "info") return cmd_info(w, json, with_coef, envelope);
+    if (cmd == "orthonorm") return cmd_orthonorm(w, json, envelope);
     if (cmd == "point-report") {
       Vec3 p{};
       if (atom1 > 0) {
@@ -3281,16 +1559,12 @@ int main(int argc, char** argv) {
     }
     if (cmd == "point") {
       if (pts.empty()) throw std::invalid_argument("point: give --xyz or --points-file");
-      for (int k : orbs)
-        if (k < 1 || k > w.nmo()) throw std::invalid_argument("orbital index out of range 1.." + std::to_string(w.nmo()));
-      return cmd_point(w, pts, unit, deriv, orbs, nthreads, json);
+      check_orbital_list(w, orbs);
+      return cmd_point(w, pts, unit, deriv, orbs, nthreads, json, envelope);
     }
     if (cmd == "integrate") {
-      if (func == 4 || func == 44) {
-        if (orbital1 < 1 || orbital1 > w.nmo()) throw std::invalid_argument("--orbital out of range");
-        fpar.orbital = orbital1 - 1;
-      }
-      return cmd_integrate(w, func, fpar, radpot, sphpot, radcut, nthreads, json);
+      fpar = checked_func_params(w, func, orbital1, fpar);
+      return cmd_integrate(w, func, fpar, radpot, sphpot, radcut, nthreads, json, envelope);
     }
     if (cmd == "intgrid") return cmd_intgrid(w, radpot, sphpot, radcut, nthreads, outpath);
     if (cmd == "line" || cmd == "plane" || cmd == "grid") {
@@ -3417,275 +1691,6 @@ int main(int argc, char** argv) {
       }
       return 0;
     }
-    if (cmd == "charge" && w.cell.dims > 0 && (method == 2 || method == 10 || method == 11 || method == 12 || method == 13 || method == 18))
-      throw std::invalid_argument("Error: This method currently does not support periodic wavefunction!");  // population.f90:72
-    if (cmd == "charge" && method == 18) {
-      RespOptions ro;
-      ro.points.nthreads = nthreads;
-      ro.two_stage = !resp_one_stage;
-      ro.grid_type = resp_grid;
-      ro.equivalence = resp_eqv;
-      if (!frag1_arg.empty()) ro.points.fragment = fragment_arg(frag1_arg);
-      ro.points.esp_type = esp_type;
-      ro.points.radii = fit_radii;
-      ro.points.mk_density = mk_density;
-      ro.points.chelpg_spacing = chelpg_spacing;
-      ro.points.chelpg_extension = chelpg_extension;
-      if (!mk_layers_arg.empty())
-        for (double x : parse_list(mk_layers_arg)) ro.points.mk_layers.push_back(x);
-      if (!resp_eqv_file.empty()) {  // one group per line, e.g. 1,3-5 (str2arr syntax)
-        std::ifstream in(resp_eqv_file);
-        if (!in) throw std::runtime_error("cannot open " + resp_eqv_file);
-        std::string line;
-        while (std::getline(in, line))
-          if (line.find_first_not_of(" \t\r") != std::string::npos) {
-            line.erase(std::remove(line.begin(), line.end(), ' '), line.end());
-            ro.equivalence_groups.push_back(fragment_arg(line));
-          }
-        ro.equivalence = 1;
-      }
-      if (!resp_chgcons_file.empty()) {  // "atoms value" per line, atoms in str2arr syntax
-        std::ifstream in(resp_chgcons_file);
-        if (!in) throw std::runtime_error("cannot open " + resp_chgcons_file);
-        std::string line;
-        while (std::getline(in, line)) {
-          while (!line.empty() && (line.back() == ' ' || line.back() == '\r')) line.pop_back();
-          if (line.empty()) continue;
-          const size_t sp = line.rfind(' ');
-          if (sp == std::string::npos) throw std::runtime_error("bad charge constraint line: " + line);
-          std::string at = line.substr(0, sp);
-          at.erase(std::remove(at.begin(), at.end(), ' '), at.end());
-          ro.charge_constraints.push_back({fragment_arg(at), std::stod(line.substr(sp + 1))});
-        }
-      }
-      const RespResult r = resp_charges(w, ro);
-      if (!chg_arg.empty()) {
-        std::ofstream cs(chg_arg);
-        if (!cs) throw std::runtime_error("cannot write " + chg_arg);
-        cs << chg_file_text(w, r.charge);
-      }
-      if (!json) {
-        std::fputs(r.report.c_str(), stdout);
-      } else {
-        std::printf("{\"method\":18,\"charge\":%s,\"npoints\":%zu,\"rmse\":%s,\"rrmse\":%s}\n", vec_json(r.charge).c_str(),
-                    r.points.size(), g17(r.rmse).c_str(), g17(r.rrmse).c_str());
-      }
-      return 0;
-    }
-    if (cmd == "charge" && (method == 12 || method == 13)) {
-      EspFitOptions eo;
-      eo.nthreads = nthreads;
-      if (!frag1_arg.empty()) eo.fragment = fragment_arg(frag1_arg);
-      if (!atoms_arg.empty()) eo.atoms = fragment_arg(atoms_arg);
-      eo.esp_type = esp_type;
-      eo.radii = fit_radii;
-      eo.mk_density = mk_density;
-      eo.chelpg_spacing = chelpg_spacing;
-      eo.chelpg_extension = chelpg_extension;
-      if (!mk_layers_arg.empty())
-        for (double x : parse_list(mk_layers_arg)) eo.mk_layers.push_back(x);
-      const EspFitResult r = esp_fit_charges(w, method, eo);
-      if (!chg_arg.empty()) {
-        std::ofstream cs(chg_arg);
-        if (!cs) throw std::runtime_error("cannot write " + chg_arg);
-        cs << chg_file_text(w, r.charge);
-      }
-      if (!json) {
-        std::fputs(r.report.c_str(), stdout);
-      } else {
-        std::printf("{\"method\":%d,\"charge\":%s,\"npoints\":%zu,\"rmse\":%s,\"rrmse\":%s}\n", method,
-                    vec_json(r.charge).c_str(), r.points.size(), g17(r.rmse).c_str(), g17(r.rrmse).c_str());
-      }
-      return 0;
-    }
-    if (cmd == "charge") {
-      if (method == 21 || method == 22 || method == 23) {
-        CmbisOptions co;
-        co.nthreads = nthreads;
-        co.pbc_spacing = pbc_spacing;
-        co.grid_quality = cmbis_grid;
-        co.constraint = cmbis_constraint;
-        co.double_integration = cmbis_dblint;
-        if (!cmbis_plot_arg.empty()) {
-          std::ifstream pin(cmbis_plot_arg);
-          if (!pin) throw std::runtime_error("fort.80 file not found: " + cmbis_plot_arg);
-          std::ostringstream ss;
-          ss << pin.rdbuf();
-          co.plot_input = ss.str();
-        }
-        const CmbisResult r = method == 21 ? cmbis(w, co) : (method == 22 ? embis(w, co) : aembis(w, co));
-        if (!chg_arg.empty()) {
-          std::ofstream cs(chg_arg);
-          if (!cs) throw std::runtime_error("cannot write " + chg_arg);
-          cs << chg_file_text(w, r.charge);  // imode=0: printatmchg prints the raw charges, not normalized
-        }
-        if (cmbis_mpl) {
-          // eoutatommpl/outatommpl: <name>.<ext> in the current folder, name = file name up to the first '.'
-          std::string stem = file.substr(file.find_last_of('/') == std::string::npos ? 0 : file.find_last_of('/') + 1);
-          if (stem.find('.') != std::string::npos) stem.erase(stem.find('.'));
-          auto save = [&](const std::string& text, const char* ext) {
-            const std::string fn = stem + "." + ext;
-            std::ofstream out(fn);
-            if (!out) throw std::runtime_error("cannot write " + fn);
-            out << text;
-            std::fprintf(stderr, " Atomic multipoles have been saved to %s in current folder\n", fn.c_str());
-          };
-          save(r.mpl_file, method == 21 ? "mbis_mpl" : (method == 22 ? "embis_mpl" : "aembis_mpl"));
-          if (r.has_constrained) save(r.constrained_mpl_file, method == 21 ? "cmbis_mpl" : "cembis_mpl");
-        }
-        if (!json) {
-          std::fputs(r.report.c_str(), stdout);
-          if (!r.plot_output.empty()) std::fputs(r.plot_output.c_str(), stdout);
-        } else {
-          auto mpl = [&](const MbisMultipoles& m) {
-            return "{\"achg\":" + mat_json(m.achg) + ",\"adip\":" + mat_json(m.adip) + ",\"aquad\":" + mat_json(m.aquad) +
-                   ",\"aquadt\":" + mat_json(m.aquadt) + ",\"aoct\":" + mat_json(m.aoct) + ",\"aoctt\":" + mat_json(m.aoctt) +
-                   ",\"ahex\":" + mat_json(m.ahex) + ",\"ahext\":" + mat_json(m.ahext) + ",\"mchg\":" + g17(m.mchg) +
-                   ",\"mdip\":" + mat_json(m.mdip) + ",\"mquad\":" + mat_json(m.mquad) + ",\"mquadt\":" + mat_json(m.mquadt) +
-                   ",\"moct\":" + mat_json(m.moct) + ",\"moctt\":" + mat_json(m.moctt) + ",\"mhex\":" + mat_json(m.mhex) +
-                   ",\"mhext\":" + mat_json(m.mhext) + ",\"tsum1\":" + g17(m.tsum1) + ",\"tsum2\":" + g17(m.tsum2) + "}";
-          };
-          std::string o = "{\"method\":" + std::to_string(method) + ",\"cycles\":" + std::to_string(r.cycles) +
-                          ",\"converged\":" + (r.converged ? "true" : "false") + ",\"charge\":" + vec_json(r.charge) +
-                          ",\"atomic_volume\":" + vec_json(r.atomic_volume) + ",\"bond_order\":" + mat_json(r.bond_order) +
-                          ",\"dsinfo\":" + g17(r.dsinfo) + ",\"multipoles\":" + mpl(r.mpl);
-          if (r.has_dblint)
-            o += ",\"dblint\":{\"nelec\":" + g17(r.dbl_nelec) + ",\"vnn\":" + g17(r.dbl_vnn) + ",\"vne\":" + g17(r.dbl_vne) +
-                 ",\"jee\":" + g17(r.dbl_jee) + ",\"vaa_total\":" + g17(r.dbl_vaa_total) + ",\"vaa\":" + mat_json(r.dbl_vaa) + "}";
-          if (r.has_constrained) {
-            Eigen::VectorXd kap(static_cast<Eigen::Index>(r.kappa.size()));
-            for (size_t k = 0; k < r.kappa.size(); ++k) kap[static_cast<Eigen::Index>(k)] = r.kappa[k];
-            o += ",\"constrained\":{\"multipoles\":" + mpl(r.constrained_mpl) + ",\"dsinfo\":" + g17(r.constrained_dsinfo) +
-                 ",\"kappa\":" + vec_json(kap) + "}";
-          }
-          std::printf("%s}\n", o.c_str());
-        }
-        return 0;
-      }
-      if (method != 1 && method != 2 && (method < 5 || method > 9) && method != 10 && method != 11 &&
-          (method != 15 && method != 16 && method != -16) && method != 20 && method != 21 && method != 22 && method != 24 && method != 17 &&
-          method != 19)
-        throw std::invalid_argument("charge: unsupported --method");
-      ChargeOptions opt;
-      opt.nthreads = nthreads;
-      if (!frag1_arg.empty()) opt.fragment = fragment_arg(frag1_arg);
-      opt.atmrad_dir = atmrad_arg;
-      if (!net_charge_arg.empty()) opt.net_charge = std::stod(net_charge_arg);
-      opt.eem_parameter_set = eem_set;
-      opt.qeq_variant = qeq_variant;
-      opt.pbc_algorithm = pbc_grid;
-      opt.pbc_spacing = pbc_spacing;
-      opt.eqeq = eqeq;
-      const ChargeResult r = compute_charges(w, static_cast<ChargeMethod>(method), opt);
-      if (!chg_arg.empty()) {
-        std::ofstream cs(chg_arg);
-        if (!cs) throw std::runtime_error("cannot write " + chg_arg);
-        cs << chg_file_text(w, chg_charges(r));
-      }
-      if (!json) {
-        const std::string text = r.report.empty() ? format_charge_report(w, r) : r.report;
-        std::fputs(text.c_str(), stdout);
-        if (!outpath.empty()) {
-          std::ofstream os(outpath);
-          os << text;
-        }
-      } else {
-        std::string o = "{\"method\":" + std::to_string(method) +
-                        (r.iterations ? ",\"iterations\":" + std::to_string(r.iterations) : "") +
-                        ",\"population\":" + vec_json(r.population) +
-                        ",\"alpha_population\":" + vec_json(r.alpha_population) +
-                        ",\"beta_population\":" + vec_json(r.beta_population) +
-                        ",\"spin_population\":" + vec_json(r.spin_population) + ",\"charge\":" + vec_json(r.charge) +
-                        (r.normalized_charge.size() ? ",\"normalized_charge\":" + vec_json(r.normalized_charge) : "") +
-                        ",\"basis_population\":" + vec_json(r.basis_population) +
-                        ",\"basis_alpha_population\":" + vec_json(r.basis_alpha_population) +
-                        ",\"basis_beta_population\":" + vec_json(r.basis_beta_population) +
-                        ",\"basis_spin_population\":" + vec_json(r.basis_spin_population) +
-                        ",\"shell_population\":" + vec_json(r.shell_population) +
-                        ",\"shell_alpha_population\":" + vec_json(r.shell_alpha_population) +
-                        ",\"shell_beta_population\":" + vec_json(r.shell_beta_population) +
-                        ",\"shell_spin_population\":" + vec_json(r.shell_spin_population) +
-                        ",\"gross_atom\":" + mat_json(r.gross_atom);
-        if (r.fragment_charge) o += ",\"fragment_charge\":" + g17(*r.fragment_charge);
-        if (r.fragment_population) o += ",\"fragment_population\":" + g17(*r.fragment_population);
-        if (r.fragment_spin_population) o += ",\"fragment_spin_population\":" + g17(*r.fragment_spin_population);
-        std::printf("%s}\n", o.c_str());
-      }
-      return 0;
-    }
-    if (cmd == "orbcomp" && method == 100) {
-      LobaOptions lo;
-      lo.nthreads = nthreads;
-      lo.mloba = mloba;
-      if (loba_threshold > 0) lo.threshold_percent = loba_threshold;
-      if (!frag1_arg.empty()) lo.fragment = fragment_arg(frag1_arg);
-      const LobaResult r = loba(w, lo);
-      if (!json) {
-        std::fputs(r.report.c_str(), stdout);
-      } else {
-        std::string o = "{\"method\":100,\"oxidation_state\":[";
-        for (size_t i = 0; i < r.oxidation_state.size(); ++i) o += (i ? "," : "") + std::to_string(r.oxidation_state[i]);
-        o += "],\"sum\":" + std::to_string(r.sum) + ",\"atom_composition\":" + mat_json(r.atom_composition);
-        if (r.fragment_oxidation_state) o += ",\"fragment\":" + std::to_string(*r.fragment_oxidation_state);
-        std::printf("%s}\n", o.c_str());
-      }
-      return 0;
-    }
-    if (cmd == "orbcomp") {
-      if (method < 1 || method > 10) throw std::invalid_argument("orbcomp: unsupported --method");
-      std::vector<int> selected;
-      for (int k : orbs) {
-        if (k < 1 || k > w.nmo()) throw std::invalid_argument("orbital index out of range");
-        selected.push_back(k - 1);
-      }
-      OrbCompOptions opt;
-      opt.nthreads = nthreads;
-      opt.method = static_cast<OrbCompMethod>(method);
-      opt.atmrad_dir = atmrad_arg;
-      if (!frag1_arg.empty()) opt.fragment1 = fragment_arg(frag1_arg);
-      if (!frag2_arg.empty()) opt.fragment2 = fragment_arg(frag2_arg);
-      const OrbCompResult r = orbital_composition(w, selected, opt);
-      if (!json) {
-        std::fputs(format_orbital_composition(w, r, opt).c_str(), stdout);
-      } else {
-        std::string o = "{\"method\":" + std::to_string(method) + ",\"orbitals\":[";
-        for (size_t k = 0; k < r.orbitals.size(); ++k) {
-          const auto& x = r.orbitals[k];
-          if (k) o += ",";
-          o += "{\"orbital\":" + std::to_string(x.orbital + 1) + ",\"basis_local\":" + vec_json(x.basis_local) +
-               ",\"basis_cross\":" + vec_json(x.basis_cross) + ",\"basis_total\":" + vec_json(x.basis_total) +
-               ",\"shell_total\":" + vec_json(x.shell_total) + ",\"atom_total\":" + vec_json(x.atom_total) +
-               ",\"fragment1\":" + g17(100.0 * (x.fragment1 + x.fragment_internal_cross + x.fragment_external_cross)) +
-               ",\"fragment12_total\":" + g17(100.0 * x.fragment12_total) +
-               ",\"delocalization_index\":" + g17(x.delocalization_index) +
-               ",\"sum_before_normalization\":" + g17(x.sum_before_normalization) + "}";
-        }
-        std::printf("%s]}\n", o.c_str());
-      }
-      return 0;
-    }
-    if (cmd == "bondorder" && (method == 7 || method == 8)) {
-      FuzzyBondOptions fo;
-      fo.nthreads = nthreads;
-      if (pbc_spacing_set) fo.pbc_spacing = pbc_spacing;
-      if (!frag1_arg.empty()) fo.fragment1 = fragment_arg(frag1_arg);
-      if (!frag2_arg.empty()) fo.fragment2 = fragment_arg(frag2_arg);
-      const FuzzyBondResult r = method == 7 ? fuzzy_bond_order(w, fo) : laplacian_bond_order(w, fo);
-      if (!json) {
-        std::fputs(r.report.c_str(), stdout);
-        if (!outpath.empty()) {
-          std::ofstream out(outpath);
-          out << r.matrix_file;
-        }
-      } else {
-        std::string o = "{\"method\":" + std::to_string(method) + ",\"total\":" + mat_json(r.total);
-        if (r.spin_resolved) o += ",\"alpha\":" + mat_json(r.alpha) + ",\"beta\":" + mat_json(r.beta);
-        if (method == 7) o += ",\"aom_error\":" + g17(r.aom_error);
-        if (r.fragment_total) o += ",\"fragment_total\":" + g17(*r.fragment_total);
-        std::printf("%s}\n", o.c_str());
-      }
-      return 0;
-    }
     if (cmd == "aom") {  // fuzzy atomic space analysis 15 -> 3 (Becke, atomic grids)
       FuzzyBondOptions ao;
       ao.nthreads = nthreads;
@@ -3698,158 +1703,15 @@ int main(int argc, char** argv) {
       out << r.file_text;
       return 0;
     }
-    if (cmd == "bondorder" && method == 20) {
-      BodOptions bo;
-      bo.mode = bod_mode;
-      bo.file = bod_file;
-      if (bod_mode == 1 || bod_mode == 2) {
-        const Fragment c = fragment_arg(atoms_arg);
-        if (c.size() != 2) throw std::invalid_argument("BOD modes 1/2 need --atoms i,j");
-        bo.center1 = c[0];
-        bo.center2 = c[1];
-      } else if (bod_mode == 3) {
-        bo.fragment1 = fragment_arg(frag1_arg);
-        bo.fragment2 = fragment_arg(frag2_arg);
-      }
-      const BodResult r = bod_nado(w, bo);
-      if (!json) {
-        std::fputs(r.report.c_str(), stdout);
-      } else {
-        std::string o = "{\"method\":20,\"eigenvalues\":" + vec_json(r.eigenvalues);
-        if (r.eigenvalues_beta.size()) o += ",\"eigenvalues_beta\":" + vec_json(r.eigenvalues_beta);
-        std::printf("%s}\n", o.c_str());
-      }
-      return 0;
-    }
-    if (cmd == "bondorder" && method == 10) {
-      IbsiOptions io;
-      io.nthreads = nthreads;
-      io.grid = ibsi_grid;
-      io.igm_type = ibsi_igm;
-      if (!frag1_arg.empty()) io.fragment1 = fragment_arg(frag1_arg);
-      if (!frag2_arg.empty()) io.fragment2 = fragment_arg(frag2_arg);
-      for (double x : parse_list(atoms_arg)) io.atoms.push_back(static_cast<int>(x));
-      const IbsiResult r = ibsi(w, io);
-      if (!json) {
-        std::fputs(r.report.c_str(), stdout);
-      } else {
-        std::printf("{\"method\":10,\"dg_pair\":%s,\"ibsi\":%s}\n", mat_json(r.dg_pair).c_str(), mat_json(r.ibsi).c_str());
-      }
-      return 0;
-    }
-    if (cmd == "bondorder") {
-      if (method != 1 && method != 2 && method != 3 && method != 4 && method != 5 && method != 6 && method != 11)
-        throw std::invalid_argument("bondorder: P3-M1 supports --method 1|2|3|4|5|6|7|8|10|11");
-      Fragment atoms;
-      for (double x : parse_list(atoms_arg)) {
-        if (x < 1 || x != std::floor(x)) throw std::invalid_argument("--atoms must contain positive integers");
-        atoms.push_back(static_cast<int>(x));
-      }
-      if (method == 2 || method == 11) {
-        if (atoms.empty()) throw std::invalid_argument("this bond-order method requires --atoms");
-        if (method == 2) {
-          McboOptions mo;
-          mo.type = mcbo_type;
-          const McboResult r = multicenter_bond_order(w, atoms, mo);
-          if (!json) {
-            std::printf("The multicenter bond order: %.10f\n", r.mixed);
-            std::printf("The normalized multicenter bond order: %.10f\n", r.normalized_mixed);
-            if (r.total != r.mixed) {
-              std::printf("Alpha: %.7f\nBeta: %.7f\nTotal: %.7f\n", r.alpha, r.beta, r.total);
-              std::printf("Normalized total: %.7f\n", r.normalized_total);
-            }
-          } else {
-            std::printf("{\"method\":2,\"mixed\":%s,\"alpha\":%s,\"beta\":%s,\"total\":%s,"
-                        "\"normalized_mixed\":%s,\"normalized_total\":%s}\n",
-                        g17(r.mixed).c_str(), g17(r.alpha).c_str(), g17(r.beta).c_str(), g17(r.total).c_str(),
-                        g17(r.normalized_mixed).c_str(), g17(r.normalized_total).c_str());
-          }
-        } else {
-          const Av1245Result r = av1245(w, atoms);
-          if (!json) {
-            for (size_t i = 0; i < r.four_center.size(); ++i)
-              std::printf("4-center electron sharing index of %d %d %d %d: %.8f\n",
-                          atoms[i], atoms[(i + 1) % atoms.size()], atoms[(i + 3) % atoms.size()],
-                          atoms[(i + 4) % atoms.size()], r.four_center[i]);
-            std::printf("AV1245 times 1000 for the selected atoms is %.8f\n", r.av1245 * 1000.0);
-            std::printf("AVmin times 1000 for the selected atoms is %.6f\n", r.avmin * 1000.0);
-          } else {
-            std::string o = "{\"method\":11,\"four_center\":[";
-            for (size_t i = 0; i < r.four_center.size(); ++i) o += (i ? "," : "") + g17(r.four_center[i]);
-            o += "],\"av1245\":" + g17(r.av1245) + ",\"avmin\":" + g17(r.avmin) + ",\"avmin_atoms\":[";
-            for (size_t i = 0; i < r.avmin_atoms.size(); ++i) o += (i ? "," : "") + std::to_string(r.avmin_atoms[i]);
-            std::printf("%s]}\n", o.c_str());
-          }
-        }
-        return 0;
-      }
-      if (method == 5 || method == 6) {
-        if (atoms.size() != 2) throw std::invalid_argument("this bond-order method requires --atoms a,b");
-        if (method == 5) {
-          std::vector<BondOrderOrbitalContribution> rows;
-          if (orbital1 > 0) rows.push_back(decompose_mulliken_bond_order(w, atoms[0], atoms[1], orbital1 - 1));
-          else for (int i = 0; i < w.nmo(); ++i)
-            if (w.occ[static_cast<size_t>(i)] != 0.0)
-              rows.push_back(decompose_mulliken_bond_order(w, atoms[0], atoms[1], i));
-          if (!json) {
-            for (const auto& r : rows)
-              std::printf("Orbital %6d Occ: %10.6f Energy: %12.6f contributes %14.8f\n",
-                          r.orbital + 1, r.occupancy, r.energy, r.value);
-          } else {
-            std::string o = "{\"method\":5,\"contributions\":[";
-            for (size_t i = 0; i < rows.size(); ++i) {
-              if (i) o += ",";
-              o += "{\"orbital\":" + std::to_string(rows[i].orbital + 1) + ",\"occ\":" + g17(rows[i].occupancy) +
-                   ",\"energy\":" + g17(rows[i].energy) + ",\"value\":" + g17(rows[i].value) + "}";
-            }
-            std::printf("%s]}\n", o.c_str());
-          }
-        } else {
-          const OrbitalPerturbationResult r = orbital_perturbed_mayer(w, atoms[0], atoms[1]);
-          if (!json) {
-            std::printf("Mayer bond order before orbital occupancy-perturbation: %.6f\n", r.before_total);
-            for (const auto& p : r.perturbations)
-              std::printf("%6d %12.5f %11.5f %12.6f %12.6f\n", p.orbital + 1, p.occupancy, p.energy,
-                          p.total, p.variance);
-            std::printf("Summing up occupancy perturbation from all orbitals: %.5f\n", r.summed_variance);
-          } else {
-            std::string o = "{\"method\":6,\"before\":" + g17(r.before_total) + ",\"perturbations\":[";
-            for (size_t i = 0; i < r.perturbations.size(); ++i) {
-              const auto& p = r.perturbations[i];
-              if (i) o += ",";
-              o += "{\"orbital\":" + std::to_string(p.orbital + 1) + ",\"occ\":" + g17(p.occupancy) +
-                   ",\"energy\":" + g17(p.energy) + ",\"total\":" + g17(p.total) +
-                   ",\"variance\":" + g17(p.variance) + "}";
-            }
-            std::printf("%s],\"summed_variance\":%s}\n", o.c_str(), g17(r.summed_variance).c_str());
-          }
-        }
-        return 0;
-      }
-      BondOrderOptions opt;
-      if (!frag1_arg.empty()) opt.fragment1 = fragment_arg(frag1_arg);
-      if (!frag2_arg.empty()) opt.fragment2 = fragment_arg(frag2_arg);
-      const BondOrderResult r = bond_order_matrix(w, static_cast<BondOrderMethod>(method), opt);
-      if (!json) std::fputs(format_bond_order_report(w, r, opt).c_str(), stdout);
-      else {
-        std::string o = "{\"method\":" + std::to_string(method) + ",\"total\":" + mat_json(r.total) +
-                        ",\"alpha\":" + mat_json(r.alpha) + ",\"beta\":" + mat_json(r.beta) +
-                        ",\"valence\":" + vec_json(r.valence) + ",\"free_valence\":" + vec_json(r.free_valence);
-        if (r.fragment_total) o += ",\"fragment_total\":" + g17(*r.fragment_total);
-        std::printf("%s}\n", o.c_str());
-      }
-      return 0;
-    }
     if (cmd == "func") {
       if (pts.empty()) throw std::invalid_argument("func: give --xyz or --points-file");
-      if (func == 4 || func == 44) {
-        if (orbital1 < 1 || orbital1 > w.nmo())
-          throw std::invalid_argument("func 4/44: --orbital must be in 1.." + std::to_string(w.nmo()));
-        fpar.orbital = orbital1 - 1;
-      }
-      return cmd_func(w, pts, unit, func, fpar, nthreads, json);
+      fpar = checked_func_params(w, func, orbital1, fpar);
+      return cmd_func(w, pts, unit, func, fpar, nthreads, json, envelope);
     }
     usage();
+    return 2;
+  } catch (const UsageError& e) {
+    std::fprintf(stderr, "openmtf: error: %s\n", e.what());
     return 2;
   } catch (const std::exception& e) {
     std::fprintf(stderr, "openmtf: error: %s\n", e.what());

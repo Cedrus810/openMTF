@@ -29,6 +29,7 @@ struct LineStats {
 };
 LineStats line_stats(const LineSpec& s, const Eigen::VectorXd& v);
 /// line.txt (format (4f12.6,1PE20.10E3)): x y z in Angstrom, ipt*transr in Angstrom, value.
+std::string line_txt(const LineSpec& s, const Eigen::VectorXd& v);
 void write_line_txt(const std::string& path, const LineSpec& s, const Eigen::VectorXd& v);
 
 // ---------------------------------------------------------------- plane (main function 4)
@@ -59,6 +60,7 @@ std::vector<Vec3> plane_points(const PlaneSpec& s);  ///< index i*n2 + j  (i out
 Eigen::VectorXd evaluate_plane_esp(const Wavefunction& w, const PlaneSpec& s, EspCode code = EspCode::Libreta,
                                    const EvalOptions& opt = {});
 /// plane.txt: types 4-7 (5f10.5,1PE20.10E3) x y z i*d1 j*d2 (Angstrom); types 1-3 (3f10.5,1PE20.10E3).
+std::string plane_txt(const PlaneSpec& s, const Eigen::VectorXd& v);
 void write_plane_txt(const std::string& path, const PlaneSpec& s, const Eigen::VectorXd& v);
 
 // ---------------------------------------------------------------- 3D grid (main function 5) and cube
@@ -117,6 +119,8 @@ struct Cube {
 };
 /// readcube: free-format; negative natoms means MO cube, then mo_select (1-based) picks one orbital.
 Cube read_cube(const std::string& path, int mo_select = 1);
+/// read_cube() on the file content `text`; `path` only names the file in error messages.
+Cube parse_cube(const std::string& text, const std::string& path, int mo_select = 1);
 
 /// readvti (fileIO.f90:3433): VTK image data, scalar data in x-fastest order.
 Cube read_vti(const std::string& path);

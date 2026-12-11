@@ -1,0 +1,985 @@
+{
+  "schema_version": 1,
+  "cli": {
+    "returncode": 2,
+    "commands": {
+      "info": {
+        "usage": [
+          "  openmtf info  <file> [--json] [--json-envelope] [--with-coef]"
+        ],
+        "options": [
+          "--json",
+          "--json-envelope",
+          "--with-coef"
+        ]
+      },
+      "orthonorm": {
+        "usage": [
+          "  openmtf orthonorm <file> [--json] [--json-envelope]     (T4: max |C S C^T - I| over orbitals present in the file)"
+        ],
+        "options": [
+          "--json",
+          "--json-envelope"
+        ]
+      },
+      "point": {
+        "usage": [
+          "  openmtf point <file> (--xyz X Y Z | --points-file F) [--unit bohr|angstrom] [--deriv 0|1|2]",
+          "                [--orbitals i,j,...] [--nthreads N] [--json] [--json-envelope]"
+        ],
+        "options": [
+          "--deriv",
+          "--json",
+          "--json-envelope",
+          "--nthreads",
+          "--orbitals",
+          "--points-file",
+          "--unit",
+          "--xyz"
+        ]
+      },
+      "func": {
+        "usage": [
+          "  openmtf func  <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstrom]",
+          "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]",
+          "                (Multiwfn real-space function N = 1..25 or 44; k is 1-based as in Multiwfn)"
+        ],
+        "options": [
+          "--edr-d",
+          "--esp-code",
+          "--func",
+          "--json",
+          "--json-envelope",
+          "--nthreads",
+          "--orbital",
+          "--points-file",
+          "--ref",
+          "--unit",
+          "--xyz"
+        ]
+      },
+      "point-report": {
+        "usage": [
+          "  openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--func N]",
+          "                [--orbital k] [--alie-decomp] [--json]"
+        ],
+        "options": [
+          "--alie-decomp",
+          "--atom",
+          "--func",
+          "--json",
+          "--orbital",
+          "--unit",
+          "--xyz"
+        ]
+      },
+      "integrate": {
+        "usage": [
+          "  openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--nthreads N] [--json] [--json-envelope]"
+        ],
+        "options": [
+          "--func",
+          "--json",
+          "--json-envelope",
+          "--nthreads",
+          "--per-atom",
+          "--radcut",
+          "--radpot",
+          "--sphpot"
+        ]
+      },
+      "intgrid": {
+        "usage": [
+          "  openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt]"
+        ],
+        "options": [
+          "--out",
+          "--radcut",
+          "--radpot",
+          "--sphpot"
+        ]
+      },
+      "line": {
+        "usage": [
+          "  openmtf line  <file> --func N (--atoms a,b [--aug 1.5] | --points x1,y1,z1,x2,y2,z2[A]) [--unit bohr|angstrom]",
+          "                [--npts N] [--out line.txt]"
+        ],
+        "options": [
+          "--atoms",
+          "--aug",
+          "--func",
+          "--npts",
+          "--out",
+          "--points",
+          "--unit"
+        ]
+      },
+      "plane": {
+        "usage": [
+          "  openmtf plane <file> --func N (--points \"P1;P2;P3\" | --atoms a,b,c | --axis xy|xz|yz --at V)",
+          "                [--unit bohr|angstrom] [--n 100,100] [--aug 4.5] [--parallel-atoms a,b,c --distance D --length L] [--out plane.txt]"
+        ],
+        "options": [
+          "--at",
+          "--atoms",
+          "--aug",
+          "--axis",
+          "--distance",
+          "--func",
+          "--length",
+          "--n",
+          "--out",
+          "--parallel-atoms",
+          "--points",
+          "--unit"
+        ]
+      },
+      "grid": {
+        "usage": [
+          "  openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | --origin x,y,z --spacing d[,dy,dz] --n nx,ny,nz)",
+          "                [--unit bohr|angstrom] [--aug 6] [--cube out.cub] [--stats]",
+          "                (periodic systems: --quality and --spacing D alone cover the cell along its vectors;",
+          "                 --origin x,y,z --lengths a,b,c [--spacing D] is setgrid option 9)",
+          "                (common: --orbital k --ref x,y,z[A] --esp-code --nthreads N)"
+        ],
+        "options": [
+          "--aug",
+          "--counts",
+          "--cube",
+          "--esp-code",
+          "--func",
+          "--lengths",
+          "--n",
+          "--nthreads",
+          "--orbital",
+          "--origin",
+          "--quality",
+          "--ref",
+          "--spacing",
+          "--stats",
+          "--unit"
+        ]
+      },
+      "charge": {
+        "usage": [
+          "  openmtf charge <file> --method 1|2|5|6|7|8|9|10|11|12|13|15|16|-16|17|18|19|20|21|22|23|24 [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--net-charge Q] [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2] [--mk-density D] [--mk-layers a,b,..] [--chelpg-spacing B] [--chelpg-extension B] [--resp-one-stage] [--resp-grid 1|2] [--resp-eqv 0|2] [--resp-eqv-file F] [--resp-chgcons-file F] [--cmbis-grid Q] [--cmbis-constraint N] [--cmbis-dblint] [--cmbis-plot FILE] [--cmbis-mpl] [--nthreads N] [--json]"
+        ],
+        "options": [
+          "--atmrad",
+          "--atoms",
+          "--chelpg-extension",
+          "--chelpg-spacing",
+          "--chg",
+          "--cmbis-constraint",
+          "--cmbis-dblint",
+          "--cmbis-grid",
+          "--cmbis-mpl",
+          "--cmbis-plot",
+          "--eem-set",
+          "--eqeq",
+          "--esp-type",
+          "--fit-radii",
+          "--frag1",
+          "--json",
+          "--method",
+          "--mk-density",
+          "--mk-layers",
+          "--net-charge",
+          "--nthreads",
+          "--qeq-variant",
+          "--resp-chgcons-file",
+          "--resp-eqv",
+          "--resp-eqv-file",
+          "--resp-grid",
+          "--resp-one-stage"
+        ]
+      },
+      "orbcomp": {
+        "usage": [
+          "  openmtf orbcomp <file> --method 1|2|3|4|5|6|8|9|10|100 [--orbitals 1,2] [--loba-threshold P] [--mloba] [--frag1 ...] [--frag2 ...] [--atmrad DIR] [--nthreads N] [--json]"
+        ],
+        "options": [
+          "--atmrad",
+          "--frag1",
+          "--frag2",
+          "--json",
+          "--loba-threshold",
+          "--method",
+          "--mloba",
+          "--nthreads",
+          "--orbitals"
+        ]
+      },
+      "chgint": {
+        "usage": [
+          "  openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json]"
+        ],
+        "options": [
+          "--frag1",
+          "--frag2",
+          "--json"
+        ]
+      },
+      "aom": {
+        "usage": [
+          "  openmtf aom <file> [--out AOM.txt] [--nthreads N]"
+        ],
+        "options": [
+          "--nthreads",
+          "--out"
+        ]
+      },
+      "bondorder": {
+        "usage": [
+          "  openmtf bondorder <file> --method 1|2|3|4|5|6|7|8|10|11|20 [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--nthreads N] [--json]"
+        ],
+        "options": [
+          "--atoms",
+          "--bod-file",
+          "--bod-mode",
+          "--frag1",
+          "--frag2",
+          "--ibsi-grid",
+          "--ibsi-igm",
+          "--json",
+          "--mcbo-type",
+          "--method",
+          "--nthreads",
+          "--out"
+        ]
+      },
+      "nbo": {
+        "usage": [
+          "  openmtf nbo <NBO-output> [--json]"
+        ],
+        "options": [
+          "--json"
+        ]
+      },
+      "weak": {
+        "usage": [
+          "  openmtf weak <file> --option 1|2|4|5 [--grid-quality 1-3] [--scatter] [--cubes] [--set-within lo,hi,v]",
+          "                [--set-outside lo,hi,v] [--restore] [--screen-covalent] [--f2-range lo,hi] [--nthreads N]"
+        ],
+        "options": [
+          "--cubes",
+          "--f2-range",
+          "--grid-quality",
+          "--nthreads",
+          "--option",
+          "--restore",
+          "--scatter",
+          "--screen-covalent",
+          "--set-outside",
+          "--set-within"
+        ]
+      },
+      "igm": {
+        "usage": [
+          "  openmtf igm <file> --type 1|-1|2 --frag LIST [--frag LIST ...] [--sl2r 1|2] [--grid-quality 1-3] [--vdwscl S]",
+          "                [--screen-intra lo,hi] [--set-dg lo,hi,v] [--set-dginter lo,hi,v] [--scatter] [--cubes]",
+          "                [--pairs i,j] [--pair-grid 1-5] [--pdb] [--nthreads N]   (main menu 20 -> 10/-10/11)"
+        ],
+        "options": [
+          "--cubes",
+          "--frag",
+          "--grid-quality",
+          "--nthreads",
+          "--pair-grid",
+          "--pairs",
+          "--pdb",
+          "--scatter",
+          "--screen-intra",
+          "--set-dg",
+          "--set-dginter",
+          "--sl2r",
+          "--type",
+          "--vdwscl"
+        ]
+      },
+      "aigm": {
+        "usage": [
+          "  openmtf aigm <traj.xyz> --type 1|-1 --frag LIST --frag LIST [...] [--frames first,last] [--grid-quality 1-3]",
+          "                [--vdwscl S] [--scatter] [--cubes] [--avgrdg] [--tfi] [--std] [--nthreads N]   (main menu 20 -> 12/-12)"
+        ],
+        "options": [
+          "--avgrdg",
+          "--cubes",
+          "--frag",
+          "--frames",
+          "--grid-quality",
+          "--nthreads",
+          "--scatter",
+          "--std",
+          "--tfi",
+          "--type",
+          "--vdwscl"
+        ]
+      },
+      "anci": {
+        "usage": [
+          "  openmtf anci <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter] [--cubes] [--tfi] [--avgdens]",
+          "                [--nthreads N]   (main menu 20 -> 3)"
+        ],
+        "options": [
+          "--avgdens",
+          "--cubes",
+          "--frames",
+          "--grid-quality",
+          "--nthreads",
+          "--scatter",
+          "--tfi"
+        ]
+      },
+      "vdwpot": {
+        "usage": [
+          "  openmtf vdwpot <file> [--probe Z] [--grid-quality 1-3] [--cubes] [--nthreads N]   (main menu 20 -> 6)"
+        ],
+        "options": [
+          "--cubes",
+          "--grid-quality",
+          "--nthreads",
+          "--probe"
+        ]
+      },
+      "fuzzy": {
+        "usage": [
+          "  openmtf fuzzy <file> --task 1|2|3|33|4|44|5|6|7|8|9|10|11|12|13|101|99|102|103|104 [--partition 1-5] [--radius -1|1|2|3|4]",
+          "                [--radius-set Z,R] [--becke-iter N] [--aom-grid 1|2] [--atoms LIST] [--flu-ref Z1,Z2,V] [--func N]",
+          "                [--orbital k] [--frag1 LIST] [--frag2 LIST] [--ring LIST]... [--set LIST]... [--orbitals LIST]",
+          "                [--info 1|2|3] [--free Z=path]... [--to-file] [--atomwfn DIR] [--atmrad DIR] [--all-orbitals] [--ispecial2]",
+          "                [--radpot N --sphpot N --radcut R] [--no-auto-grid] [--no-files] [--nthreads N] [--json]   (main menu 15)"
+        ],
+        "options": [
+          "--all-orbitals",
+          "--aom-grid",
+          "--atmrad",
+          "--atoms",
+          "--atomwfn",
+          "--becke-iter",
+          "--flu-ref",
+          "--frag1",
+          "--frag2",
+          "--free",
+          "--func",
+          "--info",
+          "--ispecial2",
+          "--json",
+          "--no-auto-grid",
+          "--no-files",
+          "--nthreads",
+          "--orbital",
+          "--orbitals",
+          "--partition",
+          "--radcut",
+          "--radius",
+          "--radius-set",
+          "--radpot",
+          "--ring",
+          "--set",
+          "--sphpot",
+          "--task",
+          "--to-file"
+        ]
+      },
+      "topo": {
+        "usage": [
+          "  openmtf topo <file> [actions in menu order]   (main menu 2): --func N [--orbital k --iri-type 1|2 first]",
+          "                --set name=value --restore-defaults --search-atoms LIST --search-frags L1 L2 --search 2|3|4|5",
+          "                --start x,y,z[,A] --start-atoms i[,j] --start-file F --sphere center|all|LIST --paths 8|9",
+          "                --summary --cp-summary b|a --cps-txt --load-cps F --add-cp x,y,z,t --delete-cps MODE[:ARGS]",
+          "                --cpprop N --paths-summary --path-detail N --delete-paths LIST --paths-txt --load-paths F",
+          "                --retain L1 L2 y|n --bpcp --surfaces N --surpath N --shannon LIST --curvature P DIR --measure SPEC"
+        ],
+        "options": [
+          "--add-cp",
+          "--bpcp",
+          "--cp-summary",
+          "--cpprop",
+          "--cps-txt",
+          "--curvature",
+          "--delete-cps",
+          "--delete-paths",
+          "--func",
+          "--iri-type",
+          "--load-cps",
+          "--load-paths",
+          "--measure",
+          "--orbital",
+          "--path-detail",
+          "--paths",
+          "--paths-summary",
+          "--paths-txt",
+          "--restore-defaults",
+          "--retain",
+          "--search",
+          "--search-atoms",
+          "--search-frags",
+          "--set",
+          "--shannon",
+          "--sphere",
+          "--start",
+          "--start-atoms",
+          "--start-file",
+          "--summary",
+          "--surfaces",
+          "--surpath"
+        ]
+      },
+      "basin": {
+        "usage": [
+          "  openmtf basin <file> [actions in menu order]  (main menu 17): --method 1|2|3 --minima --clus-value PCT",
+          "                --clus-dist N --lowval 1|2|3 [grid: --grid-mode 1-8 --grid-ext 1:D|2:S|3:ISO --spacing D",
+          "                --counts nx,ny,nz --origin x,y,z --step dx,dy,dz --center x,y,z[,A]|aI[,aJ] --lengths a,b,c]",
+          "                --gen FUNC [--orbital k first] --regen --load --cluster LIST --info --info-nosort --measure SPEC",
+          "                --attfile 1-4 --cubes a|LIST:IGRID|b:MONO:DI|c:LIST:VAL --export --integrate FUNC|0|-1:F.cub",
+          "                --multipoles N|-1|-2 --lidi 1|2[:y] --bom 1|2 --aom 1|2 --mixed 1|2|3:FUNC --mixed-multipoles [y]",
+          "                --extbasin A:B[,A:B] --help-helv LIST[:ELF:RHO] --orbcomp Q[;Q...] --elf-labels",
+          "                --centers-from basinana.txt (option 3 expansion centers of another session)",
+          "                --aim-charges QUALITY [--chg] --aim-di QUALITY"
+        ],
+        "options": [
+          "--aim-charges",
+          "--aim-di",
+          "--aom",
+          "--attfile",
+          "--bom",
+          "--center",
+          "--centers-from",
+          "--chg",
+          "--clus-dist",
+          "--clus-value",
+          "--cluster",
+          "--counts",
+          "--cubes",
+          "--elf-labels",
+          "--export",
+          "--extbasin",
+          "--gen",
+          "--grid-ext",
+          "--grid-mode",
+          "--help-helv",
+          "--info",
+          "--info-nosort",
+          "--integrate",
+          "--lengths",
+          "--lidi",
+          "--load",
+          "--lowval",
+          "--measure",
+          "--method",
+          "--minima",
+          "--mixed",
+          "--mixed-multipoles",
+          "--multipoles",
+          "--orbcomp",
+          "--orbital",
+          "--origin",
+          "--regen",
+          "--spacing",
+          "--step"
+        ]
+      },
+      "surface": {
+        "usage": [
+          "  openmtf surface <file> [actions in menu order]  (main menu 12): --surface 1:ISO|2:FUNC:ISO|5:ATOMS|6:ATOMS|10:CUBE:ISO",
+          "                [--orbital k] --mapped N[:ARG] (3:file.chg, 5:d, 6:n,start,inc) --spacing D --vdw-scale S",
+          "                --toggle-elim [CRIT] --nbisec N --analyze | --analyze-nomap; post-processing: --surf-cube",
+          "                --extrema-txt --extrema-pdb --discard-min R --discard-max R --vtx-pdb [S] --vtx-pdb-conect [S]",
+          "                --vtx-txt --vtx-pqr --area-range FRAG;lo,hi;n[;unit] --dist SPEC --atom-props [y] --frag-props LIST[:y]",
+          "                --mapfunc-cube --extreme-area type,idx,crit --surf-basins --tri-pdb --discard-ext T:LIST",
+          "                --merge-ext T:LIST --contact-in LIST[:EL] --contact-out LIST[:EL] --contacts [files] --element-contacts"
+        ],
+        "options": [
+          "--analyze",
+          "--analyze-nomap",
+          "--area-range",
+          "--atom-props",
+          "--contact-in",
+          "--contact-out",
+          "--contacts",
+          "--discard-ext",
+          "--discard-max",
+          "--discard-min",
+          "--dist",
+          "--element-contacts",
+          "--extrema-pdb",
+          "--extrema-txt",
+          "--extreme-area",
+          "--frag-props",
+          "--mapfunc-cube",
+          "--mapped",
+          "--merge-ext",
+          "--nbisec",
+          "--orbital",
+          "--spacing",
+          "--surf-basins",
+          "--surf-cube",
+          "--surface",
+          "--toggle-elim",
+          "--tri-pdb",
+          "--vdw-scale",
+          "--vtx-pdb",
+          "--vtx-pdb-conect",
+          "--vtx-pqr",
+          "--vtx-txt"
+        ]
+      },
+      "gridproc": {
+        "usage": [
+          "  openmtf gridproc <file.cub> --option 0-20 [--value V] [--value2 V] [--range a,b] [--range2 a,b] [--file2 F]",
+          "                [--calc 1-22] [--var X|Y|Z] [--atoms LIST] [--frag1 LIST] [--frag2 LIST] [--points 9 numbers]",
+          "                [--tol T] [--no-project] [--region 0-3] [--vrange a,b] [--cyl 7 numbers] [--sphere 4 numbers]",
+          "                [--dir X|Y|Z] [--interp curve,pos] [--fractions a,b,c] [--wrap] [--dup n1,n2,n3] [--dup-atoms]",
+          "                [--export out.cub]   (main menu 13; lengths in Angstrom as in the original prompts)"
+        ],
+        "options": [
+          "--atoms",
+          "--calc",
+          "--cyl",
+          "--dir",
+          "--dup",
+          "--dup-atoms",
+          "--export",
+          "--file2",
+          "--fractions",
+          "--frag1",
+          "--frag2",
+          "--interp",
+          "--no-project",
+          "--option",
+          "--points",
+          "--range",
+          "--range2",
+          "--region",
+          "--sphere",
+          "--tol",
+          "--value",
+          "--value2",
+          "--var",
+          "--vrange",
+          "--wrap"
+        ]
+      },
+      "geom": {
+        "usage": [
+          "  openmtf geom <file> [actions in menu order]  (structure files and main menu 26/25): --export-xyz|pdb|cif F",
+          "                --size --size-pdb --mpp --ring --fragdist --avgbond --bla --props --point-report --distmap --mcvol --free-region --cavity",
+          "                --homa ACTS; operations: --translate --center --rotate --apply-matrix --align --mirror --invert",
+          "                --plane --scale --reorder --add-atom --remove --crop --connect --restore; cells: --set-cell",
+          "                --supercell --whole --scale-cell --wrap --translate-axes --center-cell --extract --boundary",
+          "                --swap-axes --orthocell --transform-cell --primcell --slab --hetero (argument syntax: geometry.hpp)"
+        ],
+        "options": [
+          "--add-atom",
+          "--align",
+          "--apply-matrix",
+          "--avgbond",
+          "--bla",
+          "--boundary",
+          "--cavity",
+          "--center",
+          "--center-cell",
+          "--connect",
+          "--crop",
+          "--distmap",
+          "--export-xyz",
+          "--extract",
+          "--fragdist",
+          "--free-region",
+          "--hetero",
+          "--homa",
+          "--invert",
+          "--mcvol",
+          "--mirror",
+          "--mpp",
+          "--orthocell",
+          "--plane",
+          "--point-report",
+          "--primcell",
+          "--props",
+          "--remove",
+          "--reorder",
+          "--restore",
+          "--ring",
+          "--rotate",
+          "--scale",
+          "--scale-cell",
+          "--set-cell",
+          "--size",
+          "--size-pdb",
+          "--slab",
+          "--supercell",
+          "--swap-axes",
+          "--transform-cell",
+          "--translate",
+          "--translate-axes",
+          "--whole",
+          "--wrap"
+        ]
+      },
+      "modwfn": {
+        "usage": [
+          "  openmtf modwfn <file> [actions in order]  (main menu 6, 100/200/300/1000 items, 19): --write-wfn|fch|mwfn F",
+          "                --list-gtf --list-basis --list-orb --orb --cmat --pmat --intmat --fock --fock-export; edits:",
+          "                --keep-atoms --drop-atoms --swap-gtf --gtf-center|type|exp|coef --set-coef --occ --orbtype --energy",
+          "                --swap-orb --ene-occ --translate --translate-dup --rotate-xyz --zero-inner --irrep --invert",
+          "                --split-spin --aufbau; orbital tools: --ab-overlap --orb-centroid --biortho --orb-energy",
+          "                --lowdin-occ --fch-no --orb-int --combine --intermol-ovlp --orb-corres --coul-exc --atm-bond-dip",
+          "                --multipole --orb-as-basis --frag-nucatt --swap-occ-ene --edf-info --sanity --hf-energy --gtf-eri",
+          "                --orb-eri --promol-wfn --orbloc KEYS (argument syntax: modwfn.hpp, orbtools.hpp, orbloc.hpp)"
+        ],
+        "options": [
+          "--ab-overlap",
+          "--atm-bond-dip",
+          "--aufbau",
+          "--biortho",
+          "--cmat",
+          "--combine",
+          "--coul-exc",
+          "--drop-atoms",
+          "--edf-info",
+          "--ene-occ",
+          "--energy",
+          "--fch-no",
+          "--fock",
+          "--fock-export",
+          "--frag-nucatt",
+          "--gtf-center",
+          "--gtf-eri",
+          "--hf-energy",
+          "--intermol-ovlp",
+          "--intmat",
+          "--invert",
+          "--irrep",
+          "--keep-atoms",
+          "--list-basis",
+          "--list-gtf",
+          "--list-orb",
+          "--lowdin-occ",
+          "--multipole",
+          "--occ",
+          "--orb",
+          "--orb-as-basis",
+          "--orb-centroid",
+          "--orb-corres",
+          "--orb-energy",
+          "--orb-eri",
+          "--orb-int",
+          "--orbloc",
+          "--orbtype",
+          "--pmat",
+          "--promol-wfn",
+          "--rotate-xyz",
+          "--sanity",
+          "--set-coef",
+          "--split-spin",
+          "--swap-gtf",
+          "--swap-occ-ene",
+          "--swap-orb",
+          "--translate",
+          "--translate-dup",
+          "--write-wfn",
+          "--zero-inner"
+        ]
+      },
+      "export": {
+        "usage": [
+          "  openmtf export <file> --format pdb|pqr|pdb-boundary|xyz|chg|cml|cif|gro|poscar|wfx|wfn|molden|fch|mwfn|mkl|47|cp2k-overlap|gjf|gamess|nwchem|mopac|mrcc|cfour|molpro|molcas|qchem|dalton|qe|orca|psi4|cp2k|bndmat-gjf",
+          "                --out F [--orca] [--fock gen|FILE] [--mwfn-matrices 0|1|2] [--bohr] [--cp2k KEYS] (100 -> 2 file writers)"
+        ],
+        "options": [
+          "--bohr",
+          "--cp2k",
+          "--fock",
+          "--format",
+          "--mwfn-matrices",
+          "--orca",
+          "--out"
+        ]
+      },
+      "scfmon": {
+        "usage": [
+          "  openmtf scfmon <Gaussian output> [--last N]   (100 -> 6 SCF convergence table)"
+        ],
+        "options": [
+          "--last"
+        ]
+      },
+      "adndp": {
+        "usage": [
+          "  openmtf adndp <NBO-output> --actions \"A;B;...\"   (main menu 14; actions: adndp.hpp)"
+        ],
+        "options": [
+          "--actions"
+        ]
+      },
+      "cdft": {
+        "usage": [
+          "  openmtf cdft <file> --actions \"A;B;...\"   (main menu 22; actions: cdft.hpp)"
+        ],
+        "options": [
+          "--actions"
+        ]
+      },
+      "other": {
+        "usage": [
+          "  openmtf other <file> --actions \"A;B;...\"  (100/200/300 analyses of P6 M7; actions: otherfunc.hpp)",
+          "                actions: hfforce corridx ei=I,J fermi=.. sphrad moment=.. sdi=.. cvb=D,H,A rdf=.. intdiff2=.. intdiffabs=..",
+          "                fukui-shannon=FILE2 fukui-shannon-grid ked intpt=y|n atmrad multicube=.. lolipop=.. orbfit=.. scatter=..",
+          "                stm=.. fitfunc=.. domain=.. mcbo-search=N|THRES ringring=.. ringrot=.. fitatm=..  (syntax: otherfunc.hpp)"
+        ],
+        "options": [
+          "--actions"
+        ]
+      },
+      "etsnocv": {
+        "usage": [
+          "  openmtf etsnocv <complex> --frags \"F1;F2;...\" --actions \"A;B;...\"   (main menu 23; actions: ets_nocv.hpp)"
+        ],
+        "options": [
+          "--actions",
+          "--frags"
+        ]
+      },
+      "cda": {
+        "usage": [
+          "  openmtf cda <complex> --frags \"F1;F2;...\" --actions \"A;B;...\"   (main menu 16; actions: cda.hpp)"
+        ],
+        "options": [
+          "--actions",
+          "--frags"
+        ]
+      }
+    }
+  },
+  "python": {
+    "module": "/home/kasuga/scratch/openMTF_build/python/openmtf/__init__.py",
+    "exports": [
+      "BasinGridSetup",
+      "Basins",
+      "NaoInfo",
+      "ParseError",
+      "Surface",
+      "TopoParams",
+      "Topology",
+      "Unsupported",
+      "Wavefunction",
+      "aigm",
+      "aim_charges",
+      "aim_di",
+      "anci",
+      "becke_grid",
+      "chg_interaction",
+      "gridproc",
+      "load",
+      "other",
+      "read_cube",
+      "read_grid_file",
+      "read_nbo_output",
+      "scf_monitor_text"
+    ],
+    "wavefunction_members": {
+      "Z": "<property>",
+      "aom": "",
+      "atomic_numbers": "<property>",
+      "av1245": "",
+      "average_bond_length": "",
+      "basis_coef": "<property>",
+      "bla_boa": "",
+      "bndmat_gjf_text": "",
+      "bod_nado": "",
+      "bond_order": "",
+      "cell": "<property>",
+      "cfour_text": "",
+      "charges": "",
+      "chg_text": "",
+      "cif_text": "",
+      "cmbis": "",
+      "cml_text": "",
+      "connectivity": "",
+      "coords_bohr": "<property>",
+      "copy": "",
+      "cp2k_overlap_text": "",
+      "cp2k_text": "",
+      "dalton_dal_text": "",
+      "dalton_mol_text": "",
+      "density": "",
+      "dipole": "",
+      "edf_source": "<property>",
+      "energy": "<property>",
+      "esp_fit": "",
+      "format": "<property>",
+      "fragment_distance": "",
+      "func": "",
+      "fuzzy": "",
+      "gamess_text": "",
+      "geom_add_atom": "",
+      "geom_align": "",
+      "geom_apply_matrix": "",
+      "geom_center_at_origin": "",
+      "geom_crop_atoms": "",
+      "geom_invert": "",
+      "geom_mirror": "",
+      "geom_plane_parallel": "",
+      "geom_remove_atoms": "",
+      "geom_reorder": "",
+      "geom_rotate": "",
+      "geom_scale": "",
+      "geom_translate": "",
+      "geometry_properties": "",
+      "gjf_text": "",
+      "grid": "",
+      "gro_text": "",
+      "ibsi": "",
+      "igm": "",
+      "integrate": "",
+      "kind": "<property>",
+      "kind_name": "<property>",
+      "line": "",
+      "loba": "",
+      "mkl_text": "",
+      "molcas_text": "",
+      "molden_text": "",
+      "molecular_size": "",
+      "molpro_text": "",
+      "mopac_text": "",
+      "mrcc_text": "",
+      "multicenter_bond_order": "",
+      "n_alpha": "<property>",
+      "n_beta": "<property>",
+      "n_edf_prims": "<property>",
+      "natoms": "<property>",
+      "nbasis": "<property>",
+      "nbo47_text": "",
+      "needs_edf": "<property>",
+      "nmo": "<property>",
+      "nprims": "<property>",
+      "nuclear_charges": "<property>",
+      "nwchem_text": "",
+      "occ": "<property>",
+      "orbcomp": "",
+      "orbitals": "",
+      "overlap": "",
+      "path": "<property>",
+      "pdb_boundary_text": "",
+      "pdb_text": "",
+      "planarity": "",
+      "plane": "",
+      "point_report": "",
+      "poscar_text": "",
+      "pqr_text": "",
+      "qchem_text": "",
+      "qe_text": "",
+      "resp": "",
+      "ring_size": "",
+      "spin": "<property>",
+      "title": "<property>",
+      "total_energy": "<property>",
+      "vdw_potential": "",
+      "virial_ratio": "<property>",
+      "warnings": "<property>",
+      "weak": "",
+      "wfx_text": "",
+      "xyz_text": ""
+    }
+  },
+  "parity_scripts": [
+    {
+      "path": "tools/parity/p1_parity.py",
+      "kind": "tools_parity"
+    },
+    {
+      "path": "tools/parity/p1_t4.py",
+      "kind": "tools_parity"
+    },
+    {
+      "path": "tools/parity/p2_grids_parity.py",
+      "kind": "tools_parity"
+    },
+    {
+      "path": "tools/parity/p2_intgrid_parity.py",
+      "kind": "tools_parity"
+    },
+    {
+      "path": "tools/parity/p2_parity.py",
+      "kind": "tools_parity"
+    },
+    {
+      "path": "tools/parity/p2_plane_extra_parity.py",
+      "kind": "tools_parity"
+    },
+    {
+      "path": "tools/parity/p2_point_report_parity.py",
+      "kind": "tools_parity"
+    },
+    {
+      "path": "tools/parity/p3_m1_parity.py",
+      "kind": "tools_parity"
+    },
+    {
+      "path": "experiments/2026-12-03_P2_ESP_port/cmp_esp_p0.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-03_P3_M2_cmbis/cmp_numbers.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-04_P3_report/cmp_report.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-04_P4R_M1/run_cpp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-04_P4R_M2/run_cpp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-04_P4R_M3/cmp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-04_P4R_M3/run_cpp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-04_P4R_M4/cmp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-04_P4R_M4/cmp2.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-04_P4R_M4/run_cpp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-05_P4R_M5/cmp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-05_P4R_M5/run_cpp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-05_P4R_M6/cmp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-05_P4R_M6/run_cpp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-05_P6R_M1/run_cpp.py",
+      "kind": "experiment_compare"
+    },
+    {
+      "path": "experiments/2026-12-07_P6R_M5/cmp_orbcomp.py",
+      "kind": "experiment_compare"
+    }
+  ]
+}

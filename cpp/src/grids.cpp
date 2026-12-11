@@ -97,15 +97,22 @@ LineStats line_stats(const LineSpec& s, const Eigen::VectorXd& v) {
   return r;
 }
 
-void write_line_txt(const std::string& path, const LineSpec& s, const Eigen::VectorXd& v) {
-  std::FILE* f = open_w(path);
+std::string line_txt(const LineSpec& s, const Eigen::VectorXd& v) {
+  std::string out;
   for (int ipt = 1; ipt <= s.npts; ++ipt) {
     std::string line;
     for (size_t c = 0; c < 3; ++c) line += detail::fmt_F((s.org[c] + (ipt - 1) * s.trans[c]) * kB2A, 12, 6);
     line += detail::fmt_F(ipt * s.transr * kB2A, 12, 6);
     line += detail::fmt_1PE(v(ipt - 1), 20, 10, 3);
-    std::fprintf(f, "%s\n", line.c_str());
+    out += line + "\n";
   }
+  return out;
+}
+
+void write_line_txt(const std::string& path, const LineSpec& s, const Eigen::VectorXd& v) {
+  std::FILE* f = open_w(path);
+  const std::string text = line_txt(s, v);
+  std::fwrite(text.data(), 1, text.size(), f);
   std::fclose(f);
 }
 
@@ -349,8 +356,8 @@ Eigen::VectorXd evaluate_plane_esp(const Wavefunction& w, const PlaneSpec& s, Es
   return out;
 }
 
-void write_plane_txt(const std::string& path, const PlaneSpec& s, const Eigen::VectorXd& v) {
-  std::FILE* f = open_w(path);
+std::string plane_txt(const PlaneSpec& s, const Eigen::VectorXd& v) {
+  std::string out;
   const std::vector<Vec3> p = plane_points(s);
   for (int i = 1; i <= s.n1; ++i)
     for (int j = 1; j <= s.n2; ++j) {
@@ -362,8 +369,15 @@ void write_plane_txt(const std::string& path, const PlaneSpec& s, const Eigen::V
         line += detail::fmt_F(j * s.d2 * kB2A, 10, 5);
       }
       line += detail::fmt_1PE(v(static_cast<Eigen::Index>(k)), 20, 10, 3);
-      std::fprintf(f, "%s\n", line.c_str());
+      out += line + "\n";
     }
+  return out;
+}
+
+void write_plane_txt(const std::string& path, const PlaneSpec& s, const Eigen::VectorXd& v) {
+  std::FILE* f = open_w(path);
+  const std::string text = plane_txt(s, v);
+  std::fwrite(text.data(), 1, text.size(), f);
   std::fclose(f);
 }
 
@@ -695,8 +709,17 @@ struct Records {
 Cube read_cube(const std::string& path, int mo_select) {
   std::ifstream in(path);
   if (!in) throw std::runtime_error("cannot read " + path);
+  std::stringstream ss;
+  ss << in.rdbuf();
+  return parse_cube(ss.str(), path, mo_select);
+}
+
+Cube parse_cube(const std::string& text, const std::string& path, int mo_select) {
   Records R;
-  for (std::string l; std::getline(in, l);) R.lines.push_back(l);
+  {
+    std::istringstream in(text);
+    for (std::string l; std::getline(in, l);) R.lines.push_back(l);
+  }
   auto fail = [&](const std::string& m) { throw std::runtime_error("read_cube " + path + ": " + m); };
   Cube c;
   c.title1 = R.text().substr(0, 79);

@@ -63,6 +63,17 @@ add_library(openmtf_core STATIC
   src/otherfunc.cpp
   src/minpack.cpp
   src/point_report.cpp
+  src/result.cpp
+  src/pilot_commands.cpp
+  src/render.cpp
+  src/command_spec.cpp
+  src/population_commands.cpp
+  src/p4_commands.cpp
+  src/session_commands.cpp
+  src/batch5_commands.cpp
+  src/render_population.cpp
+  src/render_p4.cpp
+  src/render_batch5.cpp
   src/libreta_gen/eanvrr.cpp
   src/libreta_gen/hrr.cpp
   src/libreta_gen/blockhrr.cpp
