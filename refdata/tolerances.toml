@@ -121,6 +121,22 @@ confirmed = "2026-12-03"
 rel = 1e-10
 confirmed = "2026-12-03"
 
+[p3_m1]
+# P3-M1 旧对照脚本的绝对容差（2026-12-10 迁入统一引擎，保持原计数口径）。
+charge_closed_abs = 1e-8
+charge_open_abs = 1e-5
+basis_abs = 1e-5
+orb_atom_abs = 1e-5
+bo_open_abs = 1e-6
+bo_closed_abs = 1e-8
+bo_mixed_abs = 1e-8
+grid_charge_abs = 1e-5
+mcbo_abs = 1e-10
+av1245_abs = 1e-8
+avmin_abs = 1e-6
+decomp_abs = 1e-8
+perturb_abs = 1e-6
+
 [point_report]
 # 菜单 1（point_report）补充判据，用户 2026-12-03 最终确认："1"（采纳推荐方案）：
 # 本征矢量按重建矩阵/本征子空间判；应力张量 abs_tol 改为 2e-17（实测最大绝对差 1.8127e-17）；
@@ -131,6 +147,10 @@ confirmed = "2026-12-03"
 # 标量：|本库值 - 参考值| <= 2 个打印单位（本次全量仅 5 个值需要第 2 个单位）。
 eigenvector_check = "reconstruction"
 eigenvector_reconstruction_rel = 3e-10
+# 本征矢量正交性 |V^T V - I| 的最大分量上限；重建误差的绝对下限。
+# 原值来自旧 p2_point_report_parity.py，用户 2026-12-10 确认写入本表（原话："可以"）。
+eigenvector_orthogonality_abs = 1e-8
+eigenvector_reconstruction_floor = 1e-12
 stress_abs_tol = 2e-17
 scalar_printed_units = 2
 confirmed = "2026-12-03"
@@ -157,6 +177,8 @@ confirmed = "2026-12-04"
 # 做法：氧化态不一致时，用 outmedinfo=1 的原版输出逐轨道比对归属；只比占据轨道（原版逐原子循环跳过 MOocc=0）。
 #       每一条不一致的归属都满足上述临界条件，才列入报告、不计失败，并在报告中保留双方的氧化态；
 #       有任何一条不满足，按失败处理。其余用例按 [rule] 逐行比较。
+threshold_abs = 1e-10
+tie_abs = 1e-9
 confirmed = "2026-12-04"
 
 [report_only.igm_dg_inter]
