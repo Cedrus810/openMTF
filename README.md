@@ -4,7 +4,7 @@ A C++20 rewrite of [Multiwfn](http://sobereva.com/multiwfn/) 2026.11.29 (Tian Lu
 
 openMTF re-implements Multiwfn's wavefunction analysis as a C++20 library with a command-line tool (`openmtf`) and a Python module (`openmtf`). The rules follow the original, and results are checked value by value against the original program.
 
-**Status:** under active development. The core library, real-space functions, integration grids, population and bond-order analyses, grid processing and weak-interaction analyses are implemented. Most of the rest of Multiwfn's main menu is not. See [doc/status.md](doc/status.md) for what is done, what is verified, and what is known to differ.
+**Status:** under active development. Most analysis functions of Multiwfn's main menu are implemented, and many branches also run for periodic systems. Not every area has been compared with the original on its full example set: [doc/status.md](doc/status.md) lists what is verified and what is known to differ for the core, grid processing and weak interactions; the later areas (topology, basins, surfaces, geometry and wavefunction sessions, AdNDP/CDA/CDFT/ETS-NOCV, EDA) have value-by-value parity suites that are still being run against the archived references.
 
 **This is not the original Multiwfn.** It is a separate project, written from the original Fortran source, and it is not a drop-in replacement: there is no interactive menu and no graphical interface.
 
@@ -37,17 +37,25 @@ Numbers in brackets are the corresponding Multiwfn main functions or menu option
 | Atomic charges | Matrix, space and ESP-fitting methods of the population menu [7] |
 | Orbital composition | Composition analyses and LOBA/mLOBA oxidation states [8] |
 | Bond orders | Matrix and grid-based bond orders, BOD/NAdO, atomic overlap matrices [9, 15] |
-| External NBO output | Reading an NBO output file (NAO analysis) |
+| External NBO output | Reading an NBO output file (NAO analysis); NAO/NBO composition from the NAOMO coefficients |
 | Grid processing | The grid-data operations of main function 13, options 0–20 [13] |
 | Weak interactions | NCI, promolecular NCI, IRI, DORI, IGM/mIGM/IGMH, aNCI, aIGM/amIGM, vdW potential [20] |
+| Topology analysis | Critical points, bond paths and the related reports of main function 2 (`topo`) |
+| Basin analysis | Main function 17 (`basin`), including AIM charges and delocalization indices |
+| Surface analysis | Main function 12 (`surface`) |
+| Fuzzy atomic space | Main function 15 (`fuzzy`) |
+| Geometry and wavefunction sessions | Geometry tools, periodic operations, wavefunction modification and orbital tools (`geom`, `modwfn`, `orthonorm`, `intgrid`, `chgint`) |
+| AdNDP, CDA, CDFT, ETS-NOCV, other | `adndp`, `cda`, `cdft`, `etsnocv` and `other`, including EDA-FF and EDA-SBL |
+| Export | Wavefunction, structure and quantum-chemistry input files, main function 100 option 2 (`export`, `modwfn`) |
+| SCF monitor | SCF convergence table of a Gaussian output, main function 100 option 6 (`scfmon`) |
 
-Not implemented: topology analysis (AIM basins, critical points, bond paths), orbital delocalization and spectral analyses, EDA, excited-state analyses, periodic systems, visualization and the GUI, user-defined real-space functions.
+Not implemented: the interactive menu, visualization and the GUI, user-defined real-space functions, and the branches that the original refuses or that are not exercised by its example files (listed under "Not implemented inside implemented menus" in [doc/status.md](doc/status.md)).
 
 ## Input formats
 
 Wavefunction files: `.wfn`, `.wfx`, `.fch`/`.fchk`, `.molden`/`.molden.input`, `.mwfn`. Other inputs: Gaussian/CP2K cube files, `.chg` files, NBO output files, multi-frame `.xyz` trajectories (for aNCI, aIGM and amIGM).
 
-All analyses are for isolated, non-periodic systems.
+Periodic systems (a file that carries a cell) are accepted by the real-space functions, grids, several population methods and the periodic analyses; [doc/cli.md](doc/cli.md) states for each command which options run for periodic systems and which are refused. ESP is for isolated systems only.
 
 ## Build
 
@@ -119,7 +127,9 @@ The command-line tool prints its full usage when called without arguments: `open
 
 ## Verification
 
-Results are compared with the original Multiwfn 2026.11.29 binary on its example wavefunction set, value by value, with tolerances of one unit in the last printed digit. The comparison scripts are in `tools/parity/`, the tolerances in `refdata/tolerances.toml`, and the reports in `experiments/`. Numbers and open items are listed in [doc/status.md](doc/status.md).
+Results are compared with the original Multiwfn 2026.11.29 binary on its example wavefunction set, value by value, with tolerances of one unit in the last printed digit. The comparison scripts are in `tools/parity/` (the unified engine is `tools/parity/parity.py` with the package `tools/parity/openmtf_parity/`; the older per-analysis scripts are thin wrappers around it), the tolerances in `refdata/tolerances.toml`, and the reports in `experiments/`. Numbers and open items for the core, grid processing and weak interactions are listed in [doc/status.md](doc/status.md); it reflects the state of 2026-12-04 and has not been extended to the later areas.
+
+The command-line interface and the Python module are checked against each other by `tools/api/check_consistency.py` (35 stable commands at the last run).
 
 ## Acknowledgements
 

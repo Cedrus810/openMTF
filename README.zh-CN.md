@@ -4,7 +4,7 @@
 
 openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行工具（`openmtf`）和 Python 模块（`openmtf`）。计算规则照原版，结果逐值对照原版程序检验。
 
-**状态**：开发中。核心库、实空间函数、积分格点、布居与键级分析、格点处理、弱相互作用分析已经实现；Multiwfn 主菜单的其余大部分还没有。已完成的、已验证的和已知有差异的内容见 [doc/status.zh-CN.md](doc/status.zh-CN.md)。
+**状态**：开发中。Multiwfn 主菜单里的大部分分析功能已经实现，不少分支也能在周期体系上运行。并不是每个方面都在原版完整示例集上对照过：核心、格点处理和弱相互作用的验证结果与已知差异见 [doc/status.zh-CN.md](doc/status.zh-CN.md)；较晚做的部分（拓扑、盆、表面、几何与波函数会话、AdNDP/CDA/CDFT/ETS-NOCV、EDA）已有逐值对照套件，与归档参考的对照还在补跑。
 
 **这不是原版 Multiwfn。** 本项目从原版 Fortran 源码重写而来，是一个独立项目，不能直接替代原版：没有交互式菜单，也没有图形界面。
 
@@ -37,17 +37,25 @@ openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行�
 | 原子电荷 | 布居菜单的矩阵类、空间类和 ESP 拟合类方法 [7] |
 | 轨道成分 | 各类成分分析和 LOBA/mLOBA 氧化态 [8] |
 | 键级 | 矩阵类和格点类键级、BOD/NAdO、原子重叠矩阵 [9、15] |
-| 外部 NBO 输出 | 读入 NBO 输出文件（NAO 分析） |
+| 外部 NBO 输出 | 读入 NBO 输出文件（NAO 分析）；由 NAOMO 系数重算 NAO/NBO 成分 |
 | 格点处理 | 主功能 13 的格点数据操作，选项 0–20 [13] |
 | 弱相互作用 | NCI、前体 NCI、IRI、DORI、IGM/mIGM/IGMH、aNCI、aIGM/amIGM、vdW 势 [20] |
+| 拓扑分析 | 主功能 2 的临界点、键径及相关报告（`topo`） |
+| 盆分析 | 主功能 17（`basin`），含 AIM 电荷与离域指数 |
+| 表面分析 | 主功能 12（`surface`） |
+| 模糊原子空间 | 主功能 15（`fuzzy`） |
+| 几何与波函数会话 | 几何工具、周期操作、波函数修改与轨道工具（`geom`、`modwfn`、`orthonorm`、`intgrid`、`chgint`） |
+| AdNDP、CDA、CDFT、ETS-NOCV 等 | `adndp`、`cda`、`cdft`、`etsnocv`、`other`，含 EDA-FF 与 EDA-SBL |
+| 导出 | 波函数、结构与量化程序输入文件，主功能 100 选项 2（`export`、`modwfn`） |
+| SCF 监视 | Gaussian 输出的 SCF 收敛表，主功能 100 选项 6（`scfmon`） |
 
-未实现：拓扑分析（AIM 盆、临界点、键径）、轨道离域和光谱类分析、EDA、激发态分析、周期体系、可视化和 GUI、用户自定义实空间函数。
+未实现：交互式菜单、可视化和 GUI、用户自定义实空间函数，以及原版自身拒绝或其示例文件没有覆盖的分支（[doc/status.zh-CN.md](doc/status.zh-CN.md) 的“已实现菜单内未实现的部分”有列出）。
 
 ## 输入格式
 
 波函数文件：`.wfn`、`.wfx`、`.fch`/`.fchk`、`.molden`/`.molden.input`、`.mwfn`。其他输入：Gaussian/CP2K cube 文件、`.chg` 文件、NBO 输出文件、多帧 `.xyz` 轨迹（用于 aNCI、aIGM 和 amIGM）。
 
-所有分析都只针对非周期的孤立体系。
+带晶胞的周期体系可以用于实空间函数、格点、部分布居方法和周期分析；每个命令里哪些选项能在周期体系上运行、哪些会被拒绝，[doc/cli.zh-CN.md](doc/cli.zh-CN.md) 有逐条说明。ESP 只支持孤立体系。
 
 ## 构建
 
@@ -119,7 +127,9 @@ print(w.natoms, w.nmo, rho)
 
 ## 验证
 
-结果在 Multiwfn 2026.11.29 的示例波函数集上与原版二进制逐值对照，容差为参考值最后一位的 1 个单位。对照脚本在 `tools/parity/`，容差在 `refdata/tolerances.toml`，报告在 `experiments/`。具体数字和未决事项见 [doc/status.zh-CN.md](doc/status.zh-CN.md)。
+结果在 Multiwfn 2026.11.29 的示例波函数集上与原版二进制逐值对照，容差为参考值最后一位的 1 个单位。对照脚本在 `tools/parity/`（统一引擎是 `tools/parity/parity.py` 和包 `tools/parity/openmtf_parity/`；较早的逐分析脚本现在是它的薄包装），容差在 `refdata/tolerances.toml`，报告在 `experiments/`。核心、格点处理和弱相互作用的具体数字与未决事项见 [doc/status.zh-CN.md](doc/status.zh-CN.md)；该页反映的是 2026-12-04 的状态，还没有扩展到较晚做的部分。
+
+命令行与 Python 模块之间由 `tools/api/check_consistency.py` 检查一致性（最近一次运行 35 个 stable 命令）。
 
 ## 致谢
 
