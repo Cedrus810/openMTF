@@ -51,7 +51,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libopenblas-dev liblapack-dev
+        run: sudo apt-get update && sudo apt-get install -y libopenblas-dev liblapack-dev liblapacke-dev
       - name: Cache fetched dependencies
         uses: actions/cache@v4
         with:

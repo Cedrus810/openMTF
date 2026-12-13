@@ -96,6 +96,6 @@ add_library(openmtf_core STATIC
   src/nbo.cpp
   ${CMAKE_CURRENT_BINARY_DIR}/generated/data_tables.cpp)
 target_include_directories(openmtf_core PUBLIC include PRIVATE src)
-target_link_libraries(openmtf_core PUBLIC openmtf_eigen OpenMP::OpenMP_CXX PRIVATE openmtf_cint LAPACK::LAPACK)
+target_link_libraries(openmtf_core PUBLIC openmtf_eigen OpenMP::OpenMP_CXX PRIVATE openmtf_cint LAPACK::LAPACK ${LAPACKE_LIBRARY})
 target_compile_options(openmtf_core PRIVATE -Wall -Wextra)
 set_target_properties(openmtf_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
