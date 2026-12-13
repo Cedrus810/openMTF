@@ -8142,7 +8142,7 @@
 "manual_nbo_json": [
 "nbo",
 "{ex}/H2CO_DMNAO.out",
-"--json"
+"--json-legacy"
 ],
 "manual_point_report": [
 "point-report",
@@ -8157,7 +8157,7 @@
 "0.1",
 "0.2",
 "0.3",
-"--json"
+"--json-legacy"
 ],
 "manual_line": [
 "line",
@@ -8200,7 +8200,7 @@
 "low",
 "--cube",
 "rho.cub",
-"--json"
+"--json-legacy"
 ],
 "manual_aigm": [
 "aigm",
@@ -8249,7 +8249,7 @@
 "{ex}/H2O.fch",
 "--task",
 "3",
-"--json"
+"--json-legacy"
 ],
 "manual_export": [
 "export",

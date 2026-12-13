@@ -75,12 +75,16 @@ OptionSpec cli_only(OptionSpec o, std::string reason) {
 
 // Options shared by the stable commands.
 OptionSpec opt_json() {
-  return flag("--json", "", "print the legacy-shaped JSON object instead of the text report",
+  return flag("--json", "", "print the canonical JSON envelope (schema_version 1)",
               "output format; Python returns structured data");
 }
 OptionSpec opt_envelope() {
-  return flag("--json-envelope", "", "print the canonical JSON envelope (schema_version 1)",
+  return flag("--json-envelope", "", "alias of --json (canonical JSON envelope)",
               "output format; openmtf.run() returns the envelope as a dict");
+}
+OptionSpec opt_json_legacy() {
+  return flag("--json-legacy", "", "print the pre-P8-M7 JSON shape instead of the canonical envelope",
+              "compatibility output format; Python returns structured data");
 }
 OptionSpec opt_nthreads() {
   return value("--nthreads", OptionKind::integer, "1", "nthreads", "OpenMP threads; 0 = physical cores");
@@ -1009,7 +1013,7 @@ std::vector<CommandSpec> build_specs() {
                  opt_json(), opt_envelope()};
     v.push_back(c);
   }
-  // P8-M4 batch 4: action sessions; --json is accepted and changes nothing (as before)
+  // P8-M4 batch 4: action sessions; --json emits the canonical envelope, --json-legacy keeps the old text output.
   auto session = [](std::string name, std::string summary, std::string actions_help, bool frags,
                     std::vector<std::string> python_api) {
     CommandSpec c;
@@ -1021,8 +1025,7 @@ std::vector<CommandSpec> build_specs() {
       c.options.push_back(value("--frags", OptionKind::string, "", "frags",
                                 "';'-separated fragment wavefunction files, in the order of the original's prompts"));
     c.options.push_back(opt_nthreads());
-    c.options.push_back(flag("--json", "", "accepted; the output stays the text report",
-                             "output format; Python returns structured data"));
+    c.options.push_back(opt_json());
     c.options.push_back(opt_envelope());
     c.status = CommandStatus::stable;
     c.python_api = std::move(python_api);
@@ -1038,6 +1041,13 @@ std::vector<CommandSpec> build_specs() {
                       "';'-separated actions of the session (ets_nocv.hpp)", true, {"openmtf.run"}));
   v.push_back(session("cda", "charge decomposition analysis session (main function 16)",
                       "';'-separated actions of the session (cda.hpp)", true, {"openmtf.run"}));
+  for (auto& c : v) {
+    if (c.status == CommandStatus::stable && find_option(c, "--json") && !find_option(c, "--json-legacy")) {
+      const auto it = std::find_if(c.options.begin(), c.options.end(),
+                                   [](const OptionSpec& o) { return o.name == "--json"; });
+      c.options.insert(it + 1, opt_json_legacy());
+    }
+  }
   return v;
 }
 
@@ -1263,6 +1273,13 @@ void validate_arguments(const CommandSpec& spec, int argc, const char* const* ar
   for (const auto& o : spec.options)
     if (o.required && std::find(seen.begin(), seen.end(), o.name) == seen.end())
       throw UsageError("missing required option " + o.name + " for command " + spec.name);
+  if (find_option(spec, "--json-legacy")) {
+    const bool legacy = std::find(seen.begin(), seen.end(), "--json-legacy") != seen.end();
+    const bool canonical = std::find(seen.begin(), seen.end(), "--json") != seen.end() ||
+                           std::find(seen.begin(), seen.end(), "--json-envelope") != seen.end();
+    if (legacy && canonical)
+      throw UsageError("--json-legacy cannot be combined with --json or --json-envelope for command " + spec.name);
+  }
 }
 
 std::vector<int> parse_index_set(const std::string& text) {

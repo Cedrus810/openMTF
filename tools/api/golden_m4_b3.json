@@ -2738,7 +2738,7 @@
 "1",
 "--scatter",
 "--cubes",
-"--json"
+"--json-legacy"
 ],
 "weak_json_f2range": [
 "weak",
@@ -2752,7 +2752,7 @@
 "--scatter",
 "--f2-range",
 "0.3,0.5",
-"--json"
+"--json-legacy"
 ],
 "igm_json": [
 "igm",
@@ -2771,7 +2771,7 @@
 "--pairs",
 "1,2",
 "--pdb",
-"--json"
+"--json-legacy"
 ],
 "gridproc_json_17": [
 "gridproc",
@@ -2782,7 +2782,7 @@
 "3",
 "--sphere",
 "0,0,0,1.5",
-"--json"
+"--json-legacy"
 ],
 "gridproc_json_18": [
 "gridproc",
@@ -2793,7 +2793,7 @@
 "Z",
 "--interp",
 "1,0.3",
-"--json"
+"--json-legacy"
 ],
 "gridproc_json_export": [
 "gridproc",
@@ -2804,7 +2804,7 @@
 "0.4,-0.3,0",
 "--export",
 "out.cub",
-"--json"
+"--json-legacy"
 ],
 "topo_json": [
 "topo",
@@ -2818,7 +2818,7 @@
 "--paths",
 "8",
 "--paths-txt",
-"--json"
+"--json-legacy"
 ],
 "topo_json_nthreads": [
 "topo",
@@ -2831,7 +2831,7 @@
 "2",
 "--cpprop",
 "0",
-"--json"
+"--json-legacy"
 ],
 "basin_json": [
 "basin",
@@ -2844,7 +2844,7 @@
 "--export",
 "--integrate",
 "1",
-"--json"
+"--json-legacy"
 ],
 "basin_json_aim": [
 "basin",
@@ -2852,14 +2852,14 @@
 "--aim-charges",
 "1",
 "--chg",
-"--json"
+"--json-legacy"
 ],
 "surface_json": [
 "surface",
 "{ex}/H2O.fch",
 "--analyze",
 "--extrema-txt",
-"--json"
+"--json-legacy"
 ],
 "surface_json_vtx": [
 "surface",
@@ -2871,7 +2871,7 @@
 "--vtx-txt",
 "--atom-props",
 "y",
-"--json"
+"--json-legacy"
 ],
 "topo_cps_roundtrip": [
 "topo",
@@ -2976,7 +2976,7 @@
 "{ex}/H2O.fch",
 "--option",
 "x",
-"--json"
+"--json-legacy"
 ],
 "igm_unknown_option_json": [
 "igm",
@@ -2986,7 +2986,7 @@
 "--frag",
 "a",
 "--bogus",
-"--json"
+"--json-legacy"
 ],
 "gridproc_unknown_option": [
 "gridproc",
@@ -3070,7 +3070,7 @@
 "1",
 "--set-within",
 "1,2",
-"--json"
+"--json-legacy"
 ],
 "weak_bad_option_value": [
 "weak",
@@ -3128,7 +3128,7 @@
 "5",
 "--range",
 "1",
-"--json"
+"--json-legacy"
 ],
 "topo_load_missing": [
 "topo",
@@ -3147,7 +3147,7 @@
 "--cps-txt",
 "--load-cps",
 "no_such.txt",
-"--json"
+"--json-legacy"
 ],
 "topo_bad_search": [
 "topo",
@@ -3195,7 +3195,7 @@
 "--export",
 "--integrate",
 "-1:no_such.cub",
-"--json"
+"--json-legacy"
 ],
 "surface_bad_type": [
 "surface",
@@ -3218,6 +3218,6 @@
 "--extrema-txt",
 "--mapped",
 "3:no_such.chg",
-"--json"
+"--json-legacy"
 ]
 }

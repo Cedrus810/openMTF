@@ -30,6 +30,20 @@ TEST_CASE("required option values do not consume registered output flags", "[com
   CHECK_THROWS_AS(collect_arguments(*geom, 3, props, 1), UsageError);
 }
 
+TEST_CASE("stable commands register canonical and legacy JSON modes", "[command_spec]") {
+  for (const auto& spec : command_specs()) {
+    if (spec.status != CommandStatus::stable)
+      continue;
+    INFO(spec.name);
+    REQUIRE(find_option(spec, "--json") != nullptr);
+    REQUIRE(find_option(spec, "--json-envelope") != nullptr);
+    REQUIRE(find_option(spec, "--json-legacy") != nullptr);
+  }
+  const CommandSpec& func = *find_command_spec("func");
+  const char* conflict[] = {"x.wfn", "--func", "1", "--xyz", "0", "0", "0", "--json", "--json-legacy"};
+  CHECK_THROWS_AS(collect_arguments(func, 9, conflict, 1), UsageError);
+}
+
 TEST_CASE("func JSON keeps legacy non-finite tokens but envelope is strict JSON", "[result][render]") {
   Result<FuncResult> result;
   result.meta.command = "func";

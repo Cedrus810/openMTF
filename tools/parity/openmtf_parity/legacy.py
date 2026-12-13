@@ -1,14 +1,15 @@
 """Helpers for compatibility wrappers around historical parity entry points."""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 from .cli import main as engine
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_CLI = Path("/home/kasuga/scratch/openMTF_build/apps/openmtf/openmtf")
-DEFAULT_REFROOT = Path("/home/kasuga/scratch/openMTF_p0")
+DEFAULT_CLI = Path(os.environ.get("OPENMTF_CLI", ROOT / "build/apps/openmtf/openmtf"))
+DEFAULT_REFROOT = Path(os.environ.get("OPENMTF_REFROOT", ROOT))
 
 
 def run(suites, cli, refroot, out, files=None, jobs=16):

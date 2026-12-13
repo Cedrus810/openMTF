@@ -6,6 +6,7 @@ p1.t4: orbital orthonormality, report only (user 2026-12-02: "T4 改为只报告
 from __future__ import annotations
 
 import json
+
 import tomllib
 
 from .. import numbers
@@ -129,7 +130,7 @@ class LoadPoints(Suite):
         work.mkdir(parents=True, exist_ok=True)
         wf = str(ctx.refroot / case.data["wavefunction"])
         try:
-            info = ctx.runner.json(["info", wf, "--json"], name)
+            info = ctx.runner.json(["info", wf, "--json-legacy"], name)
         except Exception as e:  # noqa: BLE001
             rec.error("load_error: " + str(e))
             return rec
@@ -169,7 +170,7 @@ class LoadPoints(Suite):
         pf = work / "atoms_points.txt"
         pf.write_text("".join(f"{x!r} {y!r} {z!r}\n" for x, y, z in nuc))
         orbs = [o for o in atoms_case.get("orbitals", []) if o]
-        args = ["point", wf, "--points-file", str(pf), "--deriv", "2", "--json"]
+        args = ["point", wf, "--points-file", str(pf), "--deriv", "2", "--json-legacy"]
         if orbs:
             args += ["--orbitals", ",".join(map(str, orbs))]
         D = ctx.runner.json(args, name)
@@ -181,7 +182,7 @@ class LoadPoints(Suite):
         pts = pts[:npts]
         pf = work / "points.txt"
         pf.write_text("".join(f"{x!r} {y!r} {z!r}\n" for x, y, z in pts))
-        args = ["point", wf, "--points-file", str(pf), "--deriv", "2", "--json"]
+        args = ["point", wf, "--points-file", str(pf), "--deriv", "2", "--json-legacy"]
         if orbs:
             args += ["--orbitals", ",".join(map(str, orbs))]
         D = ctx.runner.json(args, name)
@@ -204,7 +205,7 @@ class T4(Suite):
     def run(self, ctx, case):
         rec = self.record(ctx, case)
         rec.tags["command"] = "orthonorm"
-        proc = ctx.runner.run(["orthonorm", str(ctx.refroot / case.data["wavefunction"]), "--json"], case.id)
+        proc = ctx.runner.run(["orthonorm", str(ctx.refroot / case.data["wavefunction"]), "--json-legacy"], case.id)
         if proc.returncode != 0:
             rec.error(proc.stderr.strip()[-300:])
             return rec

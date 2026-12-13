@@ -29,7 +29,7 @@ The complete reference is the built-in help: `help(openmtf)`, `help(openmtf.Wave
 
 ## Commands through the registry
 
-`openmtf.run(command, path, **params)` runs a stable CLI command (`info`, `orthonorm`, `point`, `func`, `integrate`) with the same code as the CLI and returns the same dictionary as `openmtf <command> --json-envelope` (`schema_version`, `input`, `parameters`, `units`, `result`, `report`, `artifacts`, `diagnostics`). Keyword names, defaults and allowed values are those of the command registry, listed in the option tables of [cli.md](cli.md) and by `openmtf.command_specs()` / `openmtf.command_help(command)`; an unknown or missing keyword raises `TypeError`. Points are given as `points=[[x, y, z], ...]` in the unit `unit=` (default Bohr).
+`openmtf.run(command, path, **params)` runs a stable CLI command (`info`, `orthonorm`, `point`, `func`, `integrate`) with the same code as the CLI and returns the same dictionary as `openmtf <command> --json` (`schema_version`, `input`, `parameters`, `units`, `result`, `report`, `artifacts`, `diagnostics`). Keyword names, defaults and allowed values are those of the command registry, listed in the option tables of [cli.md](cli.md) and by `openmtf.command_specs()` / `openmtf.command_help(command)`; an unknown or missing keyword raises `TypeError`. Points are given as `points=[[x, y, z], ...]` in the unit `unit=` (default Bohr).
 
 ```python
 r = openmtf.run("func", "water.fch", func=1, points=[[0, 0, 0]])

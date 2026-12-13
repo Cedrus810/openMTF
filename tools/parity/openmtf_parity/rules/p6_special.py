@@ -6,7 +6,10 @@ import re
 import subprocess
 import sys
 from decimal import Decimal
-from .p6_files import TOK, NUM, cmp_text, fnum, unit, fch_sections
+from pathlib import Path
+
+from .p6_files import NUM, TOK, cmp_text, fch_sections, fnum, unit
+
 
 def orbcorres_ties(ref_block, mine, cd):
     """[report_only.p6_orbcorres_ties] (user 2026-12-05): in the 200 -> 6 rows "i:  j(pp.pp%) ..." an orbital index of
@@ -125,6 +128,7 @@ def plane_parallel_flip(d, inp, cli, cpp_dir=None):
     printed normal must be the negative of ours; then the rotation is recomputed (rotmat_vec1_vec2, numpy) with the
     original's normal direction and must reproduce the original's exported coordinates."""
     import json
+
     import numpy as np
     pat = re.compile(r"X, Y and Z of the unit normal vector is(.*)$")
     def normal(text):
@@ -138,7 +142,7 @@ def plane_parallel_flip(d, inp, cli, cpp_dir=None):
         return None
     args = open(os.path.join(d, "cpp_args.txt")).read().split("\n")
     sel, plane = args[args.index("--plane") + 1].split(";")
-    atoms = json.loads(subprocess.run([cli, "geom", inp, "--json"], capture_output=True, text=True, check=True).stdout)["atoms"]
+    atoms = json.loads(subprocess.run([cli, "geom", inp, "--json-legacy"], capture_output=True, text=True, check=True).stdout)["atoms"]
     X = np.array([a["xyz_bohr"] for a in atoms])
     idx = list(range(len(atoms)))
     if sel:
@@ -650,7 +654,7 @@ def grid_spec(args):
 def grid_scale_bounds(inp, args, ijk):
     """[p2_functions] bound of function 13 (RDG) at grid points (i,j,k): 0.1616 * 1e-14 * s / rho^(4/3), s = max(rho,
     max |grad component|), rho and grad from openMTF at the same points (after the grid call, as in the grid)"""
-    sys.path.insert(0, "/home/kasuga/scratch/openMTF_build/python")
+    sys.path.insert(0, _pythonpath())
     import numpy as np
     import openmtf
     w = openmtf.load(inp)
@@ -723,7 +727,7 @@ def weak_rdg_rule(b, f, ref, got, inp, args):
             cand.append((x, ("cub", cube_index(ref, ln, toks.index(m.group(2)))), float(m.group(2)), float(m.group(3))))
     if not cand:
         return b
-    sys.path.insert(0, "/home/kasuga/scratch/openMTF_build/python")
+    sys.path.insert(0, _pythonpath())
     import openmtf
     gs = openmtf.load(inp).grid(1, {"quality": q})
     nx, ny = gs["nx"], gs["ny"]
@@ -744,7 +748,7 @@ def promol_rdg_bounds(inp, q, ijk):
     """[p2_functions] bound for function 14: 0.1616 * 1e-14 * s / rho^(4/3), s = max(rho, max |grad component|) of the
     promolecular density. rho = |function 16| (sign(lambda2)rho_promol); |grad| from function 14 itself. When |grad| < rho,
     s = rho exactly; otherwise the max component is not available from these functions and the bound is not applied."""
-    sys.path.insert(0, "/home/kasuga/scratch/openMTF_build/python")
+    sys.path.insert(0, _pythonpath())
     import numpy as np
     import openmtf
     w = openmtf.load(inp)
@@ -761,7 +765,7 @@ def promol_rdg_bounds(inp, q, ijk):
 
 def grid_extreme_tie(inp, args, pos_ref, pos_ours, rel=1e-12):
     """our values at the grid points nearest to both printed positions (after the grid call, as in the grid)"""
-    sys.path.insert(0, "/home/kasuga/scratch/openMTF_build/python")
+    sys.path.insert(0, _pythonpath())
     import numpy as np
     import openmtf
     w = openmtf.load(inp)
@@ -779,7 +783,6 @@ def grid_extreme_tie(inp, args, pos_ref, pos_ours, rel=1e-12):
 
 
 def grid_bound_ok(inp, args, position, ours, ref):
-    import numpy as np
     import openmtf
     w = openmtf.load(inp)
     fn = int(args[args.index("--func") + 1])
@@ -795,13 +798,22 @@ def grid_bound_ok(inp, args, position, ours, ref):
 CLI_PATH = [None]
 
 
+def _pythonpath():
+    configured = os.environ.get("OPENMTF_PYTHONPATH")
+    if configured:
+        return configured
+    if CLI_PATH[0]:
+        return str(Path(CLI_PATH[0]).resolve().parents[2] / "python")
+    return str(Path(__file__).resolve().parents[3] / "build/python")
+
+
 def _actions(args):
     return args[args.index("--actions") + 1] if "--actions" in args else ""
 
 def moment_noise(b, mine, inp, args):
     """[report_only.p6_zero_sum_noise] moment extension (user 2026-12-08): 200 -> 11 first/second moments and the
     system quadrupole; |ours - ref| <= 1e-12 x S (sum of absolute terms of that component on the same Becke grid)."""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(CLI_PATH[0]))), "python"))
+    sys.path.insert(0, _pythonpath())
     import numpy as np
     import openmtf
     items = [x for x in _actions(args).split(";") if x.startswith("moment=")][0][len("moment="):].split("|")
@@ -826,7 +838,7 @@ def moment_noise(b, mine, inp, args):
     x = p - cen
     s1 = np.abs(x * t[:, None]).sum(0)
     s2 = np.abs(x[:, :, None] * x[:, None, :] * t[:, None, None]).sum(0)
-    j = json.loads(subprocess.run([CLI_PATH[0], "geom", inp, "--json"], capture_output=True, text=True, check=True).stdout)
+    j = json.loads(subprocess.run([CLI_PATH[0], "geom", inp, "--json-legacy"], capture_output=True, text=True, check=True).stdout)
     xa = np.array([a["xyz_bohr"] for a in j["atoms"]]) - cen
     za = np.array([a["charge"] for a in j["atoms"]])
     snuc = np.abs(xa[:, :, None] * xa[:, None, :] * za[:, None, None]).sum(0)
@@ -863,7 +875,7 @@ def moment_noise(b, mine, inp, args):
 def fukui_points_rule(ref, got, inp, args):
     """[report_only.p6_fukui_shannon_points] (user 2026-12-08): 100 -> 4a point files. Returns (n values, failures,
     n reported lines)."""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(CLI_PATH[0]))), "python"))
+    sys.path.insert(0, _pythonpath())
     import numpy as np
     import openmtf
     k, b = cmp_text(ref, got)

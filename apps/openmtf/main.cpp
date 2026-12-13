@@ -71,61 +71,61 @@ void usage() {
                "usage:\n"
                "  openmtf help <command>      (options generated from the command registry)\n"
                "  openmtf commands [--json]   (list the command registry)\n"
-               "  openmtf info  <file> [--json] [--json-envelope] [--with-coef]\n"
-               "  openmtf orthonorm <file> [--json] [--json-envelope]     (T4: max |C S C^T - I| over orbitals present in the file)\n"
+               "  openmtf info  <file> [--json | --json-envelope | --json-legacy] [--with-coef]\n"
+               "  openmtf orthonorm <file> [--json | --json-envelope | --json-legacy]     (T4: max |C S C^T - I| over orbitals present in the file)\n"
                "  openmtf point <file> (--xyz X Y Z | --points-file F) [--unit bohr|angstrom] [--deriv 0|1|2]\n"
-               "                [--orbitals i,j,...] [--nthreads N] [--json] [--json-envelope]\n"
+               "                [--orbitals i,j,...] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf func  <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstrom]\n"
-               "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]\n"
+               "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "                (Multiwfn real-space function N = 1..25 or 44; k is 1-based as in Multiwfn)\n"
                "  openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--func N]\n"
-               "                [--orbital k] [--alie-decomp] [--json] [--json-envelope]\n"
+               "                [--orbital k] [--alie-decomp] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--orbital k] [--edr-d D]\n"
-               "                [--ref x,y,z[A]] [--nthreads N] [--json] [--json-envelope]\n"
-               "  openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt] [--nthreads N] [--json] [--json-envelope]\n"
+               "                [--ref x,y,z[A]] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+               "  openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf line  <file> --func N (--atoms a,b [--aug 1.5] | --points x1,y1,z1,x2,y2,z2[A]) [--unit bohr|angstrom]\n"
-               "                [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]\n"
+               "                [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf plane <file> --func N (--points \"P1;P2;P3\" | --atoms a,b,c | --axis xy|xz|yz --at V)\n"
                "                [--unit bohr|angstrom] [--n 100,100] [--aug 4.5] [--parallel-atoms a,b,c --distance D --length L] [--out plane.txt]\n"
-                "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]\n"
+                "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | --origin x,y,z --spacing d[,dy,dz] --n nx,ny,nz)\n"
                "                [--unit bohr|angstrom] [--aug 6] [--cube out.cub] [--vti out.vti] [--vasp out.vasp] [--stats]\n"
-                "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]\n"
+                "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "                (periodic systems: --quality and --spacing D alone cover the cell along its vectors;\n"
                "                 --origin x,y,z --lengths a,b,c [--spacing D] is setgrid option 9)\n"
                "                (common: --orbital k --ref x,y,z[A] --esp-code --nthreads N)\n"
-                "  openmtf charge <file> --method 1|2|5|6|7|8|9|10|11|12|13|15|16|-16|17|18|19|20|21|22|23|24 [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--net-charge Q] [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2] [--mk-density D] [--mk-layers a,b,..] [--chelpg-spacing B] [--chelpg-extension B] [--resp-one-stage] [--resp-grid 1|2] [--resp-eqv 0|2] [--resp-eqv-file F] [--resp-chgcons-file F] [--cmbis-grid Q] [--cmbis-constraint N] [--cmbis-dblint] [--cmbis-plot FILE] [--cmbis-mpl] [--pbc-grid 1] [--pbc-spacing 0.2] [--out FILE] [--nthreads N] [--json | --json-envelope]\n"
-                "  openmtf orbcomp <file> --method 1|2|3|4|5|6|8|9|10|100 [--orbitals 1,2] [--loba-threshold P] [--mloba] [--frag1 ...] [--frag2 ...] [--atmrad DIR] [--nthreads N] [--json | --json-envelope]\n"
-                "  openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json | --json-envelope]\n"
-                "  openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json] [--json-envelope]\n"
-                "  openmtf bondorder <file> --method 1|2|3|4|5|6|7|8|10|11|20 [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--orbital K] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope]\n"
-                "  openmtf nbo <NBO-output> [--json] [--json-envelope]\n"
+                "  openmtf charge <file> --method 1|2|5|6|7|8|9|10|11|12|13|15|16|-16|17|18|19|20|21|22|23|24 [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--net-charge Q] [--eem-set 1-4] [--qeq-variant 1-3] [--eqeq] [--atoms LIST] [--esp-type 1|2] [--fit-radii 1|2] [--mk-density D] [--mk-layers a,b,..] [--chelpg-spacing B] [--chelpg-extension B] [--resp-one-stage] [--resp-grid 1|2] [--resp-eqv 0|2] [--resp-eqv-file F] [--resp-chgcons-file F] [--cmbis-grid Q] [--cmbis-constraint N] [--cmbis-dblint] [--cmbis-plot FILE] [--cmbis-mpl] [--pbc-grid 1] [--pbc-spacing 0.2] [--out FILE] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+                "  openmtf orbcomp <file> --method 1|2|3|4|5|6|8|9|10|100 [--orbitals 1,2] [--loba-threshold P] [--mloba] [--frag1 ...] [--frag2 ...] [--atmrad DIR] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+                "  openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json | --json-envelope | --json-legacy]\n"
+                "  openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+                "  openmtf bondorder <file> --method 1|2|3|4|5|6|7|8|10|11|20 [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--orbital K] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+                "  openmtf nbo <NBO-output> [--json | --json-envelope | --json-legacy]\n"
                 "  openmtf weak <file> --option 1|2|4|5 [--grid-quality 1-3] [--scatter] [--cubes] [--set-within lo,hi,v]\n"
                 "                [--set-outside lo,hi,v] [--restore] [--screen-covalent] [--f2-range lo,hi] [--nthreads N]\n"
-                "                [--json | --json-envelope]\n"
+                "                [--json | --json-envelope | --json-legacy]\n"
                 "  openmtf igm <file> --type 1|-1|2 --frag LIST [--frag LIST ...] [--sl2r 1|2] [--grid-quality 1-3] [--vdwscl S]\n"
                 "                [--screen-intra lo,hi] [--set-dg lo,hi,v] [--set-dginter lo,hi,v] [--scatter] [--cubes]\n"
-                "                [--pairs i,j] [--pair-grid 1-5] [--pdb] [--nthreads N] [--json | --json-envelope]\n"
+                "                [--pairs i,j] [--pair-grid 1-5] [--pdb] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                 "                (main menu 20 -> 10/-10/11)\n"
                 "  openmtf aigm <traj.xyz> --type 1|-1 --frag LIST --frag LIST [...] [--frames first,last] [--grid-quality 1-3]\n"
-                "                [--vdwscl S] [--scatter] [--cubes] [--avgrdg] [--tfi] [--std] [--nthreads N] [--json] [--json-envelope]   (main menu 20 -> 12/-12)\n"
+                "                [--vdwscl S] [--scatter] [--cubes] [--avgrdg] [--tfi] [--std] [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 20 -> 12/-12)\n"
                 "  openmtf anci <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter] [--cubes] [--tfi] [--avgdens]\n"
-                "                [--nthreads N] [--json] [--json-envelope]   (main menu 20 -> 3)\n"
-                "  openmtf vdwpot <file> [--probe Z] [--grid-quality 1-3] [--cubes] [--nthreads N] [--json] [--json-envelope]   (main menu 20 -> 6)\n"
+                "                [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 20 -> 3)\n"
+                "  openmtf vdwpot <file> [--probe Z] [--grid-quality 1-3] [--cubes] [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 20 -> 6)\n"
                 "  openmtf fuzzy <file> --task 1|2|3|33|4|44|5|6|7|8|9|10|11|12|13|101|99|102|103|104 [--partition 1-5] [--radius -1|1|2|3|4]\n"
                 "                [--radius-set Z,R] [--becke-iter N] [--aom-grid 1|2] [--atoms LIST] [--flu-ref Z1,Z2,V] [--func N]\n"
                 "                [--orbital k] [--frag1 LIST] [--frag2 LIST] [--ring LIST]... [--set LIST]... [--orbitals LIST]\n"
                 "                [--info 1|2|3] [--free Z=path]... [--to-file] [--atomwfn DIR] [--atmrad DIR] [--all-orbitals] [--ispecial2]\n"
-                "                [--radpot N --sphpot N --radcut R] [--no-auto-grid] [--no-files] [--nthreads N] [--json] [--json-envelope]\n"
+                "                [--radpot N --sphpot N --radcut R] [--no-auto-grid] [--no-files] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                 "                [--pbc-spacing S] [--pbc-partition-spacing S] [--fom-mayer T]   (main menu 15)\n"
-                "  openmtf topo <file> [actions in menu order]   (main menu 2; also --nthreads N, --json | --json-envelope):\n"
+                "  openmtf topo <file> [actions in menu order]   (main menu 2; also --nthreads N, --json | --json-envelope | --json-legacy):\n"
                 "                --func N [--orbital k --iri-type 1|2 first] --cps-full\n"
                 "                --set name=value --restore-defaults --search-atoms LIST --search-frags L1 L2 --search 2|3|4|5\n"
                 "                --start x,y,z[,A] --start-atoms i[,j] --start-file F --sphere center|all|LIST --paths 8|9\n"
                 "                --summary --cp-summary b|a --cps-txt --load-cps F --add-cp x,y,z,t --delete-cps MODE[:ARGS]\n"
                 "                --cpprop N --paths-summary --path-detail N --delete-paths LIST --paths-txt --load-paths F\n"
                 "                --retain L1 L2 y|n --bpcp --surfaces N --surpath N --shannon LIST --curvature P DIR --measure SPEC\n"
-                "  openmtf basin <file> [actions in menu order]  (main menu 17; also --nthreads N, --json | --json-envelope):\n"
+                "  openmtf basin <file> [actions in menu order]  (main menu 17; also --nthreads N, --json | --json-envelope | --json-legacy):\n"
                 "                --method 1|2|3 --minima --clus-value PCT\n"
                 "                --clus-dist N --lowval 1|2|3 [grid: --grid-mode 1-8 --grid-ext 1:D|2:S|3:ISO --spacing D\n"
                 "                --counts nx,ny,nz --origin x,y,z --step dx,dy,dz --center x,y,z[,A]|aI[,aJ] --lengths a,b,c]\n"
@@ -135,7 +135,7 @@ void usage() {
                 "                --extbasin A:B[,A:B] --help-helv LIST[:ELF:RHO] --orbcomp Q[;Q...] --elf-labels\n"
                 "                --centers-from basinana.txt (option 3 expansion centers of another session)\n"
                 "                --aim-charges QUALITY [--chg] --aim-di QUALITY\n"
-                "  openmtf surface <file> [actions in menu order]  (main menu 12; also --nthreads N, --json | --json-envelope):\n"
+                "  openmtf surface <file> [actions in menu order]  (main menu 12; also --nthreads N, --json | --json-envelope | --json-legacy):\n"
                 "                --surface 1:ISO|2:FUNC:ISO|5:ATOMS|6:ATOMS|10:CUBE:ISO\n"
                 "                [--orbital k] --mapped N[:ARG] (3:file.chg, 5:d, 6:n,start,inc) --spacing D --vdw-scale S\n"
                 "                --toggle-elim [CRIT] --nbisec N --analyze | --analyze-nomap; post-processing: --surf-cube\n"
@@ -148,14 +148,14 @@ void usage() {
                 "                [--tol T] [--no-project] [--region 0-3] [--vrange a,b] [--cyl 7 numbers] [--sphere 4 numbers]\n"
                 "                [--dir X|Y|Z] [--interp curve,pos] [--fractions a,b,c] [--wrap] [--dup n1,n2,n3] [--dup-atoms]\n"
                 "                [--export out.cub] [--vasp-second] [--chg-density] [--locpot-esp] [--locpot-au]\n"
-                "                [--nthreads N] [--json | --json-envelope]   (main menu 13; lengths in Angstrom as in the original prompts)\n"
+                "                [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 13; lengths in Angstrom as in the original prompts)\n"
                 "  openmtf geom <file> [actions in menu order]  (structure files and main menu 26/25): --export-xyz|pdb|cif F\n"
                 "                --size --size-pdb --mpp --ring --fragdist --avgbond --bla --props --point-report --distmap --mcvol --free-region --cavity\n"
                 "                --homa ACTS; operations: --translate --center --rotate --apply-matrix --align --mirror --invert\n"
                 "                --plane --scale --reorder --add-atom --remove --crop --connect --restore; cells: --set-cell\n"
                 "                --supercell --whole --scale-cell --wrap --translate-axes --center-cell --extract --boundary\n"
                 "                --swap-axes --orthocell --transform-cell --primcell --slab --hetero --displace SPEC --eda-ff\n"
-                "                --connmat --export-xyz F --export-pdb F --export-cif F [--nthreads N] [--json] [--json-envelope]\n"
+                "                --connmat --export-xyz F --export-pdb F --export-cif F [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                 "                (argument syntax: geometry.hpp)\n"
                 "  openmtf modwfn <file> [actions in order]  (main menu 6, 100/200/300/1000 items, 19): --write-wfn|fch|mwfn F\n"
                 "                --list-gtf --list-basis --list-orb --orb --cmat --pmat --intmat --fock --fock-export; edits:\n"
@@ -165,22 +165,22 @@ void usage() {
                 "                --lowdin-occ --fch-no --orb-int --combine --intermol-ovlp --orb-corres --coul-exc --atm-bond-dip\n"
                 "                --multipole --orb-as-basis --frag-nucatt --swap-occ-ene --edf-info --sanity --hf-energy --gtf-eri\n"
                 "                --orb-eri --promol-wfn --orbloc KEYS --eda-sbl --export-xyz F --fod --gtf-type T --gtf-exp E --gtf-coef C\n"
-                "                --write-wfn F --write-fch F --write-mwfn F [--nthreads N] [--json] [--json-envelope]\n"
+                "                --write-wfn F --write-fch F --write-mwfn F [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                 "                (argument syntax: modwfn.hpp, orbtools.hpp, orbloc.hpp)\n"
                 "  openmtf export <file> --format pdb|pqr|pdb-boundary|xyz|chg|cml|cif|gro|poscar|wfx|wfn|molden|fch|mwfn|mkl|47|cp2k-overlap|gjf|gamess|nwchem|mopac|mrcc|cfour|molpro|molcas|qchem|dalton|qe|orca|psi4|cp2k|bndmat-gjf\n"
                 "                --out F [--orca] [--bohr] [--fock gen|FILE] [--date TEXT] [--mwfn-matrices 0|1|2]\n"
                 "                [--zmat 0|1|2] [--guess] [--custom Q,M,ATOMS] [--bq Q,M,ATOMS] [--template FILE]\n"
                 "                [--mopac KEYS] [--dalton-guess N] [--mol-out FILE] [--bndmat FILE] [--orca-input KEYS]\n"
-                "                [--psi4 KEYS] [--cp2k KEYS] [--nthreads N] [--json] [--json-envelope] (100 -> 2 file writers)\n"
-                "  openmtf scfmon <Gaussian output> [--last N] [--nthreads N] [--json] [--json-envelope]   (100 -> 6 SCF convergence table)\n"
-                "  openmtf adndp <NBO-output> --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]   (main menu 14; actions: adndp.hpp)\n"
-                "  openmtf cdft <file> --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]   (main menu 22; actions: cdft.hpp)\n"
-                "  openmtf other <file> --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]  (100/200/300 analyses of P6 M7; actions: otherfunc.hpp)\n"
+                "                [--psi4 KEYS] [--cp2k KEYS] [--nthreads N] [--json | --json-envelope | --json-legacy] (100 -> 2 file writers)\n"
+                "  openmtf scfmon <Gaussian output> [--last N] [--nthreads N] [--json | --json-envelope | --json-legacy]   (100 -> 6 SCF convergence table)\n"
+                "  openmtf adndp <NBO-output> --actions \"A;B;...\" [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 14; actions: adndp.hpp)\n"
+                "  openmtf cdft <file> --actions \"A;B;...\" [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 22; actions: cdft.hpp)\n"
+                "  openmtf other <file> --actions \"A;B;...\" [--nthreads N] [--json | --json-envelope | --json-legacy]  (100/200/300 analyses of P6 M7; actions: otherfunc.hpp)\n"
                 "                actions: hfforce corridx ei=I,J fermi=.. sphrad moment=.. sdi=.. cvb=D,H,A rdf=.. intdiff2=.. intdiffabs=..\n"
                 "                fukui-shannon=FILE2 fukui-shannon-grid ked intpt=y|n atmrad multicube=.. lolipop=.. orbfit=.. scatter=..\n"
                 "                stm=.. fitfunc=.. domain=.. mcbo-search=N|THRES ringring=.. ringrot=.. fitatm=..  (syntax: otherfunc.hpp)\n"
-                "  openmtf etsnocv <complex> --frags \"F1;F2;...\" --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]   (main menu 23; actions: ets_nocv.hpp)\n"
-                "  openmtf cda <complex> --frags \"F1;F2;...\" --actions \"A;B;...\" [--nthreads N] [--json] [--json-envelope]   (main menu 16; actions: cda.hpp)\n"
+                "  openmtf etsnocv <complex> --frags \"F1;F2;...\" --actions \"A;B;...\" [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 23; actions: ets_nocv.hpp)\n"
+                "  openmtf cda <complex> --frags \"F1;F2;...\" --actions \"A;B;...\" [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 16; actions: cda.hpp)\n"
                 "  --nthreads N: number of threads, default 1; 0 = number of physical cores (OMP_NUM_THREADS is not used)\n");
 }
 
@@ -1015,24 +1015,47 @@ void write_cli_artifacts(const std::vector<Artifact>& artifacts) {
   }
 }
 
+enum class CliJson { text, legacy, envelope };
+
+CliJson json_mode(const ArgValues& v) {
+  if (v.flag("--json-legacy")) return CliJson::legacy;
+  if (v.flag("--json") || v.flag("--json-envelope")) return CliJson::envelope;
+  return CliJson::text;
+}
+
+CliJson raw_json_mode(int argc, char** argv) {
+  bool legacy = false, envelope = false;
+  for (int i = 3; i < argc; ++i) {
+    const std::string a = argv[i];
+    if (a == "--json-legacy") legacy = true;
+    else if (a == "--json" || a == "--json-envelope") envelope = true;
+  }
+  if (envelope) return CliJson::envelope;
+  return legacy ? CliJson::legacy : CliJson::text;
+}
+
+bool json_enabled(CliJson mode) { return mode != CliJson::text; }
+JsonMode render_mode(CliJson mode) { return mode == CliJson::legacy ? JsonMode::legacy : JsonMode::envelope; }
+
 template <class T>
-void print_result(const Result<T>& r, bool json, bool envelope) {
-  const std::string out = json ? render_json(r, envelope ? JsonMode::envelope : JsonMode::legacy) : render_text(r);
+void print_result(const Result<T>& r, CliJson mode) {
+  const std::string out = json_enabled(mode) ? render_json(r, render_mode(mode)) : render_text(r);
   std::fputs(out.c_str(), stdout);
 }
 
 int cmd_population(const std::string& cmd, const std::string& file, int argc, char** argv) {
   const ArgValues v = collect_arguments(*find_command_spec(cmd), argc, argv, 3);
-  const bool envelope = v.flag("--json-envelope"), json = envelope || v.flag("--json");
+  const CliJson mode = json_mode(v);
+  const bool json = json_enabled(mode);
   if (cmd == "chgint") {
-    print_result(run_chgint(file, chgint_args(v)), json, envelope);
+    print_result(run_chgint(file, chgint_args(v)), mode);
     return 0;
   }
   const Wavefunction w = read_wavefunction(file);
   if (cmd == "charge") {
     const auto r = run_charge(w, charge_args(v));
     write_cli_artifacts(r.artifacts);
-    print_result(r, json, envelope);
+    print_result(r, mode);
     if (!json && v.has("--out") && std::holds_alternative<ChargeResult>(r.value.value)) {
       std::ofstream os(v.text("--out"));
       os << r.report;
@@ -1040,11 +1063,11 @@ int cmd_population(const std::string& cmd, const std::string& file, int argc, ch
     return 0;
   }
   if (cmd == "orbcomp") {
-    print_result(run_orbcomp(w, orbcomp_args(v)), json, envelope);
+    print_result(run_orbcomp(w, orbcomp_args(v)), mode);
     return 0;
   }
   const auto r = run_bondorder(w, bondorder_args(v));
-  print_result(r, json, envelope);
+  print_result(r, mode);
   if (const auto* f = std::get_if<FuzzyBondResult>(&r.value.value); f && !json && v.has("--out")) {
     std::ofstream out(v.text("--out"));
     out << f->matrix_file;
@@ -1057,34 +1080,23 @@ int cmd_population(const std::string& cmd, const std::string& file, int argc, ch
 // after output was produced still writes the files and prints the text produced until then, then the error
 // (stderr; with --json also the {"command", "error", "report", "files"} object), exit 1.
 template <class T>
-int finish_p4(const Result<T>& r, bool json, bool envelope) {
+int finish_p4(const Result<T>& r, CliJson mode) {
   write_cli_artifacts(r.artifacts);
-  print_result(r, json, envelope);
+  print_result(r, mode);
   return 0;
 }
 
 int cmd_p4(const std::string& cmd, const std::string& file, int argc, char** argv) {
-  ArgValues v(*find_command_spec(cmd));
+  ArgValues v = collect_arguments(*find_command_spec(cmd), argc, argv, 3);
+  const CliJson mode = json_mode(v);
+  const bool json = json_enabled(mode);
   try {
-    v = collect_arguments(*find_command_spec(cmd), argc, argv, 3);
-  } catch (const UsageError& e) {  // with --json the commands also printed their error object for usage errors
-    for (int i = 3; i < argc; ++i)
-      if (std::string(argv[i]) == "--json") {
-        ResultMeta meta;
-        meta.command = cmd;
-        std::fputs(render_failure(meta, CommandFailure(e.what(), true, "", {}), JsonMode::legacy).c_str(), stdout);
-        break;
-      }
-    throw;
-  }
-  const bool envelope = v.flag("--json-envelope"), json = envelope || v.flag("--json");
-  try {
-    if (cmd == "weak") return finish_p4(run_weak(file, weak_args(v)), json, envelope);
-    if (cmd == "igm") return finish_p4(run_igm(file, igm_args(v)), json, envelope);
-    if (cmd == "gridproc") return finish_p4(run_gridproc(file, gridproc_args(v)), json, envelope);
-    if (cmd == "topo") return finish_p4(run_topo(file, session_args(v)), json, envelope);
-    if (cmd == "basin") return finish_p4(run_basin(file, session_args(v)), json, envelope);
-    return finish_p4(run_surface(file, session_args(v)), json, envelope);
+    if (cmd == "weak") return finish_p4(run_weak(file, weak_args(v)), mode);
+    if (cmd == "igm") return finish_p4(run_igm(file, igm_args(v)), mode);
+    if (cmd == "gridproc") return finish_p4(run_gridproc(file, gridproc_args(v)), mode);
+    if (cmd == "topo") return finish_p4(run_topo(file, session_args(v)), mode);
+    if (cmd == "basin") return finish_p4(run_basin(file, session_args(v)), mode);
+    return finish_p4(run_surface(file, session_args(v)), mode);
   } catch (const CommandFailure& f) {
     write_cli_artifacts(f.artifacts);
     if (!json) std::fputs(f.report.c_str(), stdout);
@@ -1097,7 +1109,7 @@ int cmd_p4(const std::string& cmd, const std::string& file, int argc, char** arg
         meta.input_sha256 = file_sha256(file);
       } catch (const std::exception&) {
       }
-      std::fputs(render_failure(meta, f, envelope ? JsonMode::envelope : JsonMode::legacy).c_str(), stdout);
+      std::fputs(render_failure(meta, f, render_mode(mode)).c_str(), stdout);
     }
     return 1;
   }
@@ -1109,23 +1121,12 @@ int cmd_p4(const std::string& cmd, const std::string& file, int argc, char** arg
 // (write errors ignored, as before); --json is accepted and changes nothing, as before.
 int cmd_b4(const std::string& cmd, const std::string& file, int argc, char** argv) {
   const bool legacy_json_object = cmd == "geom" || cmd == "modwfn";
-  ArgValues v(*find_command_spec(cmd));
-  try {
-    v = collect_arguments(*find_command_spec(cmd), argc, argv, 3);
-  } catch (const UsageError& e) {
-    for (int i = 3; legacy_json_object && i < argc; ++i)
-      if (std::string(argv[i]) == "--json") {
-        ResultMeta meta;
-        meta.command = cmd;
-        std::fputs(render_failure(meta, CommandFailure(e.what(), true, "", {}), JsonMode::legacy).c_str(), stdout);
-        break;
-      }
-    throw;
-  }
-  const bool envelope = v.flag("--json-envelope");
+  ArgValues v = collect_arguments(*find_command_spec(cmd), argc, argv, 3);
+  const CliJson mode = json_mode(v);
+  const bool json = json_enabled(mode);
   if (!legacy_json_object) {
     const auto r = run_action_session(cmd, file, action_session_args(v));
-    if (envelope) print_result(r, true, true);
+    if (mode == CliJson::envelope) print_result(r, mode);
     else std::fputs(r.report.c_str(), stdout);
     for (const auto& a : r.artifacts) {
       std::ofstream f(a.name);
@@ -1133,10 +1134,9 @@ int cmd_b4(const std::string& cmd, const std::string& file, int argc, char** arg
     }
     return 0;
   }
-  const bool json = envelope || v.flag("--json");
   try {
-    if (cmd == "geom") print_result(run_geom(file, session_args(v), true), json, envelope);
-    else print_result(run_modwfn(file, session_args(v), true), json, envelope);
+    if (cmd == "geom") print_result(run_geom(file, session_args(v), true), mode);
+    else print_result(run_modwfn(file, session_args(v), true), mode);
     return 0;
   } catch (const CommandFailure& f) {  // the files are already written
     if (!json) std::fputs(f.report.c_str(), stdout);
@@ -1149,7 +1149,7 @@ int cmd_b4(const std::string& cmd, const std::string& file, int argc, char** arg
         meta.input_sha256 = file_sha256(file);
       } catch (const std::exception&) {
       }
-      std::fputs(render_failure(meta, f, envelope ? JsonMode::envelope : JsonMode::legacy).c_str(), stdout);
+      std::fputs(render_failure(meta, f, render_mode(mode)).c_str(), stdout);
     }
     return 1;
   }
@@ -1157,15 +1157,9 @@ int cmd_b4(const std::string& cmd, const std::string& file, int argc, char** arg
 
 int cmd_b5(const std::string& cmd, const std::string& file, int argc, char** argv) {
   const CommandSpec& spec = *find_command_spec(cmd);
-  ArgValues v(spec);
-  try {
-    v = collect_arguments(spec, argc, argv, 3);
-  } catch (const UsageError& e) {
-    std::fprintf(stderr, "openmtf: error: %s\n", e.what());
-    return 2;
-  }
-  const bool envelope = v.flag("--json-envelope");
-  const bool json = envelope || v.flag("--json");
+  ArgValues v = collect_arguments(spec, argc, argv, 3);
+  const CliJson mode = json_mode(v);
+  const bool json = json_enabled(mode);
   try {
     Result<Batch5CommandResult> r;
     if (cmd == "point-report") r = run_point_report(file, v);
@@ -1187,8 +1181,7 @@ int cmd_b5(const std::string& cmd, const std::string& file, int argc, char** arg
       out << a.content;
     }
     for (const auto& d : r.diagnostics) std::fputs(d.message.c_str(), stderr);
-    if (json) std::fputs(render_json(r, envelope ? JsonMode::envelope : JsonMode::legacy).c_str(), stdout);
-    else std::fputs(render_text(r).c_str(), stdout);
+    print_result(r, mode);
     return 0;
   } catch (const CommandFailure& f) {
     for (const auto& a : f.artifacts) {
@@ -1201,7 +1194,7 @@ int cmd_b5(const std::string& cmd, const std::string& file, int argc, char** arg
                                cmd == "grid" || cmd == "aom" || cmd == "nbo";
     if (generic_error) std::fprintf(stderr, "openmtf: error: %s\n", f.what());
     else std::fprintf(stderr, "%s\n", f.what());
-    if (json && (envelope || cmd == "aigm" || cmd == "anci" || cmd == "vdwpot")) {
+    if (json && (mode == CliJson::envelope || cmd == "aigm" || cmd == "anci" || cmd == "vdwpot")) {
       ResultMeta meta;
       meta.command = cmd;
       meta.input_path = file;
@@ -1209,7 +1202,7 @@ int cmd_b5(const std::string& cmd, const std::string& file, int argc, char** arg
         meta.input_sha256 = file_sha256(file);
       } catch (const std::exception&) {
       }
-      std::fputs(render_failure(meta, f, envelope ? JsonMode::envelope : JsonMode::legacy).c_str(), stdout);
+      std::fputs(render_failure(meta, f, render_mode(mode)).c_str(), stdout);
     }
     return 1;
   }
@@ -1243,7 +1236,6 @@ int main(int argc, char** argv) {
     return 2;
   }
   std::string cmd = argv[1], file = argv[2];
-  if (cmd == "fuzzy") return cmd_b5(cmd, file, argc, argv);
   bool json = false, envelope = false, with_coef = false, alie_decomp = false;
   double unit = 1.0;
   int deriv = 2, nthreads = 1;
@@ -1296,12 +1288,12 @@ int main(int argc, char** argv) {
       auto need = [&](int n) {
         if (i + n >= argc) throw std::invalid_argument("missing value after " + a);
       };
-      if (a == "--json") json = true;
-      else if (a == "--json-envelope") {  // only the commands migrated to the P8 result framework emit the envelope
-        const CommandSpec* spec = find_command_spec(cmd);
-        if (!spec || !find_option(*spec, a)) throw std::invalid_argument("unknown option " + a);
+      if (a == "--json" || a == "--json-envelope") {
         json = true;
         envelope = true;
+      } else if (a == "--json-legacy") {
+        json = true;
+        envelope = false;
       }
       else if (a == "--with-coef") with_coef = true;
       else if (a == "--alie-decomp") alie_decomp = true;
@@ -1712,9 +1704,28 @@ int main(int argc, char** argv) {
     return 2;
   } catch (const UsageError& e) {
     std::fprintf(stderr, "openmtf: error: %s\n", e.what());
+    const CliJson mode = raw_json_mode(argc, argv);
+    const bool legacy_object = cmd == "weak" || cmd == "igm" || cmd == "gridproc" || cmd == "topo" ||
+                               cmd == "basin" || cmd == "surface" || cmd == "geom" || cmd == "modwfn";
+    if (mode == CliJson::envelope || (mode == CliJson::legacy && legacy_object)) {
+      ResultMeta meta;
+      meta.command = cmd;
+      meta.input_path = file;
+      std::fputs(render_failure(meta, CommandFailure(e.what(), true, "", {}), render_mode(mode)).c_str(), stdout);
+    }
     return 2;
   } catch (const std::exception& e) {
     std::fprintf(stderr, "openmtf: error: %s\n", e.what());
+    if (raw_json_mode(argc, argv) == CliJson::envelope) {
+      ResultMeta meta;
+      meta.command = cmd;
+      meta.input_path = file;
+      try {
+        meta.input_sha256 = file_sha256(file);
+      } catch (const std::exception&) {
+      }
+      std::fputs(render_failure(meta, CommandFailure(e.what(), true, "", {}), JsonMode::envelope).c_str(), stdout);
+    }
     return 1;
   }
 }

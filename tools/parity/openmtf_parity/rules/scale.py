@@ -24,13 +24,13 @@ class ScaleRules:
         with self._lock:
             if wf in self._info:
                 return self._info[wf]
-        d = runner.json(["info", wf, "--json"])
+        d = runner.json(["info", wf, "--json-legacy"])
         with self._lock:
             self._info[wf] = d
         return d
 
     def func_value(self, runner, wf, fn, p):
-        return runner.json(["func", wf, "--func", str(fn), "--xyz", *map(repr, p), "--json"])["values"][0]
+        return runner.json(["func", wf, "--func", str(fn), "--xyz", *map(repr, p), "--json-legacy"])["values"][0]
 
     def sto_gradsum(self, runner, wf, p):
         with self._lock:
@@ -55,7 +55,7 @@ class ScaleRules:
         idx = ",".join(str(i + 1) for i in range(len(orbs)))
         vals = []
         for p in (r1, r2):
-            out = runner.json(["point", wf, "--xyz", *map(repr, p), "--deriv", "0", "--orbitals", idx, "--json"])
+            out = runner.json(["point", wf, "--xyz", *map(repr, p), "--deriv", "0", "--orbitals", idx, "--json-legacy"])
             vals.append([out["orbitals"][str(i + 1)][0] for i in range(len(orbs))])
         s = ra1 = 0.0
         for i, (_, occ, spin) in enumerate(orbs):
@@ -83,7 +83,7 @@ class ScaleRules:
                 return math.inf
             gn = rdg * rho ** (4.0 / 3.0) / RDG_PREFACTOR
             return RDG_PREFACTOR * rel * rho / rho ** (4.0 / 3.0) if gn < rho else math.inf
-        args = ["point", wf, "--xyz", *map(repr, p), "--deriv", "1", "--json"]
+        args = ["point", wf, "--xyz", *map(repr, p), "--deriv", "1", "--json-legacy"]
         if fn in (4, 44):
             args += ["--orbitals", str(orb)]
         out = runner.json(args)

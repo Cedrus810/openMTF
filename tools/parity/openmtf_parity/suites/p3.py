@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import math
 import re
+
 import tomllib
 
 from .. import numbers
@@ -70,7 +71,7 @@ class P3M1(Suite):
         rec.tags["spin"] = "open_shell" if vals["charge_open"] else "closed_shell"
 
         def charge(method):
-            return ctx.runner.json(["charge", wf, "--method", str(method), "--json"], stem)
+            return ctx.runner.json(["charge", wf, "--method", str(method), "--json-legacy"], stem)
 
         for mi, method in enumerate((5, 6, 7, 8, 9)):
             r = charge(method)
@@ -102,7 +103,7 @@ class P3M1(Suite):
                     self.check(rec, tol["basis_abs"], f"charge{method}.basis_spin", i, float(r["basis_spin_population"][i]), v[-1])
 
         for mi, method in enumerate((1, 2, 3)):
-            r = ctx.runner.json(["orbcomp", wf, "--method", str(method), "--orbitals", str(homo + 1), "--json"], stem)
+            r = ctx.runner.json(["orbcomp", wf, "--method", str(method), "--orbitals", str(homo + 1), "--json-legacy"], stem)
             for i, item in enumerate(vals["orb_atom"][mi * nat:(mi + 1) * nat]):
                 self.check(rec, tol["orb_atom_abs"], f"orb{method}.atom", i,
                            float(r["orbitals"][0]["atom_total"][i]), item["val"][1])
@@ -126,7 +127,7 @@ class P3M1(Suite):
         for method in (1, 3, 4):
             if not method_blocks[method]:
                 continue
-            r = ctx.runner.json(["bondorder", wf, "--method", str(method), "--json"], stem)
+            r = ctx.runner.json(["bondorder", wf, "--method", str(method), "--json-legacy"], stem)
             for i, j, values in method_blocks[method][0]:
                 if open_shell:
                     self.check(rec, tol["bo_open_abs"], f"bo{method}.alpha", f"{i},{j}", float(r["alpha"][i][j]), values[0])
@@ -140,19 +141,19 @@ class P3M1(Suite):
                     self.check(rec, tol["bo_mixed_abs"], f"bo{method}.mixed", f"{i},{j}", float(r["total"][i][j]), values[-1])
 
         if vals["mcbo"]:
-            r = ctx.runner.json(["bondorder", wf, "--method", "2", "--atoms", "1,2", "--json"], stem)
+            r = ctx.runner.json(["bondorder", wf, "--method", "2", "--atoms", "1,2", "--json-legacy"], stem)
             self.check(rec, tol["mcbo_abs"], "mcbo", 0, float(r["mixed"]), vals["mcbo"][0]["val"][0])
         if vals["av1245"]:
             ring = ",".join(str(i) for i in range(1, min(nat, 6) + 1))
-            r = ctx.runner.json(["bondorder", wf, "--method", "11", "--atoms", ring, "--json"], stem)
+            r = ctx.runner.json(["bondorder", wf, "--method", "11", "--atoms", ring, "--json-legacy"], stem)
             self.check(rec, tol["av1245_abs"], "av1245", 0, float(r["av1245"]) * 1000.0, vals["av1245"][0]["val"][0])
             self.check(rec, tol["avmin_abs"], "avmin", 0, float(r["avmin"]) * 1000.0, vals["av1245"][1]["val"][0])
         if vals["decomposition"]:
-            r = ctx.runner.json(["bondorder", wf, "--method", "5", "--atoms", "1,2", "--json"], stem)
+            r = ctx.runner.json(["bondorder", wf, "--method", "5", "--atoms", "1,2", "--json-legacy"], stem)
             for i, item in enumerate(vals["decomposition"][:len(r["contributions"])]):
                 self.check(rec, tol["decomp_abs"], "decomp", i, float(r["contributions"][i]["value"]), item["val"][-1])
         if vals["perturbation"]:
-            r = ctx.runner.json(["bondorder", wf, "--method", "6", "--atoms", "1,2", "--json"], stem)
+            r = ctx.runner.json(["bondorder", wf, "--method", "6", "--atoms", "1,2", "--json-legacy"], stem)
             for i, item in enumerate(vals["perturbation"][:len(r["perturbations"])]):
                 self.check(rec, tol["perturb_abs"], "perturb", i, float(r["perturbations"][i]["total"]), item["val"][-2])
                 self.check(rec, tol["perturb_abs"], "perturb_var", i, float(r["perturbations"][i]["variance"]), item["val"][-1])
@@ -255,7 +256,7 @@ class P3Loba(Suite):
             frag = [1, 2] if fragment else []
             if fragment:
                 args += ["--frag1", "1,2"]
-            got = ctx.runner.json(args + ["--json"], f"{case.id}_{label}")
+            got = ctx.runner.json(args + ["--json-legacy"], f"{case.id}_{label}")
             comp = got["atom_composition"]
             atoms, fr = loba_attribution(comp, occupied, threshold, mloba, frag)
             for key in sorted(set().union(*(ref[0] for ref in refs), atoms)):

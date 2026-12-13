@@ -57,7 +57,7 @@ class P3Nbo(Suite):
     def run(self, ctx, case):
         rec = self.record(ctx, case)
         root = case.data["root"]
-        data = ctx.runner.json(["nbo", str(root / "H2O_NAOMO.out"), "--json"], case.id)
+        data = ctx.runner.json(["nbo", str(root / "H2O_NAOMO.out"), "--json-legacy"], case.id)
         refs = reference_values(root / "mo.out")
         for orbital, tokens in enumerate(refs, 1):
             ours = composition_values(data, orbital)

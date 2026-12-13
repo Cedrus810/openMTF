@@ -12,8 +12,9 @@ from __future__ import annotations
 import json
 import math
 import re
-import tomllib
 from decimal import Decimal
+
+import tomllib
 
 from .. import numbers
 from ..compare.text import column_lines, compare_columns, compare_stat
@@ -95,7 +96,7 @@ class Points(Suite):
             if fn not in c["funcs"]:
                 continue
             ref = [l.split() for l in (rdir / f"pt_f{fn}.txt").read_text().split("\n")[1:] if l.strip()]
-            args = ["func", wf, "--func", str(fn), "--points-file", str(pf), "--json"]
+            args = ["func", wf, "--func", str(fn), "--points-file", str(pf), "--json-legacy"]
             if fn == 4:
                 args += ["--orbital", str(c["orbitals"][0])]
             if fn == 44:
@@ -290,7 +291,7 @@ class Integrals(Suite):
             return rec
         nat = len(acc) // len(funcs)
         for k, fn in enumerate(funcs):
-            p = ctx.runner.run(["integrate", str(ctx.refroot / c["wavefunction"]), "--func", str(fn), "--json"], case.id)
+            p = ctx.runner.run(["integrate", str(ctx.refroot / c["wavefunction"]), "--func", str(fn), "--json-legacy"], case.id)
             q = f"f{fn}"
             if p.returncode != 0:
                 rec.value(q, "error", "", p.stderr.strip()[-200:], False)

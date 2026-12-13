@@ -71,30 +71,30 @@ def main() -> int:
             extra = [main_file.endswith(".cub")] if cmd == "basin" else []
             cases[f"{cmd}_{name}"] = norm([cmd, main_file] + mod.args_from_stdin(steps, *extra))
 
-    H2O, BENZ, ACE = "{ex}/H2O.fch", "{ex}/benzene.fch", "{ex}/acetic_acid.wfn"
+    H2O = "{ex}/H2O.fch"
     T1 = ["--nthreads", "1"]
     RHO = norm([m1.RHO])[0]
     hand = {
         # --json variants (the legacy object: command, report, files, fields)
-        "weak_json": ["weak", H2O, "--option", "1", "--grid-quality", "1", *T1, "--scatter", "--cubes", "--json"],
+        "weak_json": ["weak", H2O, "--option", "1", "--grid-quality", "1", *T1, "--scatter", "--cubes", "--json-legacy"],
         "weak_json_f2range": ["weak", H2O, "--option", "1", "--grid-quality", "1", *T1, "--scatter", "--f2-range",
-                              "0.3,0.5", "--json"],
+                              "0.3,0.5", "--json-legacy"],
         "igm_json": ["igm", H2O, "--type", "2", "--frag", "1", "--frag", "2,3", "--grid-quality", "1", *T1,
-                     "--cubes", "--pairs", "1,2", "--pdb", "--json"],
-        "gridproc_json_17": ["gridproc", RHO, "--option", "17", "--region", "3", "--sphere", "0,0,0,1.5", "--json"],
-        "gridproc_json_18": ["gridproc", RHO, "--option", "18", "--dir", "Z", "--interp", "1,0.3", "--json"],
+                     "--cubes", "--pairs", "1,2", "--pdb", "--json-legacy"],
+        "gridproc_json_17": ["gridproc", RHO, "--option", "17", "--region", "3", "--sphere", "0,0,0,1.5", "--json-legacy"],
+        "gridproc_json_18": ["gridproc", RHO, "--option", "18", "--dir", "Z", "--interp", "1,0.3", "--json-legacy"],
         "gridproc_json_export": ["gridproc", RHO, "--option", "19", "--fractions", "0.4,-0.3,0", "--export",
-                                 "out.cub", "--json"],
+                                 "out.cub", "--json-legacy"],
         "topo_json": ["topo", H2O, "--search", "2", "--search", "3", "--summary", "--cps-txt", "--paths", "8",
-                      "--paths-txt", "--json"],
+                      "--paths-txt", "--json-legacy"],
         "topo_json_nthreads": ["topo", H2O, "--nthreads", "1", "--func", "1", "--search", "2", "--cpprop", "0",
-                               "--json"],
+                               "--json-legacy"],
         "basin_json": ["basin", H2O, "--grid-mode", "1", "--gen", "1", "--info", "--export", "--integrate", "1",
-                       "--json"],
-        "basin_json_aim": ["basin", H2O, "--aim-charges", "1", "--chg", "--json"],
-        "surface_json": ["surface", H2O, "--analyze", "--extrema-txt", "--json"],
+                       "--json-legacy"],
+        "basin_json_aim": ["basin", H2O, "--aim-charges", "1", "--chg", "--json-legacy"],
+        "surface_json": ["surface", H2O, "--analyze", "--extrema-txt", "--json-legacy"],
         "surface_json_vtx": ["surface", H2O, "--spacing", "0.3", "--analyze", "--vtx-pdb", "--vtx-txt",
-                             "--atom-props", "y", "--json"],
+                             "--atom-props", "y", "--json-legacy"],
         # optional values, file round trips inside one run
         "topo_cps_roundtrip": ["topo", H2O, "--search", "2", "--search", "3", "--cps-txt", "--delete-cps", "-1",
                                "--load-cps", "CPs.txt", "--summary"],
@@ -111,8 +111,8 @@ def main() -> int:
         "weak_unknown_option": ["weak", H2O, "--option", "1", "--bogus"],
         "weak_missing_value": ["weak", H2O, "--option"],
         "weak_bad_int": ["weak", H2O, "--option", "x"],
-        "weak_bad_int_json": ["weak", H2O, "--option", "x", "--json"],
-        "igm_unknown_option_json": ["igm", H2O, "--type", "1", "--frag", "a", "--bogus", "--json"],
+        "weak_bad_int_json": ["weak", H2O, "--option", "x", "--json-legacy"],
+        "igm_unknown_option_json": ["igm", H2O, "--type", "1", "--frag", "a", "--bogus", "--json-legacy"],
         "gridproc_unknown_option": ["gridproc", RHO, "--option", "1", "--bogus"],
         "gridproc_missing_value": ["gridproc", RHO, "--value"],
         "topo_unknown_option": ["topo", H2O, "--search", "2", "--bogus"],
@@ -125,7 +125,7 @@ def main() -> int:
         # run failures (partial output and files must stay as before)
         "weak_bad_triplet": ["weak", H2O, "--option", "1", "--grid-quality", "1", *T1, "--set-within", "1,2"],
         "weak_bad_triplet_json": ["weak", H2O, "--option", "1", "--grid-quality", "1", *T1, "--set-within", "1,2",
-                                  "--json"],
+                                  "--json-legacy"],
         "weak_bad_option_value": ["weak", H2O, "--option", "3", "--grid-quality", "1", *T1],
         "igm_no_frag": ["igm", H2O, "--type", "1"],
         "igm_bad_pairs": ["igm", H2O, "--type", "1", "--frag", "1", "--frag", "2,3", "--grid-quality", "1", *T1,
@@ -133,9 +133,9 @@ def main() -> int:
         "gridproc_no_option": ["gridproc", RHO],
         "gridproc_option0_noexport": ["gridproc", RHO, "--option", "0"],
         "gridproc_missing_input": ["gridproc", "no_such.cub", "--option", "1"],
-        "gridproc_bad_range_json": ["gridproc", RHO, "--option", "5", "--range", "1", "--json"],
+        "gridproc_bad_range_json": ["gridproc", RHO, "--option", "5", "--range", "1", "--json-legacy"],
         "topo_load_missing": ["topo", H2O, "--search", "2", "--cps-txt", "--load-cps", "no_such.txt"],
-        "topo_load_missing_json": ["topo", H2O, "--search", "2", "--cps-txt", "--load-cps", "no_such.txt", "--json"],
+        "topo_load_missing_json": ["topo", H2O, "--search", "2", "--cps-txt", "--load-cps", "no_such.txt", "--json-legacy"],
         "topo_bad_search": ["topo", H2O, "--search", "7"],
         "topo_bad_set": ["topo", H2O, "--set", "nosuch=1"],
         "topo_missing_input": ["topo", "no_such.fch", "--search", "2"],
@@ -143,11 +143,11 @@ def main() -> int:
         "basin_export_then_fail": ["basin", H2O, "--grid-mode", "1", "--gen", "1", "--export", "--attfile", "3",
                                    "--integrate", "-1:no_such.cub"],
         "basin_export_then_fail_json": ["basin", H2O, "--grid-mode", "1", "--gen", "1", "--export", "--integrate",
-                                        "-1:no_such.cub", "--json"],
+                                        "-1:no_such.cub", "--json-legacy"],
         "surface_bad_type": ["surface", H2O, "--surface", "3:1"],
         "surface_write_then_fail": ["surface", H2O, "--analyze", "--extrema-txt", "--mapped", "3:no_such.chg"],
         "surface_write_then_fail_json": ["surface", H2O, "--analyze", "--extrema-txt", "--mapped", "3:no_such.chg",
-                                         "--json"],
+                                         "--json-legacy"],
     }
     for k, v in hand.items():
         assert k not in cases, k

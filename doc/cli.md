@@ -11,16 +11,16 @@ The executable is `build/apps/openmtf/openmtf`. Called without arguments it prin
 - Atom and orbital indices are 1-based.
 - Lists are comma separated: `--orbitals 1,2`, `--frag1 1,3-5`.
 - `--nthreads` sets the number of OpenMP threads; the default is 1, and 0 uses the number of physical cores. `OMP_NUM_THREADS` is not read.
-- Several commands accept `--json` and then print a legacy-shaped JSON object instead of the screen text of the original.
-- All stable commands accept `--json-envelope`, which emits unified JSON with `schema_version`, input hash, parameters, units, result, report, and diagnostics.
-- Stable commands are registered in the command registry: `openmtf help <command>` prints their options from the registry, the tables below are generated from it, and a usage error (unknown option, missing or malformed value, missing required option) exits with status 2. `openmtf commands [--json]` lists all registered commands. In Python, `openmtf.run(command, path, **params)` runs a stable command and returns the same envelope as `--json-envelope`.
+- All stable commands accept `--json`, which prints the canonical JSON envelope with `schema_version`, input hash, parameters, units, result, report, and diagnostics. `--json-envelope` is an alias.
+- `--json-legacy` prints the JSON shape used before P8-M7 for compatibility; it cannot be combined with `--json` or `--json-envelope`.
+- Stable commands are registered in the command registry: `openmtf help <command>` prints their options from the registry, the tables below are generated from it, and a usage error (unknown option, missing or malformed value, missing required option) exits with status 2. In canonical JSON mode the error is also emitted as a `status="error"` envelope on stdout. `openmtf commands [--json]` lists all registered commands. In Python, `openmtf.run(command, path, **params)` runs a stable command and returns the same envelope as `--json`.
 - Files are written to the current directory with the names the original uses, unless `--out` or `--cube` is given.
 
 ## Wavefunction information
 
 ```
-openmtf info      <file> [--json] [--json-envelope] [--with-coef]
-openmtf orthonorm <file> [--json] [--json-envelope]
+openmtf info      <file> [--json | --json-envelope | --json-legacy] [--with-coef]
+openmtf orthonorm <file> [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:info (tools/api/check_consistency.py --write-generated) -->
@@ -28,6 +28,7 @@ openmtf orthonorm <file> [--json] [--json-envelope]
 | Option | Type | Default | Unit | Index | Python |
 |---|---|---|---|---|---|
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 | `--with-coef` | flag |  |  |  | `with_coef` |
 
@@ -38,6 +39,7 @@ openmtf orthonorm <file> [--json] [--json-envelope]
 | Option | Type | Default | Unit | Index | Python |
 |---|---|---|---|---|---|
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:orthonorm -->
@@ -48,7 +50,7 @@ openmtf orthonorm <file> [--json] [--json-envelope]
 
 ```
 openmtf point <file> (--xyz X Y Z | --points-file F) [--unit bohr|angstrom] [--deriv 0|1|2]
-              [--orbitals i,j,...] [--nthreads N] [--json] [--json-envelope]
+              [--orbitals i,j,...] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:point (tools/api/check_consistency.py --write-generated) -->
@@ -62,6 +64,7 @@ openmtf point <file> (--xyz X Y Z | --points-file F) [--unit bohr|angstrom] [--d
 | `--orbitals` | int_list |  |  | 1-based | `orbitals` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:point -->
@@ -72,7 +75,7 @@ Prints the electron density, the alpha and beta densities and the spin density a
 
 ```
 openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstrom]
-              [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]
+              [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:func (tools/api/check_consistency.py --write-generated) -->
@@ -89,6 +92,7 @@ openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstr
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:func -->
@@ -117,7 +121,7 @@ openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstr
 
 ```
 openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--func N]
-                     [--orbital k] [--alie-decomp] [--json] [--json-envelope]
+                     [--orbital k] [--alie-decomp] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:point-report (tools/api/check_consistency.py --write-generated) -->
@@ -131,6 +135,7 @@ openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--f
 | `--unit` | enumeration bohr/angstrom | `bohr` |  |  | `unit` |
 | `--xyz` | vec3 |  | per `--unit` |  | `points` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:point-report -->
@@ -141,8 +146,8 @@ All properties at a point or at a nucleus, in the screen format of Multiwfn main
 
 ```
 openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--orbital k]
-                  [--edr-d D] [--ref x,y,z[A]] [--nthreads N] [--json] [--json-envelope]
-openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt] [--nthreads N] [--json] [--json-envelope]
+                  [--edr-d D] [--ref x,y,z[A]] [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:intgrid (tools/api/check_consistency.py --write-generated) -->
@@ -155,6 +160,7 @@ openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt
 | `--out` | string |  |  |  | `out` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:intgrid -->
@@ -173,6 +179,7 @@ openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:integrate -->
@@ -183,13 +190,13 @@ openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt
 
 ```
 openmtf line  <file> --func N (--atoms a,b [--aug 1.5] | --points x1,y1,z1,x2,y2,z2[A]) [--unit bohr|angstrom]
-               [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]
+               [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf plane <file> --func N (--points "P1;P2;P3" | --atoms a,b,c | --axis xy|xz|yz --at V)
                [--unit bohr|angstrom] [--n 100,100] [--aug 4.5] [--parallel-atoms a,b,c --distance D --length L] [--out plane.txt]
-               [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]
+               [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | --origin x,y,z --spacing d[,dy,dz] --n nx,ny,nz)
                [--unit bohr|angstrom] [--aug 6] [--cube out.cub] [--vti out.vti] [--vasp out.vasp] [--stats]
-               [--lengths a,b,c] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json] [--json-envelope]
+               [--lengths a,b,c] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:line (tools/api/check_consistency.py --write-generated) -->
@@ -209,6 +216,7 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:line -->
@@ -235,6 +243,7 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:plane -->
@@ -262,6 +271,7 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:grid -->
@@ -279,7 +289,7 @@ openmtf charge <file> --method M [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--
                [--mk-density D] [--mk-layers a,b,..] [--chelpg-spacing B] [--chelpg-extension B]
                [--resp-one-stage] [--resp-grid 1|2] [--resp-eqv 0|2] [--resp-eqv-file F] [--resp-chgcons-file F]
                [--cmbis-grid Q] [--cmbis-constraint N] [--cmbis-dblint] [--cmbis-plot FILE] [--cmbis-mpl]
-               [--out FILE] [--nthreads N] [--json | --json-envelope]
+               [--out FILE] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:charge (tools/api/check_consistency.py --write-generated) -->
@@ -316,6 +326,7 @@ openmtf charge <file> --method M [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--
 | `--out` | string |  |  |  | CLI only |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:charge -->
@@ -345,7 +356,7 @@ openmtf charge <file> --method M [--frag1 1,3-5] [--atmrad DIR] [--chg FILE] [--
 Periodic systems: 1, 16 and -16 run Hirshfeld on the uniform grid along the cell as the original does (`--pbc-spacing` is its spacing in Bohr; `--pbc-grid` only supports 1); 17 and 24 use 3D Ewald, 2D-corrected Ewald or the 1D lattice sum; 5-9 use the overlap matrix summed over the neighbouring cell images; 2, 10, 11, 12, 13 and 18 are refused as in the original. 15 and 20-23 are not implemented for periodic systems yet and report an error.
 
 ```
-openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json | --json-envelope]
+openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:chgint (tools/api/check_consistency.py --write-generated) -->
@@ -355,6 +366,7 @@ openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json | --json-envelope]
 | `--frag1` | index_set, required |  |  | 1-based | `frag1` |
 | `--frag2` | index_set, required |  |  | 1-based | `frag2` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:chgint -->
@@ -365,7 +377,7 @@ Electrostatic interaction energy between two fragments of point charges read fro
 
 ```
 openmtf orbcomp <file> --method M [--orbitals 1,2] [--loba-threshold P] [--mloba] [--frag1 ...] [--frag2 ...]
-                [--atmrad DIR] [--nthreads N] [--json | --json-envelope]
+                [--atmrad DIR] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:orbcomp (tools/api/check_consistency.py --write-generated) -->
@@ -381,6 +393,7 @@ openmtf orbcomp <file> --method M [--orbitals 1,2] [--loba-threshold P] [--mloba
 | `--atmrad` | string |  |  |  | `atmrad` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:orbcomp -->
@@ -392,8 +405,8 @@ openmtf orbcomp <file> --method M [--orbitals 1,2] [--loba-threshold P] [--mloba
 ```
 openmtf bondorder <file> --method M [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1]
                   [--orbital K] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S]
-                  [--nthreads N] [--json | --json-envelope]
-openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json] [--json-envelope]
+                  [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:aom (tools/api/check_consistency.py --write-generated) -->
@@ -404,6 +417,7 @@ openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json] [--
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--pbc-spacing` | real | `0.0` | bohr |  | `pbc_spacing` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:aom -->
@@ -426,6 +440,7 @@ openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json] [--
 | `--out` | string |  |  |  | CLI only |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:bondorder -->
@@ -448,7 +463,7 @@ openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json] [--
 ## NBO output
 
 ```
-openmtf nbo <NBO-output> [--json] [--json-envelope]
+openmtf nbo <NBO-output> [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:nbo (tools/api/check_consistency.py --write-generated) -->
@@ -456,6 +471,7 @@ openmtf nbo <NBO-output> [--json] [--json-envelope]
 | Option | Type | Default | Unit | Index | Python |
 |---|---|---|---|---|---|
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:nbo -->
@@ -467,15 +483,15 @@ Reads an NBO output file and reports the NAO analysis (NAO populations, NAO/MO a
 ```
 openmtf weak   <file> --option 1|2|4|5 [--grid-quality 1-3] [--scatter] [--cubes] [--set-within lo,hi,v]
                [--set-outside lo,hi,v] [--restore] [--screen-covalent] [--f2-range lo,hi] [--nthreads N]
-               [--json | --json-envelope]
+               [--json | --json-envelope | --json-legacy]
 openmtf igm    <file> --type 1|-1|2 --frag LIST [--frag LIST ...] [--sl2r 1|2] [--grid-quality 1-3] [--vdwscl S]
                [--screen-intra lo,hi] [--set-dg lo,hi,v] [--set-dginter lo,hi,v] [--scatter] [--cubes]
-               [--pairs i,j] [--pair-grid 1-5] [--pdb] [--nthreads N] [--json | --json-envelope]
-openmtf vdwpot <file> [--probe Z] [--grid-quality 1-3] [--cubes] [--nthreads N] [--json] [--json-envelope]
+               [--pairs i,j] [--pair-grid 1-5] [--pdb] [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf vdwpot <file> [--probe Z] [--grid-quality 1-3] [--cubes] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf aigm   <traj.xyz> --type 1|-1 --frag LIST --frag LIST [...] [--frames first,last] [--grid-quality 1-3]
-               [--vdwscl S] [--scatter] [--cubes] [--avgrdg] [--tfi] [--std] [--nthreads N] [--json] [--json-envelope]
+               [--vdwscl S] [--scatter] [--cubes] [--avgrdg] [--tfi] [--std] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf anci   <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter] [--cubes] [--tfi] [--avgdens]
-               [--nthreads N] [--json] [--json-envelope]
+               [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:aigm (tools/api/check_consistency.py --write-generated) -->
@@ -494,6 +510,7 @@ openmtf anci   <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter]
 | `--std` | flag |  |  |  | `std` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:aigm -->
@@ -510,6 +527,7 @@ openmtf anci   <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter]
 | `--avgdens` | flag |  |  |  | `avgdens` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:anci -->
@@ -523,6 +541,7 @@ openmtf anci   <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter]
 | `--cubes` | flag |  |  |  | `cubes` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:vdwpot -->
@@ -542,6 +561,7 @@ openmtf anci   <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter]
 | `--f2-range` | string |  |  |  | `f2_range` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:weak -->
@@ -565,6 +585,7 @@ openmtf anci   <traj.xyz> [--frames first,last] [--grid-quality 1-3] [--scatter]
 | `--pdb` | flag |  |  |  | `pdb` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:igm -->
@@ -592,7 +613,7 @@ openmtf gridproc <grid-file> --option 0-20 [--value V] [--value2 V] [--range a,b
                  [--tol T] [--no-project] [--region 0-3] [--vrange a,b] [--cyl 7 numbers] [--sphere 4 numbers]
                  [--dir X|Y|Z] [--interp curve,pos] [--fractions a,b,c] [--wrap] [--dup n1,n2,n3] [--dup-atoms]
                  [--export out.cub] [--vasp-second] [--chg-density] [--locpot-esp] [--locpot-au]
-                 [--nthreads N] [--json | --json-envelope]
+                 [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:gridproc (tools/api/check_consistency.py --write-generated) -->
@@ -630,6 +651,7 @@ openmtf gridproc <grid-file> --option 0-20 [--value V] [--value2 V] [--range a,b
 | `--locpot-au` | flag |  |  |  | `locpot_au` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:gridproc -->
@@ -660,7 +682,7 @@ The screen lines that carry values are printed to standard output. The files the
 ## Topology analysis
 
 ```
-openmtf topo <file> [actions ...] [--nthreads N] [--json | --json-envelope]
+openmtf topo <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
              actions: --func N --orbital k --iri-type 1|2 --set name=value --restore-defaults
              --search-atoms LIST --search-frags L1 L2 --search 2|3|4|5 --start x,y,z[,A] --start-atoms i[,j]
              --start-file F --sphere center|all|LIST --paths 8|9 --summary --cp-summary b|a --cps-full --cps-txt
@@ -708,6 +730,7 @@ openmtf topo <file> [actions ...] [--nthreads N] [--json | --json-envelope]
 | `--measure` | string |  |  |  | `measure` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:topo -->
@@ -719,7 +742,7 @@ In Python, `openmtf.run("topo", path, search=2, summary=True)` runs the keywords
 ## Basin analysis
 
 ```
-openmtf basin <file> [actions ...] [--nthreads N] [--json | --json-envelope]
+openmtf basin <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
               actions: --method 1|2|3 --minima --clus-value PCT --clus-dist N --lowval 1|2|3 --orbital k
               --grid-mode 1-8|11 --grid-ext 1:D|2:S|3:ISO --spacing D --counts nx,ny,nz --origin x,y,z --step dx,dy,dz
               --center x,y,z|aI[,aJ] --lengths a,b,c --gen FUNC --regen --load --cluster LIST --info --info-nosort
@@ -774,6 +797,7 @@ openmtf basin <file> [actions ...] [--nthreads N] [--json | --json-envelope]
 | `--aim-di` | integer |  |  |  | `aim_di` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:basin -->
@@ -783,7 +807,7 @@ Multiwfn main function 17 (and 7 → 14, 9 → 12 for `--aim-charges` and `--aim
 ## Surface analysis
 
 ```
-openmtf surface <file> [actions ...] [--nthreads N] [--json | --json-envelope]
+openmtf surface <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
                 actions: --orbital k --surface 1:ISO|2:FUNC:ISO|5:LIST|6:LIST|10:CUBE:ISO --mapped N[:ARG]
                 --spacing D --vdw-scale S --toggle-elim [CRIT] --nbisec N --analyze --analyze-nomap --surf-cube
                 --extrema-txt --extrema-pdb --discard-min lo,hi|d --discard-max lo,hi|d --vtx-pdb [S]
@@ -831,6 +855,7 @@ openmtf surface <file> [actions ...] [--nthreads N] [--json | --json-envelope]
 | `--element-contacts` | flag |  |  |  | `element_contacts` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:surface -->
@@ -840,14 +865,14 @@ Multiwfn main function 12. The options are actions run in the order given (defin
 ## Geometry and wavefunction sessions
 
 ```
-openmtf geom <file> [actions ...] [--nthreads N] [--json] [--json-envelope]
+openmtf geom <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
                 --export-xyz F --export-pdb F --export-cif F --mpp --size --size-pdb --ring --fragdist
                 --restore --point-report --displace SPEC --translate --center --rotate --apply-matrix --align
                 --mirror --invert --plane --scale --reorder --add-atom --supercell --whole --scale-cell --wrap
                 --translate-axes --center-cell --extract --set-cell --orthocell --slab --hetero --distmap
                 --free-region --cavity --homa --eda-ff --mcvol --primcell --transform-cell --boundary --swap-axes
                 --remove --crop --connect --avgbond --bla --props --connmat
-openmtf modwfn <file> [actions ...] [--nthreads N] [--json] [--json-envelope]
+openmtf modwfn <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
                 --keep-atoms --drop-atoms --swap-gtf --gtf-center --gtf-type --gtf-exp --gtf-coef --set-coef
                 --fod --occ --orbtype --energy --swap-orb --ene-occ --translate --translate-dup --rotate-xyz
                 --zero-inner --irrep --invert --split-spin --aufbau --ab-overlap --orb-centroid --biortho --orbloc
@@ -913,6 +938,7 @@ openmtf modwfn <file> [actions ...] [--nthreads N] [--json] [--json-envelope]
 | `--connmat` | flag |  |  |  | `connmat` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:geom -->
@@ -982,6 +1008,7 @@ openmtf modwfn <file> [actions ...] [--nthreads N] [--json] [--json-envelope]
 | `--intmat` | string |  |  |  | `intmat` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:modwfn -->
@@ -991,11 +1018,11 @@ openmtf modwfn <file> [actions ...] [--nthreads N] [--json] [--json-envelope]
 ## AdNDP, CDA, CDFT, ETS-NOCV and other analyses
 
 ```
-openmtf adndp <NBO-output> --actions "A;B;..." [--nthreads N] [--json] [--json-envelope]
-openmtf cda <complex> --frags "F1;F2;..." --actions "A;B;..." [--nthreads N] [--json] [--json-envelope]
-openmtf cdft <file> --actions "A;B;..." [--nthreads N] [--json] [--json-envelope]
-openmtf etsnocv <complex> --frags "F1;F2;..." --actions "A;B;..." [--nthreads N] [--json] [--json-envelope]
-openmtf other <file> --actions "A;B;..." [--nthreads N] [--json] [--json-envelope]
+openmtf adndp <NBO-output> --actions "A;B;..." [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf cda <complex> --frags "F1;F2;..." --actions "A;B;..." [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf cdft <file> --actions "A;B;..." [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf etsnocv <complex> --frags "F1;F2;..." --actions "A;B;..." [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf other <file> --actions "A;B;..." [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:adndp (tools/api/check_consistency.py --write-generated) -->
@@ -1005,6 +1032,7 @@ openmtf other <file> --actions "A;B;..." [--nthreads N] [--json] [--json-envelop
 | `--actions` | string |  |  |  | `actions` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:adndp -->
@@ -1016,6 +1044,7 @@ openmtf other <file> --actions "A;B;..." [--nthreads N] [--json] [--json-envelop
 | `--actions` | string |  |  |  | `actions` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:cdft -->
@@ -1027,6 +1056,7 @@ openmtf other <file> --actions "A;B;..." [--nthreads N] [--json] [--json-envelop
 | `--actions` | string |  |  |  | `actions` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:other -->
@@ -1039,6 +1069,7 @@ openmtf other <file> --actions "A;B;..." [--nthreads N] [--json] [--json-envelop
 | `--frags` | string |  |  |  | `frags` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:etsnocv -->
@@ -1051,6 +1082,7 @@ openmtf other <file> --actions "A;B;..." [--nthreads N] [--json] [--json-envelop
 | `--frags` | string |  |  |  | `frags` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:cda -->
@@ -1065,7 +1097,7 @@ openmtf fuzzy <file> --task N [--partition 1-5] [--pbc-spacing S] [--fom-mayer T
                 [--flu-ref Z1,Z2,V] [--func N] [--orbital k] [--frag1 LIST] [--frag2 LIST] [--ring LIST] [--set LIST]
                 [--orbitals LIST] [--info 1|2|3] [--free Z=path] [--to-file] [--atomwfn DIR] [--atmrad DIR]
                 [--all-orbitals] [--ispecial2] [--radpot N] [--sphpot N] [--radcut R] [--no-auto-grid]
-                [--no-files] [--nthreads N] [--json] [--json-envelope]
+                [--no-files] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:fuzzy (tools/api/check_consistency.py --write-generated) -->
@@ -1104,6 +1136,7 @@ openmtf fuzzy <file> --task N [--partition 1-5] [--pbc-spacing S] [--fom-mayer T
 | `--no-files` | flag |  |  |  | `no_files` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:fuzzy -->
@@ -1116,7 +1149,7 @@ Multiwfn main function 15. One task is run per call; generated files are returne
 openmtf export <file> --format FORMAT --out FILE [--orca] [--bohr] [--fock gen|FILE] [--date TEXT]
                 [--mwfn-matrices 0|1|2] [--zmat 0|1|2] [--guess] [--custom Q,M,ATOMS] [--bq Q,M,ATOMS]
                 [--template FILE] [--mopac KEYS] [--dalton-guess N] [--mol-out FILE] [--bndmat FILE]
-                [--orca-input KEYS] [--psi4 KEYS] [--cp2k KEYS] [--nthreads N] [--json] [--json-envelope]
+                [--orca-input KEYS] [--psi4 KEYS] [--cp2k KEYS] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:export (tools/api/check_consistency.py --write-generated) -->
@@ -1144,6 +1177,7 @@ openmtf export <file> --format FORMAT --out FILE [--orca] [--bohr] [--fock gen|F
 | `--cp2k` | string |  |  |  | `cp2k` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:export -->
@@ -1153,7 +1187,7 @@ Writes wavefunction, structure and quantum-chemistry input files (Multiwfn main 
 ## SCF monitor
 
 ```
-openmtf scfmon <Gaussian-output> [--last N] [--nthreads N] [--json] [--json-envelope]
+openmtf scfmon <Gaussian-output> [--last N] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:scfmon (tools/api/check_consistency.py --write-generated) -->
@@ -1163,6 +1197,7 @@ openmtf scfmon <Gaussian-output> [--last N] [--nthreads N] [--json] [--json-enve
 | `--last` | integer | `0` |  |  | `last` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
 | `--json-envelope` | flag |  |  |  | CLI only |
 
 <!-- END GENERATED options:scfmon -->

@@ -29,7 +29,7 @@ w = openmtf.load("water.fch")
 
 ## 经注册表调用命令
 
-`openmtf.run(命令, 路径, **参数)` 用与 CLI 相同的代码运行 stable 命令（`info`、`orthonorm`、`point`、`func`、`integrate`），返回与 `openmtf <命令> --json-envelope` 相同的字典（`schema_version`、`input`、`parameters`、`units`、`result`、`report`、`artifacts`、`diagnostics`）。关键字名、默认值和可选值取自命令注册表，见 [cli.zh-CN.md](cli.zh-CN.md) 的选项表，或 `openmtf.command_specs()` / `openmtf.command_help(命令)`；未知或缺少的关键字抛 `TypeError`。点用 `points=[[x, y, z], ...]` 给出，单位由 `unit=` 定（默认 Bohr）。
+`openmtf.run(命令, 路径, **参数)` 用与 CLI 相同的代码运行 stable 命令（`info`、`orthonorm`、`point`、`func`、`integrate`），返回与 `openmtf <命令> --json` 相同的字典（`schema_version`、`input`、`parameters`、`units`、`result`、`report`、`artifacts`、`diagnostics`）。关键字名、默认值和可选值取自命令注册表，见 [cli.zh-CN.md](cli.zh-CN.md) 的选项表，或 `openmtf.command_specs()` / `openmtf.command_help(命令)`；未知或缺少的关键字抛 `TypeError`。点用 `points=[[x, y, z], ...]` 给出，单位由 `unit=` 定（默认 Bohr）。
 
 ```python
 r = openmtf.run("func", "water.fch", func=1, points=[[0, 0, 0]])

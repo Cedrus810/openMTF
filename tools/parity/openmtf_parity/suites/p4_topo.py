@@ -316,7 +316,7 @@ class P4M4(Suite):
             rec.reports.append({"case": case.id, "quantity": "reference", "where": "",
                                 "rule": "no_reference_original_aborted"})
             return rec
-        geom = ctx.runner.json(["geom", wf, "--json"], case.id + "_geom")
+        geom = ctx.runner.json(["geom", wf, "--json-legacy"], case.id + "_geom")
         nuclei = [atom["xyz_bohr"] for atom in geom["atoms"]]
         near_tol = ctx.tol.get("report_only.p4_cp_near_nucleus", "distance_bohr")
 

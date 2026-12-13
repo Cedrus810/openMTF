@@ -89,8 +89,8 @@ def special_rules(fails, ours, ref, d):
 
 
 # ------------------------------------------------------------------------------------------- M5 rules (2026-12-05)
-import subprocess
 import shlex
+import subprocess
 
 KB2A = 0.529177210903
 
@@ -234,7 +234,7 @@ def unmapped_atoms(d, lines, cli, wf):
     u = {int(l.split()[-1]) for l in lines if "Unable to find basin index that corresponds to atom" in l}
     if u or not any("DI with absolute value" in l for l in lines):
         return u
-    geom = json.loads(subprocess.run([cli, "geom", wf, "--json"], check=True, capture_output=True, text=True).stdout)
+    geom = json.loads(subprocess.run([cli, "geom", wf, "--json-legacy"], check=True, capture_output=True, text=True).stdout)
     att, mode = [], None
     for l in lines:
         if "X,Y,Z coordinate (Angstrom)" in l or "Average X,Y,Z coordinate (Angstrom)" in l:
@@ -250,7 +250,6 @@ def unmapped_atoms(d, lines, cli, wf):
             if not any(sum((a[c] - atom["xyz_bohr"][c]) ** 2 for c in range(3)) ** 0.5 < 0.3 for a in att)}
 
 
-EXDIR = "/home/kasuga/scratch/openMTF_p0/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples"
 DI = re.compile(r"^ #\s*\d+:\s*(\d+)\((..)\)\s*(\d+)\((..)\)(.*)$")
 
 

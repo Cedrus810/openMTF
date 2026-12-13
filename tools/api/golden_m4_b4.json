@@ -5987,7 +5987,7 @@
 "{ex}/H2O.fch",
 "--props",
 "all",
-"--json"
+"--json-legacy"
 ],
 "geom_json_export": [
 "geom",
@@ -5997,20 +5997,20 @@
 "r.xyz",
 "--connect",
 "--connmat",
-"--json"
+"--json-legacy"
 ],
 "modwfn_json_write": [
 "modwfn",
 "{ex}/H2O.fch",
 "--write-wfn",
 "new.wfn",
-"--json"
+"--json-legacy"
 ],
 "modwfn_json_listorb": [
 "modwfn",
 "{ex}/H2O.fch",
 "--list-orb",
-"--json"
+"--json-legacy"
 ],
 "geom_unknown_option": [
 "geom",
@@ -6021,7 +6021,7 @@
 "geom",
 "{ex}/H2O.fch",
 "--bogus",
-"--json"
+"--json-legacy"
 ],
 "geom_missing_value": [
 "geom",
@@ -6048,7 +6048,7 @@
 "modwfn",
 "{ex}/H2O.fch",
 "--write-wfn",
-"--json"
+"--json-legacy"
 ],
 "adndp_unknown_option": [
 "adndp",
@@ -6085,7 +6085,7 @@
 "{ex}/benzene.fch",
 "--actions",
 "ddd=2||1,2/1,4/2,3",
-"--json"
+"--json-legacy"
 ],
 "etsnocv_unknown_option": [
 "etsnocv",

@@ -72,7 +72,7 @@ def igm_difference_filter(diffs, ref, got, filename, rule):
 def zero_sum_screen(ctx, args, inp, mine, diffs):
     if "Dipole" not in "\n".join(mine):
         return diffs, 0
-    geom = ctx.runner.json(["geom", inp, "--json"], "zero_sum_geom")
+    geom = ctx.runner.json(["geom", inp, "--json-legacy"], "zero_sum_geom")
     atoms = geom["atoms"]
     selection = args[args.index("--props") + 1] if "--props" in args else "all"
     if selection != "all":
@@ -337,7 +337,7 @@ class P6M1(Suite):
             if ours_name == "new.xyz" and (source / "displace.txt").exists():
                 spec = (source / "displace.txt").read_text().split(";")
                 spec = (p6_special.str2list(spec[0]), int(spec[1]), float(spec[2]), int(spec[3]))
-                geom = ctx.runner.json(["geom", inp, "--json"], case.id + "_displace_geom")
+                geom = ctx.runner.json(["geom", inp, "--json-legacy"], case.id + "_displace_geom")
                 names = [line.split()[0] for line in ref.splitlines()[2:2 + len(geom["atoms"])]]
                 base = [(names[i], *(x * 0.529177210903 for x in atom["xyz_bohr"])) for i, atom in enumerate(geom["atoms"])]
                 problems = p6_special.displacement_check(got, base, spec)

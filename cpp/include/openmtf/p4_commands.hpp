@@ -1,7 +1,7 @@
-// openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161, 082503 (2024).
-// P8-M4 batch 3: structured commands gridproc (main function 13), weak and igm (20), topo (2), basin (17) and
-// surface (12). The CLI and openmtf.run() fill the argument structs from validated registry values (ArgValues) and
-// render the same Result<...>: the screen text is Result::report, the files the original writes are
+// openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161,
+// 082503 (2024). P8-M4 batch 3: structured commands gridproc (main function 13), weak and igm (20), topo (2), basin
+// (17) and surface (12). The CLI and openmtf.run() fill the argument structs from validated registry values (ArgValues)
+// and render the same Result<...>: the screen text is Result::report, the files the original writes are
 // Result::artifacts (in the order written; a name may occur twice, the last one is the file's content).
 //
 // topo, basin and surface are sessions: their options are actions run in the order given (ArgValues::entries()).
@@ -79,8 +79,8 @@ struct GridprocArgs {
   bool project = true, wrap = false, dup_atoms = false;
   bool vasp_second = false, chg_density = false, locpot_esp = false, locpot_au = false;
   double tol = 0;
-  std::string file2, var = "X", atoms, frag1, frag2, points, range, range2, vrange, cyl, sphere, dir = "Z",
-                      fractions, dup, export_path;
+  std::string file2, var = "X", atoms, frag1, frag2, points, range, range2, vrange, cyl, sphere, dir = "Z", fractions,
+                     dup, export_path;
   std::vector<std::string> interps;
 };
 
@@ -96,7 +96,7 @@ Result<GridprocCommandResult> run_gridproc(const std::string& path, const Gridpr
 struct SessionArgs {
   std::map<std::string, std::string> parameters;  ///< "steps" (the actions as given) and nthreads
   int nthreads = 1;
-  std::vector<ArgValues::Entry> steps;  ///< every action in order (without --nthreads/--json/--json-envelope)
+  std::vector<ArgValues::Entry> steps;  ///< every action in order (without output/thread options)
 };
 
 SessionArgs session_args(const ArgValues& v);

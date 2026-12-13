@@ -417,7 +417,7 @@ SessionArgs session_args(const ArgValues& v) {
   a.nthreads = resolve_nthreads(v.integer("--nthreads"));
   std::string steps;
   for (const auto& e : v.entries()) {
-    if (e.option == "--json" || e.option == "--json-envelope") continue;
+    if (e.option == "--json" || e.option == "--json-envelope" || e.option == "--json-legacy") continue;
     a.steps.push_back(e);
     if (e.option == "--nthreads") continue;
     steps += (steps.empty() ? "" : " ") + e.option;

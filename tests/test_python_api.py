@@ -7,11 +7,11 @@ Run with:
 """
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 if os.environ.get("OPENMTF_PYTHONPATH"):
     sys.path.insert(0, os.environ["OPENMTF_PYTHONPATH"])
@@ -306,7 +306,7 @@ class PythonApiTests(unittest.TestCase):
     def test_cli_matches_python(self):
         pts = np.array([[0.1, 0.2, 0.3], [1.0, -0.5, 0.2]])
         for w, path in ((self.wfn, WFN), (self.fch, FCH)):
-            p = subprocess.run([CLI, "func", str(path), "--func", "1", "--xyz", "0.1", "0.2", "0.3", "--json"],
+            p = subprocess.run([CLI, "func", str(path), "--func", "1", "--xyz", "0.1", "0.2", "0.3", "--json-legacy"],
                                check=True, capture_output=True, text=True)
             self.assertEqual(json.loads(p.stdout)["values"][0], w.func(1, pts[:1])[0])
             with tempfile.TemporaryDirectory() as td:
