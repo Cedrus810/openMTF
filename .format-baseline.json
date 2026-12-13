@@ -2,6 +2,7 @@
   "clang_format": [
     "apps/openmtf/main.cpp",
     "cpp/src/command_spec.cpp",
-    "cpp/src/p4_commands.cpp"
+    "cpp/src/p4_commands.cpp",
+    "tests/test_gridproc.cpp"
   ]
 }

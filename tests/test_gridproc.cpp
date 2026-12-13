@@ -38,8 +38,8 @@ Cube tiny() {
   const std::string fn = std::string(OPENMTF_TEST_TMPDIR) + "/gridproc_tiny.cub";
   // Tests run in parallel share the file: write privately and swap it in atomically so a concurrent
   // reader never sees a half-written cube.
-  const std::string tmp = fn + ".tmp." +
-                          std::to_string(std::hash<std::thread::id>{}(std::this_thread::get_id()));
+  const std::string tmp =
+      fn + ".tmp." + std::to_string(std::hash<std::thread::id>{}(std::this_thread::get_id()));
   std::ofstream(tmp) << kTiny;
   std::filesystem::rename(tmp, fn);
   return read_cube(fn);
