@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
-
 #include <cmath>
 
+#include "example_guard.hpp"
 #include "openmtf/io.hpp"
 #include "openmtf/weak.hpp"
 
@@ -17,6 +17,7 @@ bool close_e(double got, double ref, int digits = 8) {  // within one unit of th
 }  // namespace
 
 TEST_CASE("NCI scatter, IGMH integrals and vdW potential match Multiwfn", "[weak]") {
+  require_examples();
   EvalOptions eo;
   eo.nthreads = 4;
   const auto h2o = read_wavefunction(OPENMTF_EXAMPLES_DIR "/H2O.fch");

@@ -395,7 +395,7 @@ def check_behaviour(cli: str, module, fixture: str, registry: dict, rep: Report,
         source = str(work / input_override[0]) if input_override else fixture
         case_dir = work / f"case{n:02d}_{command}"
         case_dir.mkdir()
-        proc = subprocess.run([cli, command, source] + cli_args + ["--json-envelope"], capture_output=True,
+        proc = subprocess.run([cli, command, source] + cli_args + ["--json"], capture_output=True,
                               text=True, cwd=case_dir)
         if proc.returncode != 0:
             rep.fail("behaviour", command, f"CLI failed ({proc.returncode}): {proc.stderr.strip()}")
@@ -495,6 +495,8 @@ def main() -> int:
     parser.add_argument("--pythonpath", default="")
     parser.add_argument("--fixture", default="", help="wavefunction file for the CLI/Python behaviour cases")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--registry-only", action="store_true",
+                        help="check registry/help/docs without CLI/Python behaviour cases (for source-only CI)")
     parser.add_argument("--write-generated", action="store_true")
     parser.add_argument("--report", default="", help="write failures and gaps as JSON")
     parser.add_argument("--workdir", default=".", help="where the scratch folder of the CLI calls is made (default .)")
@@ -524,7 +526,10 @@ def main() -> int:
     check_docs(registry, rep)
     check_python(module, registry, rep)
     ncases = 0
-    if args.fixture:
+    if args.registry_only:
+        if args.fixture:
+            rep.fail("invocation", "*", "--registry-only and --fixture are mutually exclusive")
+    elif args.fixture:
         # scratch working directory of the CLI calls (they write files), removed afterwards
         with tempfile.TemporaryDirectory(prefix=".check_consistency_", dir=args.workdir or None) as work:
             ncases = check_behaviour(args.cli, module, args.fixture, registry, rep, Path(work))
@@ -536,6 +541,7 @@ def main() -> int:
         "commands": len(registry["commands"]),
         "stable": stable,
         "behaviour_cases": ncases,
+        "behaviour_checked": not args.registry_only,
         "failures": len(rep.failures),
         "gaps": {},
     }

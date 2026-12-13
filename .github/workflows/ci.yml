@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      refroot:
+        description: Reference-data root for the optional full parity job
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ruff
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+      - name: Check changed files
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            base="${{ github.event.before }}"
+          else
+            base="HEAD^"
+          fi
+          python3 -I tools/format/check.py --base "$base"
+
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y libopenblas-dev liblapack-dev
+      - name: Cache fetched dependencies
+        uses: actions/cache@v4
+        with:
+          path: build-ci/_deps
+          key: openmtf-deps-${{ hashFiles('cmake/deps.cmake') }}
+      - run: python -m pip install numpy
+      - name: Build and run checks
+        run: >-
+          python3 tools/ci/run_checks.py
+          --build-dir build-ci
+          --out ci-reports
+          --jobs 2
+          --skip format
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-reports
+          path: ci-reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+  parity-full:
+    if: github.event_name == 'workflow_dispatch' && inputs.refroot != ''
+    runs-on: [self-hosted, linux, openmtf-reference]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run full reference parity
+        run: >-
+          python3 tools/ci/run_checks.py
+          --build-dir build-ci-reference
+          --out parity-reports
+          --jobs 8
+          --skip format
+          --refroot "${{ inputs.refroot }}"
+          --full-parity
+      - name: Upload parity reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-reports
+          path: parity-reports/
+          if-no-files-found: warn
+          retention-days: 30

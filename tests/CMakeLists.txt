@@ -22,3 +22,29 @@ target_compile_definitions(openmtf_tests PRIVATE OPENMTF_TEST_TMPDIR="${CMAKE_CU
   OPENMTF_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/Multiwfn_2026.11.29_src_Linux/Multiwfn_2026.11.29_bin_Linux/examples")
 include(Catch)
 catch_discover_tests(openmtf_tests)
+
+if(Python3_Interpreter_FOUND)
+  set(OPENMTF_CTEST_PYTHONPATH "${CMAKE_BINARY_DIR}/python")
+  set(OPENMTF_CTEST_CLI "$<TARGET_FILE:openmtf>")
+  set(OPENMTF_CTEST_WFN "${PROJECT_SOURCE_DIR}/tests/data/minimal.wfn")
+
+  if(OPENMTF_BUILD_PYTHON)
+    add_test(NAME python.api COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_python_api.py")
+    add_test(NAME python.ci_smoke COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_ci_smoke.py")
+  endif()
+  add_test(NAME ci.tools COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_ci_tools.py")
+  add_test(NAME parity.guards COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_parity_guards.py")
+  add_test(NAME parity.rules COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_parity_rules.py")
+  add_test(NAME parity.text COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_parity_text.py")
+  add_test(NAME parity.p6_rules COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_p6_rules.py")
+  if(OPENMTF_BUILD_PYTHON)
+    set_tests_properties(python.api PROPERTIES
+      ENVIRONMENT "OPENMTF_PYTHONPATH=${OPENMTF_CTEST_PYTHONPATH};OPENMTF_CLI=${OPENMTF_CTEST_CLI}"
+      LABELS "python")
+    set_tests_properties(python.ci_smoke PROPERTIES
+      ENVIRONMENT "OPENMTF_PYTHONPATH=${OPENMTF_CTEST_PYTHONPATH};OPENMTF_CLI=${OPENMTF_CTEST_CLI};OPENMTF_TEST_WFN=${OPENMTF_CTEST_WFN}"
+      LABELS "python")
+  endif()
+  set_tests_properties(ci.tools PROPERTIES LABELS "python")
+  set_tests_properties(parity.guards parity.rules parity.text parity.p6_rules PROPERTIES LABELS "parity")
+endif()

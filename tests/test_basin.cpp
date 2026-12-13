@@ -1,8 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
-
 #include <cmath>
 #include <string>
 
+#include "example_guard.hpp"
 #include "openmtf/basin.hpp"
 #include "openmtf/io.hpp"
 
@@ -12,10 +12,13 @@ using namespace openmtf;
 // (experiments/2026-12-05_P4R_M5, cases named in comments).
 namespace {
 const std::string EX = OPENMTF_EXAMPLES_DIR;
-bool has(const std::string& text, const std::string& line) { return text.find(line) != std::string::npos; }
+bool has(const std::string& text, const std::string& line) {
+  return text.find(line) != std::string::npos;
+}
 }  // namespace
 
 TEST_CASE("basin analysis: generation, uniform-grid integration and LI/DI match Multiwfn", "[basin]") {
+  require_examples();
   Basins b(read_wavefunction(EX + "/H2O.fch"), 4);  // H2O_rho
   const std::string g = b.generate(1, BasinGridSetup{});
   CHECK(has(g, " Number of points in X,Y,Z is   53   65   57   Total:      196365"));
@@ -34,6 +37,7 @@ TEST_CASE("basin analysis: generation, uniform-grid integration and LI/DI match 
 }
 
 TEST_CASE("basin analysis: mixed grids, boundary refinement and the P3 entries match Multiwfn", "[basin]") {
+  require_examples();
   const auto h2o = read_wavefunction(EX + "/H2O.fch");
   Basins b(h2o, 4);  // H2O_mix: 7 -> 1, then 7 -> 2 (refines the labels)
   b.generate(1, BasinGridSetup{});

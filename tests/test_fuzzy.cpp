@@ -1,9 +1,9 @@
 #include <catch2/catch_test_macros.hpp>
-
 #include <cmath>
 #include <map>
 #include <string>
 
+#include "example_guard.hpp"
 #include "openmtf/fuzzy.hpp"
 #include "openmtf/io.hpp"
 
@@ -11,18 +11,23 @@ using namespace openmtf;
 
 // Reference values: Multiwfn 2026.11.29 main menu 15, nt=1 (experiments/2026-12-04_P4R_M3, cases named in comments).
 namespace {
-bool within(double got, double ref, double unit) { return std::abs(got - ref) <= unit * (1 + 1e-9); }
+bool within(double got, double ref, double unit) {
+  return std::abs(got - ref) <= unit * (1 + 1e-9);
+}
 const std::string EX = OPENMTF_EXAMPLES_DIR;
 }  // namespace
 
 TEST_CASE("fuzzy atomic space: integrals, multipoles and partitions match Multiwfn", "[fuzzy]") {
+  require_examples();
   const auto h2o = read_wavefunction(EX + "/H2O.fch");
   FuzzyOptions o;
   o.nthreads = 4;
   FuncParams par;
   // H2O_hstar_t1_rho, H2O_hi_t1_rho, H2O_mbis_t1_rho, H2O_hirsh_t1_rho: rho of O
-  const std::map<Partition, double> ref{{Partition::HirshfeldStar, 8.31952751}, {Partition::HirshfeldI, 8.90655731},
-                                        {Partition::Mbis, 8.82532938}, {Partition::Hirshfeld, 8.30202125}};
+  const std::map<Partition, double> ref{{Partition::HirshfeldStar, 8.31952751},
+                                        {Partition::HirshfeldI, 8.90655731},
+                                        {Partition::Mbis, 8.82532938},
+                                        {Partition::Hirshfeld, 8.30202125}};
   for (const auto& [p, v] : ref) {
     FuzzyOptions op = o;
     op.partition = p;
@@ -48,20 +53,22 @@ TEST_CASE("fuzzy atomic space: integrals, multipoles and partitions match Multiw
 }
 
 TEST_CASE("fuzzy atomic space: DI-based indices and atomic volumes match Multiwfn", "[fuzzy]") {
+  require_examples();
   FuzzyOptions o;
   o.nthreads = 4;
   const auto o2 = read_wavefunction(EX + "/O2.fch");
   CHECK(within(fuzzy_lidi(o2, o).matrix(0, 1), 2.47801506, 1e-8));  // O2_t4 (UHF)
   const auto bz = read_wavefunction(EX + "/benzene.fch");
   const std::vector<std::vector<int>> ring{{1, 2, 3, 4, 5, 6}};
-  CHECK(within(fuzzy_pdi(bz, ring, o).scalars[0], 0.104762, 1e-6));   // benz_t5
-  CHECK(within(fuzzy_plr(bz, ring, o).scalars[0], 0.630558, 1e-6));   // benz_t10
+  CHECK(within(fuzzy_pdi(bz, ring, o).scalars[0], 0.104762, 1e-6));                // benz_t5
+  CHECK(within(fuzzy_plr(bz, ring, o).scalars[0], 0.630558, 1e-6));                // benz_t10
   const FuzzyResult mci = fuzzy_multicenter_di(bz, {{1, 2, 3}, {1, 2, 3, 4}}, o);  // benz_t11
   CHECK(within(mci.scalars[0], 0.0386181, 1e-7));
   CHECK(within(mci.scalars[1], -0.0297957, 1e-7));
-  CHECK(within(fuzzy_fragment_lidi(bz, {1, 2, 3, 4, 5, 6}, {7, 8, 9, 10, 11, 12}, o).scalars[2], 5.911472, 1e-6));  // benz_t44
+  CHECK(within(fuzzy_fragment_lidi(bz, {1, 2, 3, 4, 5, 6}, {7, 8, 9, 10, 11, 12}, o).scalars[2], 5.911472,
+               1e-6));                                                                             // benz_t44
   CHECK(within(fuzzy_info_aromaticity(bz, 1, {1, 2, 3, 4, 5, 6}, o).scalars[0], 5.243500, 1e-6));  // benz_t12_1
-  const auto sih4 = read_wavefunction(EX + "/SiH4_C6/SiH4.fch");  // SiH4_t13
+  const auto sih4 = read_wavefunction(EX + "/SiH4_C6/SiH4.fch");                                   // SiH4_t13
   const FuzzyResult v = fuzzy_atomic_volume(sih4, {{1, EX + "/SiH4_C6/H.wfn"}, {14, EX + "/SiH4_C6/Si.wfn"}}, o);
   CHECK(within(v.matrix(0, 0), 54.907, 1e-3));
   CHECK(within(v.matrix(0, 1), 102.975, 1e-3));

@@ -18,6 +18,7 @@ refdata/logs/
 # Build & CMake artifacts
 build/
 build_*/
+build-ci/
 _deps/
 CMakeFiles/
 CMakeCache.txt

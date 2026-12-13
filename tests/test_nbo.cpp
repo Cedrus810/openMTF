@@ -1,10 +1,12 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "example_guard.hpp"
 #include "openmtf/nbo.hpp"
 
 using namespace openmtf;
 
 TEST_CASE("NBO output parser reads NAO list and NAOMO", "[nbo]") {
+  require_examples();
   const NaoInfo n = read_nbo_output(OPENMTF_EXAMPLES_DIR "/H2O_NAOMO.out");
   REQUIRE(n.natoms == 3);
   REQUIRE(n.nnao == 19);
@@ -33,6 +35,7 @@ TEST_CASE("NBO output parser reads NAO list and NAOMO", "[nbo]") {
 }
 
 TEST_CASE("NBO output parser reads DMNAO and decomposes Wiberg order", "[nbo]") {
+  require_examples();
   const NaoInfo n = read_nbo_output(OPENMTF_EXAMPLES_DIR "/H2CO_DMNAO.out");
   REQUIRE(n.natoms == 4);
   REQUIRE(n.nnao == 34);
@@ -43,6 +46,7 @@ TEST_CASE("NBO output parser reads DMNAO and decomposes Wiberg order", "[nbo]") 
   const auto d = decompose_wiberg_nao(n, 1, 2);
   CHECK(std::abs(d.total - mc.total) < 1e-12);
   double sum = 0.0;
-  for (const auto& p : d.pairs) sum += p.total;
+  for (const auto& p : d.pairs)
+    sum += p.total;
   CHECK(std::abs(sum - d.total) < 1e-12);
 }

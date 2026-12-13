@@ -2,9 +2,10 @@
 #include <cmath>
 #include <fstream>
 
+#include "example_guard.hpp"
 #include "openmtf/cmbis.hpp"
-#include "openmtf/fuzzy_bond.hpp"
 #include "openmtf/esp_fit.hpp"
+#include "openmtf/fuzzy_bond.hpp"
 #include "openmtf/io.hpp"
 #include "openmtf/matrix_analysis.hpp"
 
@@ -18,6 +19,7 @@ const char* kH2O2 = OPENMTF_EXAMPLES_DIR "/H2O2.fch";
 }  // namespace
 
 TEST_CASE("Mulliken and Lowdin populations match Multiwfn benzene reference", "[matrix]") {
+  require_examples();
   const auto w = read_wavefunction(kBenzene);
   const auto m = compute_charges(w, ChargeMethod::Mulliken);
   REQUIRE(m.population.size() == 12);
@@ -33,6 +35,7 @@ TEST_CASE("Mulliken and Lowdin populations match Multiwfn benzene reference", "[
 }
 
 TEST_CASE("modified Mulliken populations conserve electrons", "[matrix]") {
+  require_examples();
   const auto w = read_wavefunction(kBenzene);
   for (auto method : {ChargeMethod::Scpa, ChargeMethod::StoutPolitzer, ChargeMethod::Bickelhaupt}) {
     const auto r = compute_charges(w, method);
@@ -44,6 +47,7 @@ TEST_CASE("modified Mulliken populations conserve electrons", "[matrix]") {
 }
 
 TEST_CASE("open-shell Mulliken populations separate alpha and beta", "[matrix]") {
+  require_examples();
   const auto w = read_wavefunction(kO2);
   const auto r = compute_charges(w, ChargeMethod::Mulliken);
   CHECK(r.open_shell);
@@ -54,6 +58,7 @@ TEST_CASE("open-shell Mulliken populations separate alpha and beta", "[matrix]")
 }
 
 TEST_CASE("Mayer Wiberg and Mulliken bond orders match benzene reference", "[matrix]") {
+  require_examples();
   const auto w = read_wavefunction(kBenzene);
   const auto mayer = bond_order_matrix(w, BondOrderMethod::Mayer);
   CHECK(std::abs(mayer.total(0, 1) - 1.4526810551094183) < 1e-12);
@@ -71,6 +76,7 @@ TEST_CASE("Mayer Wiberg and Mulliken bond orders match benzene reference", "[mat
 }
 
 TEST_CASE("multicenter AV1245 perturbation and decomposition match benzene", "[matrix]") {
+  require_examples();
   const auto w = read_wavefunction(kBenzene);
   const auto mc = multicenter_bond_order(w, {1, 2, 3, 4, 5, 6});
   CHECK(std::abs(mc.mixed - 0.086280424176844631) < 1e-12);
@@ -93,6 +99,7 @@ TEST_CASE("multicenter AV1245 perturbation and decomposition match benzene", "[m
 }
 
 TEST_CASE("AV1245 preserves duplicate positional permutations", "[matrix]") {
+  require_examples();
   const auto w = read_wavefunction(kH2O2);
   const auto av = av1245(w, {1, 2, 3, 4});
   CHECK(std::abs(av.av1245 - 0.00029414980954725567) < 1e-12);
@@ -102,6 +109,7 @@ TEST_CASE("AV1245 preserves duplicate positional permutations", "[matrix]") {
 }
 
 TEST_CASE("orbital composition and fragment modes are normalized", "[matrix]") {
+  require_examples();
   const auto w = read_wavefunction(kBenzene);
   for (auto method : {OrbCompMethod::Mulliken, OrbCompMethod::StoutPolitzer, OrbCompMethod::Scpa}) {
     OrbCompOptions opt;
@@ -120,6 +128,7 @@ TEST_CASE("orbital composition and fragment modes are normalized", "[matrix]") {
 }
 
 TEST_CASE("matrix analyses reject missing basis and invalid fragments", "[matrix]") {
+  require_examples();
   const auto w = read_wavefunction(OPENMTF_EXAMPLES_DIR "/acetic_acid.wfn");
   CHECK_THROWS_AS(compute_charges(w, ChargeMethod::Mulliken), std::invalid_argument);
   CHECK_THROWS_AS(bond_order_matrix(w, BondOrderMethod::Mayer), std::invalid_argument);
@@ -129,8 +138,8 @@ TEST_CASE("matrix analyses reject missing basis and invalid fragments", "[matrix
   CHECK_THROWS_AS(compute_charges(b, ChargeMethod::Mulliken, opt), std::invalid_argument);
 }
 
-
 TEST_CASE("grid charge methods match Multiwfn benzene references", "[matrix][grid]") {
+  require_examples();
   const auto w = read_wavefunction(kBenzene);
   const auto check = [&](ChargeMethod method, const std::vector<double>& ref, double tol) {
     const auto r = compute_charges(w, method);
@@ -139,19 +148,21 @@ TEST_CASE("grid charge methods match Multiwfn benzene references", "[matrix][gri
       CHECK(std::abs(r.charge[static_cast<Eigen::Index>(i)] - ref[i]) < tol);
   };
   check(ChargeMethod::Hirshfeld,
-        {-0.04352306,-0.04346160,-0.04346160,-0.04352306,-0.04346160,-0.04346160,
-         0.04346116,0.04347224,0.04347224,0.04346116,0.04347224,0.04347224}, 1e-8);
+        {-0.04352306, -0.04346160, -0.04346160, -0.04352306, -0.04346160, -0.04346160, 0.04346116, 0.04347224,
+         0.04347224, 0.04346116, 0.04347224, 0.04347224},
+        1e-8);
   check(ChargeMethod::Vdd,
-        {-0.06084058,-0.06175355,-0.06175355,-0.06084058,-0.06175355,-0.06175355,
-         0.05733550,0.05970820,0.05970820,0.05733550,0.05970820,0.05970820}, 1e-8);
+        {-0.06084058, -0.06175355, -0.06175355, -0.06084058, -0.06175355, -0.06175355, 0.05733550, 0.05970820,
+         0.05970820, 0.05733550, 0.05970820, 0.05970820},
+        1e-8);
   {
     // Menu 10 = Becke charge with atomic dipole moment correction: "Becke charge of atom" lines are the uncorrected
     // charges; "Final atomic charges" are the ADC-corrected, normalized ones (2026-12-04 probe, becke/stdout.txt).
     const auto r = compute_charges(w, ChargeMethod::Becke);
-    const std::vector<double> raw{-0.21199620,-0.21200156,-0.21200156,-0.21199620,-0.21200156,-0.21200156,
-                                  0.21200280,0.21200279,0.21200279,0.21200280,0.21200279,0.21200279};
-    const std::vector<double> fin{-0.04127382,-0.04127833,-0.04127833,-0.04127382,-0.04127833,-0.04127833,
-                                  0.04127892,0.04127579,0.04127579,0.04127892,0.04127579,0.04127579};
+    const std::vector<double> raw{-0.21199620, -0.21200156, -0.21200156, -0.21199620, -0.21200156, -0.21200156,
+                                  0.21200280,  0.21200279,  0.21200279,  0.21200280,  0.21200279,  0.21200279};
+    const std::vector<double> fin{-0.04127382, -0.04127833, -0.04127833, -0.04127382, -0.04127833, -0.04127833,
+                                  0.04127892,  0.04127579,  0.04127579,  0.04127892,  0.04127579,  0.04127579};
     for (size_t i = 0; i < raw.size(); ++i) {
       CHECK(std::abs(r.uncorrected_charge[static_cast<Eigen::Index>(i)] - raw[i]) < 1e-8);
       CHECK(std::abs(r.normalized_charge[static_cast<Eigen::Index>(i)] - fin[i]) < 1e-8);
@@ -159,17 +170,21 @@ TEST_CASE("grid charge methods match Multiwfn benzene references", "[matrix][gri
     }
   }
   check(ChargeMethod::Adch,
-        {-0.126483,-0.126330,-0.126330,-0.126483,-0.126330,-0.126330,
-         0.126362,0.126370,0.126370,0.126362,0.126370,0.126370}, 1e-6);
+        {-0.126483, -0.126330, -0.126330, -0.126483, -0.126330, -0.126330, 0.126362, 0.126370, 0.126370, 0.126362,
+         0.126370, 0.126370},
+        1e-6);
   check(ChargeMethod::Cm5,
-        {-0.097209,-0.097147,-0.097147,-0.097209,-0.097147,-0.097147,
-         0.097147,0.097158,0.097158,0.097147,0.097158,0.097158}, 1e-6);
+        {-0.097209, -0.097147, -0.097147, -0.097209, -0.097147, -0.097147, 0.097147, 0.097158, 0.097158, 0.097147,
+         0.097158, 0.097158},
+        1e-6);
   check(ChargeMethod::Mbis,
-        {-0.12248600,-0.12245877,-0.12245877,-0.12248600,-0.12245877,-0.12245877,
-         0.12238021,0.12233478,0.12233478,0.12238021,0.12233478,0.12233478}, 1e-8);
+        {-0.12248600, -0.12245877, -0.12245877, -0.12248600, -0.12245877, -0.12245877, 0.12238021, 0.12233478,
+         0.12233478, 0.12238021, 0.12233478, 0.12233478},
+        1e-8);
 }
 
 TEST_CASE("grid-method fragment values use the final charges as the original prints them", "[matrix][grid]") {
+  require_examples();
   // spacecharge (population.f90:1301): sum(charge(frag1)) and sum(a(frag1)%charge) - sum(charge(frag1)) after
   // normalization. Original 2026.11.29, acetic_acid.wfn (experiments/2026-12-04_P3_acceptance/frag_*/ref.out).
   const auto w = read_wavefunction(OPENMTF_EXAMPLES_DIR "/acetic_acid.wfn");
@@ -188,6 +203,7 @@ TEST_CASE("grid-method fragment values use the final charges as the original pri
 }
 
 TEST_CASE("Hirshfeld-I charges and grid orbital compositions match Multiwfn benzene", "[matrix][grid]") {
+  require_examples();
   // References: original Multiwfn 2026.11.29, nt=1, atmrad copied from examples (2026-12-03 probes:
   // experiments/2026-12-03_P3R_probe/hirshfeldI and experiments/2026-12-03_P3_M2_orbcomp on local scratch).
   const auto w = read_wavefunction(kBenzene);
@@ -219,6 +235,7 @@ TEST_CASE("Hirshfeld-I charges and grid orbital compositions match Multiwfn benz
 }
 
 TEST_CASE("cMBIS EMBIS AEMBIS match Multiwfn small molecules", "[matrix][grid][cmbis]") {
+  require_examples();
   // References: original Multiwfn 2026.11.29, nt=1, default answers (2026-12-03/04 runs in
   // experiments/2026-12-03_P3_M2_cmbis: H2_dbl.out, e_H2O_c0.out, a_H2O.out). Tolerance: 1 unit of the printed digit.
   const auto close = [](double a, double b, double unit) { return std::abs(a - b) <= unit * (1 + 1e-9); };
@@ -243,18 +260,21 @@ TEST_CASE("cMBIS EMBIS AEMBIS match Multiwfn small molecules", "[matrix][grid][c
     CHECK(r.converged);
     CHECK(r.cycles == 17);
     const double q[3] = {-0.76655333, 0.38321397, 0.38321397};
-    for (int i = 0; i < 3; ++i) CHECK(close(r.charge[i], q[i], 1e-8));
+    for (int i = 0; i < 3; ++i)
+      CHECK(close(r.charge[i], q[i], 1e-8));
     CHECK(close(r.atomic_volume[0], 25.706451, 1e-6));
     CHECK(close(r.dsinfo, 0.06127686, 1e-8));
     const auto c = compute_charges(w, ChargeMethod::Embis);
-    for (int i = 0; i < 3; ++i) CHECK(close(c.charge[i], q[i], 1e-8));
+    for (int i = 0; i < 3; ++i)
+      CHECK(close(c.charge[i], q[i], 1e-8));
   }
   {
     const auto r = aembis(w);
     CHECK(r.converged);
     CHECK(r.cycles == 315);
     const double q[3] = {0.09765044, -0.04888792, -0.04888792};
-    for (int i = 0; i < 3; ++i) CHECK(close(r.charge[i], q[i], 1e-8));
+    for (int i = 0; i < 3; ++i)
+      CHECK(close(r.charge[i], q[i], 1e-8));
     CHECK(close(r.atomic_volume[0], 20.293122, 1e-6));
     CHECK(close(r.dsinfo, 0.04260899, 1e-8));
     CHECK(close(r.shell_alpha[0][0][0], 311.685361, 1e-6));
@@ -263,11 +283,13 @@ TEST_CASE("cMBIS EMBIS AEMBIS match Multiwfn small molecules", "[matrix][grid][c
     CHECK(close(r.shell_beta_rot[1][0][2], -0.022771, 1e-6));
     CHECK(close(r.shell_beta_rot[0][1][1], -0.084029, 1e-6));
     const auto c = compute_charges(w, ChargeMethod::Aembis);
-    for (int i = 0; i < 3; ++i) CHECK(close(c.charge[i], q[i], 1e-8));
+    for (int i = 0; i < 3; ++i)
+      CHECK(close(c.charge[i], q[i], 1e-8));
   }
 }
 
 TEST_CASE("FBO LBO IBSI match Multiwfn H2O and O2", "[matrix][grid][fuzzybond]") {
+  require_examples();
   // References: original Multiwfn 2026.11.29, nt=1 (2026-12-04, experiments/2026-12-04_P3_M2_bondorder H2O/O2).
   const auto close = [](double a, double b, double unit) { return std::abs(a - b) <= unit * (1 + 1e-9); };
   const auto h2o = read_wavefunction(OPENMTF_EXAMPLES_DIR "/H2O.fch");
@@ -289,6 +311,7 @@ TEST_CASE("FBO LBO IBSI match Multiwfn H2O and O2", "[matrix][grid][fuzzybond]")
 }
 
 TEST_CASE("EEM QEq EQEq Gasteiger match Multiwfn", "[matrix][empirical]") {
+  require_examples();
   // References: original Multiwfn 2026.11.29 (2026-12-04, experiments/2026-12-04_P3_M4_empirical).
   const auto close = [](double a, double b, double unit) { return std::abs(a - b) <= unit * (1 + 1e-9); };
   const auto h2o = read_wavefunction(OPENMTF_EXAMPLES_DIR "/H2O.fch");
@@ -316,6 +339,7 @@ TEST_CASE("EEM QEq EQEq Gasteiger match Multiwfn", "[matrix][empirical]") {
 }
 
 TEST_CASE("CHELPG MK RESP match Multiwfn", "[matrix][espfit]") {
+  require_examples();
   // References: original Multiwfn 2026.11.29 (2026-12-04, experiments/2026-12-04_P3_M3_espfit and _resp).
   const auto close = [](double a, double b, double unit) { return std::abs(a - b) <= unit * (1 + 1e-9); };
   const auto h2o = read_wavefunction(OPENMTF_EXAMPLES_DIR "/H2O.fch");
@@ -334,6 +358,7 @@ TEST_CASE("CHELPG MK RESP match Multiwfn", "[matrix][espfit]") {
 }
 
 TEST_CASE("LOBA mLOBA and charge interaction match Multiwfn", "[matrix][loba]") {
+  require_examples();
   // References: original Multiwfn 2026.11.29 (2026-12-04, experiments/2026-12-04_P3_M4_loba, _chgint).
   const auto w = read_wavefunction(OPENMTF_EXAMPLES_DIR "/CH3CONH2.fch");
   const auto l = loba(w);
@@ -351,6 +376,7 @@ TEST_CASE("LOBA mLOBA and charge interaction match Multiwfn", "[matrix][loba]") 
 }
 
 TEST_CASE("AOM export and BOD NAdO match Multiwfn", "[matrix][bod]") {
+  require_examples();
   // References: original Multiwfn 2026.11.29 (2026-12-04, experiments/2026-12-04_P3_M4_bod/H2O).
   const auto close = [](double a, double b, double unit) { return std::abs(a - b) <= unit * (1 + 1e-9); };
   const auto w = read_wavefunction(OPENMTF_EXAMPLES_DIR "/H2O.fch");
@@ -369,6 +395,7 @@ TEST_CASE("AOM export and BOD NAdO match Multiwfn", "[matrix][bod]") {
   bo.center2 = 2;
   const auto b = bod_nado(w, bo);
   const double ev[5] = {0.82970, 0.07309, 0.04428, 0.01271, 0.00000};
-  for (int i = 0; i < 5; ++i) CHECK(close(b.eigenvalues[i], ev[i], 1e-5));
+  for (int i = 0; i < 5; ++i)
+    CHECK(close(b.eigenvalues[i], ev[i], 1e-5));
   CHECK(close(b.eigenvalues.sum(), 0.95978, 1e-5));
 }
