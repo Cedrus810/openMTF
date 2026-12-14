@@ -31,6 +31,8 @@ if(Python3_Interpreter_FOUND)
   if(OPENMTF_BUILD_PYTHON)
     add_test(NAME python.api COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_python_api.py")
     add_test(NAME python.ci_smoke COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_ci_smoke.py")
+    # openmtf.viz (P7); the Matplotlib/VTK parts are skipped when those are not installed
+    add_test(NAME python.viz COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_viz.py")
   endif()
   add_test(NAME ci.tools COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_ci_tools.py")
   add_test(NAME parity.guards COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/test_parity_guards.py")
@@ -40,6 +42,9 @@ if(Python3_Interpreter_FOUND)
   if(OPENMTF_BUILD_PYTHON)
     set_tests_properties(python.api PROPERTIES
       ENVIRONMENT "OPENMTF_PYTHONPATH=${OPENMTF_CTEST_PYTHONPATH};OPENMTF_CLI=${OPENMTF_CTEST_CLI}"
+      LABELS "python")
+    set_tests_properties(python.viz PROPERTIES
+      ENVIRONMENT "OPENMTF_PYTHONPATH=${OPENMTF_CTEST_PYTHONPATH}"
       LABELS "python")
     set_tests_properties(python.ci_smoke PROPERTIES
       ENVIRONMENT "OPENMTF_PYTHONPATH=${OPENMTF_CTEST_PYTHONPATH};OPENMTF_CLI=${OPENMTF_CTEST_CLI};OPENMTF_TEST_WFN=${OPENMTF_CTEST_WFN}"
