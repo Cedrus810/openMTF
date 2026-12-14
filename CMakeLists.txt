@@ -21,7 +21,13 @@ option(OPENMTF_BUILD_PYTHON "Build the pybind11 module (uses the Python found by
 find_package(OpenMP REQUIRED COMPONENTS CXX)
 find_package(LAPACK REQUIRED)
 # The sources call the LAPACKE C interface (liblapacke), which LAPACK::LAPACK does not always provide.
-find_library(LAPACKE_LIBRARY NAMES lapacke REQUIRED)
+# Link liblapacke when it exists; where LAPACK is OpenBLAS the LAPACKE symbols come with it and there may be no
+# separate liblapacke (e.g. the 181 workstation).
+find_library(LAPACKE_LIBRARY NAMES lapacke)
+if(NOT LAPACKE_LIBRARY)
+  set(LAPACKE_LIBRARY "")
+  message(STATUS "liblapacke not found: relying on LAPACK (${LAPACK_LIBRARIES}) for the LAPACKE symbols")
+endif()
 
 include(cmake/deps.cmake)
 
