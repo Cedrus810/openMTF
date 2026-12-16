@@ -2,93 +2,90 @@
 
 [中文](status.zh-CN.md)
 
-This page lists what is implemented, how it was compared with the original Multiwfn, and what is known to differ or has not been checked. It reflects the state of 2026-12-04.
+What is implemented, how it was compared with the original Multiwfn, and what differs or was not checked. State of
+2026-12-16.
 
 ## How results are compared
 
 - **Reference program:** the original Multiwfn 2026.11.29 binary, driven through its standard input.
-- **Reference set:** the example wavefunction files shipped with Multiwfn (199 files in the inventory, 198 of them non-periodic), plus generated cases such as point lists, lines, planes, grids and cube files.
-- **Criterion:** value by value against the printed output of the original. The default tolerance is one unit in the last printed digit; analyses that need a different rule have their own criteria in `refdata/tolerances.toml`.
-- **Where things are:** comparison scripts in `tools/parity/`, the case generators and runner in `tools/mwfn_ref/`, tolerances in `refdata/tolerances.toml`, reports in `experiments/`.
+- **Reference set:** the example files shipped with Multiwfn (199 wavefunction files, 198 non-periodic, plus cube,
+  trajectory, structure and program-output examples) and generated cases (points, lines, planes, grids, periodic
+  files converted by the original).
+- **Criterion:** value by value against the printed output and files of the original; default tolerance one unit in
+  the last printed digit. Other criteria and report-only rules are in `refdata/tolerances.toml`, each decided by the
+  project owner. Report-only values are printed by the comparison but not counted as failures.
+- **Where:** comparison engine `tools/parity/parity.py`, case generators in `tools/mwfn_ref/` and
+  `experiments/*/make_cases.py`, reports in `experiments/`, archived raw outputs in `refdata/*.tar.zst`.
 
-A comparison "passes" when every compared value is within its criterion. Values that are reported but not counted as failures are listed under [Open items](#open-items).
+## Phases
 
-## Status by area
-
-| Area | Compared with the original | Result |
+| Phase | Main functions | State |
 |---|---|---|
-| File readers, density, gradient, Hessian, overlap and dipole integrals, orbitals | 207663 values, including the ECP example files | 0 failures |
-| Real-space functions 1–25 and 44 at points | 198 files × 26 functions, 67470 values | 0 failures |
-| ESP at points and in the point report (main function 1) | 2595 point values, 168 menu-1 values | 0 failures |
-| Lines, planes, 3D grids, cube files | 30 files; plane type 8 and ESP planes: 12016 values | 0 failures |
-| Becke integration grids | 30 files, 5083008 grid lines | pass |
-| Whole-space integration of ρ | 198 files, total and per-atom values | pass |
-| Whole-space integration of ∇²ρ | 198 files, total and per-atom values | total passes; 4 accumulated values in one file exceed the tolerance, see open items |
-| ESP integrals | 93 files, total and per-atom | pass |
-| Matrix-based population, orbital composition and bond orders | 97 files, 33395 values | 0 failures |
-| Grid-based charges, cMBIS/EMBIS/AEMBIS, grid-based orbital composition, FBO/LBO/IBSI, ESP fitting, LOBA, BOD | subsets of molecules | pass on the compared subsets; not run on the full reference set |
-| Grid processing (main function 13) | 72 cases, 6393801 values | pass |
-| Weak interactions (main function 20) | 32 cases, 26336476 values | pass, except 94 values pending a decision, see open items |
+| P0 reference harness, P1 core | — | accepted 2026-12-02 |
+| P2 real-space functions, grids, integration, point report | 1, 3, 4, 5 | complete, awaiting acceptance |
+| P3 population, orbital composition, bond orders, NBO | 7, 8, 9 | complete, not accepted (gaps deferred) |
+| P4 grid processing, weak interactions, fuzzy space, topology, basins, surfaces | 2, 12, 13, 15, 17, 20 | accepted 2026-12-09 |
+| P5 DOS, spectra, excited states, (hyper)polarizability | 10, 11, 18, 24 | postponed |
+| P6 wavefunction/geometry tools, AdNDP, CDA, localization, aromaticity, EDA, CDFT, ETS-NOCV, periodic systems, formats | 6, 14, 16, 19, 21–23, 25, 26, 100, 200, 300, 1000 | complete; Gaussian/ORCA-dependent items on hold |
+| P7 plots and 3D views | drawing | awaiting acceptance |
+| P8 engineering | — | accepted 2026-12-12 |
 
-## Subsets that were not run on the full reference set
+## Results by area
 
-These were compared on the listed molecules only:
-
-| Analysis | Molecules |
-|---|---|
-| Grid-based charges | 3 |
-| cMBIS, EMBIS, AEMBIS | H2, H2O, benzene |
-| Grid-based orbital composition | benzene HOMO |
-| FBO, LBO, IBSI | 10 files |
-| ESP fitting | 16 cases |
-| LOBA | 7 molecules |
-| BOD | 5 molecules |
-
-## Open items
-
-### Pending a decision
-
-- **94 near-zero IGM `dg_inter` values** differ from the original beyond the tolerance. The original computes them with FMA rounding; whether to treat them as report-only is not decided.
-
-### Recorded, not counted as failures
-
-- **∇²ρ integration for `Re2Cl82-.fchk`:** the accumulated value exceeds the tolerance by 1.02–1.38 printed units at 4 atoms. The accumulation order and arithmetic of the original were checked and match; the difference comes from the last digit of the point values.
-- **LOBA oxidation states at critical cases:** for O2 and benzene, contributions to some orbitals are equal to within 6e-16, so the assigned oxidation state depends on rounding. The original gives different answers for different thread counts. The differences are limited to these verified critical cases (criterion 1e-10).
-- **Sign of the AEMBIS beta vectors** printed for benzene (6 values): the original also flips the sign when its thread count changes.
-- **Constrained MBIS/EMBIS paths:** deviations of about 1e-7 in constraint residuals and derived values; iteration counts and convergence agree.
-- **cMBIS constraints 41–43 (with hexadecapole):** the original does not converge either; dS-Info differs by 3–4e-5.
-
-### Not implemented inside implemented menus
-
-- Writing `NAdOs.mwfn` and the NAdO energies.
-- BOD mode 2 (BOM, needs the basin analysis of a later phase) and mode 4 (`FOM.txt`): coded, but no reference data.
-- ESP fitting with external points, extra fitting centers, dipole constraints, multiple conformers, and reading Gaussian ESP data.
-- Periodic-system branches of all functions.
-- MBIS with the enlarged grids the original uses for heavy elements.
-
-### Translated but not exercised by the example files
-
-- The ROHF and U post-HF delocalization-index paths of FBO.
-- QEq charges when they hit their bounds, and the indefinite quadratic-programming branch.
-- The non-zero initial charge rule of Gasteiger.
-- Open-shell NBO output.
-
-### Coverage limits of the reference data
-
-- Reference data for lines and grids exists for function 1 only. ESP along lines and on grids was not compared with a dedicated export of the original; ESP point values, plane areas and integrals were.
-- `graphene.fch` is periodic and is excluded from all comparisons.
-
-## Acceptance state of the phases
-
-| Phase | Content | State |
+| Area | Compared | Result |
 |---|---|---|
-| P0 | Reference harness, tolerances | accepted |
-| P1 | Core library, readers, density, integrals, CLI, Python | accepted |
-| P2 | Real-space functions, grids, integration, point report | complete, awaiting acceptance |
-| P3 | Population, orbital composition, bond orders | complete, **not accepted**: the items above are registered as gaps and deferred |
-| P4 M1 | Grid processing | complete |
-| P4 M2 | Weak interactions | complete, one open item |
+| Readers, density and derivatives, overlap/dipole integrals, orbitals | 207663 values | 0 failures |
+| Real-space functions 1–25, 44 at points | 198 files × 26 functions, 67470 values | 0 failures |
+| Point report (1) | 514632 values | 0 failures |
+| ESP at points | 2595 point values, 168 menu-1 values | 0 failures |
+| Lines, planes, grids, cube files | 30 files; plane type 8 and ESP planes 12016 values | 0 failures |
+| Integration of ρ, ∇²ρ, ESP | 198 / 198 / 93 files | pass except `Re2Cl82-.fchk` ∇²ρ (below) |
+| Matrix-based population, composition, bond orders | 97 files, 33395 values | 0 failures |
+| Charge output in the original's format | 43776 values; grid-based 799 | 0 failures |
+| Grid-based charges, MBIS variants, FBO/LBO/IBSI, ESP fitting, LOBA, BOD/NAdO, NBO | subsets (below) | pass |
+| Grid processing (13) | 72 cases, 6393801 values | 0 failures |
+| Weak interactions (20) | 32 cases, 26336476 values | 0 failures; 94 IGM `dg_inter` report-only |
+| Fuzzy atomic space (15) | 122 cases, 38107 values | 0 failures; 48 report-only |
+| Topology (2) | 111386 values; CPs and paths identical | 0 failures; near-nucleus CP properties report-only |
+| Basins (17), AIM charges and DI | 43 cases, 23833754 values | 325 failures (H2O ∇²ρ, below); 94 report-only |
+| Surfaces (12) | 26 cases, 1335005 values | 0 failures |
+| P6 M1 structures, geometry, cells | 222 cases, 248634 values | 0 failures; 2 cases changed by a corrected bug |
+| P6 M2–M4 menu 6, writers, orbital tools, localization, aromaticity, AdNDP, CDA, EDA, CDFT, ETS-NOCV | 461 cases, 7481867 values | 0 failures |
+| P6 M5 periodic systems | 186 cases, 1968000 values; topology, basins, surfaces separately | 0 failures; 75 periodic CP reports undecided |
+| P6 M6 writers, input generators, new readers, SCF monitor | 6073954 values | 0 failures |
+| P6 M7 functions of 100/200/300/1000 | 130 cases, 10755995 values | 0 failures |
+| Plots (P7) | curve, contour, colour-filled and isosurface pictures saved by the original | agree by eye; see [viz.md](viz.md) |
+
+Subsets not run on the full example set: grid-based charges (3 molecules), cMBIS/EMBIS/AEMBIS (H2, H2O, benzene),
+grid-based orbital composition (benzene HOMO), FBO/LBO/IBSI (10 files), ESP fitting (16 cases), LOBA (7 molecules),
+BOD/NAdO/AOM (5 molecules), NBO (the NBO examples).
+
+## Known differences
+
+- **Basins of ∇²ρ for H2O, 325 values (failures):** the same partition on the original's grid values agrees; the
+  difference is the last digit of the ∇²ρ grid values. Accepted with P4.
+- **∇²ρ integration of `Re2Cl82-.fchk`:** 4 accumulated values exceed the tolerance by 1.02–1.38 printed units;
+  accumulation order matches, the last digit of the point values does not.
+- **Rounding-level ties (report-only):** the original itself changes its choice with the thread count — LOBA (O2,
+  benzene), AEMBIS beta sign, AdNDP candidates, symmetric basin representatives, grid extreme ties, NOCV cube sign.
+- **Constrained MBIS/EMBIS:** residuals differ by about 1e-7; cMBIS constraints 41–43 do not converge in the original
+  either.
+- **Printed matrices:** last-digit rounding is report-only.
+- **Bugs of the original** are corrected, not reproduced (project owner, 2026-12-05); the list with source lines is in
+  `docs/plans/P6R_ledger/README.md`.
 
 ## Not implemented
 
-Topology analysis (critical points, basins, bond paths), orbital delocalization indices and spectra, electron excitation analyses, EDA, periodic systems, visualization and the GUI, user-defined real-space functions.
+- Main functions 10, 11, 18, 24 (P5).
+- User-defined real-space functions, and 2000 / 1000 → 1303 that depend on them.
+- On hold for new Gaussian/ORCA outputs: 100 → 18, NICS_ZZ (100 → 24, 25 → 4), ICSS (200 → 4, 25 → 3), NICS scans
+  (25 → 13/14), CP2Kmate 2/4/5/7/8/9. No reference: dispersion of 21 → 4.
+- Inside implemented menus: `NAdOs.mwfn` and NAdO energies; ESP fitting with external points, extra centers, dipole
+  constraints, several conformers, Gaussian ESP data; AIM orbital composition 8 → 11; periodic EMBIS/AEMBIS (the
+  original's branch is broken; refused).
+- Drawing: band structures, STM maps, level diagrams; no GUI with menus.
+
+Translated but not exercised by the examples: ROHF/U post-HF paths of FBO, QEq at its bounds and the indefinite QP
+branch, Gasteiger with non-zero initial charges, open-shell NBO output, BOD modes 2 and 4. Line and grid references
+exist for function 1 only; multithreaded runs of the original were not compared for topology, surfaces and fuzzy
+space.

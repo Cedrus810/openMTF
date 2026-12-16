@@ -4,9 +4,9 @@ A C++20 rewrite of [Multiwfn](http://sobereva.com/multiwfn/) 2026.11.29 (Tian Lu
 
 openMTF re-implements Multiwfn's wavefunction analysis as a C++20 library with a command-line tool (`openmtf`) and a Python module (`openmtf`). The rules follow the original, and results are checked value by value against the original program.
 
-**Status:** under active development. Most analysis functions of Multiwfn's main menu are implemented, and many branches also run for periodic systems. Not every area has been compared with the original on its full example set: [doc/status.md](doc/status.md) lists what is verified and what is known to differ for the core, grid processing and weak interactions; the later areas (topology, basins, surfaces, geometry and wavefunction sessions, AdNDP/CDA/CDFT/ETS-NOCV, EDA) have value-by-value parity suites that are still being run against the archived references.
+**Status:** under active development. The analysis functions of Multiwfn's main menu are implemented except DOS, spectra, excited states and (hyper)polarizability (main functions 10, 11, 18, 24, postponed) and user-defined real-space functions; many branches also run for periodic systems. Each area has been compared value by value with the original; [doc/status.md](doc/status.md) lists the numbers, the subsets not run on the full example set, the known differences and what is not implemented.
 
-**This is not the original Multiwfn.** It is a separate project, written from the original Fortran source, and it is not a drop-in replacement: there is no interactive menu and no graphical interface.
+**This is not the original Multiwfn.** It is a separate project, written from the original Fortran source, and it is not a drop-in replacement: there is no interactive menu and no GUI with menus; plots and 3D views are drawn from the command line or Python.
 
 ## Contents
 
@@ -48,8 +48,9 @@ Numbers in brackets are the corresponding Multiwfn main functions or menu option
 | AdNDP, CDA, CDFT, ETS-NOCV, other | `adndp`, `cda`, `cdft`, `etsnocv` and `other`, including EDA-FF and EDA-SBL |
 | Export | Wavefunction, structure and quantum-chemistry input files, main function 100 option 2 (`export`, `modwfn`) |
 | SCF monitor | SCF convergence table of a Gaussian output, main function 100 option 6 (`scfmon`) |
+| Plots and 3D views | Curve, plane, scatter and matrix maps; molecules, isosurfaces, critical points and paths, molecular surfaces and basins (`python3 -m openmtf.viz`, [doc/viz.md](doc/viz.md)) |
 
-Not implemented: the interactive menu, visualization and the GUI, user-defined real-space functions, and the branches that the original refuses or that are not exercised by its example files (listed under "Not implemented inside implemented menus" in [doc/status.md](doc/status.md)).
+Not implemented: DOS, spectra, excited-state analyses and (hyper)polarizability (main functions 10, 11, 18, 24), user-defined real-space functions, the interactive menu and a GUI with menus, and the branches listed under "Not implemented" in [doc/status.md](doc/status.md).
 
 ## Input formats
 
@@ -121,13 +122,14 @@ These follow Multiwfn.
 | Build and test | [doc/build.md](doc/build.md) | [doc/build.zh-CN.md](doc/build.zh-CN.md) |
 | Command line | [doc/cli.md](doc/cli.md) | [doc/cli.zh-CN.md](doc/cli.zh-CN.md) |
 | Python API | [doc/python.md](doc/python.md) | [doc/python.zh-CN.md](doc/python.zh-CN.md) |
+| Plots and 3D views | [doc/viz.md](doc/viz.md) | [doc/viz.zh-CN.md](doc/viz.zh-CN.md) |
 | Verification status | [doc/status.md](doc/status.md) | [doc/status.zh-CN.md](doc/status.zh-CN.md) |
 
 The command-line tool prints its full usage when called without arguments: `openmtf`.
 
 ## Verification
 
-Results are compared with the original Multiwfn 2026.11.29 binary on its example wavefunction set, value by value, with tolerances of one unit in the last printed digit. The comparison scripts are in `tools/parity/` (the unified engine is `tools/parity/parity.py` with the package `tools/parity/openmtf_parity/`; the older per-analysis scripts are thin wrappers around it), the tolerances in `refdata/tolerances.toml`, and the reports in `experiments/`. Numbers and open items for the core, grid processing and weak interactions are listed in [doc/status.md](doc/status.md); it reflects the state of 2026-12-04 and has not been extended to the later areas.
+Results are compared with the original Multiwfn 2026.11.29 binary on its example wavefunction set, value by value, with tolerances of one unit in the last printed digit. The comparison scripts are in `tools/parity/` (the unified engine is `tools/parity/parity.py` with the package `tools/parity/openmtf_parity/`; the older per-analysis scripts are thin wrappers around it), the tolerances in `refdata/tolerances.toml`, and the reports in `experiments/`. The numbers per area, the known differences and the bugs of the original that openMTF corrects are listed in [doc/status.md](doc/status.md).
 
 The command-line interface and the Python module are checked against each other by `tools/api/check_consistency.py` (35 stable commands at the last run).
 

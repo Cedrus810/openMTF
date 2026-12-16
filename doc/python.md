@@ -17,6 +17,8 @@ NumPy is required: points are passed as an `(n, 3)` array-like and arrays are re
 
 The complete reference is the built-in help: `help(openmtf)`, `help(openmtf.Wavefunction)`. Every function carries a short description of the Multiwfn menu entry it corresponds to.
 
+Plots and 3D views of the results: `openmtf.viz`, see [viz.md](viz.md).
+
 ## Conventions
 
 - Coordinates are in Bohr. Methods that take points accept `unit="angstrom"`.

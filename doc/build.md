@@ -6,7 +6,9 @@
 
 - CMake 3.24 or newer.
 - A C++20 compiler with OpenMP support. The reference build uses GCC 14.
+- BLAS/LAPACK with the LAPACKE C interface: OpenBLAS (which contains LAPACKE), or reference LAPACK plus `liblapacke`; `liblapacke` is linked when it is found.
 - Optional, for the Python module: Python 3 with its development headers (`Python.h`). The interpreter is the one found by pybind11.
+- Optional, for plots and 3D views ([viz.md](viz.md)): Matplotlib (2D) and VTK (3D) in the same Python. They are not needed to build.
 
 Third-party libraries are not installed by hand. CMake downloads pinned tarballs and checks their SHA256:
 
@@ -39,7 +41,7 @@ Nothing is installed. The build tree contains:
 | Path | Content |
 |---|---|
 | `build/apps/openmtf/openmtf` | command-line tool |
-| `build/python/openmtf/` | Python package (`__init__.py` and the compiled `_core` module) |
+| `build/python/openmtf/` | Python package (`__init__.py`, the compiled `_core` module, and `viz/`) |
 | `build/tests/openmtf_tests` | unit-test executable |
 
 ## Offline build

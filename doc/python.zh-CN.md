@@ -17,6 +17,8 @@ w = openmtf.load("water.fch")
 
 完整的参考是内置的帮助：`help(openmtf)`、`help(openmtf.Wavefunction)`。每个函数都带一句说明，指出它对应 Multiwfn 的哪个菜单项。
 
+结果的绘图与三维显示：`openmtf.viz`，见 [viz.zh-CN.md](viz.zh-CN.md)。
+
 ## 约定
 
 - 坐标单位是 Bohr。接受点坐标的方法可传 `unit="angstrom"`。

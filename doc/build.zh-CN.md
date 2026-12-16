@@ -6,7 +6,9 @@
 
 - CMake 3.24 或更新。
 - 支持 OpenMP 的 C++20 编译器。参考构建用 GCC 14。
+- 带 LAPACKE C 接口的 BLAS/LAPACK：OpenBLAS（自带 LAPACKE），或参考 LAPACK 加 `liblapacke`；找到 `liblapacke` 就链接。
 - 可选，Python 模块需要：Python 3 及其开发头文件（`Python.h`）。解释器是 pybind11 找到的那个。
+- 可选，绘图与三维显示（[viz.zh-CN.md](viz.zh-CN.md)）需要：同一个 Python 里装 Matplotlib（2D）和 VTK（3D）。构建不需要。
 
 第三方库不用手工安装。CMake 下载固定版本的压缩包并校验 SHA256：
 
@@ -39,7 +41,7 @@ cmake --build build -j 16
 | 路径 | 内容 |
 |---|---|
 | `build/apps/openmtf/openmtf` | 命令行工具 |
-| `build/python/openmtf/` | Python 包（`__init__.py` 和编译出的 `_core` 模块） |
+| `build/python/openmtf/` | Python 包（`__init__.py`、编译出的 `_core` 模块和 `viz/`） |
 | `build/tests/openmtf_tests` | 单元测试可执行文件 |
 
 ## 离线构建

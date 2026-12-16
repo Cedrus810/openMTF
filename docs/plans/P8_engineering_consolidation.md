@@ -2,7 +2,7 @@
 
 上位文档见 [整体路线图](../PLAN_overall.md)。本期不新增化学分析算法，只整理已经实现的 P0–P6 能力，为 P7 及后续开发建立稳定底座。
 
-> 状态：**P8-M0–M7 实施完成，用户 2026-12-12 验收通过（35/35 个命令全部 stable；M3 的 p2.integrals 只对照了子集）**。最新状态见末尾"当前状态（2026-12-12，M7 完成）"。
+> 状态：**P8-M0–M7 实施完成，用户 2026-12-12 验收通过（35/35 个命令全部 stable；M3 的 p2.integrals 只对照了子集）**。最新状态见末尾"状态快照（2026-12-12，M7 完成）"。
 >
 > 用户 2026-12-09 要求先处理四件事：计算与打印分离、CLI 选项一致性强校验、统一对照引擎、CI。
 
@@ -710,13 +710,13 @@ P7 可与 M1–M3 并行；P7 的数据契约应直接消费 canonical `Result`�
   - 验证：CTest 69/69；API 35 个 stable、56 组行为、0 失败；`p1.t4` 98 组/24 只报告、`p3.m1` 97 组/33395 值/0 失败；格式与 YAML 检查通过。
   - **P8-M0–M7 实施完成，待用户验收。**
 
-**当前状态（2026-12-10，M2 完成）**
+**状态快照（2026-12-10，M2 完成）**
 - 用户 12-09 贴出 P7、P8 两行并说"开干"。次序：P8 依次做 M3 → M4 → M5 → M6 → M7；P7 在 P7-R 原型后要用户选图形后端。
 - 下一步 P8-M3：在 `tools/parity/openmtf_parity/` 建统一对照引擎（通用比较器、读 tolerances.toml 的规则注册、TOML 用例清单与旧布局适配、summary/coverage 报告、退出码 0/1/2/3），先迁移 P1/P2 脚本，要求新旧入口计数一致。
 - 复核用的临时目录：`/home/kasuga/scratch/openMTF_p0/p8_review/`（`new/`=修正后 29 组基线，`m2_report.json`=检查器报告）。
 - 检查器命令：`python3 -I tools/api/check_consistency.py --cli <build>/apps/openmtf/openmtf --pythonpath <build>/python --fixture <examples>/H2O.fch --check`。
 
-**当前状态（2026-12-10，M3 完成）**
+**状态快照（2026-12-10，M3 完成）**
 - M3 结果见上条施工记录。M2、M3 改动合写提交稿 `.commit_drafts/2026-12-10_0100_P8_M2_M3.md`（未提交；M0/M1 稿 `.commit_drafts/2026-12-09_2341_P8_M0_M1.md` 也未提交）。
 - 待用户定：① point_report 两个常数（1e-8、1e-12）与 `p1_t4_report_only` 是否写进 tolerances.toml；② p2.integrals 全量新旧对照要不要跑（旧脚本全量 >10 分钟，新引擎相同，本机 16 进程；需"跑"）。
 - 对照输出：`/home/kasuga/scratch/openMTF_p0/p8_review/m3/`（old_*、new_*、final/、wrap/）。

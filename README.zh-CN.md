@@ -4,9 +4,9 @@
 
 openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行工具（`openmtf`）和 Python 模块（`openmtf`）。计算规则照原版，结果逐值对照原版程序检验。
 
-**状态**：开发中。Multiwfn 主菜单里的大部分分析功能已经实现，不少分支也能在周期体系上运行。并不是每个方面都在原版完整示例集上对照过：核心、格点处理和弱相互作用的验证结果与已知差异见 [doc/status.zh-CN.md](doc/status.zh-CN.md)；较晚做的部分（拓扑、盆、表面、几何与波函数会话、AdNDP/CDA/CDFT/ETS-NOCV、EDA）已有逐值对照套件，与归档参考的对照还在补跑。
+**状态**：开发中。Multiwfn 主菜单的分析功能已经实现，只缺两部分：一是 DOS、光谱、激发态和（超）极化率（主功能 10、11、18、24，暂缓），二是用户自定义实空间函数。不少分支也能在周期体系上运行。各部分都与原版逐值对照过；具体数字、未在完整示例集上跑的子集、已知差异和未实现项见 [doc/status.zh-CN.md](doc/status.zh-CN.md)。
 
-**这不是原版 Multiwfn。** 本项目从原版 Fortran 源码重写而来，是一个独立项目，不能直接替代原版：没有交互式菜单，也没有图形界面。
+**这不是原版 Multiwfn。** 本项目从原版 Fortran 源码重写而来，是一个独立项目，不能直接替代原版：没有交互式菜单，也没有带菜单的图形界面；绘图和三维显示从命令行或 Python 生成。
 
 ## 目录
 
@@ -48,8 +48,9 @@ openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行�
 | AdNDP、CDA、CDFT、ETS-NOCV 等 | `adndp`、`cda`、`cdft`、`etsnocv`、`other`，含 EDA-FF 与 EDA-SBL |
 | 导出 | 波函数、结构与量化程序输入文件，主功能 100 选项 2（`export`、`modwfn`） |
 | SCF 监视 | Gaussian 输出的 SCF 收敛表，主功能 100 选项 6（`scfmon`） |
+| 绘图与三维显示 | 线图、平面图、散点图、矩阵图；分子、等值面、临界点与路径、分子表面、盆（`python3 -m openmtf.viz`，[doc/viz.zh-CN.md](doc/viz.zh-CN.md)） |
 
-未实现：交互式菜单、可视化和 GUI、用户自定义实空间函数，以及原版自身拒绝或其示例文件没有覆盖的分支（[doc/status.zh-CN.md](doc/status.zh-CN.md) 的“已实现菜单内未实现的部分”有列出）。
+未实现：DOS、光谱、激发态分析和（超）极化率（主功能 10、11、18、24），用户自定义实空间函数，交互式菜单和带菜单的 GUI，以及 [doc/status.zh-CN.md](doc/status.zh-CN.md)“未实现”一节列出的分支。
 
 ## 输入格式
 
@@ -121,13 +122,14 @@ print(w.natoms, w.nmo, rho)
 | 构建与测试 | [doc/build.zh-CN.md](doc/build.zh-CN.md) | [doc/build.md](doc/build.md) |
 | 命令行 | [doc/cli.zh-CN.md](doc/cli.zh-CN.md) | [doc/cli.md](doc/cli.md) |
 | Python 接口 | [doc/python.zh-CN.md](doc/python.zh-CN.md) | [doc/python.md](doc/python.md) |
+| 绘图与三维显示 | [doc/viz.zh-CN.md](doc/viz.zh-CN.md) | [doc/viz.md](doc/viz.md) |
 | 验证状态 | [doc/status.zh-CN.md](doc/status.zh-CN.md) | [doc/status.md](doc/status.md) |
 
 不带参数运行 `openmtf` 会打印完整的用法说明。
 
 ## 验证
 
-结果在 Multiwfn 2026.11.29 的示例波函数集上与原版二进制逐值对照，容差为参考值最后一位的 1 个单位。对照脚本在 `tools/parity/`（统一引擎是 `tools/parity/parity.py` 和包 `tools/parity/openmtf_parity/`；较早的逐分析脚本现在是它的薄包装），容差在 `refdata/tolerances.toml`，报告在 `experiments/`。核心、格点处理和弱相互作用的具体数字与未决事项见 [doc/status.zh-CN.md](doc/status.zh-CN.md)；该页反映的是 2026-12-04 的状态，还没有扩展到较晚做的部分。
+结果在 Multiwfn 2026.11.29 的示例波函数集上与原版二进制逐值对照，容差为参考值最后一位的 1 个单位。对照脚本在 `tools/parity/`（统一引擎是 `tools/parity/parity.py` 和包 `tools/parity/openmtf_parity/`；较早的逐分析脚本现在是它的薄包装），容差在 `refdata/tolerances.toml`，报告在 `experiments/`。各部分的具体数字、已知差异和 openMTF 修正的原版 bug 见 [doc/status.zh-CN.md](doc/status.zh-CN.md)。
 
 命令行与 Python 模块之间由 `tools/api/check_consistency.py` 检查一致性（最近一次运行 35 个 stable 命令）。
 
