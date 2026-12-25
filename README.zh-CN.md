@@ -4,9 +4,9 @@
 
 openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行工具（`openmtf`）和 Python 模块（`openmtf`）。计算规则照原版，结果逐值对照原版程序检验。
 
-**状态**：开发中。Multiwfn 主菜单的分析功能已经实现，只缺两部分：一是 DOS、光谱、激发态和（超）极化率（主功能 10、11、18、24，暂缓），二是用户自定义实空间函数。不少分支也能在周期体系上运行。各部分都与原版逐值对照过；具体数字、未在完整示例集上跑的子集、已知差异和未实现项见 [doc/status.zh-CN.md](doc/status.zh-CN.md)。
+**状态**：开发中。Multiwfn 主菜单的大部分分析已实现。P5 已加入 Gaussian、ORCA 和纯文本的激发态/谱线读入器，Lorentzian/Gaussian/pseudo-Voigt 展宽，以及跃迁密度矩阵、NTO、Δr、电跃迁偶极分解、IFCT/CTS、Mulliken 跃迁电荷、主要 MO 跃迁、Λ 指标、ghost-hunter、完整空穴-电子分析和密度极化分析，以及 DOS/PDOS/COHP/局域 DOS/光电子能谱和（超）极化率；NMR/方向 UV-Vis/多体系光谱分支仍暂缓。用户自定义实空间函数也未实现；不少分支支持周期体系。验证数字、已知差异和剩余缺口见 [doc/status.zh-CN.md](doc/status.zh-CN.md)。
 
-**这不是原版 Multiwfn。** 本项目从原版 Fortran 源码重写而来，是一个独立项目，不能直接替代原版：没有交互式菜单，也没有带菜单的图形界面；绘图和三维显示从命令行或 Python 生成。
+**这不是原版 Multiwfn。** 本项目是 Multiwfn 兼容行为的独立 C++20 实现，不是原版的直接替代品：没有交互式菜单，也没有带菜单的图形界面；绘图和三维显示从命令行或 Python 生成。
 
 ## 目录
 
@@ -50,7 +50,7 @@ openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行�
 | SCF 监视 | Gaussian 输出的 SCF 收敛表，主功能 100 选项 6（`scfmon`） |
 | 绘图与三维显示 | 线图、平面图、散点图、矩阵图；分子、等值面、临界点与路径、分子表面、盆（`python3 -m openmtf.viz`，[doc/viz.zh-CN.md](doc/viz.zh-CN.md)） |
 
-未实现：DOS、光谱、激发态分析和（超）极化率（主功能 10、11、18、24），用户自定义实空间函数，交互式菜单和带菜单的 GUI，以及 [doc/status.zh-CN.md](doc/status.zh-CN.md)“未实现”一节列出的分支。
+未实现：光谱和激发态分析的部分分支（主功能 11、18），用户自定义实空间函数，交互式菜单和带菜单的 GUI，以及 [doc/status.zh-CN.md](doc/status.zh-CN.md)“未实现”一节列出的分支。
 
 ## 输入格式
 
@@ -67,7 +67,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j 16
 ```
 
-命令行工具是 `build/apps/openmtf/openmtf`。Python 模块在 `build/python`，不做安装，把它加进 `PYTHONPATH` 即可。
+命令行工具是 `build/apps/openmtf/openmtf`。Python 模块在 `build/python`；把它加进 `PYTHONPATH`，或用 `cmake --install build --component python --prefix /path/to/site-packages` 安装。
 
 细节、离线构建和运行测试见 [doc/build.zh-CN.md](doc/build.zh-CN.md)。
 
@@ -139,17 +139,13 @@ openMTF 的开发使用了由阶跃星辰[「阶跃科研助力计划（StepThes
 
 ## 许可与引用
 
-openMTF 是开源软件，不出售。它源自 Multiwfn，Multiwfn 的许可条款是：
+openMTF 是开源软件，不出售，采用 [MIT 许可证](LICENSE)。
 
-1. Multiwfn 免费开源，可自由分发原版或修改版。
-2. 出售修改版须经 Multiwfn 作者卢天同意。
-3. 使用 Multiwfn 或其中的代码，须引用 Multiwfn 的论文：
-
-openMTF 遵循这些条款：可免费使用和分发，不出售；使用时请引用：
+开发过程中以卢天的 Multiwfn 作为兼容性和数值参考。发表使用 openMTF 的研究时，请引用：
 
    - Tian Lu, Feiwu Chen, *J. Comput. Chem.* **33**, 580–592 (2012). [DOI: 10.1002/jcc.22885](https://doi.org/10.1002/jcc.22885)
    - Tian Lu, *J. Chem. Phys.* **161**, 082503 (2024). [DOI: 10.1063/5.0216316](https://doi.org/10.1063/5.0216316)
 
-正式的许可证文件尚未添加。
+参考来源见 [UPSTREAM.md](UPSTREAM.md)，归属摘要见 [NOTICE](NOTICE)。
 
-第三方组件沿用各自的许可证：[Eigen](https://eigen.tuxfamily.org)（MPL2）、[libcint](https://github.com/sunqm/libcint)（BSD-3）、[Catch2](https://github.com/catchorg/Catch2)（BSL-1.0）、[pybind11](https://github.com/pybind/pybind11)（BSD-3）。Multiwfn 源码自带的 LIBRETA 有一部分经机械翻译放在 `cpp/src/libreta_gen/`。
+第三方组件沿用各自的许可证：[Eigen](https://eigen.tuxfamily.org)（MPL2）、[libcint](https://github.com/sunqm/libcint)（BSD-3）、[Catch2](https://github.com/catchorg/Catch2)（BSL-1.0）、[pybind11](https://github.com/pybind/pybind11)（BSD-3）。

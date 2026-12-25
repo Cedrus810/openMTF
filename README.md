@@ -4,9 +4,9 @@ A C++20 rewrite of [Multiwfn](http://sobereva.com/multiwfn/) 2026.11.29 (Tian Lu
 
 openMTF re-implements Multiwfn's wavefunction analysis as a C++20 library with a command-line tool (`openmtf`) and a Python module (`openmtf`). The rules follow the original, and results are checked value by value against the original program.
 
-**Status:** under active development. The analysis functions of Multiwfn's main menu are implemented except DOS, spectra, excited states and (hyper)polarizability (main functions 10, 11, 18, 24, postponed) and user-defined real-space functions; many branches also run for periodic systems. Each area has been compared value by value with the original; [doc/status.md](doc/status.md) lists the numbers, the subsets not run on the full example set, the known differences and what is not implemented.
+**Status:** under active development. Most Multiwfn main-menu analyses are implemented. P5 now has excitation and spectral-line readers for Gaussian, ORCA and plain-text files, Lorentzian/Gaussian/pseudo-Voigt broadening, transition density matrix/NTO analysis, Delta_r, electric transition-dipole decomposition, IFCT/CTS, Mulliken transition charges, major MO transitions, the lambda index, ghost-hunter, complete hole-electron and density-polarization analyses, and DOS/PDOS/COHP/local DOS/photoelectron spectra and (hyper)polarizabilities. NMR/directional UV-Vis/multi-system spectrum branches are still postponed. User-defined real-space functions are also not implemented; many branches run for periodic systems. See [doc/status.md](doc/status.md) for verification numbers, known differences and remaining gaps.
 
-**This is not the original Multiwfn.** It is a separate project, written from the original Fortran source, and it is not a drop-in replacement: there is no interactive menu and no GUI with menus; plots and 3D views are drawn from the command line or Python.
+**This is not the original Multiwfn.** It is an independent C++20 implementation of Multiwfn-compatible behavior, not a drop-in replacement: there is no interactive menu and no GUI with menus; plots and 3D views are drawn from the command line or Python.
 
 ## Contents
 
@@ -50,7 +50,7 @@ Numbers in brackets are the corresponding Multiwfn main functions or menu option
 | SCF monitor | SCF convergence table of a Gaussian output, main function 100 option 6 (`scfmon`) |
 | Plots and 3D views | Curve, plane, scatter and matrix maps; molecules, isosurfaces, critical points and paths, molecular surfaces and basins (`python3 -m openmtf.viz`, [doc/viz.md](doc/viz.md)) |
 
-Not implemented: DOS, spectra, excited-state analyses and (hyper)polarizability (main functions 10, 11, 18, 24), user-defined real-space functions, the interactive menu and a GUI with menus, and the branches listed under "Not implemented" in [doc/status.md](doc/status.md).
+Not implemented: some branches of the spectra and excited-state analyses (main functions 11, 18), user-defined real-space functions, the interactive menu and a GUI with menus, and the branches listed under "Not implemented" in [doc/status.md](doc/status.md).
 
 ## Input formats
 
@@ -67,7 +67,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j 16
 ```
 
-The command-line tool is `build/apps/openmtf/openmtf`. The Python module is in `build/python`; it is not installed, so add that directory to `PYTHONPATH`.
+The command-line tool is `build/apps/openmtf/openmtf`. The Python module is in `build/python`; add that directory to `PYTHONPATH`, or install it with `cmake --install build --component python --prefix /path/to/site-packages`.
 
 Details, offline builds and running the tests: [doc/build.md](doc/build.md).
 
@@ -139,17 +139,13 @@ The development of openMTF used large language models made available through [St
 
 ## License and citation
 
-openMTF is open-source software and is not sold. It is derived from Multiwfn, whose license states:
+openMTF is open-source software and is not sold. It is licensed under the [MIT License](LICENSE).
 
-1. Multiwfn is free and open-source; the original and modified versions may be distributed freely.
-2. Selling modified versions requires the consent of Tian Lu, the author of Multiwfn.
-3. Using Multiwfn, or code taken from it, requires citing the Multiwfn papers:
-
-openMTF follows these terms: it is free to use and redistribute, it is not sold, and if you use it, cite:
+Multiwfn by Tian Lu was used as a compatibility and numerical reference during development. When publishing research that uses openMTF, please cite:
 
    - Tian Lu, Feiwu Chen, *J. Comput. Chem.* **33**, 580–592 (2012). [DOI: 10.1002/jcc.22885](https://doi.org/10.1002/jcc.22885)
    - Tian Lu, *J. Chem. Phys.* **161**, 082503 (2024). [DOI: 10.1063/5.0216316](https://doi.org/10.1063/5.0216316)
 
-A formal license file has not been added yet.
+See [UPSTREAM.md](UPSTREAM.md) for the reference provenance and [NOTICE](NOTICE) for the attribution summary.
 
-Third-party components keep their own licenses: [Eigen](https://eigen.tuxfamily.org) (MPL2), [libcint](https://github.com/sunqm/libcint) (BSD-3), [Catch2](https://github.com/catchorg/Catch2) (BSL-1.0), [pybind11](https://github.com/pybind/pybind11) (BSD-3). Parts of LIBRETA, shipped with the Multiwfn source, were translated mechanically into `cpp/src/libreta_gen/`.
+Third-party components keep their own licenses: [Eigen](https://eigen.tuxfamily.org) (MPL2), [libcint](https://github.com/sunqm/libcint) (BSD-3), [Catch2](https://github.com/catchorg/Catch2) (BSL-1.0), [pybind11](https://github.com/pybind/pybind11) (BSD-3).

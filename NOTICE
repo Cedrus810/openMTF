@@ -1,0 +1,12 @@
+openMTF
+=======
+
+openMTF is an independent C++20 implementation of Multiwfn-compatible
+wavefunction analysis. Multiwfn by Tian Lu was used as a compatibility and
+numerical reference during development.
+
+openMTF is licensed under the MIT License in LICENSE. See UPSTREAM.md for the
+reference provenance and the Multiwfn papers that should be cited when
+publishing research with openMTF.
+
+Third-party dependencies retain their own licenses.

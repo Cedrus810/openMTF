@@ -403,9 +403,10 @@ openmtf orbcomp <file> --method M [--orbitals 1,2] [--loba-threshold P] [--mloba
 ## Bond orders and atomic overlap matrices
 
 ```
-openmtf bondorder <file> --method M [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1]
-                  [--orbital K] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S]
-                  [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf bondorder <file> --method M [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--bod-energy 0|1|2] [--bod-fock F]
+                  [--bod-out NAdOs.mwfn] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--orbital K] [--out bndmat.txt]
+                  [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S] [--nthreads N]
+                  [--json | --json-envelope | --json-legacy]
 openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
@@ -431,6 +432,9 @@ openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --
 | `--orbital` | integer |  |  | 1-based | `orbital` |
 | `--bod-mode` | integer 1/2/3/4 | `1` |  |  | `bod_mode` |
 | `--bod-file` | string |  |  |  | `bod_file` |
+| `--bod-energy` | integer 0/1/2 | `0` |  |  | `bod_energy` |
+| `--bod-fock` | string |  |  |  | `bod_fock` |
+| `--bod-out` | string | `NAdOs.mwfn` |  |  | `bod_out` |
 | `--ibsi-grid` | integer 1/2/3/4/5 | `2` |  |  | `ibsi_grid` |
 | `--ibsi-igm` | integer | `0` |  |  | `ibsi_igm` |
 | `--mcbo-type` | integer 0/1/2 | `0` |  |  | `mcbo_type` |
@@ -458,7 +462,7 @@ openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --
 | Intrinsic bond strength index (IBSI) | 10 |
 | BOD / NAdO analysis | 20 |
 
-`--bod-mode` and `--bod-file` belong to method 20, `--ibsi-grid` and `--ibsi-igm` to method 10. `aom` writes the atomic overlap matrices of the occupied orbitals (`AOM.txt`, main function 15, option 3).
+`--bod-mode`, `--bod-file`, `--bod-energy`, `--bod-fock` and `--bod-out` belong to method 20; `--ibsi-grid` and `--ibsi-igm` to method 10. For NAdO energies, `--bod-energy 1` builds the Fock matrix from the input orbitals, `--bod-energy 2` reads it from `--bod-fock`, and `--bod-energy 0` leaves the energies at zero. `--bod-out` sets the exported `.mwfn` file (default `NAdOs.mwfn`). `aom` writes the atomic overlap matrices of the occupied orbitals (`AOM.txt`, main function 15, option 3).
 
 ## NBO output
 
@@ -477,6 +481,316 @@ openmtf nbo <NBO-output> [--json | --json-envelope | --json-legacy]
 <!-- END GENERATED options:nbo -->
 
 Reads an NBO output file and reports the NAO analysis (NAO populations, NAO/MO and NAO/NAO matrices).
+
+## Excitation output
+
+```
+openmtf excitation <Gaussian/ORCA/plain-text-output> [--details] [--wfn FILE] [--state N] [--tdm] [--nto]
+                  [--tdm-type 1|2] [--tdm-out tdmat.txt] [--nto-out NTO.mwfn]
+                  [--delta-r] [--delta-r-out delta_r.txt] [--dipole-decomp]
+                  [--transdip-out transdip.txt] [--trdip-out trdipcontri.txt]
+                  [--dipole-type electric|magnetic] [--state2 N] [--atom-dipole-matrix] [--state-dipoles] [--ground-only]
+                  [--natural-orbitals] [--no-threshold 0.01] [--g-factor ecd|cpl]
+                  [--ifct] [--ifct-out IFCT.txt] [--cts] [--frag LIST ...]
+                  [--transcharge] [--major-transitions] [--major-threshold 5] [--major-out FILE]
+                  [--lambda] [--lambda-out lambda.txt] [--lambda-threshold 0]
+                  [--ghost-hunter] [--ghost-grid-quality 1] [--ghost-aug3d 6] [--ghost-cross-threshold 0.01]
+                  [--ghost-nthreads 1] [--ghost-cubes] [--ghost-out ghost_hunter.txt]
+                  [--hole-electron] [--he-cubes all|LIST] [--he-magnetic] [--he-coulomb] [--he-out hole_electron.txt]
+                  [--he-mo] [--he-basis] [--he-atoms mulliken|hirshfeld] [--he-threshold 0.5]
+                  [--set-coeff 'I->J=C' ...] [--pairs C] [--export-state FILE] [--tdm-symmetrize none|mean|sqrt2]
+                  [--transition-matrix 1-4] [--tm-spin total|alpha|beta] [--tm-hydrogens] [--tm-normalize]
+                  [--ct] [--ct-cubes]
+                   [--density-polarization] [--charge x,y,z,q ...] [--polar-spacing 0.2] [--polar-aug3d 6]
+                   [--polar-state 1] [--polar-nthreads 1] [--polar-cubes] [--polar-out density_polarization.txt]
+                  [--json | --json-envelope | --json-legacy]
+```
+
+<!-- BEGIN GENERATED options:excitation (tools/api/check_consistency.py --write-generated) -->
+
+| Option | Type | Default | Unit | Index | Python |
+|---|---|---|---|---|---|
+| `--details` | flag |  |  |  | `details` |
+| `--wfn` | string |  |  |  | `wfn` |
+| `--state` | integer | `1` |  | 1-based | `state` |
+| `--tdm` | flag |  |  |  | `tdm` |
+| `--nto` | flag |  |  |  | `nto` |
+| `--tdm-type` | integer 1/2 | `1` |  |  | `tdm_type` |
+| `--tdm-out` | string | `tdmat.txt` |  |  | `tdm_out` |
+| `--nto-out` | string | `NTO.mwfn` |  |  | `nto_out` |
+| `--delta-r` | flag |  |  |  | `delta_r` |
+| `--delta-r-out` | string | `delta_r.txt` |  |  | `delta_r_out` |
+| `--dipole-decomp` | flag |  |  |  | `dipole_decomp` |
+| `--dipole-type` | enumeration electric/magnetic | `electric` |  |  | `dipole_type` |
+| `--state2` | integer |  |  | 1-based | `state2` |
+| `--atom-dipole-matrix` | flag |  |  |  | `atom_dipole_matrix` |
+| `--state-dipoles` | flag |  |  |  | `state_dipoles` |
+| `--ground-only` | flag |  |  |  | `ground_only` |
+| `--natural-orbitals` | flag |  |  |  | `natural_orbitals` |
+| `--no-threshold` | real | `0.01` |  |  | `no_threshold` |
+| `--g-factor` | enumeration ecd/cpl |  |  |  | `g_factor` |
+| `--transdip-out` | string | `transdip.txt` |  |  | `transdip_out` |
+| `--trdip-out` | string | `trdipcontri.txt` |  |  | `trdip_out` |
+| `--ifct` | flag |  |  |  | `ifct` |
+| `--ifct-out` | string | `IFCT.txt` |  |  | `ifct_out` |
+| `--cts` | flag |  |  |  | `cts` |
+| `--transcharge` | flag |  |  |  | `transcharge` |
+| `--major-transitions` | flag |  |  |  | `major_transitions` |
+| `--major-threshold` | real | `5` |  |  | `major_threshold` |
+| `--major-out` | string |  |  |  | `major_out` |
+| `--lambda` | flag |  |  |  | `lambda_index` |
+| `--lambda-out` | string | `lambda.txt` |  |  | `lambda_out` |
+| `--lambda-threshold` | real | `0` |  |  | `lambda_threshold` |
+| `--ghost-hunter` | flag |  |  |  | `ghost_hunter` |
+| `--ghost-grid-quality` | integer | `1` |  |  | `ghost_grid_quality` |
+| `--ghost-aug3d` | real | `6` |  |  | `ghost_aug3d` |
+| `--ghost-cross-threshold` | real | `0.01` |  |  | `ghost_cross_threshold` |
+| `--ghost-nthreads` | integer | `1` |  |  | `ghost_nthreads` |
+| `--ghost-cubes` | flag |  |  |  | `ghost_cubes` |
+| `--ghost-out` | string | `ghost_hunter.txt` |  |  | `ghost_out` |
+| `--hole-electron` | flag |  |  |  | `hole_electron` |
+| `--he-cubes` | string |  |  |  | `he_cubes` |
+| `--he-magnetic` | flag |  |  |  | `he_magnetic` |
+| `--he-coulomb` | flag |  |  |  | `he_coulomb` |
+| `--he-out` | string | `hole_electron.txt` |  |  | `he_out` |
+| `--he-mo` | flag |  |  |  | `he_mo` |
+| `--he-basis` | flag |  |  |  | `he_basis` |
+| `--he-atoms` | enumeration mulliken/hirshfeld |  |  |  | `he_atoms` |
+| `--he-threshold` | real | `0.5` |  |  | `he_threshold` |
+| `--set-coeff` | string |  |  |  | `set_coeff` |
+| `--pairs` | real |  |  |  | `pairs` |
+| `--export-state` | string |  |  |  | `export_state` |
+| `--tdm-symmetrize` | enumeration none/mean/sqrt2 | `none` |  |  | `tdm_symmetrize` |
+| `--transition-matrix` | integer |  |  |  | `transition_matrix` |
+| `--tm-spin` | enumeration total/alpha/beta | `total` |  |  | `tm_spin` |
+| `--tm-hydrogens` | flag |  |  |  | `tm_hydrogens` |
+| `--tm-normalize` | flag |  |  |  | `tm_normalize` |
+| `--ct` | flag |  |  |  | `ct` |
+| `--ct-cubes` | flag |  |  |  | `ct_cubes` |
+| `--density-polarization` | flag |  |  |  | `density_polarization` |
+| `--charge` | string |  |  |  | `charge` |
+| `--polar-spacing` | real | `0.2` |  |  | `polar_spacing` |
+| `--polar-aug3d` | real | `6` |  |  | `polar_aug3d` |
+| `--polar-state` | integer | `1` |  |  | `polar_state` |
+| `--polar-nthreads` | integer | `1` |  |  | `polar_nthreads` |
+| `--polar-cubes` | flag |  |  |  | `polar_cubes` |
+| `--polar-out` | string | `density_polarization.txt` |  |  | `polar_out` |
+| `--frag` | index_set |  |  | 1-based | `frag` |
+| `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
+| `--json-envelope` | flag |  |  |  | CLI only |
+
+<!-- END GENERATED options:excitation -->
+
+Reads excited-state energies, multiplicities, oscillator strengths and MO-pair coefficients from Gaussian, ORCA or
+Multiwfn plain-text excitation files. `--details` also prints every MO pair. With `--wfn` and `--state`, the command
+can build the transition density matrix and NTOs (`--tdm`, `--nto`), calculate Delta_r (`--delta-r`), decompose the
+electric transition dipole into MO-pair/basis/atom contributions (`--dipole-decomp`), run Mulliken IFCT/CTS
+(`--ifct`, `--cts` with repeated `--frag`), write Mulliken atomic transition charges (`--transcharge`), list the
+major MO transitions (`--major-transitions`), calculate the lambda index (`--lambda`), run the grid-based
+ghost-hunter analysis (`--ghost-hunter`), and calculate density polarization from external point charges
+(`--density-polarization` with repeated `--charge x,y,z,q`; coordinates in Angstrom, charge in e). JSON includes
+the numerical results; the corresponding text files and optional cubes are written as artifacts.
+
+`--state-dipoles` gives the (transition) dipole moments of and between all states (`transdipmom.txt`), the input of
+`openmtf polar --type sos` (`SOS.txt`) and the total dipole moment of each state (`dipmom.txt`). `--dipole-type magnetic`
+applies to it and to `--dipole-decomp`; `--state2 N` decomposes the moment between `--state` and state N.
+`--natural-orbitals` writes the natural orbitals of the excited state, and `--g-factor ecd|cpl` calculates dissymmetry
+factors from the transition moments of a Gaussian or ORCA output (no `--wfn` needed).
+
+`--hole-electron` runs the complete hole-electron analysis on a grid: integrals, Sm and Sr, centroids, D, H and t indices,
+HDI/EDI, transition moments and the ghost-hunter index (`hole_electron.txt`). `--he-cubes` takes `all` or a list of
+`hole`, `hole-local`, `hole-cross`, `electron`, `electron-local`, `electron-cross`, `sm`, `sr`, `transdens`,
+`transdip-x|y|z|norm`, `cdd`, `cele`, `chole` and `magdip-x|y|z|norm`; `--he-magnetic` adds the transition magnetic
+dipole density and `--he-coulomb` the Coulomb attraction between Cele and Chole (isolated systems only). The grid follows
+`--ghost-grid-quality`, `--ghost-aug3d`, `--ghost-cross-threshold` and `--ghost-nthreads`. `--he-mo`, `--he-basis` and
+`--he-atoms mulliken|hirshfeld` list the contributions of orbitals, basis functions, and atoms and `--frag` fragments
+(`he_atm.txt`, `he_atmnoh.txt` without hydrogens, `he_frag.txt`).
+
+`--set-coeff 'I->J=C'` changes configuration coefficients of `--state` before every other analysis; I and J are an
+orbital, a range or `*`, with A or B for unrestricted references, and the arrow is `->`, `<-` or `<>` for both
+directions. `--pairs C` lists the pairs with |coefficient| >= C, `--export-state` writes the state as a plain-text
+excitation file. `--transition-matrix` contracts the transition density matrix to atoms (or `--frag` fragments): 1 sum
+of squares, 2 its square root, 3 sum of absolute values, 4 Chem. Rev. 102, 3171 (2002). `tmat.txt` leaves out hydrogens,
+numbering the remaining atoms consecutively, unless `--tm-hydrogens` is given. The input may also be a `tdmat*.txt`,
+`AAtrdip*.txt` or `atmCTmat.txt` file, recognized by its name. `--ct` analyses the charge transfer in a
+density-difference grid file, e.g. `openmtf excitation CDD.cub --ct --ct-cubes` (no `--wfn` needed).
+
+## Spectra
+
+```
+openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|roa
+                  [--broadening lorentzian|gaussian|pseudo-voigt] [--fwhm X] [--gaussian-weight 0.5]
+                  [--scale X] [--shift X] [--points 3000] [--xlow X --xhigh X]
+                  [--unit cm-1|ev|nm|1000cm-1] [--rotatory-form length|velocity] [--roa-type 1-6]
+                  [--incident-frequency 1] [--curve-out spectrum_curve.txt] [--line-out spectrum_line.txt]
+                  [--transition-out transinfo.txt] [--json | --json-envelope | --json-legacy]
+```
+
+<!-- BEGIN GENERATED options:spectrum (tools/api/check_consistency.py --write-generated) -->
+
+| Option | Type | Default | Unit | Index | Python |
+|---|---|---|---|---|---|
+| `--type` | enumeration ir/raman/uv-vis/ecd/vcd/roa, required |  |  |  | `type` |
+| `--broadening` | enumeration lorentzian/gaussian/pseudo-voigt |  |  |  | `broadening` |
+| `--fwhm` | real |  |  |  | `fwhm` |
+| `--gaussian-weight` | real | `0.5` |  |  | `gaussian_weight` |
+| `--scale` | real |  |  |  | `scale` |
+| `--shift` | real | `0` |  |  | `shift` |
+| `--points` | integer | `3000` |  |  | `points` |
+| `--xlow` | real |  |  |  | `xlow` |
+| `--xhigh` | real |  |  |  | `xhigh` |
+| `--unit` | enumeration cm-1/ev/nm/1000cm-1 |  |  |  | `unit` |
+| `--rotatory-form` | enumeration length/velocity | `velocity` |  |  | `rotatory_form` |
+| `--roa-type` | integer 1/2/3/4/5/6 | `2` |  |  | `roa_type` |
+| `--incident-frequency` | integer | `1` |  |  | `incident_frequency` |
+| `--curve-out` | string | `spectrum_curve.txt` |  |  | `curve_out` |
+| `--line-out` | string | `spectrum_line.txt` |  |  | `line_out` |
+| `--transition-out` | string | `transinfo.txt` |  |  | `transition_out` |
+| `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
+| `--json-envelope` | flag |  |  |  | CLI only |
+
+<!-- END GENERATED options:spectrum -->
+
+Reads spectral lines from Gaussian, ORCA or Multiwfn plain-text files and broadens them with Lorentzian, Gaussian
+or pseudo-Voigt functions. Vibrational spectra use cm^-1; electronic spectra can use eV, nm or 1000 cm^-1. The
+command writes the sampled curve, discrete lines and transition table. NMR, directional UV-Vis, multi-system
+mixing and individual-transition contribution export are not implemented yet.
+
+## Density of states
+
+```
+openmtf dos <file> [--type dos|cohp|ldos|ldos-line|pes] [--unit au|ev] [--spin alpha|beta|both]
+               [--broadening lorentzian|gaussian|pseudo-voigt] [--gaussian-weight 0.5] [--fwhm X] [--scale X]
+               [--shift X|homo] [--xlow X] [--xhigh X] [--points 3000]
+               [--method mulliken|scpa|hirshfeld|becke] [--frag LIST ...] [--frag-basis LIST ...]
+               [--frag-mo LIST ...] [--no-opdos] [--opdos-nearest] [--degeneracy EV]
+               [--set energy|occ|strength|fwhm:LIST:VALUE ...] [--fock-file F] [--lowdin]
+               [--point X Y Z] [--from X Y Z --to X Y Z] [--line-points 200] [--levels]
+               [--curve-out F] [--line-out F] [--levels-out F] [--nthreads N]
+               [--json | --json-envelope | --json-legacy]
+```
+
+<!-- BEGIN GENERATED options:dos (tools/api/check_consistency.py --write-generated) -->
+
+| Option | Type | Default | Unit | Index | Python |
+|---|---|---|---|---|---|
+| `--type` | enumeration dos/cohp/ldos/ldos-line/pes | `dos` |  |  | `type` |
+| `--unit` | enumeration au/ev |  |  |  | `unit` |
+| `--spin` | enumeration alpha/beta/both |  |  |  | `spin` |
+| `--broadening` | enumeration lorentzian/gaussian/pseudo-voigt | `gaussian` |  |  | `broadening` |
+| `--gaussian-weight` | real | `0.5` |  |  | `gaussian_weight` |
+| `--fwhm` | real |  |  |  | `fwhm` |
+| `--scale` | real |  |  |  | `scale` |
+| `--shift` | string | `0` |  |  | `shift` |
+| `--xlow` | real |  |  |  | `xlow` |
+| `--xhigh` | real |  |  |  | `xhigh` |
+| `--points` | integer | `3000` |  |  | `points` |
+| `--method` | enumeration mulliken/scpa/hirshfeld/becke |  |  |  | `method` |
+| `--frag` | index_set |  |  | 1-based | `frag` |
+| `--frag-basis` | index_set |  |  | 1-based | `frag_basis` |
+| `--frag-mo` | index_set |  |  | 1-based | `frag_mo` |
+| `--no-opdos` | flag |  |  |  | `no_opdos` |
+| `--opdos-nearest` | flag |  |  |  | `opdos_nearest` |
+| `--degeneracy` | real |  |  |  | `degeneracy` |
+| `--set` | string |  |  |  | `set` |
+| `--fock-file` | string |  |  |  | `fock_file` |
+| `--lowdin` | flag |  |  |  | `lowdin` |
+| `--point` | vec3 |  | bohr |  | `point` |
+| `--from` | vec3 |  | bohr |  | `line_from` |
+| `--to` | vec3 |  | bohr |  | `line_to` |
+| `--line-points` | integer | `200` |  |  | `line_points` |
+| `--levels` | flag |  |  |  | `levels` |
+| `--curve-out` | string |  |  |  | `curve_out` |
+| `--line-out` | string |  |  |  | `line_out` |
+| `--levels-out` | string |  |  |  | `levels_out` |
+| `--nthreads` | integer | `1` |  |  | `nthreads` |
+| `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
+| `--json-envelope` | flag |  |  |  | CLI only |
+
+<!-- END GENERATED options:dos -->
+
+`--type` selects the DOS with PDOS/OPDOS (`dos`), the COHP between two fragments or between nearest atoms (`cohp`),
+the local DOS at a point or along a line (`ldos`, `ldos-line`; coordinates in Bohr) or the photoelectron spectrum
+(`pes`, always in eV). The input is a wavefunction file with basis functions, a Gaussian output with `pop=full`, or a
+`.txt`/`.dat` level file: the number of levels and a type on the first line, then one level per line (type 1/3: energy
+and occupation in a.u./eV; 2/4: also strength and FWHM). `--levels` writes such a file. Up to 10 fragments are given
+with repeated `--frag` (atoms), `--frag-basis` (basis functions) or `--frag-mo` (orbitals). Options are applied in the
+order unit, FWHM, `--set`, shift; an explicit `--xlow`/`--xhigh` is not moved by the shift. The exported COHP is -COHP.
+
+## Hyperpolarizability
+
+```
+openmtf polar <file> [--type parse|sos|vectors|density|inputs] [--order alpha|beta|gamma|delta]
+              [--task 1-7] [--unit au|si|esu] [--frequency K] [--shg] [--hrs-angle DEG] [--tensors]
+              [--freq W1,W2,...[nm]] [--states N] [--scan-states] [--states-step N] [--scan-freq A,B,STEP] [--freq-file F]
+              [--scan-w1 A,B,N --scan-w2 A,B,N] [--levels N|N,M|N-M]
+              [--structure F] [--sphere-radius R] [--sphere-points 600] [--arrow-scale 0.015] [--arrow-radius 0.025]
+              [--vector-scale 0.05] [--vector-radius 0.15] [--no-color] [--longest L]
+              [--direction x|y|z] [--wfx-dir DIR] [--contribution] [--grid-quality 1-3] [--grid-n NX,NY,NZ]
+              [--grid-spacing S] [--cube-out F] [--charge Q] [--multiplicity M] [--nthreads N]
+              [--json | --json-envelope | --json-legacy]
+```
+
+<!-- BEGIN GENERATED options:polar (tools/api/check_consistency.py --write-generated) -->
+
+| Option | Type | Default | Unit | Index | Python |
+|---|---|---|---|---|---|
+| `--type` | enumeration parse/sos/vectors/density/inputs | `parse` |  |  | `type` |
+| `--order` | enumeration alpha/beta/gamma/delta | `alpha` |  |  | `order` |
+| `--task` | integer 1/2/3/4/5/6/7 | `1` |  |  | `task` |
+| `--unit` | enumeration au/si/esu | `au` |  |  | `unit` |
+| `--frequency` | integer |  |  | 1-based | `frequency` |
+| `--shg` | flag |  |  |  | `shg` |
+| `--hrs-angle` | real |  |  |  | `hrs_angle` |
+| `--tensors` | flag |  |  |  | `tensors` |
+| `--freq` | string |  |  |  | `freq` |
+| `--states` | integer |  |  |  | `states` |
+| `--scan-states` | flag |  |  |  | `scan_states` |
+| `--states-step` | integer | `1` |  |  | `states_step` |
+| `--scan-freq` | string |  |  |  | `scan_freq` |
+| `--freq-file` | string |  |  |  | `freq_file` |
+| `--scan-w1` | string |  |  |  | `scan_w1` |
+| `--scan-w2` | string |  |  |  | `scan_w2` |
+| `--levels` | string |  |  |  | `levels` |
+| `--structure` | string |  |  |  | `structure` |
+| `--sphere-radius` | real |  | angstrom |  | `sphere_radius` |
+| `--sphere-points` | integer | `600` |  |  | `sphere_points` |
+| `--arrow-scale` | real | `0.015` |  |  | `arrow_scale` |
+| `--arrow-radius` | real | `0.025` |  |  | `arrow_radius` |
+| `--vector-scale` | real | `0.05` |  |  | `vector_scale` |
+| `--vector-radius` | real | `0.15` |  |  | `vector_radius` |
+| `--no-color` | flag |  |  |  | `no_color` |
+| `--longest` | real |  |  |  | `longest` |
+| `--direction` | enumeration x/y/z | `z` |  |  | `direction` |
+| `--wfx-dir` | string | `.` |  |  | `wfx_dir` |
+| `--contribution` | flag |  |  |  | `contribution` |
+| `--grid-quality` | integer | `1` |  |  | `grid_quality` |
+| `--grid-n` | int_list |  |  |  | `grid_n` |
+| `--grid-spacing` | real |  | bohr |  | `grid_spacing` |
+| `--cube-out` | string | `polar_density.cub` |  |  | `cube_out` |
+| `--charge` | integer |  |  |  | `charge` |
+| `--multiplicity` | integer |  |  |  | `multiplicity` |
+| `--nthreads` | integer | `1` |  |  | `nthreads` |
+| `--json` | flag |  |  |  | CLI only |
+| `--json-legacy` | flag |  |  |  | CLI only |
+| `--json-envelope` | flag |  |  |  | CLI only |
+
+<!-- END GENERATED options:polar -->
+
+- `parse` (default): polarizability and hyperpolarizabilities of a Gaussian `polar` output (`#P` needed). `--task` is the
+  kind of the task: 1 HF/DFT (alpha, beta), 2 MP2/TDDFT, 3 `polar=cubic`, 4 CCSD, 5 `polar=doublenumer`, 6 energies only,
+  7 `polar=gamma`. `--frequency K` takes the K-th frequency of a frequency-dependent task (the first one is static).
+- `sos`: sum over states from a Gaussian excited-state output (alpha only) or a text file: the number of states, one
+  `index energy(eV)` line per state, and `i j x y z` lines with the dipole integrals of all pairs i <= j (0 = ground state;
+  a negative number of states: only the pairs 0-j). Frequencies are in a.u., or in nm with a trailing `nm`.
+- `vectors`: unit-sphere and vector representations as VMD scripts, from a tensor file written with `--tensors`.
+- `inputs`, `density`: Gaussian inputs under finite fields, and the (hyper)polarizability density as a cube file from the
+  resulting `.wfx` files.
+
+Atomic polarizabilities (24 -> 4) are `openmtf fuzzy --task 13`.
 
 ## Weak interactions
 

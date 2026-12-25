@@ -1,0 +1,26 @@
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "openmtf"
+version = "0.1.0"
+description = "C++20 rewrite of Multiwfn wavefunction analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "UPSTREAM.md", "NOTICE"]
+authors = [{ name = "openMTF contributors" }]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+viz = ["matplotlib", "vtk"]
+
+[tool.scikit-build]
+minimum-version = "0.10"
+cmake.version = ">=3.24"
+install.components = ["python"]
+
+[tool.scikit-build.cmake.define]
+OPENMTF_BUILD_TESTS = "OFF"
+OPENMTF_BUILD_PYTHON = "ON"

@@ -49,6 +49,12 @@ Legacy commands raise `openmtf.Unsupported` from `run()` and name the Python met
 | `load(path)` | a `Wavefunction`, from `.wfn`, `.wfx`, `.fch`/`.fchk`, `.molden`/`.molden.input` or `.mwfn` |
 | `read_cube(path, mo_select=1)` | a cube file as a dictionary (`values`, `origin`, `nx`/`ny`/`nz`, `axes`, `points`, `atoms`, `title1`, `title2`, ...) |
 | `read_nbo_output(path)` | an `NaoInfo` with the NAO analysis of an NBO output file |
+| `read_excitations(path)` | excited-state data from Gaussian, ORCA or plain text (`program`, `states`, each with energies, multiplicity, oscillator strength and MO-pair transitions) |
+| `analyze_excitation(wfn, excitation_path, state_index=1, tdm_type=1, with_nto=True, with_delta_r=False, with_dipole=False, with_ifct=False, with_cts=False, fragments=[], with_transcharge=False, with_major_transitions=False, major_threshold=5.0, with_lambda=False, lambda_threshold=0.0, with_ghost_hunter=False, ghost_grid_quality=1, ghost_aug3d=6.0, ghost_cross_threshold=0.01, ghost_nthreads=1, ghost_cubes=False, with_density_polarization=False, point_charges=[], polar_spacing=0.2, polar_aug3d=6.0, polar_state=1, polar_nthreads=1, polar_cubes=False)` | transition density matrices, NTOs, Delta_r, electric-dipole decomposition, IFCT/CTS, Mulliken transition charges, major MO transitions, lambda index, ghost-hunter and density-polarization analysis |
+| `read_spectrum(path, spectrum_type, rotatory_form="velocity", roa_type=2, incident_frequency=1)` | spectral lines from Gaussian, ORCA or plain text (`type`, `program`, `lines`) |
+| `analyze_spectrum(path, spectrum_type, broadening="", fwhm=None, gaussian_weight=0.5, scale=None, shift=0.0, points=3000, xlow=None, xhigh=None, unit="", rotatory_form="velocity", roa_type=2, incident_frequency=1)` | broadened curve and discrete lines (`x`, `y`, `line_x`, `line_y`, `options`, `curve_text`, `line_text`, `transition_text`) |
+| `analyze_dos(path, type="dos", **options)` | DOS, COHP, local DOS or photoelectron spectrum; options as in `run("dos", ...)`; lists are numpy arrays (`x`, `tdos`, `pdos`, `opdos`, `cohp`, `ldos`, `map`, ...) |
+| `analyze_polar(path, type="parse", **options)` | (hyper)polarizabilities; options as in `run("polar", ...)`; tensors and tables are numpy arrays (`alpha`, `beta`, `gamma`, `table`, ...), `files` holds the text files |
 | `gridproc(cube, option, ...)` | one operation of main function 13 on a cube; `cube` is a dictionary from `read_cube` |
 | `chg_interaction(chg_file, fragment1, fragment2)` | electrostatic interaction energy between two fragments of point charges (`hartree`, `kcal_mol`, `kj_mol`) |
 | `becke_grid(wfn, radpot=75, sphpot=434, radcut=10.0, nthreads=1)` | the Becke integration grid (`points`, `atom1`, `w_grid`, `w_becke`, ...) |
@@ -139,7 +145,7 @@ q = w.esp_fit(12)             # CHELPG
 | `av1245(atoms)` | AV1245 and AVmin for a connectivity-ordered atom sequence |
 | `ibsi(grid=2, igm_type=0, atoms=[], dist_threshold=3.5, fragment1=None, fragment2=None, nthreads=1)` | intrinsic bond strength index (menu 9, option 10) |
 | `aom(nthreads=1)` | atomic overlap matrices in Becke fuzzy atomic spaces (`aom`, `aom_beta`, `file_text`) |
-| `bod_nado(mode=1, file="", center1=0, center2=0, fragment1={}, fragment2={})` | bond order density / natural adaptive orbitals (menu 9, option 20) |
+| `bod_nado(mode=1, file="", center1=0, center2=0, fragment1={}, fragment2={}, energy_mode=0, fock_file="", output_file="NAdOs.mwfn")` | bond order density / natural adaptive orbitals (menu 9, option 20); returns NAdO coefficients, eigenvalues, energies and `.mwfn` text |
 
 ### Weak interactions
 

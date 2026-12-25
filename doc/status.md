@@ -3,7 +3,7 @@
 [中文](status.zh-CN.md)
 
 What is implemented, how it was compared with the original Multiwfn, and what differs or was not checked. State of
-2026-12-16.
+2026-12-25.
 
 ## How results are compared
 
@@ -25,7 +25,7 @@ What is implemented, how it was compared with the original Multiwfn, and what di
 | P2 real-space functions, grids, integration, point report | 1, 3, 4, 5 | complete, awaiting acceptance |
 | P3 population, orbital composition, bond orders, NBO | 7, 8, 9 | complete, not accepted (gaps deferred) |
 | P4 grid processing, weak interactions, fuzzy space, topology, basins, surfaces | 2, 12, 13, 15, 17, 20 | accepted 2026-12-09 |
-| P5 DOS, spectra, excited states, (hyper)polarizability | 10, 11, 18, 24 | postponed |
+| P5 DOS, spectra, excited states, (hyper)polarizability | 10, 11, 18, 24 | M1 excitation/spectral readers, M2 broadening, M3 DOS, M4 TDM/NTO, M6 (hyper)polarizability and M5 Delta_r/dipole/IFCT/CTS/transition charges/major transitions/lambda/ghost-hunter/hole-electron/density polarization/transition matrices/density-difference CT implemented; the remaining spectrum branches are open |
 | P6 wavefunction/geometry tools, AdNDP, CDA, localization, aromaticity, EDA, CDFT, ETS-NOCV, periodic systems, formats | 6, 14, 16, 19, 21–23, 25, 26, 100, 200, 300, 1000 | complete; Gaussian/ORCA-dependent items on hold |
 | P7 plots and 3D views | drawing | awaiting acceptance |
 | P8 engineering | — | accepted 2026-12-12 |
@@ -42,7 +42,7 @@ What is implemented, how it was compared with the original Multiwfn, and what di
 | Integration of ρ, ∇²ρ, ESP | 198 / 198 / 93 files | pass except `Re2Cl82-.fchk` ∇²ρ (below) |
 | Matrix-based population, composition, bond orders | 97 files, 33395 values | 0 failures |
 | Charge output in the original's format | 43776 values; grid-based 799 | 0 failures |
-| Grid-based charges, MBIS variants, FBO/LBO/IBSI, ESP fitting, LOBA, BOD/NAdO, NBO | subsets (below) | pass |
+| Grid-based charges, MBIS variants, FBO/LBO/IBSI, ESP fitting, LOBA, BOD/NAdO, NBO | subsets (below) | pass; NAdO energies/export added 2026-12-23 and round-trip tested |
 | Grid processing (13) | 72 cases, 6393801 values | 0 failures |
 | Weak interactions (20) | 32 cases, 26336476 values | 0 failures; 94 IGM `dg_inter` report-only |
 | Fuzzy atomic space (15) | 122 cases, 38107 values | 0 failures; 48 report-only |
@@ -54,6 +54,12 @@ What is implemented, how it was compared with the original Multiwfn, and what di
 | P6 M5 periodic systems | 186 cases, 1968000 values; topology, basins, surfaces separately | 0 failures; 75 periodic CP reports undecided |
 | P6 M6 writers, input generators, new readers, SCF monitor | 6073954 values | 0 failures |
 | P6 M7 functions of 100/200/300/1000 | 130 cases, 10755995 values | 0 failures |
+| P5 M5 complete hole-electron analysis (18 → 1) | 4-nitroaniline, uracil, O2 (made-up excitations), graphene (periodic) | 13 cases, 120 items within one unit of the last printed digit, including 20 kinds of cube files |
+| P5 M1/M4/M5 excitation reader, TDM/NTO, Delta_r, dipole decomposition, IFCT/CTS, transition charges, major MO transitions, lambda, ghost-hunter and density polarization | Gaussian/ORCA/plain text; uracil NTO; 4-nitroaniline metrics | parser tests pass; NTO top-10 sum 1.000888; TDM max difference about 5e-9; Delta_r 2.739249 Bohr; IFCT/CTS, transition charges, major transitions, lambda, ghost-hunter and density polarization match reference; polarization values match and all three cubes are byte-identical |
+| P5 M1/M2 spectral readers and broadening | Gaussian/ORCA/plain text; NH3BF3 IR; 4-nitroaniline UV-Vis; Raman/VCD/ECD/ROA tables | 7 core cases, 51 assertions; IR and UV-Vis curves and discrete lines byte-identical to the original; Python end-to-end passes |
+| P5 M3 DOS, PDOS/OPDOS, MO-PDOS, COHP, local DOS, PES (10) | 40 cases, 122 output files and screen blocks: closed/open shell, periodic, level files, Gaussian output | byte-identical, apart from columns of undefined fragments (uninitialized memory in the original) and corrected bugs |
+| P5 M5 second part (18): dipole moments between all states, magnetic dipoles, excited-state natural orbitals, g factors | 21 cases | 19 cases agree within one unit of the last digit; 2 show corrected bugs of the original |
+| P5 M6 (hyper)polarizability (24): Gaussian outputs, SOS, vectors, densities | 31 cases, 93 output files and screen blocks | 92 byte-identical, 1 cube within one unit of the last digit; corrected bugs excepted |
 | Plots (P7) | curve, contour, colour-filled and isosurface pictures saved by the original | agree by eye; see [viz.md](viz.md) |
 
 Subsets not run on the full example set: grid-based charges (3 molecules), cMBIS/EMBIS/AEMBIS (H2, H2O, benzene),
@@ -76,13 +82,17 @@ BOD/NAdO/AOM (5 molecules), NBO (the NBO examples).
 
 ## Not implemented
 
-- Main functions 10, 11, 18, 24 (P5).
+- NMR/directional UV-Vis/multi-system/individual-contribution branches of main
+  function 11, and ROHF, spin-flip and GAMESS/CP2K/BDF excitations in main function 18. The P5-M1 excitation and
+  spectral readers, P5-M2 broadening, P5-M4 transition density matrix/NTO analysis and P5-M5
+  Delta_r/electric-dipole/IFCT/CTS/transition-charge/major-MO-transition/lambda/ghost-hunter/hole-electron/density-polarization/transition-matrix/density-difference-CT
+  analyses are implemented (`openmtf excitation`, `openmtf spectrum`), as are main functions 10 (`openmtf dos`) and 24 (`openmtf polar`; numbers and
+  text files, no plots).
 - User-defined real-space functions, and 2000 / 1000 → 1303 that depend on them.
 - On hold for new Gaussian/ORCA outputs: 100 → 18, NICS_ZZ (100 → 24, 25 → 4), ICSS (200 → 4, 25 → 3), NICS scans
   (25 → 13/14), CP2Kmate 2/4/5/7/8/9. No reference: dispersion of 21 → 4.
-- Inside implemented menus: `NAdOs.mwfn` and NAdO energies; ESP fitting with external points, extra centers, dipole
-  constraints, several conformers, Gaussian ESP data; AIM orbital composition 8 → 11; periodic EMBIS/AEMBIS (the
-  original's branch is broken; refused).
+- Inside implemented menus: ESP fitting with external points, extra centers, dipole constraints, several conformers,
+  Gaussian ESP data; AIM orbital composition 8 → 11; periodic EMBIS/AEMBIS (the original's branch is broken; refused).
 - Drawing: band structures, STM maps, level diagrams; no GUI with menus.
 
 Translated but not exercised by the examples: ROHF/U post-HF paths of FBO, QEq at its bounds and the indefinite QP

@@ -403,9 +403,10 @@ openmtf orbcomp <file> --method M [--orbitals 1,2] [--loba-threshold P] [--mloba
 ## 键级与原子重叠矩阵
 
 ```
-openmtf bondorder <file> --method M [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1]
-                  [--orbital K] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S]
-                  [--nthreads N] [--json | --json-envelope | --json-legacy]
+openmtf bondorder <file> --method M [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--bod-energy 0|1|2] [--bod-fock F]
+                  [--bod-out NAdOs.mwfn] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--orbital K] [--out bndmat.txt]
+                  [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S] [--nthreads N]
+                  [--json | --json-envelope | --json-legacy]
 openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
@@ -431,6 +432,9 @@ openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
 | `--bod-mode` | integer 1/2/3/4 | `1` |  |  | `bod_mode` |
 | `--bod-file` | string |  |  |  | `bod_file` |
+| `--bod-energy` | integer 0/1/2 | `0` |  |  | `bod_energy` |
+| `--bod-fock` | string |  |  |  | `bod_fock` |
+| `--bod-out` | string | `NAdOs.mwfn` |  |  | `bod_out` |
 | `--ibsi-grid` | integer 1/2/3/4/5 | `2` |  |  | `ibsi_grid` |
 | `--ibsi-igm` | integer | `0` |  |  | `ibsi_igm` |
 | `--mcbo-type` | integer 0/1/2 | `0` |  |  | `mcbo_type` |
@@ -458,7 +462,7 @@ openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --
 | 本征键强指标 IBSI | 10 |
 | BOD / NAdO 分析 | 20 |
 
-`--bod-mode` 和 `--bod-file` 属于方法 20，`--ibsi-grid` 和 `--ibsi-igm` 属于方法 10。`aom` 写出占据轨道的原子重叠矩阵（`AOM.txt`，主功能 15 选项 3）。
+`--bod-mode`、`--bod-file`、`--bod-energy`、`--bod-fock` 和 `--bod-out` 属于方法 20；`--ibsi-grid` 和 `--ibsi-igm` 属于方法 10。NAdO 能量用 `--bod-energy 1` 从输入轨道构造 Fock 矩阵，`--bod-energy 2` 从 `--bod-fock` 读入，`--bod-energy 0` 保持为零。`--bod-out` 指定导出的 `.mwfn` 文件（默认 `NAdOs.mwfn`）。`aom` 写出占据轨道的原子重叠矩阵（`AOM.txt`，主功能 15 选项 3）。
 
 ## NBO 输出
 
@@ -477,6 +481,276 @@ openmtf nbo <NBO-output> [--json | --json-envelope | --json-legacy]
 <!-- END GENERATED options:nbo -->
 
 读入 NBO 输出文件，报告 NAO 分析（NAO 布居、NAO/MO 和 NAO/NAO 矩阵）。
+
+## 激发态输出
+
+```
+openmtf excitation <Gaussian/ORCA/plain-text-output> [--details] [--wfn FILE] [--state N] [--tdm] [--nto]
+                  [--tdm-type 1|2] [--tdm-out tdmat.txt] [--nto-out NTO.mwfn]
+                  [--delta-r] [--delta-r-out delta_r.txt] [--dipole-decomp]
+                  [--transdip-out transdip.txt] [--trdip-out trdipcontri.txt]
+                  [--dipole-type electric|magnetic] [--state2 N] [--atom-dipole-matrix] [--state-dipoles] [--ground-only]
+                  [--natural-orbitals] [--no-threshold 0.01] [--g-factor ecd|cpl]
+                  [--ifct] [--ifct-out IFCT.txt] [--cts] [--frag LIST ...]
+                  [--transcharge] [--major-transitions] [--major-threshold 5] [--major-out FILE]
+                  [--lambda] [--lambda-out lambda.txt] [--lambda-threshold 0]
+                  [--ghost-hunter] [--ghost-grid-quality 1] [--ghost-aug3d 6] [--ghost-cross-threshold 0.01]
+                  [--ghost-nthreads 1] [--ghost-cubes] [--ghost-out ghost_hunter.txt]
+                  [--hole-electron] [--he-cubes all|LIST] [--he-magnetic] [--he-coulomb] [--he-out hole_electron.txt]
+                  [--he-mo] [--he-basis] [--he-atoms mulliken|hirshfeld] [--he-threshold 0.5]
+                  [--set-coeff 'I->J=C' ...] [--pairs C] [--export-state FILE] [--tdm-symmetrize none|mean|sqrt2]
+                  [--transition-matrix 1-4] [--tm-spin total|alpha|beta] [--tm-hydrogens] [--tm-normalize]
+                  [--ct] [--ct-cubes]
+                   [--density-polarization] [--charge x,y,z,q ...] [--polar-spacing 0.2] [--polar-aug3d 6]
+                   [--polar-state 1] [--polar-nthreads 1] [--polar-cubes] [--polar-out density_polarization.txt]
+                  [--json | --json-envelope | --json-legacy]
+```
+
+<!-- BEGIN GENERATED options:excitation (tools/api/check_consistency.py --write-generated) -->
+
+| 选项 | 类型 | 默认值 | 单位 | 序号 | Python |
+|---|---|---|---|---|---|
+| `--details` | flag |  |  |  | `details` |
+| `--wfn` | string |  |  |  | `wfn` |
+| `--state` | integer | `1` |  | 从 1 起 | `state` |
+| `--tdm` | flag |  |  |  | `tdm` |
+| `--nto` | flag |  |  |  | `nto` |
+| `--tdm-type` | integer 1/2 | `1` |  |  | `tdm_type` |
+| `--tdm-out` | string | `tdmat.txt` |  |  | `tdm_out` |
+| `--nto-out` | string | `NTO.mwfn` |  |  | `nto_out` |
+| `--delta-r` | flag |  |  |  | `delta_r` |
+| `--delta-r-out` | string | `delta_r.txt` |  |  | `delta_r_out` |
+| `--dipole-decomp` | flag |  |  |  | `dipole_decomp` |
+| `--dipole-type` | enumeration electric/magnetic | `electric` |  |  | `dipole_type` |
+| `--state2` | integer |  |  | 从 1 起 | `state2` |
+| `--atom-dipole-matrix` | flag |  |  |  | `atom_dipole_matrix` |
+| `--state-dipoles` | flag |  |  |  | `state_dipoles` |
+| `--ground-only` | flag |  |  |  | `ground_only` |
+| `--natural-orbitals` | flag |  |  |  | `natural_orbitals` |
+| `--no-threshold` | real | `0.01` |  |  | `no_threshold` |
+| `--g-factor` | enumeration ecd/cpl |  |  |  | `g_factor` |
+| `--transdip-out` | string | `transdip.txt` |  |  | `transdip_out` |
+| `--trdip-out` | string | `trdipcontri.txt` |  |  | `trdip_out` |
+| `--ifct` | flag |  |  |  | `ifct` |
+| `--ifct-out` | string | `IFCT.txt` |  |  | `ifct_out` |
+| `--cts` | flag |  |  |  | `cts` |
+| `--transcharge` | flag |  |  |  | `transcharge` |
+| `--major-transitions` | flag |  |  |  | `major_transitions` |
+| `--major-threshold` | real | `5` |  |  | `major_threshold` |
+| `--major-out` | string |  |  |  | `major_out` |
+| `--lambda` | flag |  |  |  | `lambda_index` |
+| `--lambda-out` | string | `lambda.txt` |  |  | `lambda_out` |
+| `--lambda-threshold` | real | `0` |  |  | `lambda_threshold` |
+| `--ghost-hunter` | flag |  |  |  | `ghost_hunter` |
+| `--ghost-grid-quality` | integer | `1` |  |  | `ghost_grid_quality` |
+| `--ghost-aug3d` | real | `6` |  |  | `ghost_aug3d` |
+| `--ghost-cross-threshold` | real | `0.01` |  |  | `ghost_cross_threshold` |
+| `--ghost-nthreads` | integer | `1` |  |  | `ghost_nthreads` |
+| `--ghost-cubes` | flag |  |  |  | `ghost_cubes` |
+| `--ghost-out` | string | `ghost_hunter.txt` |  |  | `ghost_out` |
+| `--hole-electron` | flag |  |  |  | `hole_electron` |
+| `--he-cubes` | string |  |  |  | `he_cubes` |
+| `--he-magnetic` | flag |  |  |  | `he_magnetic` |
+| `--he-coulomb` | flag |  |  |  | `he_coulomb` |
+| `--he-out` | string | `hole_electron.txt` |  |  | `he_out` |
+| `--he-mo` | flag |  |  |  | `he_mo` |
+| `--he-basis` | flag |  |  |  | `he_basis` |
+| `--he-atoms` | enumeration mulliken/hirshfeld |  |  |  | `he_atoms` |
+| `--he-threshold` | real | `0.5` |  |  | `he_threshold` |
+| `--set-coeff` | string |  |  |  | `set_coeff` |
+| `--pairs` | real |  |  |  | `pairs` |
+| `--export-state` | string |  |  |  | `export_state` |
+| `--tdm-symmetrize` | enumeration none/mean/sqrt2 | `none` |  |  | `tdm_symmetrize` |
+| `--transition-matrix` | integer |  |  |  | `transition_matrix` |
+| `--tm-spin` | enumeration total/alpha/beta | `total` |  |  | `tm_spin` |
+| `--tm-hydrogens` | flag |  |  |  | `tm_hydrogens` |
+| `--tm-normalize` | flag |  |  |  | `tm_normalize` |
+| `--ct` | flag |  |  |  | `ct` |
+| `--ct-cubes` | flag |  |  |  | `ct_cubes` |
+| `--density-polarization` | flag |  |  |  | `density_polarization` |
+| `--charge` | string |  |  |  | `charge` |
+| `--polar-spacing` | real | `0.2` |  |  | `polar_spacing` |
+| `--polar-aug3d` | real | `6` |  |  | `polar_aug3d` |
+| `--polar-state` | integer | `1` |  |  | `polar_state` |
+| `--polar-nthreads` | integer | `1` |  |  | `polar_nthreads` |
+| `--polar-cubes` | flag |  |  |  | `polar_cubes` |
+| `--polar-out` | string | `density_polarization.txt` |  |  | `polar_out` |
+| `--frag` | index_set |  |  | 从 1 起 | `frag` |
+| `--json` | flag |  |  |  | 仅 CLI |
+| `--json-legacy` | flag |  |  |  | 仅 CLI |
+| `--json-envelope` | flag |  |  |  | 仅 CLI |
+
+<!-- END GENERATED options:excitation -->
+
+从 Gaussian、ORCA 或 Multiwfn 纯文本激发态文件读取激发能、多重度、振子强度和 MO 对系数。`--details` 还会打印每个 MO 对。配合 `--wfn` 和 `--state`，可构造跃迁密度矩阵与 NTO（`--tdm`、`--nto`）、计算 Δr（`--delta-r`）、把电跃迁偶极分解为 MO 对/基函数/原子贡献（`--dipole-decomp`）、用重复的 `--frag` 运行 Mulliken IFCT/CTS（`--ifct`、`--cts`）、写出 Mulliken 原子跃迁电荷（`--transcharge`）、列出主要 MO 跃迁（`--major-transitions`）、计算 Λ 指标（`--lambda`）、运行基于格点的 ghost-hunter 分析（`--ghost-hunter`），并用外点电荷计算密度极化（`--density-polarization`，重复 `--charge x,y,z,q`；坐标为埃，电荷为 e）。JSON 包含数值结果，相应文本文件和可选 cube 作为产物写出。
+
+`--state-dipoles` 给出各态及态与态之间的（跃迁）偶极矩（`transdipmom.txt`）、供 `openmtf polar --type sos` 使用的输入（`SOS.txt`）和每个态的总偶极矩（`dipmom.txt`）。`--dipole-type magnetic` 对它和 `--dipole-decomp` 都有效；`--state2 N` 分解 `--state` 与态 N 之间的偶极。`--natural-orbitals` 写出激发态的自然轨道。`--g-factor ecd|cpl` 由 Gaussian 或 ORCA 输出里的跃迁矩计算不对称因子，不需要 `--wfn`。
+
+`--hole-electron` 在格点上做完整的空穴-电子分析：积分、Sm 与 Sr、质心、D/H/t 指标、HDI/EDI、跃迁矩和 ghost-hunter 指标（`hole_electron.txt`）。`--he-cubes` 取 `all` 或以下名字的列表：`hole`、`hole-local`、`hole-cross`、`electron`、`electron-local`、`electron-cross`、`sm`、`sr`、`transdens`、`transdip-x|y|z|norm`、`cdd`、`cele`、`chole`、`magdip-x|y|z|norm`。`--he-magnetic` 加算跃迁磁偶极密度，`--he-coulomb` 计算 Cele 与 Chole 之间的库仑吸引能（只支持孤立体系）。格点用 `--ghost-grid-quality`、`--ghost-aug3d`、`--ghost-cross-threshold`、`--ghost-nthreads` 设置。`--he-mo`、`--he-basis`、`--he-atoms mulliken|hirshfeld` 分别列出轨道、基函数、原子及 `--frag` 片段的贡献（`he_atm.txt`、不含氢的 `he_atmnoh.txt`、`he_frag.txt`）。
+
+`--set-coeff 'I->J=C'` 在其他分析之前修改 `--state` 的组态系数；I、J 是轨道序号、范围或 `*`，非限制性参考态要带 A 或 B，箭头用 `->`、`<-`，或用 `<>` 表示两个方向都改。`--pairs C` 列出系数绝对值不小于 C 的轨道对，`--export-state` 把该态写成纯文本激发文件。`--transition-matrix` 把跃迁密度矩阵收缩到原子（或 `--frag` 片段）：1 平方和，2 平方和开方，3 绝对值之和，4 按 Chem. Rev. 102, 3171 (2002)。`tmat.txt` 默认不含氢，其余原子连续编号；加 `--tm-hydrogens` 则包含氢。输入文件也可以是 `tdmat*.txt`、`AAtrdip*.txt` 或 `atmCTmat.txt`，按文件名识别。`--ct` 对密度差的格点文件做电荷转移分析，例如 `openmtf excitation CDD.cub --ct --ct-cubes`，不需要 `--wfn`。
+
+## 光谱
+
+```
+openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|roa
+                  [--broadening lorentzian|gaussian|pseudo-voigt] [--fwhm X] [--gaussian-weight 0.5]
+                  [--scale X] [--shift X] [--points 3000] [--xlow X --xhigh X]
+                  [--unit cm-1|ev|nm|1000cm-1] [--rotatory-form length|velocity] [--roa-type 1-6]
+                  [--incident-frequency 1] [--curve-out spectrum_curve.txt] [--line-out spectrum_line.txt]
+                  [--transition-out transinfo.txt] [--json | --json-envelope | --json-legacy]
+```
+
+<!-- BEGIN GENERATED options:spectrum (tools/api/check_consistency.py --write-generated) -->
+
+| 选项 | 类型 | 默认值 | 单位 | 序号 | Python |
+|---|---|---|---|---|---|
+| `--type` | enumeration ir/raman/uv-vis/ecd/vcd/roa，必填 |  |  |  | `type` |
+| `--broadening` | enumeration lorentzian/gaussian/pseudo-voigt |  |  |  | `broadening` |
+| `--fwhm` | real |  |  |  | `fwhm` |
+| `--gaussian-weight` | real | `0.5` |  |  | `gaussian_weight` |
+| `--scale` | real |  |  |  | `scale` |
+| `--shift` | real | `0` |  |  | `shift` |
+| `--points` | integer | `3000` |  |  | `points` |
+| `--xlow` | real |  |  |  | `xlow` |
+| `--xhigh` | real |  |  |  | `xhigh` |
+| `--unit` | enumeration cm-1/ev/nm/1000cm-1 |  |  |  | `unit` |
+| `--rotatory-form` | enumeration length/velocity | `velocity` |  |  | `rotatory_form` |
+| `--roa-type` | integer 1/2/3/4/5/6 | `2` |  |  | `roa_type` |
+| `--incident-frequency` | integer | `1` |  |  | `incident_frequency` |
+| `--curve-out` | string | `spectrum_curve.txt` |  |  | `curve_out` |
+| `--line-out` | string | `spectrum_line.txt` |  |  | `line_out` |
+| `--transition-out` | string | `transinfo.txt` |  |  | `transition_out` |
+| `--json` | flag |  |  |  | 仅 CLI |
+| `--json-legacy` | flag |  |  |  | 仅 CLI |
+| `--json-envelope` | flag |  |  |  | 仅 CLI |
+
+<!-- END GENERATED options:spectrum -->
+
+从 Gaussian、ORCA 或 Multiwfn 纯文本文件读取谱线，并用 Lorentzian、Gaussian 或 pseudo-Voigt 函数展宽。振动光谱使用 cm^-1；电子光谱可使用 eV、nm 或 1000 cm^-1。命令写出采样曲线、离散谱线和跃迁表。NMR、方向 UV-Vis、多体系混合和单跃迁贡献导出尚未实现。
+
+## 态密度
+
+```
+openmtf dos <file> [--type dos|cohp|ldos|ldos-line|pes] [--unit au|ev] [--spin alpha|beta|both]
+               [--broadening lorentzian|gaussian|pseudo-voigt] [--gaussian-weight 0.5] [--fwhm X] [--scale X]
+               [--shift X|homo] [--xlow X] [--xhigh X] [--points 3000]
+               [--method mulliken|scpa|hirshfeld|becke] [--frag LIST ...] [--frag-basis LIST ...]
+               [--frag-mo LIST ...] [--no-opdos] [--opdos-nearest] [--degeneracy EV]
+               [--set energy|occ|strength|fwhm:LIST:VALUE ...] [--fock-file F] [--lowdin]
+               [--point X Y Z] [--from X Y Z --to X Y Z] [--line-points 200] [--levels]
+               [--curve-out F] [--line-out F] [--levels-out F] [--nthreads N]
+               [--json | --json-envelope | --json-legacy]
+```
+
+<!-- BEGIN GENERATED options:dos (tools/api/check_consistency.py --write-generated) -->
+
+| 选项 | 类型 | 默认值 | 单位 | 序号 | Python |
+|---|---|---|---|---|---|
+| `--type` | enumeration dos/cohp/ldos/ldos-line/pes | `dos` |  |  | `type` |
+| `--unit` | enumeration au/ev |  |  |  | `unit` |
+| `--spin` | enumeration alpha/beta/both |  |  |  | `spin` |
+| `--broadening` | enumeration lorentzian/gaussian/pseudo-voigt | `gaussian` |  |  | `broadening` |
+| `--gaussian-weight` | real | `0.5` |  |  | `gaussian_weight` |
+| `--fwhm` | real |  |  |  | `fwhm` |
+| `--scale` | real |  |  |  | `scale` |
+| `--shift` | string | `0` |  |  | `shift` |
+| `--xlow` | real |  |  |  | `xlow` |
+| `--xhigh` | real |  |  |  | `xhigh` |
+| `--points` | integer | `3000` |  |  | `points` |
+| `--method` | enumeration mulliken/scpa/hirshfeld/becke |  |  |  | `method` |
+| `--frag` | index_set |  |  | 从 1 起 | `frag` |
+| `--frag-basis` | index_set |  |  | 从 1 起 | `frag_basis` |
+| `--frag-mo` | index_set |  |  | 从 1 起 | `frag_mo` |
+| `--no-opdos` | flag |  |  |  | `no_opdos` |
+| `--opdos-nearest` | flag |  |  |  | `opdos_nearest` |
+| `--degeneracy` | real |  |  |  | `degeneracy` |
+| `--set` | string |  |  |  | `set` |
+| `--fock-file` | string |  |  |  | `fock_file` |
+| `--lowdin` | flag |  |  |  | `lowdin` |
+| `--point` | vec3 |  | bohr |  | `point` |
+| `--from` | vec3 |  | bohr |  | `line_from` |
+| `--to` | vec3 |  | bohr |  | `line_to` |
+| `--line-points` | integer | `200` |  |  | `line_points` |
+| `--levels` | flag |  |  |  | `levels` |
+| `--curve-out` | string |  |  |  | `curve_out` |
+| `--line-out` | string |  |  |  | `line_out` |
+| `--levels-out` | string |  |  |  | `levels_out` |
+| `--nthreads` | integer | `1` |  |  | `nthreads` |
+| `--json` | flag |  |  |  | 仅 CLI |
+| `--json-legacy` | flag |  |  |  | 仅 CLI |
+| `--json-envelope` | flag |  |  |  | 仅 CLI |
+
+<!-- END GENERATED options:dos -->
+
+`--type` 选择计算内容：`dos` 为 TDOS 及 PDOS/OPDOS；`cohp` 为两个片段之间或最近邻原子之间的 COHP；`ldos`、`ldos-line` 为某点或沿一条线的局域 DOS（坐标单位 Bohr）；`pes` 为光电子能谱（固定用 eV）。输入可以是带基函数的波函数文件、用了 `pop=full` 的 Gaussian 输出，或 `.txt`/`.dat` 能级文件：第一行是能级数和类型，之后每行一个能级（类型 1/3：能量和占据数，单位 a.u./eV；2/4：再加强度和 FWHM）。`--levels` 会写出这种文件。片段最多 10 个，重复使用 `--frag`（原子）、`--frag-basis`（基函数）或 `--frag-mo`（轨道）来定义。选项的生效顺序是单位、FWHM、`--set`、平移；明确给出的 `--xlow`/`--xhigh` 不随平移移动。导出的 COHP 是 -COHP。
+
+## （超）极化率
+
+```
+openmtf polar <file> [--type parse|sos|vectors|density|inputs] [--order alpha|beta|gamma|delta]
+              [--task 1-7] [--unit au|si|esu] [--frequency K] [--shg] [--hrs-angle DEG] [--tensors]
+              [--freq W1,W2,...[nm]] [--states N] [--scan-states] [--states-step N] [--scan-freq A,B,STEP] [--freq-file F]
+              [--scan-w1 A,B,N --scan-w2 A,B,N] [--levels N|N,M|N-M]
+              [--structure F] [--sphere-radius R] [--sphere-points 600] [--arrow-scale 0.015] [--arrow-radius 0.025]
+              [--vector-scale 0.05] [--vector-radius 0.15] [--no-color] [--longest L]
+              [--direction x|y|z] [--wfx-dir DIR] [--contribution] [--grid-quality 1-3] [--grid-n NX,NY,NZ]
+              [--grid-spacing S] [--cube-out F] [--charge Q] [--multiplicity M] [--nthreads N]
+              [--json | --json-envelope | --json-legacy]
+```
+
+<!-- BEGIN GENERATED options:polar (tools/api/check_consistency.py --write-generated) -->
+
+| 选项 | 类型 | 默认值 | 单位 | 序号 | Python |
+|---|---|---|---|---|---|
+| `--type` | enumeration parse/sos/vectors/density/inputs | `parse` |  |  | `type` |
+| `--order` | enumeration alpha/beta/gamma/delta | `alpha` |  |  | `order` |
+| `--task` | integer 1/2/3/4/5/6/7 | `1` |  |  | `task` |
+| `--unit` | enumeration au/si/esu | `au` |  |  | `unit` |
+| `--frequency` | integer |  |  | 从 1 起 | `frequency` |
+| `--shg` | flag |  |  |  | `shg` |
+| `--hrs-angle` | real |  |  |  | `hrs_angle` |
+| `--tensors` | flag |  |  |  | `tensors` |
+| `--freq` | string |  |  |  | `freq` |
+| `--states` | integer |  |  |  | `states` |
+| `--scan-states` | flag |  |  |  | `scan_states` |
+| `--states-step` | integer | `1` |  |  | `states_step` |
+| `--scan-freq` | string |  |  |  | `scan_freq` |
+| `--freq-file` | string |  |  |  | `freq_file` |
+| `--scan-w1` | string |  |  |  | `scan_w1` |
+| `--scan-w2` | string |  |  |  | `scan_w2` |
+| `--levels` | string |  |  |  | `levels` |
+| `--structure` | string |  |  |  | `structure` |
+| `--sphere-radius` | real |  | angstrom |  | `sphere_radius` |
+| `--sphere-points` | integer | `600` |  |  | `sphere_points` |
+| `--arrow-scale` | real | `0.015` |  |  | `arrow_scale` |
+| `--arrow-radius` | real | `0.025` |  |  | `arrow_radius` |
+| `--vector-scale` | real | `0.05` |  |  | `vector_scale` |
+| `--vector-radius` | real | `0.15` |  |  | `vector_radius` |
+| `--no-color` | flag |  |  |  | `no_color` |
+| `--longest` | real |  |  |  | `longest` |
+| `--direction` | enumeration x/y/z | `z` |  |  | `direction` |
+| `--wfx-dir` | string | `.` |  |  | `wfx_dir` |
+| `--contribution` | flag |  |  |  | `contribution` |
+| `--grid-quality` | integer | `1` |  |  | `grid_quality` |
+| `--grid-n` | int_list |  |  |  | `grid_n` |
+| `--grid-spacing` | real |  | bohr |  | `grid_spacing` |
+| `--cube-out` | string | `polar_density.cub` |  |  | `cube_out` |
+| `--charge` | integer |  |  |  | `charge` |
+| `--multiplicity` | integer |  |  |  | `multiplicity` |
+| `--nthreads` | integer | `1` |  |  | `nthreads` |
+| `--json` | flag |  |  |  | 仅 CLI |
+| `--json-legacy` | flag |  |  |  | 仅 CLI |
+| `--json-envelope` | flag |  |  |  | 仅 CLI |
+
+<!-- END GENERATED options:polar -->
+
+- `parse`（默认）：读 Gaussian `polar` 任务的输出（需要 `#P`），给出极化率和超极化率。`--task` 是任务种类：1 为 HF/DFT（alpha、beta），2 为 MP2/TDDFT，3 为 `polar=cubic`，4 为 CCSD，5 为 `polar=doublenumer`，6 为只有能量，7 为 `polar=gamma`。`--frequency K` 取含频任务的第 K 个频率（第 1 个是静态）。
+- `sos`：态求和。输入为 Gaussian 激发态输出（只能算 alpha）或文本文件：第一行是态数，接着每个态一行 `序号 能量(eV)`，再按 i <= j 逐对给出偶极积分 `i j x y z`（0 为基态；态数写成负数时只给 0-j）。频率单位为 a.u.，末尾加 `nm` 则按 nm。
+- `vectors`：单位球面和矢量表示，写成 VMD 脚本；输入为 `--tensors` 写出的张量文件。
+- `inputs`、`density`：生成有限电场下的 Gaussian 输入；再由算出的 `.wfx` 得到（超）极化率密度，写成 cube。
+
+原子极化率（24 -> 4）用 `openmtf fuzzy --task 13`。
 
 ## 弱相互作用
 

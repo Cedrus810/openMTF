@@ -36,13 +36,32 @@ cmake --build build -j 16
 
 To select a specific interpreter for the bindings, pass `-DPython_EXECUTABLE=/path/to/python3`.
 
-Nothing is installed. The build tree contains:
+The build tree contains:
 
 | Path | Content |
 |---|---|
 | `build/apps/openmtf/openmtf` | command-line tool |
 | `build/python/openmtf/` | Python package (`__init__.py`, the compiled `_core` module, and `viz/`) |
 | `build/tests/openmtf_tests` | unit-test executable |
+
+### Install
+
+Install the CLI and license files with CMake:
+
+```sh
+cmake --install build --component openmtf --prefix /path/to/prefix
+```
+
+The command is installed as `<prefix>/bin/openmtf`. To install only the Python
+module into a site-packages directory:
+
+```sh
+cmake --install build --component python --prefix /path/to/site-packages
+```
+
+A Python wheel can be built with `python3 -m pip wheel . --wheel-dir dist`.
+Plotting dependencies remain optional: install `openmtf[viz]` for Matplotlib and
+VTK support.
 
 ## Offline build
 

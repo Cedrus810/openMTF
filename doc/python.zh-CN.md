@@ -49,6 +49,12 @@ legacy 命令调用 `run()` 抛 `openmtf.Unsupported`，并给出覆盖该命令
 | `load(path)` | 一个 `Wavefunction`，来自 `.wfn`、`.wfx`、`.fch`/`.fchk`、`.molden`/`.molden.input` 或 `.mwfn` |
 | `read_cube(path, mo_select=1)` | cube 文件，字典（`values`、`origin`、`nx`/`ny`/`nz`、`axes`、`points`、`atoms`、`title1`、`title2` 等） |
 | `read_nbo_output(path)` | 一个 `NaoInfo`，含 NBO 输出文件的 NAO 分析 |
+| `read_excitations(path)` | Gaussian、ORCA 或纯文本的激发态数据（`program`、`states`，含能量、多重度、振子强度和 MO 对跃迁） |
+| `analyze_excitation(wfn, excitation_path, state_index=1, tdm_type=1, with_nto=True, with_delta_r=False, with_dipole=False, with_ifct=False, with_cts=False, fragments=[], with_transcharge=False, with_major_transitions=False, major_threshold=5.0, with_lambda=False, lambda_threshold=0.0, with_ghost_hunter=False, ghost_grid_quality=1, ghost_aug3d=6.0, ghost_cross_threshold=0.01, ghost_nthreads=1, ghost_cubes=False, with_density_polarization=False, point_charges=[], polar_spacing=0.2, polar_aug3d=6.0, polar_state=1, polar_nthreads=1, polar_cubes=False)` | 跃迁密度矩阵、NTO、Δr、电偶极分解、IFCT/CTS、Mulliken 跃迁电荷、主要 MO 跃迁、Λ 指标、ghost-hunter 和密度极化分析 |
+| `read_spectrum(path, spectrum_type, rotatory_form="velocity", roa_type=2, incident_frequency=1)` | Gaussian、ORCA 或纯文本谱线（`type`、`program`、`lines`） |
+| `analyze_spectrum(path, spectrum_type, broadening="", fwhm=None, gaussian_weight=0.5, scale=None, shift=0.0, points=3000, xlow=None, xhigh=None, unit="", rotatory_form="velocity", roa_type=2, incident_frequency=1)` | 展宽曲线和离散谱线（`x`、`y`、`line_x`、`line_y`、`options`、`curve_text`、`line_text`、`transition_text`） |
+| `analyze_dos(path, type="dos", **options)` | DOS、COHP、局域 DOS 或光电子能谱；选项同 `run("dos", ...)`；列表以 numpy 数组返回（`x`、`tdos`、`pdos`、`opdos`、`cohp`、`ldos`、`map` 等） |
+| `analyze_polar(path, type="parse", **options)` | （超）极化率；选项同 `run("polar", ...)`；张量和表以 numpy 数组返回（`alpha`、`beta`、`gamma`、`table` 等），`files` 为各文本文件 |
 | `gridproc(cube, option, ...)` | 对 cube 执行主功能 13 的一项操作；`cube` 是 `read_cube` 返回的字典 |
 | `chg_interaction(chg_file, fragment1, fragment2)` | 两个点电荷片段之间的静电相互作用能（`hartree`、`kcal_mol`、`kj_mol`） |
 | `becke_grid(wfn, radpot=75, sphpot=434, radcut=10.0, nthreads=1)` | Becke 积分格点（`points`、`atom1`、`w_grid`、`w_becke` 等） |
@@ -140,7 +146,7 @@ q = w.esp_fit(12)             # CHELPG
 | `av1245(atoms)` | 按连接性排序的原子序列的 AV1245 和 AVmin |
 | `ibsi(grid=2, igm_type=0, atoms=[], dist_threshold=3.5, fragment1=None, fragment2=None, nthreads=1)` | 本征键强指标（菜单 9 选项 10） |
 | `aom(nthreads=1)` | Becke 模糊原子空间里的原子重叠矩阵（`aom`、`aom_beta`、`file_text`） |
-| `bod_nado(mode=1, file="", center1=0, center2=0, fragment1={}, fragment2={})` | 键级密度 / 自然适应性轨道（菜单 9 选项 20） |
+| `bod_nado(mode=1, file="", center1=0, center2=0, fragment1={}, fragment2={}, energy_mode=0, fock_file="", output_file="NAdOs.mwfn")` | 键级密度 / 自然适应性轨道（菜单 9 选项 20）；返回 NAdO 系数、本征值、能量和 `.mwfn` 文本 |
 
 ### 弱相互作用
 

@@ -36,13 +36,35 @@ cmake --build build -j 16
 
 要给绑定指定解释器，传 `-DPython_EXECUTABLE=/path/to/python3`。
 
-不做任何安装。构建目录里有：
+构建目录里有：
 
 | 路径 | 内容 |
 |---|---|
 | `build/apps/openmtf/openmtf` | 命令行工具 |
 | `build/python/openmtf/` | Python 包（`__init__.py`、编译出的 `_core` 模块和 `viz/`） |
 | `build/tests/openmtf_tests` | 单元测试可执行文件 |
+
+### 安装
+
+用 CMake 安装命令行工具和许可证文件：
+
+```sh
+cmake --install build --component openmtf --prefix /path/to/prefix
+```
+
+命令位于 `<prefix>/bin/openmtf`。只把 Python 模块装进 site-packages：
+
+```sh
+cmake --install build --component python --prefix /path/to/site-packages
+```
+
+构建 Python wheel：
+
+```sh
+python3 -m pip wheel . --wheel-dir dist
+```
+
+绘图依赖仍是可选项；需要 Matplotlib 和 VTK 时安装 `openmtf[viz]`。
 
 ## 离线构建
 
