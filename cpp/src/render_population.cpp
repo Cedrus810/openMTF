@@ -143,6 +143,8 @@ std::string render_json(const Result<BondorderCommandResult>& result, JsonMode m
   } else if (const auto* r = std::get_if<BodResult>(&v)) {
     o = "{\"method\":20,\"eigenvalues\":" + n.v(r->eigenvalues);
     if (r->eigenvalues_beta.size()) o += ",\"eigenvalues_beta\":" + n.v(r->eigenvalues_beta);
+    if (r->energy.size()) o += ",\"energy\":" + n.v(r->energy);
+    if (r->energy_beta.size()) o += ",\"energy_beta\":" + n.v(r->energy_beta);
     o += "}";
   } else if (const auto* r = std::get_if<IbsiResult>(&v)) {
     o = "{\"method\":10,\"dg_pair\":" + n.m(r->dg_pair) + ",\"ibsi\":" + n.m(r->ibsi) + "}";

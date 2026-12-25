@@ -9,6 +9,15 @@ add_executable(openmtf_tests
   test_integrals.cpp
   test_matrix_analysis.cpp
   test_nbo.cpp
+  test_excitation.cpp
+  test_excitation_analysis.cpp
+  test_excitation_metrics.cpp
+  test_excitation_states.cpp
+  test_hole_electron.cpp
+  test_excitation_tools.cpp
+  test_spectrum.cpp
+  test_dos.cpp
+  test_polar.cpp
   test_gridproc.cpp
   test_weak.cpp
   test_fuzzy.cpp

@@ -120,7 +120,7 @@ def main():
         hdr.append(f"inline constexpr int k{n}[{len(v)}] = {{{', '.join(map(str, v))}}};  // 1-based theta indices as in Fortran")
     hdr += ["", "struct EanVrrArgs {", "  double pRPC2, pRPC2_2, rec_p2, MABpi, MexppRPC2;", "  double PA[3], PC[3];", "};", "",
             "double boys(double x, int n);  // boys_libreta (boysfunc.f90), implemented in libreta.cpp",
-            "inline double dot(const double* x, const double* y, int n) {",
+            "[[gnu::noinline]] inline double dot(const double* x, const double* y, int n) {",
             "  double s = 0;", "  for (int i = 0; i < n; ++i) s += x[i] * y[i];", "  return s;", "}", "",
             "using VrrFn = void (*)(const EanVrrArgs&, double*);",
             "using HrrFn = void (*)(const double*, double*);",

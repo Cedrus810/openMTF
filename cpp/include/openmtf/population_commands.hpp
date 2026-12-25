@@ -83,6 +83,8 @@ struct BondorderArgs {
   int orbital = 0;         ///< method 5: 1-based orbital; 0 = all occupied
   int bod_mode = 1;
   std::string bod_file;
+  int bod_energy = 0;
+  std::string bod_fock, bod_out;
   int ibsi_grid = 2, ibsi_igm = 0;
   int mcbo_type = 0;
   std::optional<Fragment> fragment1, fragment2;

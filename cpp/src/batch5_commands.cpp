@@ -6,17 +6,24 @@
 #include <cstdarg>
 #include <cstdio>
 #include <fstream>
+#include <filesystem>
 #include <limits>
+#include <optional>
 #include <sstream>
 
 #include "fortran_fmt.hpp"
+#include "showmat.hpp"
 #include "render_util.hpp"
 #include "command_util.hpp"
 #include "openmtf/export.hpp"
 #include "openmtf/cp2k_input.hpp"
 #include "openmtf/elements.hpp"
+#include "openmtf/excitation.hpp"
+#include "openmtf/excitation_analysis.hpp"
 #include "openmtf/geometry.hpp"
+#include "openmtf/gtf.hpp"
 #include "openmtf/io.hpp"
+#include "openmtf/matrix_analysis.hpp"
 #include "openmtf/pilot_commands.hpp"
 #include "openmtf/threads.hpp"
 #include "openmtf/wfn_write.hpp"
@@ -25,9 +32,11 @@
 #include "openmtf/grids.hpp"
 #include "openmtf/intgrid.hpp"
 #include "openmtf/nbo.hpp"
+#include "openmtf/orbtools.hpp"
 #include "openmtf/point_report.hpp"
 #include "openmtf/qcinput.hpp"
 #include "openmtf/scfmon.hpp"
+#include "openmtf/spectrum.hpp"
 #include "openmtf/weak.hpp"
 
 namespace openmtf {
@@ -61,6 +70,14 @@ Vec3 vec3_arg(const std::string& s, double unit) {
   if (v.size() != 3) throw std::invalid_argument("expected x,y,z: " + s);
   const double f = s.find_first_of("Aa") != std::string::npos ? 1.0 / kBohrToAngstrom : unit;
   return {v[0] * f, v[1] * f, v[2] * f};
+}
+
+PointCharge point_charge_arg(const std::string& s) {
+  const auto v = parse_list(s);
+  if (v.size() != 4) throw std::invalid_argument("expected point charge x,y,z,q: " + s);
+  for (double x : v)
+    if (!std::isfinite(x)) throw std::invalid_argument("point charge values must be finite: " + s);
+  return PointCharge{Vec3{v[0] / kBohrToAngstrom, v[1] / kBohrToAngstrom, v[2] / kBohrToAngstrom}, v[3]};
 }
 
 Fragment fragment_arg(const std::string& s) {
@@ -416,6 +433,646 @@ Result<Batch5CommandResult> run_nbo(const std::string& path, const ArgValues&) {
              ",\"naomo_beta\":" + render_util::mat_json(info.naomo_beta, strict);
       if (info.aonao.size()) s += ",\"aonao\":" + render_util::mat_json(info.aonao, strict);
       return s + "}";
+    };
+    r.value.legacy_json = payload(false) + "\n";
+    r.value.result_json = payload(true);
+  });
+}
+
+Result<Batch5CommandResult> run_excitation(const std::string& path, const ArgValues& v) {
+  Result<Batch5CommandResult> r;
+  r.meta = command_util::make_meta("excitation", path);
+  return command_util::guarded(r, [&] {
+    const int state = v.integer("--state");
+    std::optional<DensityDifferenceResult> ct;
+    if (v.flag("--ct")) {
+      ct = density_difference_ct(read_grid_file(path));
+      r.report = ct->report;
+      if (v.flag("--ct-cubes")) {
+        artifact(r, "Cpos.cub", ct->positive_cube);
+        artifact(r, "Cneg.cub", ct->negative_cube);
+      }
+    }
+    const bool matrix_file = !ct && v.has("--transition-matrix") && is_transition_matrix_file(path);
+    ExcitationData data;
+    if (!ct && !matrix_file) {
+      data = read_excitations(path);
+      r.report = format_excitation_summary(data);
+    }
+    for (const auto& edit : v.all("--set-coeff")) r.report += set_coefficients(data, state, edit);
+    if (v.has("--pairs")) r.report += "\n" + orbital_pair_table(data, state, v.real("--pairs"));
+    if (v.has("--export-state")) artifact(r, v.text("--export-state"), excited_state_text(data, state));
+    if (v.flag("--details")) {
+      for (const auto& s : data.states) {
+        r.report += strf("\nState %d: %.6f eV, multiplicity %s, %zu transitions\n", s.index, s.energy_ev,
+                         s.multiplicity > 0 ? std::to_string(s.multiplicity).c_str() : "?",
+                         s.transitions.size());
+        for (const auto& t : s.transitions) {
+          auto spin = [](Spin sp) { return sp == Spin::Alpha ? 'A' : sp == Spin::Beta ? 'B' : ' '; };
+          r.report += strf("  %6d%c %s %6d%c  %12.8f\n", t.left, spin(t.left_spin),
+                           t.direction == ExcitationDirection::Forward ? "->" : "<-", t.right,
+                           spin(t.right_spin), t.coefficient);
+        }
+      }
+    }
+
+    std::optional<TransitionDensityMatrices> tdm;
+    std::optional<NtoResult> nto;
+    std::optional<DeltaRResult> delta_r;
+    std::optional<TransitionDipoleDecomposition> dipole;
+    std::optional<IfctResult> ifct;
+    std::optional<CtsResult> cts;
+    std::optional<AtomicTransitionCharges> transcharge;
+    std::optional<MajorTransitionsResult> major;
+    std::optional<LambdaResult> lambda;
+    std::optional<GhostHunterResult> ghost;
+    std::optional<HoleElectronResult> he;
+    std::optional<HoleElectronContributions> he_mo, he_basis;
+    std::optional<HoleElectronAtoms> he_atoms;
+    std::optional<TransitionMatrixResult> tmat;
+    std::optional<DensityPolarizationResult> polar;
+    std::optional<StateDipoles> moments;
+    std::optional<Wavefunction> natural;
+    std::optional<DissymmetryResult> dissymmetry;
+    std::vector<std::vector<int>> fragments;
+    for (const auto& f : v.all("--frag")) fragments.push_back(fragment_arg(f));
+    const std::string wfn_path = v.text("--wfn");
+    const bool need_wfn = v.flag("--tdm") || v.flag("--nto") || v.flag("--delta-r") ||
+                          v.flag("--dipole-decomp") || v.flag("--ifct") || v.flag("--cts") ||
+                          v.flag("--transcharge") || v.flag("--major-transitions") || v.flag("--lambda") ||
+                          v.flag("--ghost-hunter") || v.flag("--density-polarization") ||
+                          v.flag("--state-dipoles") || v.flag("--natural-orbitals") || v.flag("--hole-electron") ||
+                          v.flag("--he-mo") || v.flag("--he-basis") || v.has("--he-atoms") ||
+                          v.has("--transition-matrix");
+    if (need_wfn && wfn_path.empty())
+      throw std::invalid_argument("--tdm, --nto, --delta-r, --dipole-decomp, --ifct, --cts, --transcharge, "
+                                  "--major-transitions, --lambda, --ghost-hunter, --density-polarization, --state-dipoles, "
+                                  "--natural-orbitals, --hole-electron, --he-mo, --he-basis, --he-atoms and "
+                                  "--transition-matrix require --wfn");
+    if (v.has("--g-factor")) {
+      dissymmetry = dissymmetry_factors(path, v.text("--g-factor") == "cpl");
+      r.report += "\n" + dissymmetry->report;
+      artifact(r, std::filesystem::path(path).filename().stem().string() + "_tran.vmd", dissymmetry->vmd_script);
+    }
+    if (!wfn_path.empty()) {
+      const Wavefunction w = read_wavefunction(wfn_path);
+      const std::string symmetry = v.text("--tdm-symmetrize");
+      const TdmSymmetry tdm_symmetry = symmetry == "mean"    ? TdmSymmetry::Mean
+                                       : symmetry == "sqrt2" ? TdmSymmetry::Sqrt2
+                                                             : TdmSymmetry::None;
+      if (v.flag("--tdm")) {
+        r.report += "\nGenerating transition density matrix...\n";
+        tdm = transition_density_matrices(w, data, state, static_cast<TransitionDensityType>(v.integer("--tdm-type")));
+        symmetrize(*tdm, tdm_symmetry);
+        const std::string out = v.text("--tdm-out");
+        if (tdm->beta.size() == 0) {
+          artifact(r, out, detail::showmatgau(tdm->alpha, "Transition density matrix", 0, "f14.8"));
+        } else {
+          artifact(r, out, detail::showmatgau(tdm->alpha + tdm->beta, "Total transition density matrix", 0, "f14.8"));
+          const std::filesystem::path p(out);
+          const std::filesystem::path pa = p.parent_path() / (p.stem().string() + "a.txt");
+          const std::filesystem::path pb = p.parent_path() / (p.stem().string() + "b.txt");
+          artifact(r, pa.string(), detail::showmatgau(tdm->alpha, "Alpha transition density matrix", 0, "f14.8"));
+          artifact(r, pb.string(), detail::showmatgau(tdm->beta, "Beta transition density matrix", 0, "f14.8"));
+        }
+        r.report += "Done!\n";
+      }
+      if (v.has("--transition-matrix")) {
+        const int contraction = v.integer("--transition-matrix");
+        Eigen::MatrixXd atoms;
+        if (matrix_file) {
+          atoms = read_transition_matrix(path, w, contraction);
+        } else {
+          TransitionDensityMatrices p = transition_density_matrices(w, data, state);
+          symmetrize(p, tdm_symmetry);
+          const std::string spin = v.text("--tm-spin");
+          if (spin != "total" && !p.beta.size())
+            throw std::invalid_argument("--tm-spin alpha and beta need an unrestricted wavefunction");
+          if (p.beta.size()) p.alpha = spin == "beta" ? p.beta : spin == "alpha" ? p.alpha : Eigen::MatrixXd(p.alpha + p.beta);
+          atoms = atom_transition_matrix(w, p.alpha, contraction);
+        }
+        tmat = transition_matrix_map(w, atoms, fragments, v.flag("--tm-hydrogens"), v.flag("--tm-normalize"));
+        r.report += "\n" + tmat->report;
+        artifact(r, "tmat.txt", tmat->text);
+      }
+      if (v.flag("--nto")) {
+        nto = natural_transition_orbitals(w, data, state);
+        r.report += "\n" + nto->report;
+        artifact(r, v.text("--nto-out"), mwfn_text(nto->orbitals, 0));
+      }
+      if (v.flag("--delta-r")) {
+        delta_r = delta_r_index(w, data, state);
+        r.report += "\n" + delta_r->report;
+        std::ostringstream text;
+        text << delta_r->report
+             << " Note: The configuration coefficients shown below have combined both excitation and de-excitation parts\n"
+             << " Sum of square of configuration coefficients: " << detail::fmt_F(delta_r->coefficient_sum_squares, 12, 6)
+             << "\n   #Pair     Orbitals      Coefficient     Contribution (Bohr and Angstrom)\n";
+        for (const auto& c : delta_r->contributions) {
+          auto spin = [](Spin sp) { return sp == Spin::Alpha ? 'A' : sp == Spin::Beta ? 'B' : ' '; };
+          const auto& t = data.states[static_cast<std::size_t>(state - 1)].transitions[static_cast<std::size_t>(c.pair - 1)];
+          text << detail::fmt_I(c.pair, 8) << detail::fmt_I(t.left, 7) << spin(c.left_spin) << " -> "
+               << detail::fmt_I(t.right, 7) << spin(c.right_spin)
+               << detail::fmt_F(c.coefficient, 16, 7) << "  " << detail::fmt_F(c.value_bohr, 16, 7) << "  "
+               << detail::fmt_F(c.value_angstrom, 16, 7) << "\n";
+        }
+        artifact(r, v.text("--delta-r-out"), text.str());
+      }
+      if (v.flag("--dipole-decomp")) {
+        const bool magnetic = v.text("--dipole-type") == "magnetic";
+        if (v.has("--state2") && magnetic)
+          throw std::invalid_argument("the magnetic transition dipole moment between two excited states is not decomposed");
+        dipole = v.has("--state2") ? decompose_state_pair_dipole(w, data, state, v.integer("--state2"))
+                 : magnetic ? decompose_magnetic_transition_dipole(w, data, state)
+                            : decompose_electric_transition_dipole(w, data, state);
+        r.report += "\n" + dipole->report;
+        std::ostringstream transdip;
+        transdip << " #Pair   Orbital trans. Coefficient      Transition dipole X/Y/Z   Norm (a.u.)\n";
+        for (std::size_t i = 0; i < dipole->orbital_pairs.size(); ++i) {
+          const auto& d = dipole->orbital_pairs[i];
+          const auto& t = data.states[static_cast<std::size_t>(state - 1)].transitions[i];
+          auto spin = [](Spin sp) { return sp == Spin::Alpha ? 'A' : sp == Spin::Beta ? 'B' : ' '; };
+          transdip << detail::fmt_I(d.pair, 7) << detail::fmt_I(t.left, 7) << spin(d.left_spin) << " "
+                   << (t.direction == ExcitationDirection::Forward ? "->" : "<-") << " " << detail::fmt_I(t.right, 7)
+                   << spin(d.right_spin) << detail::fmt_F(d.coefficient, 11, 6) << detail::fmt_F(d.dipole[0], 11, 6)
+                   << detail::fmt_F(d.dipole[1], 11, 6) << detail::fmt_F(d.dipole[2], 11, 6)
+                   << detail::fmt_F(d.norm, 11, 6) << "\n";
+        }
+        if (!v.has("--state2")) artifact(r, v.text("--transdip-out"), transdip.str());
+
+        const BasisLayout layout = basis_layout(w);
+        std::ostringstream trdip;
+        trdip << " Contribution of basis functions to transition dipole moment (X,Y,Z, in a.u.) derived by Mulliken partition:\n";
+        for (int i = 0; i < w.basis->nbasis(); ++i) {
+          const int atm = layout.basis_atom[static_cast<std::size_t>(i)];
+          trdip << detail::fmt_I(i + 1, 5) << "#    Shell:" << detail::fmt_I(layout.basis_shell[static_cast<std::size_t>(i)] + 1, 5)
+                << "   Center:" << detail::fmt_I(atm + 1, 5) << "(" << w.atoms[static_cast<std::size_t>(atm)].symbol
+                << ")   Type:" << gtf_name(layout.basis_type[static_cast<std::size_t>(i)])
+                << detail::fmt_F(dipole->basis_contribution(0, i), 12, 6)
+                << detail::fmt_F(dipole->basis_contribution(1, i), 12, 6)
+                << detail::fmt_F(dipole->basis_contribution(2, i), 12, 6) << "\n";
+        }
+        trdip << "\n Contribution from atoms to transition dipole moment (X,Y,Z, in a.u.) derived by Mulliken partition:\n";
+        for (int i = 0; i < w.natoms(); ++i)
+          trdip << detail::fmt_I(i + 1, 5) << "(" << w.atoms[static_cast<std::size_t>(i)].symbol
+                << "):" << detail::fmt_F(dipole->atom_contribution(0, i), 12, 6)
+                << detail::fmt_F(dipole->atom_contribution(1, i), 12, 6)
+                << detail::fmt_F(dipole->atom_contribution(2, i), 12, 6) << "\n";
+        trdip << "\n Transition dipole moment in X/Y/Z" << detail::fmt_F(dipole->total[0], 12, 6)
+              << detail::fmt_F(dipole->total[1], 12, 6) << detail::fmt_F(dipole->total[2], 12, 6) << " a.u.\n";
+        artifact(r, v.text("--trdip-out"), trdip.str());
+        if (v.flag("--atom-dipole-matrix")) {
+          static const char* axis[3] = {"X", "Y", "Z"};
+          for (std::size_t k = 0; k < 3; ++k)
+            artifact(r, std::string("AAtrdip") + axis[k] + ".txt",
+                     detail::showmatgau(dipole->atom_matrices[k], std::string("Atom transition dipole moment matrix (") + axis[k] + " component)", 0, "f14.8"));
+          artifact(r, "AAtrdip.txt", detail::showmatgau(dipole->atom_total_matrix, "Atom transition dipole moment matrix (total)", 0, "f14.8"));
+        }
+      }
+      if (v.flag("--state-dipoles")) {
+        moments = state_dipoles(w, data, v.text("--dipole-type") == "magnetic", v.flag("--ground-only"));
+        const std::string text = moments->text();
+        r.report += "\n" + text;
+        artifact(r, "transdipmom.txt", text);
+        if (const std::string s = moments->sos_text(); !s.empty()) artifact(r, "SOS.txt", s);
+        if (const std::string s = moments->state_text(); !s.empty()) artifact(r, "dipmom.txt", s);
+      }
+      if (v.flag("--natural-orbitals")) {
+        natural = excited_state_natural_orbitals(w, data, state, v.real("--no-threshold"));
+        const std::string name = strf("NO_%04d.mwfn", state);
+        r.report += "\n Natural orbitals of excited state" + detail::fmt_I(state, 5) + " are exported to " + name + "\n Occupation numbers:\n";
+        for (std::size_t i = 0; i < natural->occ.size(); ++i)
+          r.report += detail::fmt_F(natural->occ[i], 12, 6) + ((i + 1) % 6 == 0 || i + 1 == natural->occ.size() ? "\n" : "");
+        artifact(r, name, mwfn_text(*natural, 0));
+      }
+      if (v.flag("--ifct")) {
+        if (fragments.empty()) throw std::invalid_argument("--ifct requires at least one --frag");
+        ifct = interfragment_charge_transfer(w, data, state, fragments);
+        r.report += "\n" + ifct->report;
+        artifact(r, v.text("--ifct-out"), ifct->report);
+        artifact(r, "atmCTmat.txt", detail::showmatgau(ifct->atom_ct_matrix, "atom-atom charge transfer matrix", 0, "f14.8"));
+      }
+      if (v.flag("--cts")) {
+        if (fragments.size() < 2) throw std::invalid_argument("--cts requires at least two --frag options");
+        cts = charge_transfer_spectrum(w, data, fragments);
+        r.report += "\n" + cts->report;
+        artifact(r, "IFCTdata.txt", cts->ifct_data);
+        artifact(r, "IFCTmajor.txt", cts->ifct_major);
+        for (const auto& [name, text] : cts->files) artifact(r, name, text);
+      }
+      if (v.flag("--transcharge")) {
+        transcharge = mulliken_transition_charges(w, data, state);
+        r.report += "\n" + transcharge->report;
+        if (transcharge->open_shell) {
+          artifact(r, "atmtrchga.chg", transcharge->alpha_file);
+          artifact(r, "atmtrchgb.chg", transcharge->beta_file);
+        } else {
+          artifact(r, "atmtrchg.chg", transcharge->alpha_file);
+        }
+      }
+      if (v.flag("--major-transitions")) {
+        major = major_mo_transitions(w, data, v.real("--major-threshold"));
+        r.report += "\n" + major->report;
+        std::string out = v.text("--major-out");
+        if (out.empty()) out = std::filesystem::path(path).filename().stem().string() + "_exc.txt";
+        artifact(r, out, major->file_text);
+      }
+      if (v.flag("--lambda")) {
+        lambda = lambda_index(w, data, state, v.real("--lambda-threshold"));
+        r.report += "\n" + lambda->report;
+        artifact(r, v.text("--lambda-out"), lambda->file_text);
+      }
+      if (v.flag("--ghost-hunter")) {
+        ghost = ghost_hunter_index(w, data, state, v.integer("--ghost-grid-quality"), v.real("--ghost-aug3d"),
+                                   v.real("--ghost-cross-threshold"), resolve_nthreads(v.integer("--ghost-nthreads")),
+                                   v.flag("--ghost-cubes"));
+        r.report += "\n" + ghost->report;
+        artifact(r, v.text("--ghost-out"), ghost->report);
+        for (const auto& [name, text] : ghost->cubes) artifact(r, name, text);
+      }
+      if (v.flag("--hole-electron")) {
+        std::vector<std::string> grids;
+        if (v.text("--he-cubes") == "all") {
+          for (const auto& name : hole_electron_grid_names())
+            if (v.flag("--he-magnetic") || name.rfind("magdip", 0) != 0) grids.push_back(name);
+        } else {
+          std::istringstream list(v.text("--he-cubes"));
+          for (std::string name; std::getline(list, name, ',');) grids.push_back(name);
+        }
+        HoleElectronOptions o;
+        o.grid_quality = v.integer("--ghost-grid-quality");
+        o.aug3d = v.real("--ghost-aug3d");
+        o.cross_threshold = v.real("--ghost-cross-threshold");
+        o.nthreads = resolve_nthreads(v.integer("--ghost-nthreads"));
+        o.magnetic = v.flag("--he-magnetic");
+        o.coulomb = v.flag("--he-coulomb");
+        const auto& known = hole_electron_grid_names();
+        for (const auto& name : grids) {
+          if (std::find(known.begin(), known.end(), name) == known.end()) {
+            std::string all;
+            for (const auto& k : known) all += " " + k;
+            throw std::invalid_argument("--he-cubes: unknown grid '" + name + "'; known:" + all);
+          }
+          if (name.rfind("magdip", 0) == 0) o.magnetic = true;
+        }
+        he = hole_electron_analysis(w, data, state, o);
+        r.report += "\n" + he->report;
+        artifact(r, v.text("--he-out"), he->report);
+        for (const auto& name : grids) artifact(r, hole_electron_cube_name(name), cube_text(w, he->grid, he->values(name)));
+      }
+      if (v.flag("--he-mo")) {
+        he_mo = hole_electron_orbitals(w, data, state, v.real("--he-threshold"));
+        r.report += "\n" + he_mo->report;
+      }
+      if (v.flag("--he-basis")) {
+        he_basis = hole_electron_basis(w, data, state, v.real("--he-threshold"));
+        r.report += "\n" + he_basis->report;
+      }
+      if (v.has("--he-atoms")) {
+        const auto composition = v.text("--he-atoms") == "mulliken"
+                                     ? hole_electron_mulliken(w, data, state)
+                                     : hole_electron_hirshfeld(w, data, state, resolve_nthreads(v.integer("--ghost-nthreads")));
+        he_atoms = hole_electron_atoms(w, composition, fragments);
+        r.report += "\n" + he_atoms->report;
+        artifact(r, "he_atm.txt", he_atoms->atom_text);
+        artifact(r, "he_atmnoh.txt", he_atoms->heavy_atom_text);
+        if (!fragments.empty()) artifact(r, "he_frag.txt", he_atoms->fragment_text);
+      }
+      if (v.flag("--density-polarization")) {
+        std::vector<PointCharge> charges;
+        for (const auto& text : v.all("--charge")) charges.push_back(point_charge_arg(text));
+        if (charges.empty()) throw std::invalid_argument("--density-polarization requires at least one --charge");
+        const GridSpec grid = grid_fixed_spacing(w, 5, {v.real("--polar-spacing")}, v.real("--polar-aug3d"));
+        polar = density_polarization(w, data, charges, grid, v.integer("--polar-state"),
+                                     resolve_nthreads(v.integer("--polar-nthreads")), v.flag("--polar-cubes"));
+        r.report += "\n" + polar->report;
+        artifact(r, v.text("--polar-out"), polar->report);
+        for (const auto& [name, text] : polar->cubes) artifact(r, name, text);
+      }
+    }
+
+    auto payload = [&](bool strict) {
+      auto num = [&](double x) { return strict ? strict_number(x) : legacy_number(x); };
+      const char* program = data.program == ExcitationProgram::Gaussian ? "gaussian"
+                              : data.program == ExcitationProgram::Orca    ? "orca"
+                                                                           : "plain_text";
+      std::string s = "{\"program\":" + json_quote(program) + ",\"nstates\":" +
+                      std::to_string(data.states.size()) + ",\"states\":[";
+      for (std::size_t i = 0; i < data.states.size(); ++i) {
+        if (i) s += ",";
+        const auto& st = data.states[i];
+        s += "{\"index\":" + std::to_string(st.index) + ",\"multiplicity\":" +
+             std::to_string(st.multiplicity) + ",\"energy_ev\":" + num(st.energy_ev) +
+             ",\"energy_hartree\":" + num(st.energy_hartree) + ",\"wavelength_nm\":" +
+             num(st.wavelength_nm) + ",\"oscillator_strength\":" + num(st.oscillator_strength) +
+             ",\"label\":" + json_quote(st.label) + ",\"electric_dipole\":[" +
+             num(st.electric_dipole[0]) + "," + num(st.electric_dipole[1]) + "," +
+             num(st.electric_dipole[2]) + "],\"transitions\":[";
+        for (std::size_t k = 0; k < st.transitions.size(); ++k) {
+          if (k) s += ",";
+          const auto& t = st.transitions[k];
+          s += "{\"left\":" + std::to_string(t.left) + ",\"right\":" + std::to_string(t.right) +
+               ",\"coefficient\":" + num(t.coefficient) + ",\"direction\":" +
+               json_quote(t.direction == ExcitationDirection::Forward ? "forward" : "backward") +
+               ",\"left_spin\":" + std::to_string(static_cast<int>(t.left_spin)) +
+               ",\"right_spin\":" + std::to_string(static_cast<int>(t.right_spin)) + "}";
+        }
+        s += "]}";
+      }
+      s += "]";
+      if (tdm || nto || delta_r || dipole || ifct || cts || transcharge || major || lambda || ghost || polar || moments ||
+          natural || dissymmetry || he || he_mo || he_basis || he_atoms || tmat || ct) {
+        s += ",\"analysis\":{\"state\":" + std::to_string(v.integer("--state"));
+        if (tdm) {
+          s += ",\"tdm_type\":" + std::to_string(v.integer("--tdm-type")) +
+               ",\"tdm_alpha\":" + render_util::mat_json(tdm->alpha, strict);
+          if (tdm->beta.size()) s += ",\"tdm_beta\":" + render_util::mat_json(tdm->beta, strict);
+        }
+        if (nto) {
+          s += ",\"nto_occupied_alpha\":" + render_util::values_json(nto->occupied_eigenvalues_alpha, strict) +
+               ",\"nto_pairs_alpha\":" + render_util::values_json(nto->pair_eigenvalues_alpha, strict);
+          if (nto->pair_eigenvalues_beta.size())
+            s += ",\"nto_occupied_beta\":" + render_util::values_json(nto->occupied_eigenvalues_beta, strict) +
+                 ",\"nto_pairs_beta\":" + render_util::values_json(nto->pair_eigenvalues_beta, strict);
+        }
+        if (moments) {
+          s += std::string(",\"state_dipoles\":{\"type\":") + (moments->magnetic ? "\"magnetic\"" : "\"electric\"") + ",\"moment\":[";
+          for (std::size_t k = 0; k < 3; ++k) s += (k ? "," : "") + render_util::mat_json(moments->moment[k], strict);
+          s += "],\"nuclear\":[" + num(moments->nuclear[0]) + "," + num(moments->nuclear[1]) + "," + num(moments->nuclear[2]) + "]}";
+        }
+        if (natural)
+          s += ",\"natural_occupations\":" +
+               render_util::values_json(Eigen::Map<const Eigen::VectorXd>(natural->occ.data(), static_cast<Eigen::Index>(natural->occ.size())), strict);
+        if (dissymmetry) {
+          s += ",\"dissymmetry\":[";
+          for (std::size_t i = 0; i < dissymmetry->states.size(); ++i) {
+            const auto& d = dissymmetry->states[i];
+            auto vec = [&](const std::array<double, 3>& x) { return "[" + num(x[0]) + "," + num(x[1]) + "," + num(x[2]) + "]"; };
+            s += std::string(i ? "," : "") + "{\"wavelength_nm\":" + num(d.wavelength_nm) + ",\"electric\":" + vec(d.electric) + ",\"magnetic\":" + vec(d.magnetic) +
+                 ",\"angle\":" + num(d.angle_degree) + ",\"rotatory_strength\":" + num(d.rotatory_strength) + ",\"dipole_strength\":" + num(d.dipole_strength) +
+                 ",\"g\":" + num(d.g) + "}";
+          }
+          s += "]";
+        }
+        if (delta_r) {
+          s += ",\"delta_r\":{\"value_bohr\":" + num(delta_r->value_bohr) +
+               ",\"value_angstrom\":" + num(delta_r->value_angstrom) +
+               ",\"coefficient_sum_squares\":" + num(delta_r->coefficient_sum_squares) +
+               ",\"contributions\":[";
+          for (std::size_t i = 0; i < delta_r->contributions.size(); ++i) {
+            if (i) s += ",";
+            const auto& c = delta_r->contributions[i];
+            s += "{\"pair\":" + std::to_string(c.pair) + ",\"left\":" + std::to_string(c.left) +
+                 ",\"right\":" + std::to_string(c.right) + ",\"coefficient\":" + num(c.coefficient) +
+                 ",\"distance_bohr\":" + num(c.distance_bohr) + ",\"value_bohr\":" + num(c.value_bohr) +
+                 ",\"value_angstrom\":" + num(c.value_angstrom) + "}";
+          }
+          s += "]}";
+        }
+        if (dipole) {
+          s += ",\"dipole\":{\"total\":[" + num(dipole->total[0]) + "," + num(dipole->total[1]) + "," +
+               num(dipole->total[2]) + "],\"norm\":" + num(dipole->norm) +
+               ",\"oscillator_strength\":" + num(dipole->oscillator_strength) +
+               ",\"basis_contribution\":" + render_util::mat_json(dipole->basis_contribution, strict) +
+               ",\"atom_contribution\":" + render_util::mat_json(dipole->atom_contribution, strict) +
+               ",\"atom_matrices\":[";
+          for (int k = 0; k < 3; ++k) {
+            if (k) s += ",";
+            s += render_util::mat_json(dipole->atom_matrices[static_cast<std::size_t>(k)], strict);
+          }
+          s += "],\"atom_total_matrix\":" + render_util::mat_json(dipole->atom_total_matrix, strict) +
+               ",\"orbital_pairs\":[";
+          for (std::size_t i = 0; i < dipole->orbital_pairs.size(); ++i) {
+            if (i) s += ",";
+            const auto& d = dipole->orbital_pairs[i];
+            s += "{\"pair\":" + std::to_string(d.pair) + ",\"left\":" + std::to_string(d.left) +
+                 ",\"right\":" + std::to_string(d.right) + ",\"coefficient\":" + num(d.coefficient) +
+                 ",\"dipole\":[" + num(d.dipole[0]) + "," + num(d.dipole[1]) + "," + num(d.dipole[2]) +
+                 "],\"norm\":" + num(d.norm) + "}";
+          }
+          s += "]}";
+        }
+        auto ifct_json = [&](const IfctResult& x) {
+          std::string j = "{\"fragment_hole\":" + render_util::values_json(x.fragment_hole, strict) +
+                          ",\"fragment_electron\":" + render_util::values_json(x.fragment_electron, strict) +
+                          ",\"ct_matrix\":" + render_util::mat_json(x.ct_matrix, strict) +
+                          ",\"population_variation\":" + render_util::values_json(x.population_variation, strict) +
+                          ",\"intrinsic_ct\":" + num(x.intrinsic_ct) + ",\"intrinsic_le\":" + num(x.intrinsic_le);
+          if (x.apparent_ct) j += ",\"apparent_ct\":" + num(*x.apparent_ct);
+          if (x.apparent_le) j += ",\"apparent_le\":" + num(*x.apparent_le);
+          j += ",\"atom_ct_matrix\":" + render_util::mat_json(x.atom_ct_matrix, strict) + "}";
+          return j;
+        };
+        if (ifct) s += ",\"ifct\":" + ifct_json(*ifct);
+        if (cts) {
+          s += ",\"cts\":{\"states\":[";
+          for (std::size_t i = 0; i < cts->states.size(); ++i) {
+            if (i) s += ",";
+            s += ifct_json(cts->states[i]);
+          }
+          s += "],\"ifct_data\":" + json_quote(cts->ifct_data) + ",\"ifct_major\":" + json_quote(cts->ifct_major) + "}";
+        }
+        if (transcharge) {
+          s += ",\"transcharge\":{\"open_shell\":" + std::string(transcharge->open_shell ? "true" : "false") +
+               ",\"alpha\":" + render_util::values_json(transcharge->alpha, strict);
+          if (transcharge->open_shell) s += ",\"beta\":" + render_util::values_json(transcharge->beta, strict);
+          s += ",\"report\":" + json_quote(transcharge->report) + "}";
+        }
+        if (major) {
+          s += ",\"major_transitions\":{\"threshold_percent\":" + num(major->threshold_percent) + ",\"states\":[";
+          for (std::size_t i = 0; i < major->states.size(); ++i) {
+            if (i) s += ",";
+            s += "[";
+            for (std::size_t j = 0; j < major->states[i].size(); ++j) {
+              if (j) s += ",";
+              const auto& m = major->states[i][j];
+              s += "{\"pair\":" + std::to_string(m.pair) + ",\"left\":" + std::to_string(m.left) +
+                   ",\"right\":" + std::to_string(m.right) + ",\"coefficient\":" + num(m.coefficient) +
+                   ",\"contribution_percent\":" + num(m.contribution_percent) + ",\"direction\":" +
+                   json_quote(m.direction == ExcitationDirection::Forward ? "forward" : "backward") + "}";
+            }
+            s += "]";
+          }
+          s += "],\"report\":" + json_quote(major->report) + ",\"file_text\":" + json_quote(major->file_text) + "}";
+        }
+        if (lambda) {
+          s += ",\"lambda\":{\"value\":" + num(lambda->value) +
+               ",\"coefficient_sum_squares\":" + num(lambda->coefficient_sum_squares) +
+               ",\"threshold\":" + num(lambda->threshold) + ",\"contributions\":[";
+          for (std::size_t i = 0; i < lambda->contributions.size(); ++i) {
+            if (i) s += ",";
+            const auto& c = lambda->contributions[i];
+            s += "{\"pair\":" + std::to_string(c.pair) + ",\"left\":" + std::to_string(c.left) +
+                 ",\"right\":" + std::to_string(c.right) + ",\"coefficient\":" + num(c.coefficient) +
+                 ",\"overlap\":" + num(c.overlap) + ",\"contribution\":" + num(c.contribution) + "}";
+          }
+          s += "],\"report\":" + json_quote(lambda->report) + ",\"file_text\":" + json_quote(lambda->file_text) + "}";
+        }
+        if (ghost) {
+          s += ",\"ghost_hunter\":{\"hole_integral\":" + num(ghost->hole_integral) +
+               ",\"electron_integral\":" + num(ghost->electron_integral) +
+               ",\"transition_integral\":" + num(ghost->transition_integral) +
+               ",\"sm_index\":" + num(ghost->sm_index) + ",\"sr_index\":" + num(ghost->sr_index) +
+               ",\"distance_bohr\":" + num(ghost->distance_bohr) +
+               ",\"distance_angstrom\":" + num(ghost->distance_angstrom) +
+               ",\"ghost_index_ev\":" + num(ghost->ghost_index_ev) +
+               ",\"ghost_first_ev\":" + num(ghost->ghost_first_ev) +
+               ",\"ghost_second_ev\":" + num(ghost->ghost_second_ev) +
+               ",\"excitation_energy_ev\":" + num(ghost->excitation_energy_ev) +
+               ",\"probable_ghost\":" + std::string(ghost->probable_ghost ? "true" : "false") +
+               ",\"grid\":{\"nx\":" + std::to_string(ghost->grid.nx) + ",\"ny\":" + std::to_string(ghost->grid.ny) +
+               ",\"nz\":" + std::to_string(ghost->grid.nz) + "},\"report\":" + json_quote(ghost->report) + "}";
+        }
+        if (he) {
+          auto vec = [&](const auto& x) { return "[" + num(x[0]) + "," + num(x[1]) + "," + num(x[2]) + "]"; };
+          s += ",\"hole_electron\":{\"hole_integral\":" + num(he->hole_integral) + ",\"electron_integral\":" + num(he->electron_integral) +
+               ",\"transition_integral\":" + num(he->transition_integral) + ",\"transition_dipole\":" + vec(he->transition_dipole);
+          if (he->magnetic_density.size()) s += ",\"transition_magnetic_dipole\":" + vec(he->transition_magnetic_dipole);
+          s += ",\"sm_index\":" + num(he->sm_index) + ",\"sr_index\":" + num(he->sr_index) + ",\"hole_centroid_bohr\":" +
+               vec(he->hole_centroid_bohr) + ",\"electron_centroid_bohr\":" + vec(he->electron_centroid_bohr) + ",\"distance_bohr\":" +
+               num(he->distance_bohr) + ",\"dipole_variation\":" + vec(he->dipole_variation) + ",\"hole_rmsd_bohr\":" + vec(he->hole_rmsd_bohr) +
+               ",\"electron_rmsd_bohr\":" + vec(he->electron_rmsd_bohr) + ",\"h_bohr\":" + vec(he->h_bohr) + ",\"h_ct_bohr\":" +
+               num(he->h_ct_bohr) + ",\"h_index_bohr\":" + num(he->h_index_bohr) + ",\"t_index_bohr\":" + num(he->t_index_bohr) +
+               ",\"hdi\":" + num(he->hdi) + ",\"edi\":" + num(he->edi) + ",\"ghost_index_ev\":" + num(he->ghost_index_ev);
+          if (he->coulomb_hartree) s += ",\"coulomb_hartree\":" + num(*he->coulomb_hartree);
+          s += "}";
+        }
+        if (tmat)
+          s += ",\"transition_matrix\":{\"atoms\":" + render_util::mat_json(tmat->atoms, strict) + ",\"map\":" +
+               render_util::mat_json(tmat->map, strict) + ",\"normalization\":" + num(tmat->normalization) + "}";
+        if (ct) {
+          auto part = [&](const DensityPart& x) {
+            auto vec = [&](const Vec3& y) { return "[" + num(y[0]) + "," + num(y[1]) + "," + num(y[2]) + "]"; };
+            return "{\"integral\":" + num(x.integral) + ",\"centroid_bohr\":" + vec(x.centroid_bohr) + ",\"rmsd_bohr\":" + vec(x.rmsd_bohr) + "}";
+          };
+          s += ",\"ct\":{\"positive\":" + part(ct->positive) + ",\"negative\":" + part(ct->negative) + ",\"distance_bohr\":" +
+               num(ct->distance_bohr) + ",\"h_ct_bohr\":" + num(ct->h_ct_bohr) + ",\"h_index_bohr\":" + num(ct->h_index_bohr) +
+               ",\"t_index_bohr\":" + num(ct->t_index_bohr) + ",\"delta_sigma_bohr\":" + num(ct->delta_sigma_bohr) + ",\"overlap\":" +
+               num(ct->overlap) + "}";
+        }
+        for (const auto& [name, c] : {std::pair{"he_mo", &he_mo}, std::pair{"he_basis", &he_basis}})
+          if (*c)
+            s += std::string(",\"") + name + "\":{\"hole\":" + render_util::values_json((*c)->hole, strict) + ",\"electron\":" +
+                 render_util::values_json((*c)->electron, strict) + ",\"hole_sum\":" + num((*c)->hole_sum) + ",\"electron_sum\":" +
+                 num((*c)->electron_sum) + "}";
+        if (he_atoms) {
+          s += ",\"he_atoms\":{\"atoms\":" + render_util::mat_json(he_atoms->atoms, strict);
+          if (he_atoms->fragments.size()) s += ",\"fragments\":" + render_util::mat_json(he_atoms->fragments, strict);
+          s += "}";
+        }
+        if (polar) {
+          s += ",\"density_polarization\":{\"selected_state\":" + std::to_string(polar->selected_state) +
+               ",\"total_e2_hartree\":" + num(polar->total_e2_hartree) +
+               ",\"total_e2_ev\":" + num(polar->total_e2_ev) +
+               ",\"total_e2_kj_mol\":" + num(polar->total_e2_kj_mol) +
+               ",\"integral\":" + num(polar->integral) +
+               ",\"amount_electrons\":" + num(polar->amount_electrons) +
+               ",\"grid\":{\"nx\":" + std::to_string(polar->grid.nx) +
+               ",\"ny\":" + std::to_string(polar->grid.ny) +
+               ",\"nz\":" + std::to_string(polar->grid.nz) + "},\"charges\":[";
+          for (std::size_t i = 0; i < polar->charges.size(); ++i) {
+            if (i) s += ",";
+            const auto& q = polar->charges[i];
+            s += "{\"xyz_bohr\":[" + num(q.xyz_bohr[0]) + "," + num(q.xyz_bohr[1]) + "," +
+                 num(q.xyz_bohr[2]) + "],\"value\":" + num(q.value) + "}";
+          }
+          s += "],\"states\":[";
+          for (std::size_t i = 0; i < polar->states.size(); ++i) {
+            if (i) s += ",";
+            const auto& c = polar->states[i];
+            s += "{\"state_index\":" + std::to_string(c.state_index) +
+                 ",\"energy_hartree\":" + num(c.energy_hartree) +
+                 ",\"integral\":" + num(c.integral) + ",\"c_k\":" + num(c.c_k) +
+                 ",\"e2_hartree\":" + num(c.e2_hartree) +
+                 ",\"e2_kj_mol\":" + num(c.e2_kj_mol) + "}";
+          }
+          s += "],\"sorted_states\":[";
+          for (std::size_t i = 0; i < polar->sorted_states.size(); ++i) {
+            if (i) s += ",";
+            s += std::to_string(polar->sorted_states[i]);
+          }
+          s += "],\"report\":" + json_quote(polar->report) + "}";
+        }
+        s += "}";
+      }
+      return s + "}";
+    };
+    r.value.legacy_json = payload(false) + "\n";
+    r.value.result_json = payload(true);
+  });
+}
+
+Result<Batch5CommandResult> run_spectrum(const std::string& path, const ArgValues& v) {
+  Result<Batch5CommandResult> r;
+  r.meta = command_util::make_meta("spectrum", path);
+  return command_util::guarded(r, [&] {
+    const SpectrumType type = spectrum_type_from_string(v.text("--type"));
+    const int rotatory_form = v.text("--rotatory-form") == "length" ? 1 : 2;
+    SpectrumData data = read_spectrum(path, type, rotatory_form, v.integer("--roa-type"),
+                                      v.integer("--incident-frequency"));
+    SpectrumOptions options = default_spectrum_options(type);
+    if (!v.text("--broadening").empty())
+      options.broadening = broadening_function_from_string(v.text("--broadening"));
+    if (!v.text("--unit").empty()) options.unit = spectrum_unit_from_string(v.text("--unit"));
+    if (type == SpectrumType::UVVis && options.unit == SpectrumUnit::ThousandWavenumber && v.text("--scale").empty())
+      options.scale = 1.0 / 4.32e-6;
+    if (!v.text("--scale").empty()) options.scale = v.real("--scale");
+    if (!v.text("--fwhm").empty()) {
+      const double fwhm = v.real("--fwhm");
+      if (fwhm <= 0.0) throw std::invalid_argument("--fwhm must be positive");
+      for (auto& line : data.lines) line.fwhm = fwhm;
+    }
+    options.gaussian_weight = v.real("--gaussian-weight");
+    options.shift = v.real("--shift");
+    options.npoints = v.integer("--points");
+    if (v.has("--xlow") != v.has("--xhigh"))
+      throw std::invalid_argument("--xlow and --xhigh must be provided together");
+    if (v.has("--xlow")) {
+      options.auto_range = false;
+      options.xlow = v.real("--xlow");
+      options.xhigh = v.real("--xhigh");
+    }
+    const SpectrumResult result = compute_spectrum(data, options);
+    r.report = result.report;
+    artifact(r, v.text("--curve-out"), result.curve_text);
+    artifact(r, v.text("--line-out"), result.line_text);
+    artifact(r, v.text("--transition-out"), result.transition_text);
+
+    auto payload = [&](bool strict) {
+      auto num = [&](double x) { return strict ? strict_number(x) : legacy_number(x); };
+      const char* program = data.program == SpectrumProgram::Gaussian ? "gaussian"
+                               : data.program == SpectrumProgram::Orca    ? "orca"
+                                                                            : "plain_text";
+      const char* type_name = type == SpectrumType::IR      ? "ir"
+                              : type == SpectrumType::Raman ? "raman"
+                              : type == SpectrumType::UVVis ? "uv-vis"
+                              : type == SpectrumType::ECD   ? "ecd"
+                              : type == SpectrumType::VCD   ? "vcd"
+                                                             : "roa";
+      const char* broadening = options.broadening == BroadeningFunction::Lorentzian ? "lorentzian"
+                             : options.broadening == BroadeningFunction::Gaussian  ? "gaussian"
+                                                                                  : "pseudo-voigt";
+      const char* unit = options.unit == SpectrumUnit::Wavenumber        ? "cm-1"
+                         : options.unit == SpectrumUnit::Ev             ? "ev"
+                         : options.unit == SpectrumUnit::Nm             ? "nm"
+                                                                         : "1000cm-1";
+      std::string s = "{\"type\":" + json_quote(type_name) + ",\"program\":" + json_quote(program) +
+                      ",\"nlines\":" + std::to_string(data.lines.size()) + ",\"lines\":[";
+      for (std::size_t i = 0; i < data.lines.size(); ++i) {
+        if (i) s += ",";
+        const auto& line = data.lines[i];
+        s += "{\"index\":" + std::to_string(line.index) + ",\"position\":" + num(line.position) +
+             ",\"strength\":" + num(line.strength) + ",\"fwhm\":" + num(line.fwhm) + "}";
+      }
+      s += "],\"options\":{\"broadening\":" + json_quote(broadening) + ",\"gaussian_weight\":" +
+           num(options.gaussian_weight) + ",\"scale\":" + num(options.scale) + ",\"shift\":" +
+           num(options.shift) + ",\"points\":" + std::to_string(options.npoints) + ",\"unit\":" +
+           json_quote(unit) + "},\"x\":" + render_util::values_json(result.x, strict) +
+           ",\"y\":" + render_util::values_json(result.y, strict) +
+           ",\"line_x\":" + render_util::values_json(result.line_x, strict) +
+           ",\"line_y\":" + render_util::values_json(result.line_y, strict) +
+           ",\"report\":" + json_quote(result.report) + "}";
+      return s;
     };
     r.value.legacy_json = payload(false) + "\n";
     r.value.result_json = payload(true);

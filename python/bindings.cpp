@@ -10,6 +10,8 @@
 #include "openmtf/command_spec.hpp"
 #include "openmtf/density.hpp"
 #include "openmtf/elements.hpp"
+#include "openmtf/excitation.hpp"
+#include "openmtf/excitation_analysis.hpp"
 #include "openmtf/errors.hpp"
 #include "openmtf/grids.hpp"
 #include "openmtf/gridproc.hpp"
@@ -37,9 +39,11 @@
 #include "openmtf/export.hpp"
 #include "openmtf/qcinput.hpp"
 #include "openmtf/scfmon.hpp"
+#include "openmtf/spectrum.hpp"
 #include "openmtf/cp2k_input.hpp"
 #include "openmtf/modwfn.hpp"
 #include "openmtf/otherfunc.hpp"
+#include "openmtf/orbtools.hpp"
 
 namespace py = pybind11;
 using namespace openmtf;
@@ -464,6 +468,10 @@ py::object run_b5(const std::string& command, const std::string& path, const Arg
   if (command == "grid") return run([&] { return run_grid(path, v); });
   if (command == "aom") return run([&] { return run_aom(path, v); });
   if (command == "nbo") return run([&] { return run_nbo(path, v); });
+  if (command == "excitation") return run([&] { return run_excitation(path, v); });
+  if (command == "spectrum") return run([&] { return run_spectrum(path, v); });
+  if (command == "dos") return run([&] { return run_dos(path, v); });
+  if (command == "polar") return run([&] { return run_polar(path, v); });
   if (command == "aigm") return run([&] { return run_aigm(path, v); });
   if (command == "anci") return run([&] { return run_anci(path, v); });
   if (command == "vdwpot") return run([&] { return run_vdwpot(path, v); });
@@ -528,8 +536,8 @@ py::object run_command(const std::string& command, const std::string& path, cons
       command == "etsnocv" || command == "other")
     return run_b4(command, path, run_arguments(*spec, kw));
   if (command == "point-report" || command == "intgrid" || command == "line" || command == "plane" ||
-      command == "grid" || command == "aom" || command == "nbo" || command == "aigm" || command == "anci" ||
-      command == "vdwpot" || command == "fuzzy" || command == "export" || command == "scfmon")
+      command == "grid" || command == "aom" || command == "nbo" || command == "excitation" || command == "spectrum" || command == "dos" || command == "polar" || command == "aigm" ||
+      command == "anci" || command == "vdwpot" || command == "fuzzy" || command == "export" || command == "scfmon")
     return run_b5(command, path, run_arguments(*spec, kw));
   const RunArgs a(*spec, kw);
   const Wavefunction w = read_wavefunction(path);
@@ -1334,7 +1342,7 @@ PYBIND11_MODULE(_core, m) {
       .def(
           "bod_nado",
           [](const Wavefunction& w, int mode, const std::string& file, int center1, int center2, const Fragment& f1,
-             const Fragment& f2) {
+             const Fragment& f2, int energy_mode, const std::string& fock_file, const std::string& output_file) {
             BodOptions o;
             o.mode = mode;
             o.file = file;
@@ -1342,19 +1350,26 @@ PYBIND11_MODULE(_core, m) {
             o.center2 = center2;
             o.fragment1 = f1;
             o.fragment2 = f2;
+            o.energy_mode = energy_mode;
+            o.fock_file = fock_file;
+            o.output_file = output_file;
             const BodResult r = bod_nado(w, o);
             py::dict d;
             d["eigenvalues"] = r.eigenvalues;
             d["nado_coef"] = r.nado_coef;
+            d["energy"] = r.energy;
             if (r.eigenvalues_beta.size()) {
               d["eigenvalues_beta"] = r.eigenvalues_beta;
               d["nado_coef_beta"] = r.nado_coef_beta;
+              d["energy_beta"] = r.energy_beta;
             }
+            d["mwfn_file"] = r.mwfn_file;
             d["report"] = r.report;
             return d;
           },
           py::arg("mode") = 1, py::arg("file") = "", py::arg("center1") = 0, py::arg("center2") = 0,
-          py::arg("fragment1") = Fragment{}, py::arg("fragment2") = Fragment{},
+          py::arg("fragment1") = Fragment{}, py::arg("fragment2") = Fragment{}, py::arg("energy_mode") = 0,
+          py::arg("fock_file") = "", py::arg("output_file") = "NAdOs.mwfn",
           "Bond order density / natural adaptive orbitals (bond order menu 20) from AOM/BOM/FOM files")
       .def(
           "loba",
@@ -1670,6 +1685,449 @@ PYBIND11_MODULE(_core, m) {
       py::arg("vdw_scale") = 2.0, py::arg("nthreads") = 1,
       "Main menu 20 option 12 (type 1, aIGM) / -12 (type -1, amIGM) on a multi-frame .xyz trajectory");
   m.def("read_nbo_output", [](const std::string& path) { return read_nbo_output(path); }, py::arg("path"));
+  m.def("read_excitations", [](const std::string& path) {
+    const ExcitationData d = read_excitations(path);
+    py::dict out;
+    out["program"] = d.program == ExcitationProgram::Gaussian ? "gaussian"
+                     : d.program == ExcitationProgram::Orca    ? "orca"
+                                                              : "plain_text";
+    out["source_path"] = d.source_path;
+    py::list states;
+    for (const auto& s : d.states) {
+      py::dict st;
+      st["index"] = s.index;
+      st["multiplicity"] = s.multiplicity;
+      st["energy_ev"] = s.energy_ev;
+      st["energy_hartree"] = s.energy_hartree;
+      st["wavelength_nm"] = s.wavelength_nm;
+      st["oscillator_strength"] = s.oscillator_strength;
+      st["label"] = s.label;
+      st["electric_dipole"] = s.electric_dipole;
+      py::list transitions;
+      for (const auto& t : s.transitions) {
+        py::dict tr;
+        tr["left"] = t.left;
+        tr["right"] = t.right;
+        tr["coefficient"] = t.coefficient;
+        tr["direction"] = t.direction == ExcitationDirection::Forward ? "forward" : "backward";
+        tr["left_spin"] = static_cast<int>(t.left_spin);
+        tr["right_spin"] = static_cast<int>(t.right_spin);
+        transitions.append(tr);
+      }
+      st["transitions"] = transitions;
+      states.append(st);
+    }
+    out["states"] = states;
+    return out;
+  }, py::arg("path"), "Read Gaussian, ORCA or plain-text excited-state information");
+  m.def("analyze_excitation", [](const Wavefunction& w, const std::string& path, int state_index, int tdm_type,
+                                 bool with_nto, bool with_delta_r, bool with_dipole, bool with_ifct, bool with_cts,
+                                 const std::vector<std::vector<int>>& fragments, bool with_transcharge,
+                                 bool with_major_transitions, double major_threshold, bool with_lambda,
+                                 double lambda_threshold, bool with_ghost_hunter, int ghost_grid_quality,
+                                 double ghost_aug3d, double ghost_cross_threshold, int ghost_nthreads,
+                                 bool ghost_cubes, bool with_density_polarization,
+                                 const std::vector<std::array<double, 4>>& point_charges,
+                                 double polar_spacing, double polar_aug3d, int polar_state,
+                                 int polar_nthreads, bool polar_cubes) {
+    const ExcitationData d = read_excitations(path);
+    const auto tdm = transition_density_matrices(w, d, state_index,
+                                                 static_cast<TransitionDensityType>(tdm_type));
+    py::dict out;
+    out["state_index"] = state_index;
+    out["tdm_alpha"] = tdm.alpha;
+    if (tdm.beta.size()) out["tdm_beta"] = tdm.beta;
+    if (with_nto) {
+      const auto nto = natural_transition_orbitals(w, d, state_index);
+      out["nto_occupied_alpha"] = nto.occupied_eigenvalues_alpha;
+      out["nto_pairs_alpha"] = nto.pair_eigenvalues_alpha;
+      out["nto_occupied_vectors_alpha"] = nto.occupied_vectors_alpha;
+      out["nto_virtual_vectors_alpha"] = nto.virtual_vectors_alpha;
+      if (nto.pair_eigenvalues_beta.size()) {
+        out["nto_occupied_beta"] = nto.occupied_eigenvalues_beta;
+        out["nto_pairs_beta"] = nto.pair_eigenvalues_beta;
+        out["nto_occupied_vectors_beta"] = nto.occupied_vectors_beta;
+        out["nto_virtual_vectors_beta"] = nto.virtual_vectors_beta;
+      }
+      out["nto_basis_coef"] = nto.orbitals.basis_coef;
+      out["nto_report"] = nto.report;
+    }
+    if (with_delta_r) {
+      const auto dr = delta_r_index(w, d, state_index);
+      py::dict x;
+      x["value_bohr"] = dr.value_bohr;
+      x["value_angstrom"] = dr.value_angstrom;
+      x["coefficient_sum_squares"] = dr.coefficient_sum_squares;
+      py::list contributions;
+      for (const auto& c : dr.contributions) {
+        py::dict q;
+        q["pair"] = c.pair;
+        q["left"] = c.left;
+        q["right"] = c.right;
+        q["coefficient"] = c.coefficient;
+        q["distance_bohr"] = c.distance_bohr;
+        q["value_bohr"] = c.value_bohr;
+        q["value_angstrom"] = c.value_angstrom;
+        contributions.append(q);
+      }
+      x["contributions"] = contributions;
+      x["report"] = dr.report;
+      out["delta_r"] = x;
+    }
+    if (with_dipole) {
+      const auto dip = decompose_electric_transition_dipole(w, d, state_index);
+      py::dict x;
+      x["total"] = dip.total;
+      x["norm"] = dip.norm;
+      x["oscillator_strength"] = dip.oscillator_strength;
+      x["basis_contribution"] = dip.basis_contribution;
+      x["atom_contribution"] = dip.atom_contribution;
+      py::list matrices;
+      for (const auto& m : dip.atom_matrices) matrices.append(m);
+      x["atom_matrices"] = matrices;
+      x["atom_total_matrix"] = dip.atom_total_matrix;
+      py::list pairs;
+      for (const auto& p : dip.orbital_pairs) {
+        py::dict q;
+        q["pair"] = p.pair;
+        q["left"] = p.left;
+        q["right"] = p.right;
+        q["coefficient"] = p.coefficient;
+        q["dipole"] = p.dipole;
+        q["norm"] = p.norm;
+        pairs.append(q);
+      }
+      x["orbital_pairs"] = pairs;
+      x["report"] = dip.report;
+      out["dipole"] = x;
+    }
+    auto ifct_dict = [](const IfctResult& r) {
+      py::dict x;
+      py::list frags;
+      for (const auto& f : r.fragments) {
+        py::list q;
+        for (int a : f) q.append(a);
+        frags.append(q);
+      }
+      x["fragments"] = frags;
+      x["fragment_hole"] = r.fragment_hole;
+      x["fragment_electron"] = r.fragment_electron;
+      x["ct_matrix"] = r.ct_matrix;
+      x["population_variation"] = r.population_variation;
+      x["intrinsic_ct"] = r.intrinsic_ct;
+      x["intrinsic_le"] = r.intrinsic_le;
+      if (r.apparent_ct) x["apparent_ct"] = *r.apparent_ct;
+      if (r.apparent_le) x["apparent_le"] = *r.apparent_le;
+      x["atom_ct_matrix"] = r.atom_ct_matrix;
+      x["report"] = r.report;
+      return x;
+    };
+    if (with_ifct) {
+      if (fragments.empty()) throw std::invalid_argument("IFCT requires at least one fragment");
+      out["ifct"] = ifct_dict(interfragment_charge_transfer(w, d, state_index, fragments));
+    }
+    if (with_cts) {
+      if (fragments.size() < 2) throw std::invalid_argument("CTS requires at least two fragments");
+      const auto cts = charge_transfer_spectrum(w, d, fragments);
+      py::dict x;
+      py::list states;
+      for (const auto& st : cts.states) states.append(ifct_dict(st));
+      x["states"] = states;
+      x["ifct_data"] = cts.ifct_data;
+      x["ifct_major"] = cts.ifct_major;
+      py::dict files;
+      for (const auto& [name, text] : cts.files) files[py::str(name)] = text;
+      x["files"] = files;
+      x["report"] = cts.report;
+      out["cts"] = x;
+    }
+    if (with_transcharge) {
+      const auto charges = mulliken_transition_charges(w, d, state_index);
+      py::dict x;
+      x["open_shell"] = charges.open_shell;
+      x["alpha"] = charges.alpha;
+      if (charges.open_shell) x["beta"] = charges.beta;
+      x["alpha_file"] = charges.alpha_file;
+      if (charges.open_shell) x["beta_file"] = charges.beta_file;
+      x["report"] = charges.report;
+      out["transcharge"] = x;
+    }
+    if (with_major_transitions) {
+      const auto major = major_mo_transitions(w, d, major_threshold);
+      py::dict x;
+      x["threshold_percent"] = major.threshold_percent;
+      py::list states;
+      for (const auto& state : major.states) {
+        py::list entries;
+        for (const auto& m : state) {
+          py::dict q;
+          q["pair"] = m.pair;
+          q["left"] = m.left;
+          q["right"] = m.right;
+          q["coefficient"] = m.coefficient;
+          q["contribution_percent"] = m.contribution_percent;
+          q["direction"] = m.direction == ExcitationDirection::Forward ? "forward" : "backward";
+          entries.append(q);
+        }
+        states.append(entries);
+      }
+      x["states"] = states;
+      x["report"] = major.report;
+      x["file_text"] = major.file_text;
+      out["major_transitions"] = x;
+    }
+    if (with_lambda) {
+      const auto lam = lambda_index(w, d, state_index, lambda_threshold);
+      py::dict x;
+      x["value"] = lam.value;
+      x["coefficient_sum_squares"] = lam.coefficient_sum_squares;
+      x["threshold"] = lam.threshold;
+      py::list contributions;
+      for (const auto& c : lam.contributions) {
+        py::dict q;
+        q["pair"] = c.pair;
+        q["left"] = c.left;
+        q["right"] = c.right;
+        q["coefficient"] = c.coefficient;
+        q["overlap"] = c.overlap;
+        q["contribution"] = c.contribution;
+        contributions.append(q);
+      }
+      x["contributions"] = contributions;
+      x["report"] = lam.report;
+      x["file_text"] = lam.file_text;
+      out["lambda"] = x;
+    }
+    if (with_ghost_hunter) {
+      const auto ghost = ghost_hunter_index(w, d, state_index, ghost_grid_quality, ghost_aug3d,
+                                            ghost_cross_threshold, ghost_nthreads, ghost_cubes);
+      py::dict x;
+      x["hole_integral"] = ghost.hole_integral;
+      x["electron_integral"] = ghost.electron_integral;
+      x["transition_integral"] = ghost.transition_integral;
+      x["transition_dipole"] = ghost.transition_dipole;
+      x["sm_index"] = ghost.sm_index;
+      x["sr_index"] = ghost.sr_index;
+      x["hole_centroid_bohr"] = ghost.hole_centroid_bohr;
+      x["electron_centroid_bohr"] = ghost.electron_centroid_bohr;
+      x["distance_bohr"] = ghost.distance_bohr;
+      x["distance_angstrom"] = ghost.distance_angstrom;
+      x["dipole_variation"] = ghost.dipole_variation;
+      x["dipole_variation_norm"] = ghost.dipole_variation_norm;
+      x["hole_rmsd_bohr"] = ghost.hole_rmsd_bohr;
+      x["electron_rmsd_bohr"] = ghost.electron_rmsd_bohr;
+      x["hole_rmsd_norm"] = ghost.hole_rmsd_norm;
+      x["electron_rmsd_norm"] = ghost.electron_rmsd_norm;
+      x["delta_sigma_bohr"] = ghost.delta_sigma_bohr;
+      x["delta_sigma_norm"] = ghost.delta_sigma_norm;
+      x["h_bohr"] = ghost.h_bohr;
+      x["h_ct_bohr"] = ghost.h_ct_bohr;
+      x["h_index_bohr"] = ghost.h_index_bohr;
+      x["t_index_bohr"] = ghost.t_index_bohr;
+      x["hdi"] = ghost.hdi;
+      x["edi"] = ghost.edi;
+      x["ghost_index_ev"] = ghost.ghost_index_ev;
+      x["ghost_first_ev"] = ghost.ghost_first_ev;
+      x["ghost_second_ev"] = ghost.ghost_second_ev;
+      x["excitation_energy_ev"] = ghost.excitation_energy_ev;
+      x["probable_ghost"] = ghost.probable_ghost;
+      x["hole"] = ghost.hole;
+      x["electron"] = ghost.electron;
+      x["transition_density"] = ghost.transition_density;
+      x["sm"] = ghost.sm;
+      x["sr"] = ghost.sr;
+      py::dict grid;
+      grid["nx"] = ghost.grid.nx;
+      grid["ny"] = ghost.grid.ny;
+      grid["nz"] = ghost.grid.nz;
+      grid["org_bohr"] = ghost.grid.org;
+      grid["dx"] = ghost.grid.dx;
+      grid["dy"] = ghost.grid.dy;
+      grid["dz"] = ghost.grid.dz;
+      x["grid"] = grid;
+      if (ghost_cubes) {
+        py::dict cubes;
+        for (const auto& [name, text] : ghost.cubes) cubes[py::str(name)] = text;
+        x["cubes"] = cubes;
+      }
+      x["report"] = ghost.report;
+      out["ghost_hunter"] = x;
+    }
+    if (with_density_polarization) {
+      if (point_charges.empty()) throw std::invalid_argument("density polarization requires at least one point charge");
+      std::vector<PointCharge> charges;
+      charges.reserve(point_charges.size());
+      for (const auto& q : point_charges) {
+        if (!std::isfinite(q[0]) || !std::isfinite(q[1]) || !std::isfinite(q[2]) || !std::isfinite(q[3]))
+          throw std::invalid_argument("point charge values must be finite");
+        charges.push_back(PointCharge{Vec3{q[0] / kBohrToAngstrom, q[1] / kBohrToAngstrom,
+                                           q[2] / kBohrToAngstrom}, q[3]});
+      }
+      const GridSpec grid = grid_fixed_spacing(w, 5, {polar_spacing}, polar_aug3d);
+      const auto polar = density_polarization(w, d, charges, grid, polar_state, polar_nthreads, polar_cubes);
+      py::dict x;
+      x["selected_state"] = polar.selected_state;
+      x["total_e2_hartree"] = polar.total_e2_hartree;
+      x["total_e2_ev"] = polar.total_e2_ev;
+      x["total_e2_kj_mol"] = polar.total_e2_kj_mol;
+      x["integral"] = polar.integral;
+      x["amount_electrons"] = polar.amount_electrons;
+      x["external_potential"] = polar.external_potential;
+      x["density_polarization"] = polar.density_polarization;
+      x["selected_transition_density"] = polar.selected_transition_density;
+      py::dict grid_dict;
+      grid_dict["nx"] = polar.grid.nx;
+      grid_dict["ny"] = polar.grid.ny;
+      grid_dict["nz"] = polar.grid.nz;
+      grid_dict["org_bohr"] = polar.grid.org;
+      grid_dict["dx"] = polar.grid.dx;
+      grid_dict["dy"] = polar.grid.dy;
+      grid_dict["dz"] = polar.grid.dz;
+      x["grid"] = grid_dict;
+      py::list charge_list;
+      for (const auto& q : polar.charges) {
+        py::dict charge;
+        charge["xyz_bohr"] = q.xyz_bohr;
+        charge["value"] = q.value;
+        charge_list.append(charge);
+      }
+      x["charges"] = charge_list;
+      py::list states;
+      for (const auto& c : polar.states) {
+        py::dict state;
+        state["state_index"] = c.state_index;
+        state["energy_hartree"] = c.energy_hartree;
+        state["integral"] = c.integral;
+        state["c_k"] = c.c_k;
+        state["e2_hartree"] = c.e2_hartree;
+        state["e2_kj_mol"] = c.e2_kj_mol;
+        states.append(state);
+      }
+      x["states"] = states;
+      x["sorted_states"] = polar.sorted_states;
+      if (polar_cubes) {
+        py::dict cubes;
+        for (const auto& [name, text] : polar.cubes) cubes[py::str(name)] = text;
+        x["cubes"] = cubes;
+      }
+      x["report"] = polar.report;
+      out["density_polarization"] = x;
+    }
+    return out;
+  }, py::arg("wfn"), py::arg("excitation_path"), py::arg("state_index") = 1, py::arg("tdm_type") = 1,
+     py::arg("with_nto") = true, py::arg("with_delta_r") = false, py::arg("with_dipole") = false,
+     py::arg("with_ifct") = false, py::arg("with_cts") = false,
+     py::arg("fragments") = std::vector<std::vector<int>>{}, py::arg("with_transcharge") = false,
+     py::arg("with_major_transitions") = false, py::arg("major_threshold") = 5.0,
+     py::arg("with_lambda") = false, py::arg("lambda_threshold") = 0.0,
+     py::arg("with_ghost_hunter") = false, py::arg("ghost_grid_quality") = 1,
+     py::arg("ghost_aug3d") = 6.0, py::arg("ghost_cross_threshold") = 0.01,
+     py::arg("ghost_nthreads") = 1, py::arg("ghost_cubes") = false,
+      py::arg("with_density_polarization") = false,
+      py::arg("point_charges") = std::vector<std::array<double, 4>>{},
+      py::arg("polar_spacing") = 0.2, py::arg("polar_aug3d") = 6.0,
+      py::arg("polar_state") = 1, py::arg("polar_nthreads") = 1,
+      py::arg("polar_cubes") = false,
+      "Transition density, NTO, Delta_r, dipole decomposition, IFCT, CTS, transition charges, major MO transitions, "
+      "lambda, ghost-hunter and density polarization");
+
+  m.def("read_spectrum", [](const std::string& path, const std::string& spectrum_type,
+                            const std::string& rotatory_form, int roa_type, int incident_frequency) {
+    const auto data = read_spectrum(path, spectrum_type_from_string(spectrum_type),
+                                    rotatory_form == "length" ? 1 : 2, roa_type, incident_frequency);
+    py::dict out;
+    out["type"] = spectrum_type;
+    out["program"] = data.program == SpectrumProgram::Gaussian ? "gaussian"
+                      : data.program == SpectrumProgram::Orca    ? "orca"
+                                                                   : "plain_text";
+    out["source_path"] = data.source_path;
+    py::list lines;
+    for (const auto& line : data.lines) {
+      py::dict item;
+      item["index"] = line.index;
+      item["position"] = line.position;
+      item["strength"] = line.strength;
+      item["fwhm"] = line.fwhm;
+      lines.append(item);
+    }
+    out["lines"] = lines;
+    return out;
+  }, py::arg("path"), py::arg("spectrum_type"), py::arg("rotatory_form") = "velocity",
+     py::arg("roa_type") = 2, py::arg("incident_frequency") = 1,
+     "Read Gaussian, ORCA or plain-text spectral lines");
+
+  m.def("analyze_spectrum", [](const std::string& path, const std::string& spectrum_type,
+                               const std::string& broadening, py::object fwhm, double gaussian_weight,
+                               py::object scale, double shift, int points, py::object xlow, py::object xhigh,
+                               const std::string& unit, const std::string& rotatory_form, int roa_type,
+                               int incident_frequency) {
+    const SpectrumType type = spectrum_type_from_string(spectrum_type);
+    auto data = read_spectrum(path, type, rotatory_form == "length" ? 1 : 2, roa_type, incident_frequency);
+    auto options = default_spectrum_options(type);
+    if (!broadening.empty()) options.broadening = broadening_function_from_string(broadening);
+    if (!unit.empty()) options.unit = spectrum_unit_from_string(unit);
+    if (type == SpectrumType::UVVis && options.unit == SpectrumUnit::ThousandWavenumber && scale.is_none())
+      options.scale = 1.0 / 4.32e-6;
+    if (!fwhm.is_none()) {
+      const double value = fwhm.cast<double>();
+      if (value <= 0.0) throw std::invalid_argument("fwhm must be positive");
+      for (auto& line : data.lines) line.fwhm = value;
+    }
+    if (!scale.is_none()) options.scale = scale.cast<double>();
+    options.gaussian_weight = gaussian_weight;
+    options.shift = shift;
+    options.npoints = points;
+    if (xlow.is_none() != xhigh.is_none()) throw std::invalid_argument("xlow and xhigh must be provided together");
+    if (!xlow.is_none()) {
+      options.auto_range = false;
+      options.xlow = xlow.cast<double>();
+      options.xhigh = xhigh.cast<double>();
+    }
+    const auto result = compute_spectrum(data, options);
+    py::dict out;
+    out["type"] = spectrum_type;
+    out["program"] = data.program == SpectrumProgram::Gaussian ? "gaussian"
+                      : data.program == SpectrumProgram::Orca    ? "orca"
+                                                                   : "plain_text";
+    py::list lines;
+    for (const auto& line : data.lines) {
+      py::dict item;
+      item["index"] = line.index;
+      item["position"] = line.position;
+      item["strength"] = line.strength;
+      item["fwhm"] = line.fwhm;
+      lines.append(item);
+    }
+    out["lines"] = lines;
+    py::dict opts;
+    opts["broadening"] = options.broadening == BroadeningFunction::Lorentzian ? "lorentzian"
+                         : options.broadening == BroadeningFunction::Gaussian  ? "gaussian"
+                                                                              : "pseudo-voigt";
+    opts["gaussian_weight"] = options.gaussian_weight;
+    opts["scale"] = options.scale;
+    opts["shift"] = options.shift;
+    opts["points"] = options.npoints;
+    opts["unit"] = unit.empty() ? (options.unit == SpectrumUnit::Wavenumber ? "cm-1"
+                                  : options.unit == SpectrumUnit::Ev             ? "ev"
+                                  : options.unit == SpectrumUnit::Nm             ? "nm"
+                                                                                 : "1000cm-1")
+                                : unit;
+    out["options"] = opts;
+    out["x"] = result.x;
+    out["y"] = result.y;
+    out["line_x"] = result.line_x;
+    out["line_y"] = result.line_y;
+    out["report"] = result.report;
+    out["curve_text"] = result.curve_text;
+    out["line_text"] = result.line_text;
+    out["transition_text"] = result.transition_text;
+    return out;
+  }, py::arg("path"), py::arg("spectrum_type"), py::arg("broadening") = "",
+     py::arg("fwhm") = py::none(), py::arg("gaussian_weight") = 0.5, py::arg("scale") = py::none(),
+     py::arg("shift") = 0.0, py::arg("points") = 3000, py::arg("xlow") = py::none(),
+     py::arg("xhigh") = py::none(), py::arg("unit") = "", py::arg("rotatory_form") = "velocity",
+     py::arg("roa_type") = 2, py::arg("incident_frequency") = 1,
+     "Read, broaden and export a spectrum");
 
   m.def("read_cube", [](const std::string& path, int mo_select) { return cube_dict(read_cube(path, mo_select)); },
         py::arg("path"), py::arg("mo_select") = 1, "Read a Gaussian/CP2K cube file");

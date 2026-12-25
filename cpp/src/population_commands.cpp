@@ -273,6 +273,9 @@ BondorderArgs bondorder_args(const ArgValues& v) {
   if (v.has("--orbital")) a.orbital = v.integer("--orbital");
   a.bod_mode = v.integer("--bod-mode");
   a.bod_file = v.text("--bod-file");
+  a.bod_energy = v.integer("--bod-energy");
+  a.bod_fock = v.text("--bod-fock");
+  a.bod_out = v.text("--bod-out");
   a.ibsi_grid = v.integer("--ibsi-grid");
   a.ibsi_igm = v.integer("--ibsi-igm");
   a.mcbo_type = v.integer("--mcbo-type");
@@ -302,6 +305,9 @@ Result<BondorderCommandResult> run_bondorder(const Wavefunction& w, const Bondor
     BodOptions bo;
     bo.mode = a.bod_mode;
     bo.file = a.bod_file;
+    bo.energy_mode = a.bod_energy;
+    bo.fock_file = a.bod_fock;
+    bo.output_file = a.bod_out;
     if (a.bod_mode == 1 || a.bod_mode == 2) {
       if (a.atoms.size() != 2) throw std::invalid_argument("BOD modes 1/2 need --atoms i,j");
       bo.center1 = a.atoms[0];
@@ -312,6 +318,7 @@ Result<BondorderCommandResult> run_bondorder(const Wavefunction& w, const Bondor
     }
     BodResult r = bod_nado(w, bo);
     result.report = r.report;
+    if (!bo.output_file.empty()) result.artifacts.push_back({bo.output_file, "chemical/x-mwfn", r.mwfn_file});
     result.value.value = std::move(r);
     return result;
   }

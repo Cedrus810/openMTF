@@ -136,6 +136,218 @@ class PythonApiTests(unittest.TestCase):
         self.assertAlmostEqual(dmnao.multicenter_bond_order([1, 2])["total"], 0.92927302, places=8)
         self.assertAlmostEqual(dmnao.decompose_wiberg(1, 2)["total"], 0.92927302, places=8)
 
+    def test_p5_excitation_api(self):
+        path = EXAMPLES / "excit/4-nitroaniline.out"
+        data = openmtf.read_excitations(str(path))
+        self.assertEqual(data["program"], "gaussian")
+        self.assertEqual(len(data["states"]), 3)
+        self.assertAlmostEqual(data["states"][0]["energy_ev"], 4.0557, places=12)
+        self.assertEqual(data["states"][0]["transitions"][0]["left"], 11)
+        self.assertEqual(data["states"][0]["transitions"][0]["right"], 38)
+        result = openmtf.run("excitation", str(path), details=True)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["result"]["nstates"], 3)
+        self.assertGreater(len(result["result"]["states"][0]["transitions"]), 800)
+
+    def test_p5_excitation_analysis_api(self):
+        base = EXAMPLES / "excit/NTO"
+        w = openmtf.load(str(base / "uracil.fch"))
+        result = openmtf.analyze_excitation(w, str(base / "uracil.out"), 1, 1, True)
+        self.assertEqual(result["tdm_alpha"].shape, (128, 128))
+        self.assertAlmostEqual(result["nto_pairs_alpha"][0], 0.997984, places=6)
+        self.assertAlmostEqual(sum(result["nto_pairs_alpha"][:10]), 1.000888, places=6)
+        envelope = openmtf.run("excitation", str(base / "uracil.out"), wfn=str(base / "uracil.fch"),
+                               state=1, tdm=True, nto=True)
+        self.assertEqual(envelope["status"], "ok")
+        self.assertEqual(envelope["result"]["analysis"]["state"], 1)
+        self.assertEqual([a["name"] for a in envelope["artifacts"]], ["tdmat.txt", "NTO.mwfn"])
+
+    def test_p5_excitation_metrics_api(self):
+        base = EXAMPLES / "excit"
+        w = openmtf.load(str(base / "4-nitroaniline.fch"))
+        fragments = [list(range(1, 10)), list(range(10, 17))]
+        result = openmtf.analyze_excitation(
+            w, str(base / "4-nitroaniline.out"), 1, 1, False,
+            True, True, True, True, fragments,
+        )
+        self.assertAlmostEqual(result["delta_r"]["value_bohr"], 2.739249, places=6)
+        self.assertAlmostEqual(result["dipole"]["total"][2], 0.00001690696, places=10)
+        self.assertAlmostEqual(result["ifct"]["intrinsic_ct"], 0.20466, places=5)
+        self.assertEqual(len(result["cts"]["states"]), 3)
+        envelope = openmtf.run(
+            "excitation", str(base / "4-nitroaniline.out"),
+            wfn=str(base / "4-nitroaniline.fch"), state=1,
+            delta_r=True, dipole_decomp=True, ifct=True, cts=True,
+            frag=["1-9", "10-16"],
+        )
+        self.assertEqual(envelope["status"], "ok")
+        self.assertAlmostEqual(envelope["result"]["analysis"]["delta_r"]["value_angstrom"], 1.449548, places=6)
+        self.assertIn("CT_multiple/CT_multiple.txt", [a["name"] for a in envelope["artifacts"]])
+
+    def test_p5_excitation_reports_api(self):
+        base = EXAMPLES / "excit"
+        w = openmtf.load(str(base / "4-nitroaniline.fch"))
+        result = openmtf.analyze_excitation(
+            w, str(base / "4-nitroaniline.out"), with_nto=False,
+            with_transcharge=True, with_major_transitions=True, with_lambda=True,
+            with_ghost_hunter=True, ghost_nthreads=4,
+        )
+        self.assertAlmostEqual(result["transcharge"]["alpha"][0], 0.00024955837, places=10)
+        self.assertAlmostEqual(float(sum(result["transcharge"]["alpha"])), 0.0, places=10)
+        self.assertEqual(result["major_transitions"]["states"][0][0]["left"], 34)
+        self.assertEqual(result["major_transitions"]["states"][0][0]["right"], 37)
+        self.assertIn("H-2 -> L 95.8%", result["major_transitions"]["file_text"])
+        self.assertAlmostEqual(result["lambda"]["value"], 0.452244, places=6)
+        self.assertEqual(len(result["lambda"]["contributions"]), 494)
+        self.assertAlmostEqual(result["ghost_hunter"]["ghost_index_ev"], -11.239, places=3)
+        self.assertAlmostEqual(result["ghost_hunter"]["distance_angstrom"], 0.819, places=3)
+        envelope = openmtf.run(
+            "excitation", str(base / "4-nitroaniline.out"),
+            wfn=str(base / "4-nitroaniline.fch"), state=1,
+            transcharge=True, major_transitions=True, lambda_index=True,
+            ghost_hunter=True, ghost_nthreads=4, ghost_cubes=True,
+        )
+        self.assertEqual(envelope["status"], "ok")
+        self.assertEqual([a["name"] for a in envelope["artifacts"]],
+                         ["atmtrchg.chg", "4-nitroaniline_exc.txt", "lambda.txt", "ghost_hunter.txt",
+                          "electron.cub", "hole.cub", "transdens.cub"])
+
+    def test_p5_hole_electron_api(self):
+        base = EXAMPLES / "excit"
+        envelope = openmtf.run(
+            "excitation", str(base / "4-nitroaniline.out"), wfn=str(base / "4-nitroaniline.fch"),
+            hole_electron=True, he_cubes="sr,magdip-norm", he_coulomb=True, ghost_nthreads=4,
+            he_mo=True, he_basis=True, he_atoms="mulliken", frag=["1-9", "10-16"],
+        )
+        self.assertEqual(envelope["status"], "ok")
+        analysis = envelope["result"]["analysis"]
+        self.assertAlmostEqual(analysis["hole_electron"]["coulomb_hartree"], 0.306977, places=6)
+        self.assertAlmostEqual(analysis["hole_electron"]["transition_magnetic_dipole"][1], -0.593374, places=6)
+        self.assertAlmostEqual(analysis["he_mo"]["electron"][36], 0.95760, places=5)
+        self.assertAlmostEqual(sum(analysis["he_basis"]["hole"]), 1.0, places=10)
+        self.assertAlmostEqual(analysis["he_atoms"]["fragments"][0][1], 0.1897, places=4)
+        self.assertEqual([a["name"] for a in envelope["artifacts"]],
+                         ["hole_electron.txt", "Sr.cub", "magtrdipdens_norm.cub", "he_atm.txt", "he_atmnoh.txt",
+                          "he_frag.txt"])
+        with self.assertRaises(ValueError):
+            openmtf.run("excitation", str(base / "4-nitroaniline.out"), wfn=str(base / "4-nitroaniline.fch"),
+                        hole_electron=True, he_cubes="density")
+
+    def test_p5_transition_matrix_and_ct_api(self):
+        base = EXAMPLES / "excit"
+        source, wfn = str(base / "4-nitroaniline.out"), str(base / "4-nitroaniline.fch")
+        envelope = openmtf.run("excitation", source, wfn=wfn, set_coeff=["34->37=0"], export_state="state.txt",
+                               transition_matrix=4, frag=["1-9", "10-16"])
+        self.assertEqual(envelope["status"], "ok")
+        self.assertEqual([a["name"] for a in envelope["artifacts"]], ["state.txt", "tmat.txt"])
+        matrix = envelope["result"]["analysis"]["transition_matrix"]
+        self.assertEqual((len(matrix["atoms"]), len(matrix["map"])), (16, 2))
+        with tempfile.TemporaryDirectory() as td:
+            openmtf.write_artifacts(envelope, td)
+            state = openmtf.read_excitations(str(Path(td) / "state.txt"))["states"][0]
+            self.assertEqual([t["coefficient"] for t in state["transitions"]
+                              if (t["left"], t["right"], t["direction"]) == (34, 37, "forward")], [0.0])
+            cubes = openmtf.run("excitation", source, wfn=wfn, hole_electron=True, he_cubes="cdd", ghost_nthreads=4)
+            openmtf.write_artifacts(cubes, td)
+            ct = openmtf.run("excitation", str(Path(td) / "CDD.cub"), ct=True)
+        self.assertEqual(ct["status"], "ok")
+        self.assertAlmostEqual(ct["result"]["analysis"]["ct"]["overlap"], 0.594997, places=6)
+
+    def test_p5_density_polarization_api(self):
+        base = EXAMPLES / "excit"
+        w = openmtf.load(str(base / "4-nitroaniline.fch"))
+        result = openmtf.analyze_excitation(
+            w, str(base / "4-nitroaniline.out"), with_nto=False,
+            with_density_polarization=True,
+            point_charges=[[0.0, 0.0, 0.0, 0.1]],
+            polar_spacing=0.4, polar_nthreads=4, polar_cubes=True,
+        )
+        polar = result["density_polarization"]
+        self.assertAlmostEqual(polar["states"][0]["c_k"], -0.00012029227197924859, places=12)
+        self.assertAlmostEqual(polar["total_e2_ev"], -4.626612117897826e-06, places=12)
+        self.assertEqual(polar["sorted_states"], [1, 0, 2])
+        self.assertEqual(polar["external_potential"].shape, (101184,))
+        self.assertEqual(set(polar["cubes"]), {"denspolar.cub", "transdens.cub", "extpot.cub"})
+        with self.assertRaises(ValueError):
+            openmtf.analyze_excitation(w, str(base / "4-nitroaniline.out"), with_nto=False,
+                                       with_density_polarization=True)
+        envelope = openmtf.run(
+            "excitation", str(base / "4-nitroaniline.out"),
+            wfn=str(base / "4-nitroaniline.fch"),
+            density_polarization=True, charge=["0,0,0,0.1"],
+            polar_spacing=0.4, polar_nthreads=4, polar_cubes=True,
+        )
+        self.assertEqual(envelope["status"], "ok")
+        self.assertAlmostEqual(envelope["result"]["analysis"]["density_polarization"]["states"][0]["c_k"],
+                               -0.00012029227197924859, places=12)
+        self.assertEqual([a["name"] for a in envelope["artifacts"]],
+                         ["density_polarization.txt", "denspolar.cub", "extpot.cub", "transdens.cub"])
+
+    def test_p5_spectrum_api(self):
+        base = EXAMPLES / "spectra"
+        data = openmtf.read_spectrum(str(base / "NH3BF3_freq.out"), "ir")
+        self.assertEqual(data["program"], "gaussian")
+        self.assertEqual(len(data["lines"]), 18)
+        self.assertAlmostEqual(data["lines"][0]["position"], 131.4514, places=10)
+        result = openmtf.analyze_spectrum(
+            str(base / "NH3BF3_freq.out"), "ir", points=1001, xlow=0, xhigh=4000,
+        )
+        self.assertAlmostEqual(float(result["y"][0]), 0.192105107, places=9)
+        self.assertAlmostEqual(float(result["y"][500]), 0.365824312, places=9)
+        self.assertAlmostEqual(float(result["y"][-1]), 0.0816838632, places=9)
+        self.assertIn("E", result["curve_text"])
+        with self.assertRaises(ValueError):
+            openmtf.analyze_spectrum(str(base / "NH3BF3_freq.out"), "ir", xlow=0)
+        envelope = openmtf.run(
+            "spectrum", str(EXAMPLES / "excit/4-nitroaniline.out"),
+            type="uv-vis", unit="ev", points=1001, xlow=2, xhigh=8,
+        )
+        self.assertEqual(envelope["status"], "ok")
+        self.assertEqual(envelope["result"]["nlines"], 3)
+        self.assertAlmostEqual(envelope["result"]["y"][500], 520.630923, places=6)
+        self.assertEqual([a["name"] for a in envelope["artifacts"]],
+                         ["spectrum_curve.txt", "spectrum_line.txt", "transinfo.txt"])
+
+    def test_p5_open_shell_pair_labels(self):
+        text = "Excited State   1     0   6.0000\n   8A -> 10A   0.80000\n   7B ->  8B   0.60000\n\n"
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "o2.txt"
+            path.write_text(text)
+            envelope = openmtf.run("excitation", str(path), wfn=str(EXAMPLES / "O2.fch"), delta_r=True, dipole_decomp=True)
+        files = {a["name"]: a["content"] for a in envelope["artifacts"]}
+        for name in ("delta_r.txt", "transdip.txt"):  # beta orbitals are counted from the first beta orbital
+            self.assertRegex(files[name], r"\n +2 +7B -> +8B ")
+
+    def test_p5_dos_api(self):
+        path = str(EXAMPLES / "CH3CONH2.fch")
+        result = openmtf.analyze_dos(path, frag=["1", "2,3"], points=501)
+        self.assertEqual(result["tdos"].shape, (501,))
+        self.assertEqual(result["pdos"].shape, (2, 501))
+        self.assertEqual(result["opdos"].shape, (501,))
+        self.assertIn("Center of PDOS  2:", result["report"])
+        cohp = openmtf.analyze_dos(path, "cohp", frag=["1", "2,3"])
+        self.assertAlmostEqual(cohp["cohp_occupied"], -9.7130, places=4)
+        line = openmtf.analyze_dos(path, "ldos-line", line_from=[0, 0, -2], line_to=[0, 0, 2], line_points=5)
+        self.assertEqual(line["map"].shape, (5, 200))
+        with self.assertRaises(ValueError):
+            openmtf.analyze_dos(path, spin="beta")
+        envelope = openmtf.run("dos", path, type="pes", xhigh=30, levels=True)
+        self.assertEqual([a["name"] for a in envelope["artifacts"]],
+                         ["PES_curve.txt", "PES_line.txt", "PESinfo.txt"])
+
+    def test_p5_polar_api(self):
+        base = EXAMPLES / "polar"
+        result = openmtf.analyze_polar(str(base / "NH3_polar_static.out"), tensors=True)
+        self.assertEqual(result["alpha"].shape, (3, 3))
+        self.assertAlmostEqual(result["beta"][2, 2, 2], 26.6132)
+        self.assertEqual(sorted(result["files"]), ["alpha.txt", "beta.txt"])
+        scan = openmtf.analyze_polar(str(EXAMPLES / "excit/4-nitroaniline.out"), "sos", scan_states=True)
+        self.assertEqual(scan["table"].shape, (3, 10))
+        with self.assertRaises(ValueError):
+            openmtf.analyze_polar(str(EXAMPLES / "excit/4-nitroaniline.out"), "sos", order="beta")
+        inputs = openmtf.analyze_polar(str(base / "polardens/Z-1.wfx"), "inputs", order="beta", direction="x")
+        self.assertEqual(list(inputs["files"]), ["X-1.gjf", "X_0.gjf", "X+1.gjf"])
+
     def test_p3_matrix_analysis_api(self):
         charges = self.fch.charges(5)
         self.assertAlmostEqual(float(np.sum(charges["population"])), 42.0, places=7)

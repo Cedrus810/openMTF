@@ -1,8 +1,17 @@
 {
   "clang_format": [
     "apps/openmtf/main.cpp",
+    "cpp/src/batch5_commands.cpp",
+    "cpp/include/openmtf/fuzzy_bond.hpp",
+    "cpp/include/openmtf/nbo.hpp",
+    "cpp/include/openmtf/population_commands.hpp",
     "cpp/src/command_spec.cpp",
+    "cpp/src/fuzzy_bond.cpp",
+    "cpp/src/nbo.cpp",
     "cpp/src/p4_commands.cpp",
+    "cpp/src/population_commands.cpp",
+    "cpp/src/render_population.cpp",
+    "python/bindings.cpp",
     "tests/test_gridproc.cpp"
   ]
 }

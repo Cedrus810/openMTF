@@ -10,3 +10,11 @@ foreach(src IN LISTS OPENMTF_VIZ_SOURCES)
   get_filename_component(name "${src}" NAME)
   configure_file("${src}" "${CMAKE_BINARY_DIR}/python/openmtf/viz/${name}" COPYONLY)
 endforeach()
+
+# Python wheel/component install. With `cmake --install --prefix <site-packages>`
+# this creates <site-packages>/openmtf; scikit-build-core installs it at the wheel root.
+install(TARGETS _core LIBRARY DESTINATION openmtf COMPONENT python)
+install(FILES "${CMAKE_BINARY_DIR}/python/openmtf/__init__.py" DESTINATION openmtf COMPONENT python)
+foreach(src IN LISTS OPENMTF_VIZ_SOURCES)
+  install(FILES "${src}" DESTINATION openmtf/viz COMPONENT python)
+endforeach()

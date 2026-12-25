@@ -398,4 +398,20 @@ TEST_CASE("AOM export and BOD NAdO match Multiwfn", "[matrix][bod]") {
   for (int i = 0; i < 5; ++i)
     CHECK(close(b.eigenvalues[i], ev[i], 1e-5));
   CHECK(close(b.eigenvalues.sum(), 0.95978, 1e-5));
+
+  bo.energy_mode = 1;
+  bo.output_file = "";
+  const auto with_energy = bod_nado(w, bo);
+  REQUIRE(with_energy.energy.size() == b.eigenvalues.size());
+  CHECK(with_energy.energy.cwiseAbs().maxCoeff() > 1e-6);
+  CHECK(!with_energy.mwfn_file.empty());
+  const std::string nado_path = std::string(OPENMTF_TEST_TMPDIR) + "/NAdOs_h2o.mwfn";
+  {
+    std::ofstream out(nado_path);
+    out << with_energy.mwfn_file;
+  }
+  const auto reloaded = read_wavefunction(nado_path);
+  CHECK(reloaded.nmo() == w.nmo());
+  CHECK(std::abs(reloaded.n_electrons() - with_energy.eigenvalues.sum()) < 1e-6);
+  CHECK((reloaded.basis_coef.row(0) - with_energy.nado_coef.row(0)).norm() < 1e-8);
 }

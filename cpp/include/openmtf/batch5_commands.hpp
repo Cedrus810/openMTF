@@ -1,5 +1,5 @@
-// openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161, 082503 (2024).
-// P8-M4 batch 5: the remaining legacy commands on registry arguments and structured Results.
+// openMTF — derived from Multiwfn 2026.11.29 (Tian Lu). Cite: J. Comput. Chem. 33, 580 (2012); J. Chem. Phys. 161,
+// 082503 (2024). P8-M4 batch 5: the remaining legacy commands on registry arguments and structured Results.
 #pragma once
 
 #include <string>
@@ -25,6 +25,10 @@ Result<Batch5CommandResult> run_plane(const std::string& path, const ArgValues& 
 Result<Batch5CommandResult> run_grid(const std::string& path, const ArgValues& v);
 Result<Batch5CommandResult> run_aom(const std::string& path, const ArgValues& v);
 Result<Batch5CommandResult> run_nbo(const std::string& path, const ArgValues& v);
+Result<Batch5CommandResult> run_excitation(const std::string& path, const ArgValues& v);
+Result<Batch5CommandResult> run_spectrum(const std::string& path, const ArgValues& v);
+Result<Batch5CommandResult> run_dos(const std::string& path, const ArgValues& v);
+Result<Batch5CommandResult> run_polar(const std::string& path, const ArgValues& v);
 Result<Batch5CommandResult> run_aigm(const std::string& path, const ArgValues& v);
 Result<Batch5CommandResult> run_anci(const std::string& path, const ArgValues& v);
 Result<Batch5CommandResult> run_vdwpot(const std::string& path, const ArgValues& v);

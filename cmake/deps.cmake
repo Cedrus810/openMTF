@@ -42,7 +42,12 @@ set(ENABLE_TEST OFF CACHE BOOL "" FORCE)
 set(ENABLE_EXAMPLE OFF CACHE BOOL "" FORCE)
 set(_openmtf_shared_save ${BUILD_SHARED_LIBS})
 set(BUILD_SHARED_LIBS OFF)
+# libcint bakes CMAKE_INSTALL_PREFIX into absolute install destinations. Keep its
+# optional dependency install inside the build tree; openMTF links it statically.
+set(_openmtf_prefix_save ${CMAKE_INSTALL_PREFIX})
+set(CMAKE_INSTALL_PREFIX "${CMAKE_BINARY_DIR}/_deps/cint-install")
 FetchContent_MakeAvailable(cint)
+set(CMAKE_INSTALL_PREFIX ${_openmtf_prefix_save})
 set(BUILD_SHARED_LIBS ${_openmtf_shared_save})
 # libcint uses pre-C23 "unspecified arguments" function pointers; GCC >= 15 defaults to C23, so pin gnu11 for it
 set_target_properties(cint PROPERTIES POSITION_INDEPENDENT_CODE ON C_STANDARD 11 C_EXTENSIONS ON)

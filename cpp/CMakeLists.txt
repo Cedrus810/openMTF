@@ -91,6 +91,21 @@ add_library(openmtf_core STATIC
   src/surface.cpp
   src/esp_fit.cpp
   src/loba.cpp
+  src/excitation.cpp
+  src/excitation_analysis.cpp
+  src/excitation_metrics.cpp
+  src/excitation_reports.cpp
+  src/excitation_lambda.cpp
+  src/excitation_ghost.cpp
+  src/excitation_polarization.cpp
+  src/excitation_states.cpp
+  src/excitation_tools.cpp
+  src/spectrum.cpp
+  src/dos.cpp
+  src/dos_commands.cpp
+  src/polar.cpp
+  src/polar_sos.cpp
+  src/polar_commands.cpp
   src/gridproc.cpp
   src/weak.cpp
   src/nbo.cpp

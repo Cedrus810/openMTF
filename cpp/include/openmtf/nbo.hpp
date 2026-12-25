@@ -17,7 +17,7 @@ struct NaoInfo {
   std::vector<int> center;       ///< 0-based atom for each NAO
   std::vector<std::string> symbol;
   std::vector<std::string> type;
-  std::vector<std::string> set;  ///< Cor/Val/Ryd (holds the last NATURAL POPULATIONS section read, i.e. beta for open shell)
+  std::vector<std::string> set;  ///< Cor/Val/Ryd from the total-density section (spin 0); empty if absent
   std::vector<std::array<std::string, 3>> set_spin;  ///< NAOset(i, 0:2): total, alpha, beta (alpha/beta empty for closed shell)
   std::vector<std::string> shell;
   std::vector<std::array<double, 3>> occupancy;

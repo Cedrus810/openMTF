@@ -1,4 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
+#include <fstream>
 
 #include "example_guard.hpp"
 #include "openmtf/nbo.hpp"
@@ -49,4 +50,28 @@ TEST_CASE("NBO output parser reads DMNAO and decomposes Wiberg order", "[nbo]") 
   for (const auto& p : d.pairs)
     sum += p.total;
   CHECK(std::abs(sum - d.total) < 1e-12);
+}
+
+TEST_CASE("NBO open-shell set metadata keeps the total-density section", "[nbo]") {
+  const std::string path = std::string(OPENMTF_TEST_TMPDIR) + "/open_shell_nbo.out";
+  {
+    std::ofstream out(path);
+    out << "Alpha spin orbitals\n"
+           "NATURAL POPULATIONS: total\n"
+           " 1 O 1 S Cor(1S) 1.99992 -20.39645\n"
+           "NATURAL POPULATIONS: alpha\n"
+           " 1 O 1 S Val(2S) 1.74644 -1.14691\n"
+           "NATURAL POPULATIONS: beta\n"
+           " 1 O 1 S Ryd(3S) 0.00135 1.42530\n";
+  }
+  const NaoInfo n = read_nbo_output(path);
+  REQUIRE(n.open_shell);
+  REQUIRE(n.nnao == 1);
+  CHECK(n.set[0] == "Cor");
+  CHECK(n.set_spin[0][0] == "Cor");
+  CHECK(n.set_spin[0][1] == "Val");
+  CHECK(n.set_spin[0][2] == "Ryd");
+  CHECK(std::abs(n.occupancy[0][0] - 1.99992) < 1e-12);
+  CHECK(std::abs(n.occupancy[0][1] - 1.74644) < 1e-12);
+  CHECK(std::abs(n.occupancy[0][2] - 0.00135) < 1e-12);
 }

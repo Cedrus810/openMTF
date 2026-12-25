@@ -1,10 +1,10 @@
 # openMTF — C++20 rewrite of Multiwfn 2026.11.29 (Tian Lu).
 # Cite: T. Lu, F. Chen, J. Comput. Chem. 33, 580-592 (2012); T. Lu, J. Chem. Phys. 161, 082503 (2024).
 #
-# Build out of tree on LOCAL disk (the project directory is on NFS):
-#   cmake -S /home/ruigengji/openMTF -B /home/kasuga/scratch/openMTF_build -DCMAKE_BUILD_TYPE=Release \
-#         [-DOPENMTF_DEPS_DIR=/home/kasuga/scratch/openMTF_deps]
-#   cmake --build /home/kasuga/scratch/openMTF_build -j 16
+# Build out of tree:
+#   cmake -S <repo> -B build -DCMAKE_BUILD_TYPE=Release \
+#         [-DOPENMTF_DEPS_DIR=<deps-dir>]
+#   cmake --build build -j 16
 cmake_minimum_required(VERSION 3.24)
 project(openMTF VERSION 0.1.0 LANGUAGES CXX C)
 
@@ -29,6 +29,7 @@ if(NOT LAPACKE_LIBRARY)
   message(STATUS "liblapacke not found: relying on LAPACK (${LAPACK_LIBRARIES}) for the LAPACKE symbols")
 endif()
 
+include(GNUInstallDirs)
 include(cmake/deps.cmake)
 
 add_subdirectory(cpp)
@@ -41,3 +42,7 @@ if(OPENMTF_BUILD_TESTS)
   find_package(Python3 COMPONENTS Interpreter)
   add_subdirectory(tests)
 endif()
+
+install(TARGETS openmtf RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT openmtf)
+install(FILES LICENSE UPSTREAM.md NOTICE
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/openmtf COMPONENT openmtf)

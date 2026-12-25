@@ -160,7 +160,7 @@ NaoInfo read_nbo_output(const std::string& path) {
   std::string line;
   while (std::getline(in, line)) lines.push_back(trim(line));
   const bool open = std::any_of(lines.begin(), lines.end(), [](const std::string& s) {
-    return s.find("Alpha spin orbitals") != std::string::npos;
+    return s.find("Alpha") != std::string::npos && s.find("spin orbitals") != std::string::npos;
   });
   std::vector<size_t> sections;
   for (size_t i = 0; i < lines.size(); ++i)
@@ -190,8 +190,8 @@ NaoInfo read_nbo_output(const std::string& path) {
       info.center[static_cast<size_t>(idx)] = std::stoi(m[3].str()) - 1;
       info.symbol[static_cast<size_t>(idx)] = m[2].str();
       info.type[static_cast<size_t>(idx)] = m[4].str();
-      info.set[static_cast<size_t>(idx)] = m[5].str();
       info.set_spin[static_cast<size_t>(idx)][static_cast<size_t>(spin)] = m[5].str();
+      if (spin == 0) info.set[static_cast<size_t>(idx)] = m[5].str();
       std::string sh = trim(m[6].str());
       sh.erase(std::remove_if(sh.begin(), sh.end(), [](char c) { return c == ' ' || c == '\t'; }), sh.end());
       info.shell[static_cast<size_t>(idx)] = sh;

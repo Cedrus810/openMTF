@@ -11,7 +11,9 @@
 
 #include "openmtf/density.hpp"
 #include "openmtf/intgrid.hpp"
+#include "openmtf/modwfn.hpp"
 #include "openmtf/realspace.hpp"
+#include "openmtf/wfn_write.hpp"
 
 #include "showmat.hpp"
 #include "fortran_fmt.hpp"
@@ -706,6 +708,8 @@ BodResult bod_nado(const Wavefunction& w, const BodOptions& o) {
   const int wt = wfntype(w), nmo = w.nmo();
   if (wt >= 2) throw std::invalid_argument("Error: Only restricted and unresticted single-determinant wavefunction are supported!");
   if (!w.basis) throw std::invalid_argument("Error: The input file does not contain basis function information!");
+  if (o.energy_mode < 0 || o.energy_mode > 2) throw std::invalid_argument("BOD: energy mode must be 0, 1 or 2");
+  if (o.energy_mode == 2 && o.fock_file.empty()) throw std::invalid_argument("BOD: energy mode 2 requires a Fock matrix file");
   const int nbasis = w.basis->nbasis();
   // getHOMOidx
   int idxHOMO = 0, idxHOMOb = 0;
@@ -839,7 +843,48 @@ BodResult bod_nado(const Wavefunction& w, const BodOptions& o) {
     nado(M1b, M2b, nbasis, nborb, r.eigenvalues_beta, r.nado_coef_beta);
     print(" Eigenvalues of beta NAdOs: (sum=", r.eigenvalues_beta);
   }
-  rep << " \n Note: Energies of NAdOs are not generated, they are simply set to zero\n";
+  rep << " \n";
+  r.energy = Eigen::VectorXd::Zero(idxHOMO);
+  if (wt == 1) r.energy_beta = Eigen::VectorXd::Zero(nborb);
+  if (o.energy_mode == 0) {
+    rep << " Note: Energies of NAdOs are not generated, they are simply set to zero\n";
+  } else {
+    rep << " Generating energies for NAdOs...\n";
+    std::string note;
+    const FockMatrices f = o.energy_mode == 1 ? fock_from_orbitals(w, &note) : load_fock_file(w, o.fock_file, &note);
+    auto evaluate = [](const Eigen::MatrixXd& coef, const Eigen::MatrixXd& fock) {
+      Eigen::VectorXd e(coef.rows());
+      for (Eigen::Index i = 0; i < coef.rows(); ++i) {
+        double s = 0;
+        for (Eigen::Index a = 0; a < coef.cols(); ++a)
+          for (Eigen::Index b = 0; b < coef.cols(); ++b) s = s + coef(i, a) * fock(a, b) * coef(i, b);
+        e[i] = s;
+      }
+      return e;
+    };
+    r.energy = evaluate(r.nado_coef, f.alpha);
+    if (wt == 1) r.energy_beta = evaluate(r.nado_coef_beta, f.beta);
+    rep << " Done!\n";
+  }
+
+  Wavefunction out = w;
+  out.declared_electrons.reset();
+  for (int i = 0; i < idxHOMO; ++i) {
+    out.basis_coef.row(i) = r.nado_coef.row(i);
+    out.occ[static_cast<size_t>(i)] = (wt == 0 ? 2.0 : 1.0) * ev[static_cast<size_t>(i)];
+    out.energy[static_cast<size_t>(i)] = r.energy[static_cast<size_t>(i)];
+  }
+  if (wt == 1) {
+    for (int i = 0; i < nborb; ++i) {
+      out.basis_coef.row(nbasis + i) = r.nado_coef_beta.row(i);
+      out.occ[static_cast<size_t>(nbasis + i)] = r.eigenvalues_beta[static_cast<size_t>(i)];
+      out.energy[static_cast<size_t>(nbasis + i)] = r.energy_beta[static_cast<size_t>(i)];
+    }
+  }
+  r.mwfn_file = mwfn_text(out, 0);
+  const std::string outname = o.output_file.empty() ? "NAdOs.mwfn" : o.output_file;
+  rep << "\n All NAdO orbitals has been exported to " << outname << " in current folder\n";
+  rep << " In this file, original occupied orbitals have been replaced with NAdOs, occupation numbers correspond to eigenvalues, while the unoccupied orbitals are still the original ones\n";
   r.report = rep.str();
   return r;
 }

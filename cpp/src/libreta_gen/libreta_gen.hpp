@@ -21,7 +21,7 @@ struct EanVrrArgs {
 };
 
 double boys(double x, int n);  // boys_libreta (boysfunc.f90), implemented in libreta.cpp
-inline double dot(const double* x, const double* y, int n) {
+[[gnu::noinline]] inline double dot(const double* x, const double* y, int n) {
   double s = 0;
   for (int i = 0; i < n; ++i) s += x[i] * y[i];
   return s;

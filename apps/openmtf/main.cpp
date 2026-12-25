@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <filesystem>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -98,8 +99,47 @@ void usage() {
                 "  openmtf orbcomp <file> --method 1|2|3|4|5|6|8|9|10|100 [--orbitals 1,2] [--loba-threshold P] [--mloba] [--frag1 ...] [--frag2 ...] [--atmrad DIR] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                 "  openmtf chgint <file.chg> --frag1 LIST --frag2 LIST [--json | --json-envelope | --json-legacy]\n"
                 "  openmtf aom <file> [--out AOM.txt] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
-                "  openmtf bondorder <file> --method 1|2|3|4|5|6|7|8|10|11|20 [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--orbital K] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+                "  openmtf bondorder <file> --method 1|2|3|4|5|6|7|8|10|11|20 [--atoms ...] [--bod-mode 1-4] [--bod-file F] [--bod-energy 0|1|2] [--bod-fock F] [--bod-out NAdOs.mwfn] [--ibsi-grid 1-5] [--ibsi-igm 1|2|-1] [--orbital K] [--out bndmat.txt] [--mcbo-type 0|1|2] [--frag1 ...] [--frag2 ...] [--pbc-spacing S] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                 "  openmtf nbo <NBO-output> [--json | --json-envelope | --json-legacy]\n"
+                 "  openmtf excitation <Gaussian/ORCA/plain-text-output> [--details] [--wfn FILE] [--state N] [--tdm] [--nto] [--tdm-type 1|2] [--tdm-out tdmat.txt] [--nto-out NTO.mwfn]\n"
+                 "                  [--delta-r] [--delta-r-out delta_r.txt] [--dipole-decomp] [--transdip-out transdip.txt] [--trdip-out trdipcontri.txt]\n"
+                 "                  [--dipole-type electric|magnetic] [--state2 N] [--atom-dipole-matrix] [--state-dipoles] [--ground-only]\n"
+                 "                  [--natural-orbitals] [--no-threshold 0.01] [--g-factor ecd|cpl]\n"
+                 "                  [--ifct] [--ifct-out IFCT.txt] [--cts] [--frag LIST ...]\n"
+                 "                  [--transcharge] [--major-transitions] [--major-threshold 5] [--major-out FILE]\n"
+                 "                  [--lambda] [--lambda-out lambda.txt] [--lambda-threshold 0]\n"
+                 "                  [--ghost-hunter] [--ghost-grid-quality 1] [--ghost-aug3d 6] [--ghost-cross-threshold 0.01]\n"
+                 "                  [--ghost-nthreads 1] [--ghost-cubes] [--ghost-out ghost_hunter.txt]\n"
+                 "                  [--hole-electron] [--he-cubes all|LIST] [--he-magnetic] [--he-coulomb] [--he-out hole_electron.txt]\n"
+                 "                  [--he-mo] [--he-basis] [--he-atoms mulliken|hirshfeld] [--he-threshold 0.5]\n"
+                 "                  [--set-coeff 'I->J=C' ...] [--pairs C] [--export-state FILE] [--tdm-symmetrize none|mean|sqrt2]\n"
+                 "                  [--transition-matrix 1-4] [--tm-spin total|alpha|beta] [--tm-hydrogens] [--tm-normalize]\n"
+                 "                  [--ct] [--ct-cubes]   (--ct: the input is a density-difference grid file)\n"
+                  "                  [--density-polarization] [--charge x,y,z,q ...] [--polar-spacing 0.2] [--polar-aug3d 6]\n"
+                  "                  [--polar-state 1] [--polar-nthreads 1] [--polar-cubes] [--polar-out density_polarization.txt]\n"
+                 "                  [--json | --json-envelope | --json-legacy]\n"
+                 "  openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|roa\n"
+                 "                [--broadening lorentzian|gaussian|pseudo-voigt] [--fwhm X] [--gaussian-weight 0.5]\n"
+                 "                [--scale X] [--shift X] [--points 3000] [--xlow X --xhigh X]\n"
+                 "                [--unit cm-1|ev|nm|1000cm-1] [--rotatory-form length|velocity] [--roa-type 1-6]\n"
+                 "                [--incident-frequency 1] [--curve-out spectrum_curve.txt] [--line-out spectrum_line.txt]\n"
+                 "                [--transition-out transinfo.txt] [--json | --json-envelope | --json-legacy]\n"
+                "  openmtf dos <file> [--type dos|cohp|ldos|ldos-line|pes] [--unit au|ev] [--spin alpha|beta|both]\n"
+                "                [--broadening lorentzian|gaussian|pseudo-voigt] [--gaussian-weight 0.5] [--fwhm X] [--scale X] [--shift X|homo]\n"
+                "                [--xlow X] [--xhigh X] [--points 3000] [--method mulliken|scpa|hirshfeld|becke] [--frag LIST ...]\n"
+                "                [--frag-basis LIST ...] [--frag-mo LIST ...] [--no-opdos] [--opdos-nearest] [--degeneracy EV]\n"
+                "                [--set energy|occ|strength|fwhm:LIST:VALUE ...] [--fock-file F] [--lowdin] [--point X Y Z]\n"
+                "                [--from X Y Z --to X Y Z] [--line-points 200] [--levels] [--curve-out F] [--line-out F] [--levels-out F]\n"
+                "                [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+                "  openmtf polar <file> [--type parse|sos|vectors|density|inputs] [--order alpha|beta|gamma|delta]\n"
+                "                [--task 1-7] [--unit au|si|esu] [--frequency K] [--shg] [--hrs-angle DEG] [--tensors]\n"
+                "                [--freq W1,W2,...[nm]] [--states N] [--scan-states] [--states-step N] [--scan-freq A,B,STEP] [--freq-file F]\n"
+                "                [--scan-w1 A,B,N --scan-w2 A,B,N] [--levels N|N,M|N-M]\n"
+                "                [--structure F] [--sphere-radius R] [--sphere-points 600] [--arrow-scale 0.015] [--arrow-radius 0.025]\n"
+                "                [--vector-scale 0.05] [--vector-radius 0.15] [--no-color] [--longest L]\n"
+                "                [--direction x|y|z] [--wfx-dir DIR] [--contribution] [--grid-quality 1-3] [--grid-n NX,NY,NZ]\n"
+                "                [--grid-spacing S] [--cube-out F] [--charge Q] [--multiplicity M] [--nthreads N]\n"
+                "                [--json | --json-envelope | --json-legacy]\n"
                 "  openmtf weak <file> --option 1|2|4|5 [--grid-quality 1-3] [--scatter] [--cubes] [--set-within lo,hi,v]\n"
                 "                [--set-outside lo,hi,v] [--restore] [--screen-covalent] [--f2-range lo,hi] [--nthreads N]\n"
                 "                [--json | --json-envelope | --json-legacy]\n"
@@ -1006,6 +1046,8 @@ int cmd_scfmon(int argc, char** argv) {
 // report as before; the CLI-only --out files keep their old behaviour (text mode only, write errors ignored).
 void write_cli_artifacts(const std::vector<Artifact>& artifacts) {
   for (const auto& a : artifacts) {
+    const std::filesystem::path parent = std::filesystem::path(a.name).parent_path();
+    if (!parent.empty()) std::filesystem::create_directories(parent);
     std::ofstream out(a.name);
     if (!out) throw std::runtime_error("cannot write " + a.name);
     out << a.content;
@@ -1067,6 +1109,7 @@ int cmd_population(const std::string& cmd, const std::string& file, int argc, ch
     return 0;
   }
   const auto r = run_bondorder(w, bondorder_args(v));
+  write_cli_artifacts(r.artifacts);
   print_result(r, mode);
   if (const auto* f = std::get_if<FuzzyBondResult>(&r.value.value); f && !json && v.has("--out")) {
     std::ofstream out(v.text("--out"));
@@ -1169,26 +1212,22 @@ int cmd_b5(const std::string& cmd, const std::string& file, int argc, char** arg
     else if (cmd == "grid") r = run_grid(file, v);
     else if (cmd == "aom") r = run_aom(file, v);
     else if (cmd == "nbo") r = run_nbo(file, v);
+    else if (cmd == "excitation") r = run_excitation(file, v);
+    else if (cmd == "spectrum") r = run_spectrum(file, v);
+    else if (cmd == "dos") r = run_dos(file, v);
+    else if (cmd == "polar") r = run_polar(file, v);
     else if (cmd == "aigm") r = run_aigm(file, v);
     else if (cmd == "anci") r = run_anci(file, v);
     else if (cmd == "vdwpot") r = run_vdwpot(file, v);
     else if (cmd == "fuzzy") r = run_fuzzy(file, v);
     else if (cmd == "export") r = run_export(file, v);
     else r = run_scfmon(file, v);
-    for (const auto& a : r.artifacts) {
-      std::ofstream out(a.name);
-      if (!out) throw std::runtime_error("cannot write " + a.name);
-      out << a.content;
-    }
+    write_cli_artifacts(r.artifacts);
     for (const auto& d : r.diagnostics) std::fputs(d.message.c_str(), stderr);
     print_result(r, mode);
     return 0;
   } catch (const CommandFailure& f) {
-    for (const auto& a : f.artifacts) {
-      std::ofstream out(a.name);
-      if (!out) throw std::runtime_error("cannot write " + a.name);
-      out << a.content;
-    }
+    write_cli_artifacts(f.artifacts);
     if (!json) std::fputs(f.report.c_str(), stdout);
     const bool generic_error = cmd == "point-report" || cmd == "intgrid" || cmd == "line" || cmd == "plane" ||
                                cmd == "grid" || cmd == "aom" || cmd == "nbo";
@@ -1278,7 +1317,7 @@ int main(int argc, char** argv) {
         cmd == "other")
       return cmd_b4(cmd, file, argc, argv);  // P8-M4 batch 4
     if (cmd == "point-report" || cmd == "intgrid" || cmd == "line" || cmd == "plane" || cmd == "grid" ||
-        cmd == "aom" || cmd == "nbo" || cmd == "aigm" || cmd == "anci" || cmd == "vdwpot" || cmd == "fuzzy" ||
+        cmd == "aom" || cmd == "nbo" || cmd == "excitation" || cmd == "spectrum" || cmd == "dos" || cmd == "polar" || cmd == "aigm" || cmd == "anci" || cmd == "vdwpot" || cmd == "fuzzy" ||
         cmd == "export" || cmd == "scfmon")
       return cmd_b5(cmd, file, argc, argv);  // P8-M4 batch 5
     if (const CommandSpec* spec = find_command_spec(cmd); spec && spec->status == CommandStatus::stable)
