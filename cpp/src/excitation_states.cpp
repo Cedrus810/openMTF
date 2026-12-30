@@ -44,21 +44,30 @@ const ExcitationState& state_at(const ExcitationData& d, int i) {
   return d.states[U(i - 1)];
 }
 
-/// Coefficients of one state: x[2 * block + direction](occupied, virtual), direction 0 "->", 1 "<-".
-std::vector<Eigen::MatrixXd> coefficient_matrices(const ExcitationState& s,
-                                                  const std::vector<detail::ExcitationSpinBlock>& blocks) {
-  std::vector<Eigen::MatrixXd> x;
-  for (const auto& b : blocks)
-    x.insert(x.end(), 2, Eigen::MatrixXd::Zero(b.nocc, b.nvir));
-  for (const auto& t : s.transitions) {
-    const int k = detail::excitation_block_for_transition(t, blocks);
-    const auto& b = blocks[U(k)];
-    if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-      throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
-    x[U(2 * k + (t.direction == ExcitationDirection::Forward ? 0 : 1))](t.left - 1, t.right - b.nocc - 1) +=
-        t.coefficient;
+struct StateCoefficients {
+  int nblocks = 0;
+  std::vector<Eigen::MatrixXd> x;  // 2 * (left * nblocks + right) + direction
+  Eigen::MatrixXd& at(int left, int right, int direction) {
+    return x[U(2 * (left * nblocks + right) + direction)];
   }
-  return x;
+  const Eigen::MatrixXd& at(int left, int right, int direction) const {
+    return x[U(2 * (left * nblocks + right) + direction)];
+  }
+};
+
+/// Coefficients of one state for every ordered occupied/virtual spin-block pair.
+StateCoefficients coefficient_matrices(const ExcitationState& s,
+                                       const std::vector<detail::ExcitationSpinBlock>& blocks) {
+  StateCoefficients out{static_cast<int>(blocks.size()), {}};
+  for (const auto& left : blocks)
+    for (const auto& right : blocks)
+      out.x.insert(out.x.end(), 2, Eigen::MatrixXd::Zero(left.nocc, right.nvir));
+  for (const auto& t : s.transitions) {
+    const auto pair = detail::checked_excitation_blocks(t, blocks);
+    out.at(pair.left, pair.right, t.direction == ExcitationDirection::Forward ? 0 : 1)(
+        t.left - 1, t.right - blocks[U(pair.right)].vir_off - 1) += t.coefficient;
+  }
+  return out;
 }
 
 /// <i|-r|j> or the magnetic counterpart in the basis functions.
@@ -95,7 +104,7 @@ StateDipoles state_dipoles(const Wavefunction& w, const ExcitationData& data, bo
     throw std::invalid_argument("the file has no excited states");
   StateDipoles out;
   out.magnetic = magnetic, out.ground_only = ground_only;
-  std::vector<std::vector<Eigen::MatrixXd>> x;
+  std::vector<StateCoefficients> x;
   for (const auto& s : data.states) {
     out.multiplicity.push_back(s.multiplicity);
     out.energy_ev.push_back(s.energy_ev);
@@ -112,31 +121,43 @@ StateDipoles state_dipoles(const Wavefunction& w, const ExcitationData& data, bo
     for (const auto& b : blocks) {
       const auto c = w.basis_coef.middleRows(b.offset, nb);
       mo.push_back(c * ints[k] * c.transpose());
-      for (int i = 0; i < nb; ++i)
-        ground += w.occ[U(b.offset + i)] * mo.back()(i, i);
+    }
+    for (Eigen::Index row = 0; row < w.basis_coef.rows(); ++row) {
+      const int local = static_cast<int>(row % nb);
+      ground += w.occ[U(row)] * mo[U(row < nb ? 0 : 1)](local, local);
     }
     m(0, 0) = ground;
     // Ground to excited: the de-excitations enter with a minus sign for the magnetic moment only
     for (int s = 0; s < n; ++s)
       for (size_t b = 0; b < blocks.size(); ++b) {
-        const auto ov = mo[b].block(0, blocks[b].nocc, blocks[b].nocc, blocks[b].nvir);
-        const double f = x[U(s)][2 * b].cwiseProduct(ov).sum(), r = x[U(s)][2 * b + 1].cwiseProduct(ov).sum();
+        const auto ov = mo[b].block(0, blocks[b].vir_off, blocks[b].nocc, blocks[b].nvir);
+        const double f = x[U(s)].at(static_cast<int>(b), static_cast<int>(b), 0).cwiseProduct(ov).sum();
+        const double r = x[U(s)].at(static_cast<int>(b), static_cast<int>(b), 1).cwiseProduct(ov).sum();
         m(0, s + 1) += blocks[b].factor * (magnetic ? f - r : f + r);
       }
     for (int i = 0; i < n && !ground_only; ++i) {
-      std::vector<Eigen::MatrixXd> l;  // X M(vir,vir) - M(occ,occ) X + <0|M|0> X
-      for (size_t p = 0; p < x[U(i)].size(); ++p) {
-        const auto& b = blocks[p / 2];
-        const Eigen::MatrixXd& xi = x[U(i)][p];
-        l.push_back(xi * mo[p / 2].block(b.nocc, b.nocc, b.nvir, b.nvir) -
-                    mo[p / 2].topLeftCorner(b.nocc, b.nocc) * xi + ground * xi);
-      }
+      std::vector<Eigen::MatrixXd> l(x[U(i)].x.size());
+      for (size_t il = 0; il < blocks.size(); ++il)
+        for (size_t ir = 0; ir < blocks.size(); ++ir)
+          for (int dir = 0; dir < 2; ++dir) {
+            const auto& left = blocks[il];
+            const auto& right = blocks[ir];
+            const Eigen::MatrixXd& xi = x[U(i)].at(static_cast<int>(il), static_cast<int>(ir), dir);
+            const size_t p = U(2 * (il * blocks.size() + ir) + dir);
+            l[p] = xi * mo[ir].block(right.vir_off, right.vir_off, right.nvir, right.nvir) -
+                   mo[il].topLeftCorner(left.nocc, left.nocc) * xi + ground * xi;
+          }
       for (int j = i; j < n; ++j) {
         if (out.multiplicity[U(i)] != out.multiplicity[U(j)])
           continue;
         double t = 0;
-        for (size_t p = 0; p < l.size(); ++p)
-          t += (p % 2 ? -1.0 : 1.0) * blocks[p / 2].factor * l[p].cwiseProduct(x[U(j)][p]).sum();
+        for (size_t il = 0; il < blocks.size(); ++il)
+          for (size_t ir = 0; ir < blocks.size(); ++ir)
+            for (int dir = 0; dir < 2; ++dir) {
+              const size_t p = U(2 * (il * blocks.size() + ir) + dir);
+              t += (dir ? -1.0 : 1.0) * blocks[il].factor *
+                   l[p].cwiseProduct(x[U(j)].at(static_cast<int>(il), static_cast<int>(ir), dir)).sum();
+            }
         m(i + 1, j + 1) = t;
       }
     }
@@ -257,14 +278,29 @@ TransitionDensityMatrices state_pair_density_matrices(const Wavefunction& w, con
   const auto xi = coefficient_matrices(state_at(data, istate), blocks),
              xj = coefficient_matrices(state_at(data, jstate), blocks);
   double overlap = 0;
-  for (size_t p = 0; p < xi.size(); ++p)
-    overlap += (p % 2 ? -1.0 : 1.0) * blocks[p / 2].factor * xi[p].cwiseProduct(xj[p]).sum();
+  for (size_t il = 0; il < blocks.size(); ++il)
+    for (size_t ir = 0; ir < blocks.size(); ++ir)
+      for (int dir = 0; dir < 2; ++dir)
+        overlap += (dir ? -1.0 : 1.0) * blocks[il].factor *
+                   xi.at(static_cast<int>(il), static_cast<int>(ir), dir)
+                       .cwiseProduct(xj.at(static_cast<int>(il), static_cast<int>(ir), dir))
+                       .sum();
   TransitionDensityMatrices out;
   for (size_t b = 0; b < blocks.size(); ++b) {
     const Eigen::MatrixXd co = detail::excitation_coefficient_block(w, blocks[b], true),
                           cv = detail::excitation_coefficient_block(w, blocks[b], false);
-    const Eigen::MatrixXd vv = xi[2 * b].transpose() * xj[2 * b] - xi[2 * b + 1].transpose() * xj[2 * b + 1];
-    const Eigen::MatrixXd oo = xj[2 * b] * xi[2 * b].transpose() - xj[2 * b + 1] * xi[2 * b + 1].transpose();
+    Eigen::MatrixXd vv = Eigen::MatrixXd::Zero(blocks[b].nvir, blocks[b].nvir);
+    Eigen::MatrixXd oo = Eigen::MatrixXd::Zero(blocks[b].nocc, blocks[b].nocc);
+    for (size_t other = 0; other < blocks.size(); ++other) {
+      vv += xi.at(static_cast<int>(other), static_cast<int>(b), 0).transpose() *
+                xj.at(static_cast<int>(other), static_cast<int>(b), 0) -
+            xi.at(static_cast<int>(other), static_cast<int>(b), 1).transpose() *
+                xj.at(static_cast<int>(other), static_cast<int>(b), 1);
+      oo += xj.at(static_cast<int>(b), static_cast<int>(other), 0) *
+                xi.at(static_cast<int>(b), static_cast<int>(other), 0).transpose() -
+            xj.at(static_cast<int>(b), static_cast<int>(other), 1) *
+                xi.at(static_cast<int>(b), static_cast<int>(other), 1).transpose();
+    }
     Eigen::MatrixXd d = blocks[b].factor * (cv.transpose() * vv * cv - co.transpose() * oo * co);
     d += overlap * density_matrix(w, blocks[b].spin);
     (b == 0 ? out.alpha : out.beta) = d;
@@ -283,31 +319,43 @@ Wavefunction excited_state_natural_orbitals(const Wavefunction& w, const Excitat
   const Eigen::MatrixXd &V = es.eigenvectors(), S = V * q.asDiagonal() * V.transpose(),
                         Si = V * q.cwiseInverse().asDiagonal() * V.transpose();
   const int nb = w.basis->nbasis();
-  Wavefunction out = w;
+  const bool rohf = detail::excitation_rohf(blocks);
+  Wavefunction out = rohf ? detail::rohf_as_unrestricted(w) : w;
   out.orbital_sym.clear();
   out.kind = blocks.size() == 1 ? WfnKind::RestrictedMC : WfnKind::UnrestrictedMC;
   std::fill(out.energy.begin(), out.energy.end(), 0.0);
   for (size_t b = 0; b < blocks.size(); ++b) {
     Eigen::MatrixXd oo = Eigen::MatrixXd::Zero(blocks[b].nocc, blocks[b].nocc),
                     vv = Eigen::MatrixXd::Zero(blocks[b].nvir, blocks[b].nvir);
-    for (size_t dir = 0; dir < 2; ++dir) {
-      const Eigen::MatrixXd& a = x[2 * b + dir];
-      const Eigen::MatrixXd f =
-          (a.array().abs() < cross_threshold).select(0.0, a);  // configurations used in the cross terms
-      Eigen::MatrixXd o = f * f.transpose(), v = f.transpose() * f;
-      o.diagonal() = a.rowwise().squaredNorm();
-      v.diagonal() = a.colwise().squaredNorm().transpose();
-      const double sign = dir ? -1.0 : 1.0;
-      oo += sign * o, vv += sign * v;
+    for (size_t other = 0; other < blocks.size(); ++other) {
+      for (int dir = 0; dir < 2; ++dir) {
+        const Eigen::MatrixXd& a = x.at(static_cast<int>(b), static_cast<int>(other), dir);
+        const Eigen::MatrixXd f =
+            (a.array().abs() < cross_threshold).select(0.0, a);  // configurations used in the cross terms
+        Eigen::MatrixXd o = f * f.transpose();
+        o.diagonal() = a.rowwise().squaredNorm();
+        const double sign = dir ? -1.0 : 1.0;
+        oo += sign * o;
+      }
+      for (int dir = 0; dir < 2; ++dir) {
+        const Eigen::MatrixXd& a = x.at(static_cast<int>(other), static_cast<int>(b), dir);
+        const Eigen::MatrixXd f =
+            (a.array().abs() < cross_threshold).select(0.0, a);  // configurations used in the cross terms
+        Eigen::MatrixXd v = f.transpose() * f;
+        v.diagonal() = a.colwise().squaredNorm().transpose();
+        const double sign = dir ? -1.0 : 1.0;
+        vv += sign * v;
+      }
     }
     const Eigen::MatrixXd co = detail::excitation_coefficient_block(w, blocks[b], true),
                           cv = detail::excitation_coefficient_block(w, blocks[b], false);
     const Eigen::MatrixXd P =
         density_matrix(w, blocks[b].spin) + blocks[b].factor * (cv.transpose() * vv * cv - co.transpose() * oo * co);
     const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> no(S * P * S);
+    const int offset = rohf ? static_cast<int>(b) * nb : blocks[b].offset;
     for (int i = 0; i < nb; ++i) {  // descending occupation numbers
-      out.occ[U(blocks[b].offset + i)] = no.eigenvalues()[nb - 1 - i];
-      out.basis_coef.row(blocks[b].offset + i) = (Si * no.eigenvectors().col(nb - 1 - i)).transpose();
+      out.occ[U(offset + i)] = no.eigenvalues()[nb - 1 - i];
+      out.basis_coef.row(offset + i) = (Si * no.eigenvectors().col(nb - 1 - i)).transpose();
     }
   }
   detail::regenerate_gtf_coef(out);

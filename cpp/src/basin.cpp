@@ -1316,7 +1316,7 @@ std::string Basins::generate(int func, const BasinGridSetup& grid, const FuncPar
   from_cube_ = false;
   o << BI::setgrid(*this, grid);
   FuncParams p = par;
-  const bool iri = func == 24 && p.iri_rhocut != 0;
+  const bool iri = (func == 24 || (func == static_cast<int>(Func::User) && p.user.id == 99)) && p.iri_rhocut != 0;
   if (iri) {
     o << " Note: IRI_rhocut parameter has been temporarily set to 0 during calculating grid data\n";
     p.iri_rhocut = 0;

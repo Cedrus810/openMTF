@@ -77,21 +77,21 @@ void usage() {
                "  openmtf point <file> (--xyz X Y Z | --points-file F) [--unit bohr|angstrom] [--deriv 0|1|2]\n"
                "                [--orbitals i,j,...] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf func  <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstrom]\n"
-               "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
-               "                (Multiwfn real-space function N = 1..25 or 44; k is 1-based as in Multiwfn)\n"
+               "                [--orbital k] [--edr-d D] [--user N] [--user-par NAME=VALUE] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+               "                (Multiwfn real-space function N = 1..25, 44 or 100 = user-defined function --user; k is 1-based as in Multiwfn)\n"
                "  openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--func N]\n"
-               "                [--orbital k] [--alie-decomp] [--json | --json-envelope | --json-legacy]\n"
-               "  openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--orbital k] [--edr-d D]\n"
+               "                [--orbital k] [--user N] [--user-par NAME=VALUE] [--alie-decomp] [--json | --json-envelope | --json-legacy]\n"
+               "  openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--orbital k] [--edr-d D] [--user N] [--user-par NAME=VALUE]\n"
                "                [--ref x,y,z[A]] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf line  <file> --func N (--atoms a,b [--aug 1.5] | --points x1,y1,z1,x2,y2,z2[A]) [--unit bohr|angstrom]\n"
-               "                [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+               "                [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--user N] [--user-par NAME=VALUE] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf plane <file> --func N (--points \"P1;P2;P3\" | --atoms a,b,c | --axis xy|xz|yz --at V)\n"
                "                [--unit bohr|angstrom] [--n 100,100] [--aug 4.5] [--parallel-atoms a,b,c --distance D --length L] [--out plane.txt]\n"
-                "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+                "                [--orbital k] [--edr-d D] [--user N] [--user-par NAME=VALUE] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "  openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | --origin x,y,z --spacing d[,dy,dz] --n nx,ny,nz)\n"
                "                [--unit bohr|angstrom] [--aug 6] [--cube out.cub] [--vti out.vti] [--vasp out.vasp] [--stats]\n"
-                "                [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
+                "                [--orbital k] [--edr-d D] [--user N] [--user-par NAME=VALUE] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                "                (periodic systems: --quality and --spacing D alone cover the cell along its vectors;\n"
                "                 --origin x,y,z --lengths a,b,c [--spacing D] is setgrid option 9)\n"
                "                (common: --orbital k --ref x,y,z[A] --esp-code --nthreads N)\n"
@@ -118,12 +118,16 @@ void usage() {
                   "                  [--density-polarization] [--charge x,y,z,q ...] [--polar-spacing 0.2] [--polar-aug3d 6]\n"
                   "                  [--polar-state 1] [--polar-nthreads 1] [--polar-cubes] [--polar-out density_polarization.txt]\n"
                  "                  [--json | --json-envelope | --json-legacy]\n"
-                 "  openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|roa\n"
-                 "                [--broadening lorentzian|gaussian|pseudo-voigt] [--fwhm X] [--gaussian-weight 0.5]\n"
-                 "                [--scale X] [--shift X] [--points 3000] [--xlow X --xhigh X]\n"
-                 "                [--unit cm-1|ev|nm|1000cm-1] [--rotatory-form length|velocity] [--roa-type 1-6]\n"
-                 "                [--incident-frequency 1] [--curve-out spectrum_curve.txt] [--line-out spectrum_line.txt]\n"
-                 "                [--transition-out transinfo.txt] [--json | --json-envelope | --json-legacy]\n"
+                  "  openmtf spectrum <Gaussian/ORCA/BDF/CP2K/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|roa|nmr\n"
+                  "                [--broadening lorentzian|gaussian|pseudo-voigt] [--fwhm X] [--gaussian-weight 0.5]\n"
+                  "                [--scale X] [--shift X] [--points 3000] [--xlow X --xhigh X]\n"
+                  "                [--unit cm-1|ev|nm|1000cm-1|ppm] [--rotatory-form length|velocity] [--roa-type 1-6]\n"
+                  "                [--incident-frequency 1] [--curve-out spectrum_curve.txt] [--line-out spectrum_line.txt]\n"
+                  "                [--transition-out transinfo.txt] [--uv-direction 0-7] [--uv-vector X,Y,Z]\n"
+                  "                [--contributions] [--contribution-threshold X] [--contribution-out spectrum_contributions.txt]\n"
+                  "                [--element E] [--shift-mode shielding|reference|scaling] [--reference X] [--slope X]\n"
+                  "                [--intercept X] [--degeneracy X] [--weight X] [--mix FILE=WEIGHT ...]\n"
+                  "                [--no-normalize-mix] [--curve-all-out curveall.txt] [--json | --json-envelope | --json-legacy]\n"
                 "  openmtf dos <file> [--type dos|cohp|ldos|ldos-line|pes] [--unit au|ev] [--spin alpha|beta|both]\n"
                 "                [--broadening lorentzian|gaussian|pseudo-voigt] [--gaussian-weight 0.5] [--fwhm X] [--scale X] [--shift X|homo]\n"
                 "                [--xlow X] [--xhigh X] [--points 3000] [--method mulliken|scpa|hirshfeld|becke] [--frag LIST ...]\n"
@@ -154,19 +158,19 @@ void usage() {
                 "  openmtf vdwpot <file> [--probe Z] [--grid-quality 1-3] [--cubes] [--nthreads N] [--json | --json-envelope | --json-legacy]   (main menu 20 -> 6)\n"
                 "  openmtf fuzzy <file> --task 1|2|3|33|4|44|5|6|7|8|9|10|11|12|13|101|99|102|103|104 [--partition 1-5] [--radius -1|1|2|3|4]\n"
                 "                [--radius-set Z,R] [--becke-iter N] [--aom-grid 1|2] [--atoms LIST] [--flu-ref Z1,Z2,V] [--func N]\n"
-                "                [--orbital k] [--frag1 LIST] [--frag2 LIST] [--ring LIST]... [--set LIST]... [--orbitals LIST]\n"
+                "                [--orbital k] [--user N] [--user-par NAME=VALUE]... [--frag1 LIST] [--frag2 LIST] [--ring LIST]... [--set LIST]... [--orbitals LIST]\n"
                 "                [--info 1|2|3] [--free Z=path]... [--to-file] [--atomwfn DIR] [--atmrad DIR] [--all-orbitals] [--ispecial2]\n"
                 "                [--radpot N --sphpot N --radcut R] [--no-auto-grid] [--no-files] [--nthreads N] [--json | --json-envelope | --json-legacy]\n"
                 "                [--pbc-spacing S] [--pbc-partition-spacing S] [--fom-mayer T]   (main menu 15)\n"
                 "  openmtf topo <file> [actions in menu order]   (main menu 2; also --nthreads N, --json | --json-envelope | --json-legacy):\n"
-                "                --func N [--orbital k --iri-type 1|2 first] --cps-full\n"
+                "                --func N [--orbital k --user N --user-par NAME=VALUE --iri-type 1|2 first] --cps-full\n"
                 "                --set name=value --restore-defaults --search-atoms LIST --search-frags L1 L2 --search 2|3|4|5\n"
                 "                --start x,y,z[,A] --start-atoms i[,j] --start-file F --sphere center|all|LIST --paths 8|9\n"
                 "                --summary --cp-summary b|a --cps-txt --load-cps F --add-cp x,y,z,t --delete-cps MODE[:ARGS]\n"
                 "                --cpprop N --paths-summary --path-detail N --delete-paths LIST --paths-txt --load-paths F\n"
                 "                --retain L1 L2 y|n --bpcp --surfaces N --surpath N --shannon LIST --curvature P DIR --measure SPEC\n"
                 "  openmtf basin <file> [actions in menu order]  (main menu 17; also --nthreads N, --json | --json-envelope | --json-legacy):\n"
-                "                --method 1|2|3 --minima --clus-value PCT\n"
+                "                --method 1|2|3 --minima --clus-value PCT [--user N --user-par NAME=VALUE before --gen, --integrate, --mixed]\n"
                 "                --clus-dist N --lowval 1|2|3 [grid: --grid-mode 1-8 --grid-ext 1:D|2:S|3:ISO --spacing D\n"
                 "                --counts nx,ny,nz --origin x,y,z --step dx,dy,dz --center x,y,z[,A]|aI[,aJ] --lengths a,b,c]\n"
                 "                --gen FUNC [--orbital k first] --regen --load --cluster LIST --info --info-nosort --measure SPEC\n"
@@ -177,7 +181,7 @@ void usage() {
                 "                --aim-charges QUALITY [--chg] --aim-di QUALITY\n"
                 "  openmtf surface <file> [actions in menu order]  (main menu 12; also --nthreads N, --json | --json-envelope | --json-legacy):\n"
                 "                --surface 1:ISO|2:FUNC:ISO|5:ATOMS|6:ATOMS|10:CUBE:ISO\n"
-                "                [--orbital k] --mapped N[:ARG] (3:file.chg, 5:d, 6:n,start,inc) --spacing D --vdw-scale S\n"
+                "                [--orbital k --user N --user-par NAME=VALUE first] --mapped N[:ARG] (3:file.chg, 5:d, 6:n,start,inc, -1 user-defined) --spacing D --vdw-scale S\n"
                 "                --toggle-elim [CRIT] --nbisec N --analyze | --analyze-nomap; post-processing: --surf-cube\n"
                 "                --extrema-txt --extrema-pdb --discard-min R --discard-max R --vtx-pdb [S] --vtx-pdb-conect [S]\n"
                 "                --vtx-txt --vtx-pqr --area-range FRAG;lo,hi;n[;unit] --dist SPEC --atom-props [y] --frag-props LIST[:y]\n"
@@ -411,7 +415,7 @@ Vec3 vec3_arg(const std::string& s, double unit) {  // "x,y,z" in Bohr, or with 
 }
 
 FuncParams func_params(const Wavefunction& w, int func, int orbital1, FuncParams fpar) {
-  if (!is_standard_func(func)) throw std::invalid_argument("--func must be 1..25 or 44");
+  if (!is_real_space_func(func)) throw std::invalid_argument("--func must be 1..25, 44 or 100");
   if (func == 4 || func == 44) {
     if (orbital1 < 1 || orbital1 > w.nmo()) throw std::invalid_argument("--orbital out of range");
     fpar.orbital = orbital1 - 1;
@@ -1554,6 +1558,12 @@ int main(int argc, char** argv) {
       } else if (a == "--edr-d") {
         need(1);
         fpar.edr_d = std::stod(argv[++i]);
+      } else if (a == "--user") {
+        need(1);
+        fpar.user.id = std::stoi(argv[++i]);
+      } else if (a == "--user-par") {
+        need(1);
+        set_user_parameter(fpar, argv[++i]);
       } else if (a == "--ref") {  // 1000 -> 1 reference point of functions 17/19: "x,y,z" Bohr, "x,y,z A" Angstrom
         need(1);
         fpar.ref = parse_reference_point(argv[++i]);

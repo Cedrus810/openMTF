@@ -30,9 +30,11 @@ struct FockMatrices {
 /// `note` receives the original's screen lines.
 FockMatrices fock_from_orbitals(const Wavefunction& w, std::string* note = nullptr);
 /// loadFockfile (sub.f90:3922): lower triangle from a plain text file, from the $FOCK field of a .47 file, or from the
-/// "1-e Hamiltonian matrix" field of a .mwfn file (as the original does); unrestricted: the beta matrix follows (if it
-/// cannot be read the alpha one is used, with the original's warning in `note`). ORCA output and CP2K .csr: not yet.
-FockMatrices load_fock_file(const Wavefunction& w, const std::string& path, std::string* note = nullptr);
+/// "1-e Hamiltonian matrix" field of a .mwfn file (as the original does), an ORCA output file, or a CP2K .csr file.
+/// Unrestricted ORCA reads operator 1 from the same file; unrestricted CP2K requires `beta_path`. For the text-like
+/// formats the beta matrix follows alpha (if it cannot be read, alpha is used with the original's warning in `note`).
+FockMatrices load_fock_file(const Wavefunction& w, const std::string& path, std::string* note = nullptr,
+                            const std::string& beta_path = {});
 /// 6 -> 7 -> 0: the printed Fock/KS matrices (lower triangle).
 std::string fock_matrix_text(const Wavefunction& w, const FockMatrices& f);
 

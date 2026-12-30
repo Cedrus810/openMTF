@@ -29,9 +29,9 @@ class Surface {
                           const std::vector<int>& frag = {}, const Cube* cube = nullptr);
   // ---- menu 2: mapped function. 1 ESP, 2 ALIE, 3 ESP of atomic charges (`charges`, names checked against the
   // atoms), 4 LEA, -4 LEAE, 5 EDR(r;d) (edr_d), 6 D(r) (edr_n/start/inc), 11 rho, 12 sign(lambda2)rho, 20 d_i,
-  // 21 d_e, 22 d_norm (Hirshfeld/Becke surfaces).
+  // 21 d_e, 22 d_norm (Hirshfeld/Becke surfaces), -1 the user-defined function of `par`.
   std::string set_mapped(int imapfunc, const std::vector<std::pair<std::string, double>>& charges = {}, double edr_d = 0.85,
-                         int edr_n = 20, double edr_start = 2.5, double edr_inc = 1.5);
+                         int edr_n = 20, double edr_start = 2.5, double edr_inc = 1.5, const FuncParams& par = {});
   void set_spacing(double grdspc);  ///< menu 3
   // ---- menu 4
   void set_vdw_scale(double s) { vdwmulti_ = s; }
@@ -88,6 +88,7 @@ class Surface {
   int isurftype_ = 1, imapfunc_ = 1, ifelim_ = 1, nbisec_ = 3, ifuncintp_ = 1;
   double surfisoval_ = 0.001, grdspc_ = 0.25, spcmergeratio_ = 0.5, critmerge_ = 0.125, vdwmulti_ = 1.7;
   FuncParams par_{};
+  FuncParams mapped_par_{};  ///< user-defined mapped function (-1)
   std::vector<int> frag_;  // HirBecatm (1-based)
   Cube cube_{};
   bool has_cube_ = false;

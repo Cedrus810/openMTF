@@ -480,6 +480,8 @@ Result<TopoCommandResult> run_topo(const std::string& path, const SessionArgs& a
       TopoParams& p = t.params();
       if (o == "--nthreads") continue;
       else if (o == "--orbital") par.orbital = std::stoi(st.value()) - 1;
+      else if (o == "--user") par.user.id = std::stoi(st.value());
+      else if (o == "--user-par") set_user_parameter(par, st.value());
       else if (o == "--iri-type") iri_type = std::stoi(st.value());
       else if (o == "--func") out += t.select_function(std::stoi(st.value()), par, iri_type);
       else if (o == "--set") {
@@ -675,6 +677,8 @@ Result<BasinCommandResult> run_basin(const std::string& path, const SessionArgs&
       else if (o == "--clus-dist") b.mergeattdist = std::stoi(st.value());
       else if (o == "--lowval") b.low_value_action = std::stoi(st.value());
       else if (o == "--orbital") par.orbital = std::stoi(st.value()) - 1;
+      else if (o == "--user") par.user.id = std::stoi(st.value());
+      else if (o == "--user-par") set_user_parameter(par, st.value());
       else if (o == "--grid-mode") g.mode = std::stoi(st.value());
       else if (o == "--grid-ext") {
         const std::string v = st.value();
@@ -865,6 +869,8 @@ Result<SurfaceCommandResult> run_surface(const std::string& path, const SessionA
       std::string f;
       if (o == "--nthreads") continue;
       else if (o == "--orbital") par.orbital = std::stoi(st.value()) - 1;
+      else if (o == "--user") par.user.id = std::stoi(st.value());
+      else if (o == "--user-par") set_user_parameter(par, st.value());
       else if (o == "--surface") {
         const auto t = split(st.value(), ':');
         const int type = std::stoi(t.at(0));
@@ -896,7 +902,7 @@ Result<SurfaceCommandResult> run_surface(const std::string& path, const SessionA
           const auto x = parse_list(arg);
           if (x.size() == 3) out += sf.set_mapped(6, {}, 0.85, static_cast<int>(x[0]), x[1], x[2]);
           else out += sf.set_mapped(6);
-        } else out += sf.set_mapped(m);
+        } else out += sf.set_mapped(m, {}, 0.85, 20, 2.5, 1.5, par);
       } else if (o == "--spacing") sf.set_spacing(std::stod(st.value()));
       else if (o == "--vdw-scale") sf.set_vdw_scale(std::stod(st.value()));
       else if (o == "--toggle-elim") sf.toggle_elimination(opt.empty() ? 0 : std::stod(opt));

@@ -9,7 +9,7 @@
 
 namespace openmtf {
 
-enum class ExcitationProgram { Gaussian, Orca, PlainText };
+enum class ExcitationProgram { Gaussian, Orca, PlainText, Gamess, Firefly, Bdf };
 enum class ExcitationDirection { Forward = 1, Backward = 2 };
 
 struct ExcitationTransition {
@@ -39,9 +39,15 @@ struct ExcitationData {
   std::vector<ExcitationState> states;
 };
 
-/// Read Gaussian, ORCA or Multiwfn plain-text excitation information. For files with repeated excitation sections,
-/// the last section is used, matching Multiwfn. Orbital indices remain 1-based; spin suffixes are kept explicitly.
+/// Read Gaussian, ORCA, GAMESS-US, Firefly, BDF or Multiwfn plain-text excitation information. For Gaussian and ORCA
+/// files with repeated excitation sections the last section is used, for GAMESS-US and Firefly the first, matching
+/// Multiwfn. Orbital indices remain 1-based; spin suffixes are kept explicitly. Closed-shell coefficients are
+/// normalized to 0.5 as in Gaussian. BDF states are numbered in the order printed; with symmetry their orbitals are
+/// renumbered by energy using the active orbital list of the output.
 ExcitationData read_excitations(const std::string& path);
+
+/// "gaussian", "orca", "gamess", "firefly", "bdf" or "plain_text".
+const char* excitation_program_name(ExcitationProgram program);
 
 /// Multiwfn-style summary of state energies, multiplicities and numbers of MO pairs.
 std::string format_excitation_summary(const ExcitationData& data);

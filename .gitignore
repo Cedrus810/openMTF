@@ -7,6 +7,7 @@ Multiwfn_*/
 
 # Local agent notes, design/plan docs, and commit drafts
 .commit_drafts/
+.compact_summaries/
 CLAUDE.md
 docs/
 
@@ -40,6 +41,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
 
 # Editor / OS temp files
 .vscode/

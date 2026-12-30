@@ -92,14 +92,13 @@ DeltaRResult delta_r_index(const Wavefunction& wfn, const ExcitationData& excita
     const auto& t = transitions[i];
     if (t.direction != ExcitationDirection::Forward)
       continue;
-    const int ib = detail::excitation_block_for_transition(t, blocks);
-    const auto& b = blocks[static_cast<std::size_t>(ib)];
-    if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-      throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
+    const auto pair = detail::checked_excitation_blocks(t, blocks);
+    const auto& left = blocks[static_cast<std::size_t>(pair.left)];
+    const auto& right = blocks[static_cast<std::size_t>(pair.right)];
     DeltaRContribution c;
     c.pair = static_cast<int>(i) + 1;
-    c.left = global_orbital(b, t.left);
-    c.right = global_orbital(b, t.right);
+    c.left = global_orbital(left, t.left);
+    c.right = global_orbital(right, t.right);
     c.left_spin = t.left_spin;
     c.right_spin = t.right_spin;
     c.coefficient = combined[i];
@@ -168,37 +167,37 @@ TransitionDipoleDecomposition decompose_dipole(const Wavefunction& wfn, const Ex
   const auto dip = magnetic ? detail::basis_magnetic(wfn) : electric_integrals(wfn);
   const int nb = wfn.basis->nbasis();
   TransitionDipoleDecomposition out;
-  std::vector<int> transition_block(state.transitions.size(), -1);
+  std::vector<detail::ExcitationBlockPair> transition_blocks(state.transitions.size());
   for (std::size_t i = 0; i < state.transitions.size(); ++i) {
     const auto& t = state.transitions[i];
-    const int ib = detail::excitation_block_for_transition(t, blocks);
-    transition_block[i] = ib;
-    const auto& b = blocks[static_cast<std::size_t>(ib)];
-    if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-      throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
+    transition_blocks[i] = detail::checked_excitation_blocks(t, blocks);
   }
   std::vector<std::array<Eigen::MatrixXd, 3>> mo_dipole(blocks.size());
   for (std::size_t ib = 0; ib < blocks.size(); ++ib) {
     const auto& b = blocks[ib];
-    const Eigen::MatrixXd c = wfn.basis_coef.block(b.offset, 0, b.nocc + b.nvir, nb);
+    const Eigen::MatrixXd c = wfn.basis_coef.middleRows(b.offset, nb);
     for (int k = 0; k < 3; ++k)
       mo_dipole[ib][static_cast<std::size_t>(k)] = c * dip[static_cast<std::size_t>(k)] * c.transpose();
   }
   for (std::size_t i = 0; i < state.transitions.size(); ++i) {
     const auto& t = state.transitions[i];
-    const int ib = transition_block[i];
-    const auto& b = blocks[static_cast<std::size_t>(ib)];
+    const auto pair = transition_blocks[i];
+    const auto& left = blocks[static_cast<std::size_t>(pair.left)];
+    const auto& right = blocks[static_cast<std::size_t>(pair.right)];
     DipoleContribution d;
     d.pair = static_cast<int>(i) + 1;
-    d.left = global_orbital(b, t.left);
-    d.right = global_orbital(b, t.right);
+    d.left = global_orbital(left, t.left);
+    d.right = global_orbital(right, t.right);
     d.left_spin = t.left_spin;
     d.right_spin = t.right_spin;
     d.coefficient = t.coefficient;
     for (int k = 0; k < 3; ++k) {
       d.dipole[static_cast<std::size_t>(k)] =
-          b.factor * (magnetic && t.direction == ExcitationDirection::Backward ? -t.coefficient : t.coefficient) *
-          mo_dipole[static_cast<std::size_t>(ib)][static_cast<std::size_t>(k)](t.left - 1, t.right - 1);
+          pair.left == pair.right
+              ? left.factor *
+                    (magnetic && t.direction == ExcitationDirection::Backward ? -t.coefficient : t.coefficient) *
+                    mo_dipole[static_cast<std::size_t>(pair.left)][static_cast<std::size_t>(k)](t.left - 1, t.right - 1)
+              : 0.0;
       out.total[static_cast<std::size_t>(k)] += d.dipole[static_cast<std::size_t>(k)];
       d.norm += d.dipole[static_cast<std::size_t>(k)] * d.dipole[static_cast<std::size_t>(k)];
     }
@@ -212,7 +211,15 @@ TransitionDipoleDecomposition decompose_dipole(const Wavefunction& wfn, const Ex
     out.oscillator_strength = 2.0 / 3.0 * state.energy_ev / kAu2eV * out.norm * out.norm;
 
   const auto type = magnetic ? TransitionDensityType::Velocity : TransitionDensityType::Electric;
-  partition_dipole(out, wfn, transition_density_matrices(wfn, excitations, state_index, type), dip);
+  ExcitationData spin_conserving = excitations;
+  auto& filtered = spin_conserving.states.at(static_cast<std::size_t>(state_index - 1));
+  filtered.transitions.erase(std::remove_if(filtered.transitions.begin(), filtered.transitions.end(),
+                                            [&](const auto& t) {
+                                              const auto p = detail::checked_excitation_blocks(t, blocks);
+                                              return p.left != p.right;
+                                            }),
+                             filtered.transitions.end());
+  partition_dipole(out, wfn, transition_density_matrices(wfn, spin_conserving, state_index, type), dip);
   std::ostringstream report;
   report << " Transition dipole moment in X/Y/Z: " << detail::fmt_F(out.total[0], 11, 6) << " "
          << detail::fmt_F(out.total[1], 11, 6) << " " << detail::fmt_F(out.total[2], 11, 6) << " a.u.\n";
@@ -259,45 +266,44 @@ std::pair<Eigen::VectorXd, Eigen::VectorXd> basis_hole_electron(const Wavefuncti
   const auto blocks = detail::excitation_spin_blocks(wfn);
   const Eigen::MatrixXd s = wfn.cell.dims > 0 ? detail::basis_overlap(wfn) : overlap(*wfn.basis, wfn.atoms);
   Eigen::VectorXd hole = Eigen::VectorXd::Zero(s.rows()), electron = Eigen::VectorXd::Zero(s.rows());
-  std::vector<int> tb(state.transitions.size(), -1);
+  std::vector<detail::ExcitationBlockPair> tb(state.transitions.size());
   for (std::size_t i = 0; i < state.transitions.size(); ++i) {
     const auto& t = state.transitions[i];
-    const int ib = detail::excitation_block_for_transition(t, blocks);
-    tb[i] = ib;
-    const auto& b = blocks[static_cast<std::size_t>(ib)];
-    if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-      throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
+    tb[i] = detail::checked_excitation_blocks(t, blocks);
   }
-  for (std::size_t ib = 0; ib < blocks.size(); ++ib) {
-    const auto& b = blocks[ib];
-    Eigen::MatrixXd h = Eigen::MatrixXd::Zero(b.nocc, b.nocc);
-    Eigen::MatrixXd e = Eigen::MatrixXd::Zero(b.nvir, b.nvir);
-    for (std::size_t i = 0; i < state.transitions.size(); ++i) {
-      if (tb[i] != static_cast<int>(ib))
-        continue;
-      const auto& ti = state.transitions[i];
-      for (std::size_t j = 0; j < state.transitions.size(); ++j) {
-        if (tb[j] != static_cast<int>(ib))
+  for (std::size_t il = 0; il < blocks.size(); ++il) {
+    for (std::size_t ir = 0; ir < blocks.size(); ++ir) {
+      const auto& left = blocks[il];
+      const auto& right = blocks[ir];
+      Eigen::MatrixXd h = Eigen::MatrixXd::Zero(left.nocc, left.nocc);
+      Eigen::MatrixXd e = Eigen::MatrixXd::Zero(right.nvir, right.nvir);
+      for (std::size_t i = 0; i < state.transitions.size(); ++i) {
+        if (tb[i].left != static_cast<int>(il) || tb[i].right != static_cast<int>(ir))
           continue;
-        const auto& tj = state.transitions[j];
-        if (ti.direction != tj.direction)
-          continue;
-        const double prod = ti.coefficient * tj.coefficient;
-        if (std::abs(prod) < 0.001)
-          continue;
-        const double sign = ti.direction == ExcitationDirection::Forward ? 1.0 : -1.0;
-        if (ti.right == tj.right)
-          h(ti.left - 1, tj.left - 1) += sign * prod;
-        if (ti.left == tj.left)
-          e(ti.right - b.nocc - 1, tj.right - b.nocc - 1) += sign * prod;
+        const auto& ti = state.transitions[i];
+        for (std::size_t j = 0; j < state.transitions.size(); ++j) {
+          if (tb[j].left != static_cast<int>(il) || tb[j].right != static_cast<int>(ir))
+            continue;
+          const auto& tj = state.transitions[j];
+          if (ti.direction != tj.direction)
+            continue;
+          const double prod = ti.coefficient * tj.coefficient;
+          if (std::abs(prod) < 0.001)
+            continue;
+          const double sign = ti.direction == ExcitationDirection::Forward ? 1.0 : -1.0;
+          if (ti.right == tj.right)
+            h(ti.left - 1, tj.left - 1) += sign * prod;
+          if (ti.left == tj.left)
+            e(ti.right - right.vir_off - 1, tj.right - right.vir_off - 1) += sign * prod;
+        }
       }
+      const Eigen::MatrixXd cocc = detail::excitation_coefficient_block(wfn, left, true);
+      const Eigen::MatrixXd cvir = detail::excitation_coefficient_block(wfn, right, false);
+      const Eigen::MatrixXd dh = (cocc.transpose() * h * cocc).cwiseProduct(s);
+      const Eigen::MatrixXd de = (cvir.transpose() * e * cvir).cwiseProduct(s);
+      hole += 0.5 * left.factor * (dh.rowwise().sum() + dh.colwise().sum().transpose());
+      electron += 0.5 * left.factor * (de.rowwise().sum() + de.colwise().sum().transpose());
     }
-    const Eigen::MatrixXd cocc = detail::excitation_coefficient_block(wfn, b, true);
-    const Eigen::MatrixXd cvir = detail::excitation_coefficient_block(wfn, b, false);
-    const Eigen::MatrixXd dh = (cocc.transpose() * h * cocc).cwiseProduct(s);
-    const Eigen::MatrixXd de = (cvir.transpose() * e * cvir).cwiseProduct(s);
-    hole += 0.5 * b.factor * (dh.rowwise().sum() + dh.colwise().sum().transpose());
-    electron += 0.5 * b.factor * (de.rowwise().sum() + de.colwise().sum().transpose());
   }
   return {std::move(hole), std::move(electron)};
 }
@@ -361,30 +367,28 @@ HoleElectronContributions hole_electron_orbitals(const Wavefunction& wfn, const 
   out.hole = Eigen::VectorXd::Zero(wfn.nmo());
   out.electron = Eigen::VectorXd::Zero(wfn.nmo());
   for (const auto& t : state.transitions) {
-    const auto& b = blocks[static_cast<std::size_t>(detail::excitation_block_for_transition(t, blocks))];
-    if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-      throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
-    const double w = (t.direction == ExcitationDirection::Forward ? 1 : -1) * b.factor * t.coefficient * t.coefficient;
-    out.hole[global_orbital(b, t.left) - 1] += w;
-    out.electron[global_orbital(b, t.right) - 1] += w;
+    const auto pair = detail::checked_excitation_blocks(t, blocks);
+    const auto& left = blocks[static_cast<std::size_t>(pair.left)];
+    const auto& right = blocks[static_cast<std::size_t>(pair.right)];
+    const double w =
+        (t.direction == ExcitationDirection::Forward ? 1 : -1) * left.factor * t.coefficient * t.coefficient;
+    out.hole[global_orbital(left, t.left) - 1] += w;
+    out.electron[global_orbital(right, t.right) - 1] += w;
   }
   out.hole_sum = out.hole.sum();
   out.electron_sum = out.electron.sum();
   using detail::fmt_F;
   std::ostringstream rep;
-  for (const auto& b : blocks)
-    for (int i = 0; i < b.nocc + b.nvir; ++i) {
-      const Eigen::Index k = b.offset + i;
-      if (out.hole[k] < threshold_percent / 100 && out.electron[k] < threshold_percent / 100)
-        continue;
-      rep << " MO" << detail::fmt_I(i + 1, 5)
-          << (b.spin == Spin::Alpha  ? "A"
-              : b.spin == Spin::Beta ? "B"
-                                     : "")
-          << ", Occ:" << fmt_F(wfn.occ[static_cast<std::size_t>(k)], 10, 5)
-          << "    Hole:" << fmt_F(out.hole[k] * 100, 9, 3) << " %    Electron:" << fmt_F(out.electron[k] * 100, 9, 3)
-          << " %\n";
-    }
+  const bool unrestricted = wfn.kind == WfnKind::UnrestrictedSD || wfn.kind == WfnKind::UnrestrictedMC;
+  for (int k = 0; k < wfn.nmo(); ++k) {
+    if (out.hole[k] < threshold_percent / 100 && out.electron[k] < threshold_percent / 100)
+      continue;
+    const int local = unrestricted && k >= wfn.basis->nbasis() ? k - wfn.basis->nbasis() + 1 : k + 1;
+    const std::string suffix = unrestricted ? (k < wfn.basis->nbasis() ? "A" : "B") : "";
+    rep << " MO" << detail::fmt_I(local, 5) << suffix << ", Occ:" << fmt_F(wfn.occ[static_cast<std::size_t>(k)], 10, 5)
+        << "    Hole:" << fmt_F(out.hole[k] * 100, 9, 3) << " %    Electron:" << fmt_F(out.electron[k] * 100, 9, 3)
+        << " %\n";
+  }
   rep << " Sum of hole:" << fmt_F(out.hole_sum * 100, 9, 3)
       << " %    Sum of electron:" << fmt_F(out.electron_sum * 100, 9, 3) << " %\n";
   out.report = rep.str();

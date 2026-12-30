@@ -10,6 +10,7 @@
 #include <Eigen/Dense>
 
 #include "openmtf/grids.hpp"
+#include "openmtf/realspace.hpp"
 #include "openmtf/wavefunction.hpp"
 
 namespace openmtf {
@@ -136,6 +137,23 @@ std::string sdi_text(const Wavefunction& w, const std::vector<std::string>& inpu
 std::string fit_atomic_density_text(const Wavefunction& w, const std::vector<std::string>& inputs, std::map<std::string, std::string>* files,
                                     int nthreads);
 
+/// 2000 energy_info_project (LSB.f90:1700): information quantities of an energy density e(r), as the integral over the
+/// whole space (Becke partition) or as grid data (ITA.cub). Derivatives of e are central differences (step 8e-4 Bohr).
+struct EnergyInfoOptions {
+  /// 1 Shannon -e ln e, 2 Fisher |grad e|^2/e, 3 alternative Fisher -lapl(e) ln e, relative to a reference e0:
+  /// 4 Shannon e ln(e/e0), 5 Fisher e|grad e/e - grad e0/e0|^2, 6 alternative Fisher lapl(e) ln(e/e0)
+  int info = 1;
+  /// 1 total energy, 2/-2 Hamiltonian/Lagrangian kinetic energy, 3 electrostatic, 4 exchange-correlation (user.xc),
+  /// 5 Weizsacker, 6 Pauli (user.ked), 7/-7 Fermionic quantum energy (Hamiltonian/Lagrangian)
+  int density = 1;
+  bool scaled = false;                      ///< divide e (and e0) by its integral
+  const Wavefunction* reference = nullptr;  ///< reference state of 4-6 (promolecular_wavefunction() or another system)
+  std::string grid;                         ///< grid of ITA.cub ("" = integrate); syntax of the other grid actions
+  FuncParams par;
+};
+std::string energy_information_text(const Wavefunction& w, const EnergyInfoOptions& opt, std::map<std::string, std::string>* files,
+                                    int nthreads);
+
 /// Session driver for `openmtf other FILE --actions "A;B;..."` (actions run in order on the same wavefunction):
 ///   hfforce            100 -> 20
 ///   corridx            200 -> 15
@@ -162,6 +180,8 @@ std::string fit_atomic_density_text(const Wavefunction& w, const std::vector<std
 ///   mcbo-search=N|THRES  25 -> 1 -> -N
 ///   ringring=..., ringrot=...  1000 -> 201 / 202 (see geometry.hpp)
 ///   fitatm=I1|I2|...   300 -> 2
+///   energy-info=INFO,DENSITY[,scaled][|promol=ATOMWFN_DIR or |ref=FILE][|grid=GRID][|NAME=VALUE...]  2000 (parameters
+///                      ked and xc as set_user_parameter)
 /// A cube file given as FILE provides the atoms and the "grid data in memory".
 /// `files` receives files the original writes into the current folder (name -> content).
 std::string other_session(const std::string& path, const std::vector<std::string>& actions,

@@ -48,3 +48,57 @@ TEST_CASE("Transition density matrix has the expected basis representation", "[e
   CHECK(std::abs(tdm.alpha(1, 4) + 0.00113712) < 1e-8);
   CHECK(std::abs(tdm.alpha(42, 91) - 0.00102587) < 1e-8);
 }
+
+TEST_CASE("ROHF transition densities and NTOs keep alpha and beta apart", "[excitation][rohf][nto][tdm]") {
+  const auto w = read_wavefunction(OPENMTF_TEST_DATA_DIR "/rohf_o2.mwfn");
+  const auto ex = read_excitations(OPENMTF_TEST_DATA_DIR "/rohf_o2_excited.txt");
+  const int nb = w.basis->nbasis();
+  const auto tdm = transition_density_matrices(w, ex, 1);
+  REQUIRE(tdm.alpha.rows() == nb);
+  REQUIRE(tdm.beta.rows() == nb);
+  const Eigen::MatrixXd expected_alpha = 0.8 * w.basis_coef.row(7).transpose() * w.basis_coef.row(9);
+  const Eigen::MatrixXd expected_beta = 0.6 * w.basis_coef.row(6).transpose() * w.basis_coef.row(9);
+  CHECK((tdm.alpha - expected_alpha).cwiseAbs().maxCoeff() < 1e-12);
+  CHECK((tdm.beta - expected_beta).cwiseAbs().maxCoeff() < 1e-12);
+
+  const auto nto = natural_transition_orbitals(w, ex, 1);
+  REQUIRE(nto.pair_eigenvalues_alpha.size() == nb - 9);
+  REQUIRE(nto.pair_eigenvalues_beta.size() == nb - 7);
+  CHECK(std::abs(nto.pair_eigenvalues_alpha[0] - 0.64) < 1e-12);
+  CHECK(std::abs(nto.pair_eigenvalues_beta[0] - 0.36) < 1e-12);
+  CHECK(std::abs(nto.pair_eigenvalues_alpha.sum() + nto.pair_eigenvalues_beta.sum() - 1.0) < 1e-12);
+  CHECK(nto.orbitals.nmo() == 2 * nb);
+}
+
+TEST_CASE("ROHF beta electrons can be excited into singly occupied orbitals", "[excitation][rohf][nto][tdm]") {
+  const auto w = read_wavefunction(OPENMTF_TEST_DATA_DIR "/rohf_o2.mwfn");  // orbitals 8 and 9 are singly occupied
+  auto pair = [](int left, int right, Spin spin, double c) {
+    return ExcitationTransition{left, right, c, ExcitationDirection::Forward, spin, spin};
+  };
+  ExcitationData ex;
+  ex.states.resize(2);
+  ex.states[0].index = 1, ex.states[0].energy_ev = 5.0;
+  ex.states[0].transitions = {pair(7, 8, Spin::Beta, 1.0)};
+  // the same spatial pair for both spins must neither add up nor cancel
+  ex.states[1].index = 2, ex.states[1].energy_ev = 6.0;
+  ex.states[1].transitions = {pair(7, 10, Spin::Alpha, std::sqrt(0.5)), pair(7, 10, Spin::Beta, -std::sqrt(0.5))};
+  const auto tdm = transition_density_matrices(w, ex, 1);
+  CHECK(tdm.alpha.cwiseAbs().maxCoeff() == 0.0);
+  const Eigen::MatrixXd expected = w.basis_coef.row(6).transpose() * w.basis_coef.row(7);
+  CHECK((tdm.beta - expected).cwiseAbs().maxCoeff() < 1e-12);
+  CHECK(major_mo_transitions(w, ex).file_text.find("Hb -> Lb 100.0%") != std::string::npos);
+  const auto nto = natural_transition_orbitals(w, ex, 2);
+  CHECK(std::abs(nto.pair_eigenvalues_alpha[0] - 0.5) < 1e-12);
+  CHECK(std::abs(nto.pair_eigenvalues_beta[0] - 0.5) < 1e-12);
+  // alpha electrons cannot go there
+  ex.states[0].transitions = {pair(7, 8, Spin::Alpha, 1.0)};
+  CHECK_THROWS_AS(transition_density_matrices(w, ex, 1), std::invalid_argument);
+}
+
+TEST_CASE("Spin-flip TDM and NTO are explicitly rejected", "[excitation][spinflip]") {
+  require_examples();
+  const auto w = read_wavefunction(OPENMTF_EXAMPLES_DIR "/O2.fch");
+  const auto ex = read_excitations(OPENMTF_TEST_DATA_DIR "/spinflip_o2_excited.txt");
+  CHECK_THROWS_AS(transition_density_matrices(w, ex, 1), std::invalid_argument);
+  CHECK_THROWS_AS(natural_transition_orbitals(w, ex, 1), std::invalid_argument);
+}

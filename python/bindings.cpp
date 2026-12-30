@@ -2,6 +2,7 @@
 // pybind11 module openmtf._core. Orbital indices are 1-based (same as the CLI and Multiwfn).
 #include "openmtf/threads.hpp"
 #include <algorithm>
+#include <cstdlib>
 #include <pybind11/eigen.h>
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
@@ -71,6 +72,33 @@ double unit_factor(const std::string& unit) {
   throw std::invalid_argument("unit must be 'bohr' or 'angstrom'");
 }
 
+/// user_par: "NAME=VALUE", a list of them, or a dict; a sequence as value is joined by commas.
+void set_user_parameters(FuncParams& p, const py::handle& value) {
+  if (value.is_none()) return;
+  if (py::isinstance<py::str>(value)) return set_user_parameter(p, py::str(value));
+  if (!py::isinstance<py::dict>(value)) {
+    for (const auto& x : value) set_user_parameter(p, py::str(x));
+    return;
+  }
+  for (const auto& x : value.cast<py::dict>()) {
+    std::string text;
+    if (py::isinstance<py::list>(x.second) || py::isinstance<py::tuple>(x.second)) {
+      for (const auto& y : x.second) text += (text.empty() ? "" : ",") + std::string(py::str(y));
+    } else {
+      text = py::str(x.second);
+    }
+    set_user_parameter(p, std::string(py::str(x.first)) + "=" + text);
+  }
+}
+
+FuncParams user_func_params(int orbital, int user, const py::object& user_par) {
+  FuncParams p;
+  p.orbital = orbital - 1;
+  p.user.id = user;
+  set_user_parameters(p, user_par);
+  return p;
+}
+
 FuncParams func_params(py::kwargs kw) {
   FuncParams p;
   for (const auto& item : kw) {
@@ -103,6 +131,8 @@ FuncParams func_params(py::kwargs kw) {
     else if (key == "edr_start") p.edr_start = value.cast<double>();
     else if (key == "edr_inc") p.edr_inc = value.cast<double>();
     else if (key == "vdw_probe") p.vdw_probe = value.cast<int>();
+    else if (key == "user") p.user.id = value.cast<int>();
+    else if (key == "user_par") set_user_parameters(p, value);
     else throw std::invalid_argument("unknown function parameter: " + key);
   }
   return p;
@@ -560,6 +590,8 @@ py::object run_command(const std::string& command, const std::string& path, cons
   FuncParams par;
   par.edr_d = a.real("edr_d");
   par.ref = a.ref();
+  par.user.id = a.integer("user");
+  if (a.has("user_par")) set_user_parameters(par, a.get("user_par"));
   const int func = a.integer("func");
   const int orbital1 = a.has("orbital") ? a.get("orbital").cast<int>() : 0;
   if (command == "func") {
@@ -812,7 +844,7 @@ PYBIND11_MODULE(_core, m) {
           [](const Wavefunction& w, int func,
              const py::array_t<double, py::array::c_style | py::array::forcecast>& pts, const std::string& unit,
              int nthreads, py::kwargs params) {
-            if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
+            if (!is_real_space_func(func)) throw std::invalid_argument("func must be 1..25, 44 or 100");
             const auto p = to_points(pts, unit);
             const FuncParams par = func_params(params);
             const EvalOptions opt = eval_options(resolve_nthreads(nthreads));
@@ -820,12 +852,12 @@ PYBIND11_MODULE(_core, m) {
             return evaluate(w, static_cast<Func>(func), p, par, opt);
           },
           py::arg("func"), py::arg("points"), py::arg("unit") = "bohr", py::arg("nthreads") = 1,
-          "Evaluate a standard real-space function at points (n,3); returns shape (n,)")
+          "Evaluate real-space function 1..25, 44 or 100 (user=N, user_par=['NAME=VALUE', ...]) at points (n,3); returns shape (n,)")
       .def(
           "point_report",
           [](const Wavefunction& w, const std::array<double, 3>& xyz, int func, int orbital, int skip_nucleus,
              bool alie_decompose, bool as_text, const std::string& unit, int nthreads, py::kwargs params) {
-            if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
+            if (!is_real_space_func(func)) throw std::invalid_argument("func must be 1..25, 44 or 100");
             if (orbital < 0 || orbital > w.nmo()) throw std::out_of_range("orbital out of range");
             if (skip_nucleus < 0 || skip_nucleus > w.natoms()) throw std::out_of_range("skip_nucleus out of range");
             const double f = unit_factor(unit);
@@ -852,7 +884,7 @@ PYBIND11_MODULE(_core, m) {
           "line",
           [](const Wavefunction& w, int func, py::object atoms, py::object points, int npts, double aug,
              const std::string& unit, const std::string& out, int nthreads, py::kwargs params) {
-            if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
+            if (!is_real_space_func(func)) throw std::invalid_argument("func must be 1..25, 44 or 100");
             const int n = npts > 0 ? npts : (func == 12 ? 500 : 3000);
             LineSpec s;
             if (!atoms.is_none()) {
@@ -894,7 +926,7 @@ PYBIND11_MODULE(_core, m) {
           [](const Wavefunction& w, int func, py::object atoms, py::object points, const std::string& axis,
              double at, std::array<int, 2> n, double aug, const std::string& unit, const std::string& out,
              int nthreads, py::kwargs params) {
-            if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
+            if (!is_real_space_func(func)) throw std::invalid_argument("func must be 1..25, 44 or 100");
             if (n[0] < 1 || n[1] < 1) throw std::invalid_argument("plane dimensions must be positive");
             PlaneSpec s;
             if (!axis.empty()) {
@@ -941,7 +973,7 @@ PYBIND11_MODULE(_core, m) {
           "grid",
           [](const Wavefunction& w, int func, const py::dict& spec, const std::string& cube, int nthreads,
              py::kwargs params) {
-            if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
+            if (!is_real_space_func(func)) throw std::invalid_argument("func must be 1..25, 44 or 100");
             GridSpec g;
             const bool pbc = w.cell.dims > 0;
             auto scalar = [&](const char* k) { return spec.contains(k) ? spec[k].cast<double>() : 0.0; };
@@ -1019,7 +1051,7 @@ PYBIND11_MODULE(_core, m) {
       .def(
           "integrate",
           [](const Wavefunction& w, int func, int radpot, int sphpot, double radcut, int nthreads, py::kwargs params) {
-            if (!is_standard_func(func)) throw std::invalid_argument("func must be 1..25 or 44");
+            if (!is_real_space_func(func)) throw std::invalid_argument("func must be 1..25, 44 or 100");
             const FuncParams par = func_params(params);
             const EvalOptions opt = eval_options(resolve_nthreads(nthreads));
             const MolecularGrid g = becke_grid(w, radpot, sphpot, radcut, resolve_nthreads(nthreads));
@@ -1267,7 +1299,8 @@ PYBIND11_MODULE(_core, m) {
              const std::vector<int>& frag2, const std::vector<std::vector<int>>& rings, const std::vector<int>& orbitals,
              int info, const std::map<int, std::string>& free, bool to_file, const std::string& atomwfn,
              const std::string& atmrad, bool all_orbitals, int radpot, int sphpot, double radcut, bool auto_grid,
-             int nthreads, bool ispecial2, double pbc_spacing, std::optional<double> fom_mayer, double pbc_partition_spacing) {
+             int nthreads, bool ispecial2, double pbc_spacing, std::optional<double> fom_mayer, double pbc_partition_spacing,
+             int user, const py::object& user_par) {
             FuzzyOptions o;
             o.pbc_partition_spacing = pbc_partition_spacing;
             o.pbc_spacing = pbc_spacing;
@@ -1288,8 +1321,7 @@ PYBIND11_MODULE(_core, m) {
             o.auto_grid = auto_grid;
             o.nthreads = resolve_nthreads(nthreads);
             o.ispecial2 = ispecial2;
-            FuncParams par;
-            par.orbital = orbital - 1;
+            const FuncParams par = user_func_params(orbital, user, user_par);
             FuzzyResult r;
             switch (task) {
               case 1: r = fuzzy_integrate(w, func, par, o); break;
@@ -1337,6 +1369,7 @@ PYBIND11_MODULE(_core, m) {
           py::arg("radpot") = 75, py::arg("sphpot") = 434, py::arg("radcut") = 10.0, py::arg("auto_grid") = true,
           py::arg("nthreads") = 1, py::arg("ispecial2") = false, py::arg("pbc_spacing") = 0.2,
           py::arg("fom_mayer") = py::none(), py::arg("pbc_partition_spacing") = 0.2,
+          py::arg("user") = 0, py::arg("user_par") = py::none(),
           "Fuzzy atomic space analysis (main menu 15): task 1,2,3,33,4,44,5,6,7,8,9,10,11,12,13,101 and (ispecial2=True) 99,102,103,104. Atom and orbital indices are "
           "1-based; returns report, files (name -> text), values, matrix(_alpha/_beta), li(_alpha/_beta), scalars")
       .def(
@@ -1688,9 +1721,7 @@ PYBIND11_MODULE(_core, m) {
   m.def("read_excitations", [](const std::string& path) {
     const ExcitationData d = read_excitations(path);
     py::dict out;
-    out["program"] = d.program == ExcitationProgram::Gaussian ? "gaussian"
-                     : d.program == ExcitationProgram::Orca    ? "orca"
-                                                              : "plain_text";
+    out["program"] = excitation_program_name(d.program);
     out["source_path"] = d.source_path;
     py::list states;
     for (const auto& s : d.states) {
@@ -1719,7 +1750,7 @@ PYBIND11_MODULE(_core, m) {
     }
     out["states"] = states;
     return out;
-  }, py::arg("path"), "Read Gaussian, ORCA or plain-text excited-state information");
+  }, py::arg("path"), "Read Gaussian, ORCA, GAMESS-US, Firefly, BDF or plain-text excited-state information");
   m.def("analyze_excitation", [](const Wavefunction& w, const std::string& path, int state_index, int tdm_type,
                                  bool with_nto, bool with_delta_r, bool with_dipole, bool with_ifct, bool with_cts,
                                  const std::vector<std::vector<int>>& fragments, bool with_transcharge,
@@ -1729,14 +1760,16 @@ PYBIND11_MODULE(_core, m) {
                                  bool ghost_cubes, bool with_density_polarization,
                                  const std::vector<std::array<double, 4>>& point_charges,
                                  double polar_spacing, double polar_aug3d, int polar_state,
-                                 int polar_nthreads, bool polar_cubes) {
+                                  int polar_nthreads, bool polar_cubes, bool with_tdm) {
     const ExcitationData d = read_excitations(path);
-    const auto tdm = transition_density_matrices(w, d, state_index,
-                                                 static_cast<TransitionDensityType>(tdm_type));
     py::dict out;
     out["state_index"] = state_index;
-    out["tdm_alpha"] = tdm.alpha;
-    if (tdm.beta.size()) out["tdm_beta"] = tdm.beta;
+    if (with_tdm) {
+      const auto tdm = transition_density_matrices(w, d, state_index,
+                                                   static_cast<TransitionDensityType>(tdm_type));
+      out["tdm_alpha"] = tdm.alpha;
+      if (tdm.beta.size()) out["tdm_beta"] = tdm.beta;
+    }
     if (with_nto) {
       const auto nto = natural_transition_orbitals(w, d, state_index);
       out["nto_occupied_alpha"] = nto.occupied_eigenvalues_alpha;
@@ -1764,6 +1797,8 @@ PYBIND11_MODULE(_core, m) {
         q["pair"] = c.pair;
         q["left"] = c.left;
         q["right"] = c.right;
+        q["left_spin"] = static_cast<int>(c.left_spin);
+        q["right_spin"] = static_cast<int>(c.right_spin);
         q["coefficient"] = c.coefficient;
         q["distance_bohr"] = c.distance_bohr;
         q["value_bohr"] = c.value_bohr;
@@ -1792,6 +1827,8 @@ PYBIND11_MODULE(_core, m) {
         q["pair"] = p.pair;
         q["left"] = p.left;
         q["right"] = p.right;
+        q["left_spin"] = static_cast<int>(p.left_spin);
+        q["right_spin"] = static_cast<int>(p.right_spin);
         q["coefficient"] = p.coefficient;
         q["dipole"] = p.dipole;
         q["norm"] = p.norm;
@@ -1864,6 +1901,8 @@ PYBIND11_MODULE(_core, m) {
           q["pair"] = m.pair;
           q["left"] = m.left;
           q["right"] = m.right;
+           q["left_spin"] = static_cast<int>(m.left_spin);
+           q["right_spin"] = static_cast<int>(m.right_spin);
           q["coefficient"] = m.coefficient;
           q["contribution_percent"] = m.contribution_percent;
           q["direction"] = m.direction == ExcitationDirection::Forward ? "forward" : "backward";
@@ -1888,6 +1927,8 @@ PYBIND11_MODULE(_core, m) {
         q["pair"] = c.pair;
         q["left"] = c.left;
         q["right"] = c.right;
+        q["left_spin"] = static_cast<int>(c.left_spin);
+        q["right_spin"] = static_cast<int>(c.right_spin);
         q["coefficient"] = c.coefficient;
         q["overlap"] = c.overlap;
         q["contribution"] = c.contribution;
@@ -2027,7 +2068,7 @@ PYBIND11_MODULE(_core, m) {
       py::arg("point_charges") = std::vector<std::array<double, 4>>{},
       py::arg("polar_spacing") = 0.2, py::arg("polar_aug3d") = 6.0,
       py::arg("polar_state") = 1, py::arg("polar_nthreads") = 1,
-      py::arg("polar_cubes") = false,
+       py::arg("polar_cubes") = false, py::arg("with_tdm") = true,
       "Transition density, NTO, Delta_r, dipole decomposition, IFCT, CTS, transition charges, major MO transitions, "
       "lambda, ghost-hunter and density polarization");
 
@@ -2039,6 +2080,8 @@ PYBIND11_MODULE(_core, m) {
     out["type"] = spectrum_type;
     out["program"] = data.program == SpectrumProgram::Gaussian ? "gaussian"
                       : data.program == SpectrumProgram::Orca    ? "orca"
+                      : data.program == SpectrumProgram::Bdf     ? "bdf"
+                      : data.program == SpectrumProgram::Cp2k    ? "cp2k"
                                                                    : "plain_text";
     out["source_path"] = data.source_path;
     py::list lines;
@@ -2048,6 +2091,16 @@ PYBIND11_MODULE(_core, m) {
       item["position"] = line.position;
       item["strength"] = line.strength;
       item["fwhm"] = line.fwhm;
+      if (!line.label.empty()) item["label"] = line.label;
+      if (line.atom_index != 0) item["atom_index"] = line.atom_index;
+      if (line.atom_indices.size() > 1) {
+        py::list atoms;
+        for (int atom : line.atom_indices) atoms.append(atom);
+        item["atom_indices"] = atoms;
+      }
+      if (line.has_transition_dipole)
+        item["transition_dipole"] = py::make_tuple(line.transition_dipole[0], line.transition_dipole[1],
+                                                   line.transition_dipole[2]);
       lines.append(item);
     }
     out["lines"] = lines;
@@ -2060,7 +2113,11 @@ PYBIND11_MODULE(_core, m) {
                                const std::string& broadening, py::object fwhm, double gaussian_weight,
                                py::object scale, double shift, int points, py::object xlow, py::object xhigh,
                                const std::string& unit, const std::string& rotatory_form, int roa_type,
-                               int incident_frequency) {
+                                int incident_frequency, int uv_direction, py::object uv_vector,
+                                bool contributions, double contribution_threshold, const std::string& element,
+                                const std::string& shift_mode,
+                                double reference, double slope, double intercept, double degeneracy,
+                                py::object mix, double weight, bool no_normalize_mix) {
     const SpectrumType type = spectrum_type_from_string(spectrum_type);
     auto data = read_spectrum(path, type, rotatory_form == "length" ? 1 : 2, roa_type, incident_frequency);
     auto options = default_spectrum_options(type);
@@ -2073,7 +2130,26 @@ PYBIND11_MODULE(_core, m) {
       if (value <= 0.0) throw std::invalid_argument("fwhm must be positive");
       for (auto& line : data.lines) line.fwhm = value;
     }
+    const auto set_fwhm = [&](SpectrumData& spectrum) {
+      if (fwhm.is_none()) return;
+      for (auto& line : spectrum.lines) line.fwhm = fwhm.cast<double>();
+    };
     if (!scale.is_none()) options.scale = scale.cast<double>();
+    options.uv_direction = uv_direction;
+    if (!uv_vector.is_none()) {
+      const auto values = uv_vector.cast<std::vector<double>>();
+      if (values.size() != 3) throw std::invalid_argument("uv_vector must contain three values");
+      options.uv_vector = {values[0], values[1], values[2]};
+    }
+    options.individual_contributions = contributions;
+    options.contribution_threshold = contribution_threshold;
+    options.nmr_element = element;
+    options.nmr_shift_mode = shift_mode == "reference" ? 1 : shift_mode == "scaling" ? 2 : 0;
+    options.nmr_reference = reference;
+    options.nmr_slope = slope;
+    options.nmr_intercept = intercept;
+    options.nmr_degeneracy = degeneracy;
+    options.normalize_mix_weights = !no_normalize_mix;
     options.gaussian_weight = gaussian_weight;
     options.shift = shift;
     options.npoints = points;
@@ -2083,19 +2159,53 @@ PYBIND11_MODULE(_core, m) {
       options.xlow = xlow.cast<double>();
       options.xhigh = xhigh.cast<double>();
     }
-    const auto result = compute_spectrum(data, options);
+    std::vector<SpectrumData> systems{data};
+    std::vector<double> weights{weight};
+    if (!mix.is_none()) {
+      for (const auto& entry : mix.cast<py::list>()) {
+        const std::string text = entry.cast<std::string>();
+        const auto eq = text.find('=');
+        if (eq == std::string::npos) throw std::invalid_argument("mix entries must be path=weight");
+        const double mix_weight = std::strtod(text.c_str() + eq + 1, nullptr);
+        if (!std::isfinite(mix_weight)) throw std::invalid_argument("invalid mixture weight");
+        systems.push_back(read_spectrum(text.substr(0, eq), type, rotatory_form == "length" ? 1 : 2,
+                                        roa_type, incident_frequency));
+        set_fwhm(systems.back());
+        weights.push_back(mix_weight);
+      }
+    }
+    std::optional<MixedSpectrumResult> mixed;
+    SpectrumResult result;
+    if (systems.size() > 1) {
+      mixed = compute_mixed_spectrum(systems, weights, options);
+      result = mixed->total;
+    } else {
+      result = compute_spectrum(data, options);
+    }
     py::dict out;
     out["type"] = spectrum_type;
     out["program"] = data.program == SpectrumProgram::Gaussian ? "gaussian"
                       : data.program == SpectrumProgram::Orca    ? "orca"
+                      : data.program == SpectrumProgram::Bdf     ? "bdf"
+                      : data.program == SpectrumProgram::Cp2k    ? "cp2k"
                                                                    : "plain_text";
     py::list lines;
-    for (const auto& line : data.lines) {
+    for (const auto& line : result.data.lines) {
       py::dict item;
       item["index"] = line.index;
       item["position"] = line.position;
       item["strength"] = line.strength;
       item["fwhm"] = line.fwhm;
+      if (!line.label.empty()) item["label"] = line.label;
+      if (line.atom_index != 0) item["atom_index"] = line.atom_index;
+      if (line.atom_indices.size() > 1) {
+        py::list atoms;
+        for (int atom : line.atom_indices) atoms.append(atom);
+        item["atom_indices"] = atoms;
+      }
+      if (line.has_transition_dipole)
+        item["transition_dipole"] = py::make_tuple(line.transition_dipole[0], line.transition_dipole[1],
+                                                   line.transition_dipole[2]);
       lines.append(item);
     }
     out["lines"] = lines;
@@ -2107,9 +2217,21 @@ PYBIND11_MODULE(_core, m) {
     opts["scale"] = options.scale;
     opts["shift"] = options.shift;
     opts["points"] = options.npoints;
+    opts["uv_direction"] = options.uv_direction;
+    opts["uv_vector"] = py::make_tuple(options.uv_vector[0], options.uv_vector[1], options.uv_vector[2]);
+    if (type != SpectrumType::NMR) opts["contribution_threshold"] = options.contribution_threshold;
+    if (type == SpectrumType::NMR) {
+      opts["element"] = options.nmr_element;
+      opts["shift_mode"] = shift_mode;
+      opts["reference"] = options.nmr_reference;
+      opts["slope"] = options.nmr_slope;
+      opts["intercept"] = options.nmr_intercept;
+      opts["degeneracy"] = options.nmr_degeneracy;
+    }
     opts["unit"] = unit.empty() ? (options.unit == SpectrumUnit::Wavenumber ? "cm-1"
                                   : options.unit == SpectrumUnit::Ev             ? "ev"
                                   : options.unit == SpectrumUnit::Nm             ? "nm"
+                                  : options.unit == SpectrumUnit::Ppm            ? "ppm"
                                                                                  : "1000cm-1")
                                 : unit;
     out["options"] = opts;
@@ -2121,13 +2243,30 @@ PYBIND11_MODULE(_core, m) {
     out["curve_text"] = result.curve_text;
     out["line_text"] = result.line_text;
     out["transition_text"] = result.transition_text;
+    if (options.individual_contributions) {
+      out["contributions"] = result.contributions;
+      out["contribution_indices"] = result.contribution_indices;
+      out["contribution_text"] = result.contribution_text;
+    }
+    if (mixed) {
+      out["nsystems"] = systems.size();
+      out["weights"] = weights;
+      out["legends"] = mixed->legends;
+      out["curves"] = mixed->curves;
+      out["curve_all_text"] = mixed->curve_all_text;
+    }
     return out;
   }, py::arg("path"), py::arg("spectrum_type"), py::arg("broadening") = "",
      py::arg("fwhm") = py::none(), py::arg("gaussian_weight") = 0.5, py::arg("scale") = py::none(),
      py::arg("shift") = 0.0, py::arg("points") = 3000, py::arg("xlow") = py::none(),
      py::arg("xhigh") = py::none(), py::arg("unit") = "", py::arg("rotatory_form") = "velocity",
-     py::arg("roa_type") = 2, py::arg("incident_frequency") = 1,
-     "Read, broaden and export a spectrum");
+      py::arg("roa_type") = 2, py::arg("incident_frequency") = 1, py::arg("uv_direction") = 0,
+       py::arg("uv_vector") = py::none(), py::arg("contributions") = false,
+       py::arg("contribution_threshold") = 0.0, py::arg("element") = "",
+      py::arg("shift_mode") = "shielding", py::arg("reference") = 0.0, py::arg("slope") = 1.0,
+      py::arg("intercept") = 0.0, py::arg("degeneracy") = 0.05, py::arg("mix") = py::none(),
+      py::arg("weight") = 1.0, py::arg("no_normalize_mix") = false,
+      "Read, broaden and export a spectrum, including NMR, directional UV-Vis and mixtures");
 
   m.def("read_cube", [](const std::string& path, int mo_select) { return cube_dict(read_cube(path, mo_select)); },
         py::arg("path"), py::arg("mo_select") = 1, "Read a Gaussian/CP2K cube file");
@@ -2305,11 +2444,10 @@ PYBIND11_MODULE(_core, m) {
         for (const auto& p : t.paths()) l.append(points_matrix(p));
         return l;
       }, "path points (Bohr), one (npt, 3) array per path")
-      .def("select_function", [](Topology& t, int func, int orbital, int iri_type) {
-        FuncParams par;
-        par.orbital = orbital - 1;
+      .def("select_function", [](Topology& t, int func, int orbital, int iri_type, int user, const py::object& user_par) {
+        const FuncParams par = user_func_params(orbital, user, user_par);
         return t.select_function(func, par, iri_type);
-      }, py::arg("func"), py::arg("orbital") = 1, py::arg("iri_type") = 1,
+      }, py::arg("func"), py::arg("orbital") = 1, py::arg("iri_type") = 1, py::arg("user") = 0, py::arg("user_par") = py::none(),
          "-11: select the real-space function (resets CPs, paths, surfaces and function-dependent parameters)")
       .def("restore_search_defaults", &Topology::restore_search_defaults)
       .def("set_search_atoms", &Topology::set_search_atoms, py::arg("atoms"))
@@ -2406,11 +2544,10 @@ PYBIND11_MODULE(_core, m) {
       .def_readwrite("valcritclus", &Basins::valcritclus)
       .def_readwrite("mergeattdist", &Basins::mergeattdist)
       .def_readwrite("low_value_action", &Basins::low_value_action)
-      .def("generate", [](Basins& b, int func, const BasinGridSetup& g, int orbital) {
-        FuncParams par;
-        par.orbital = orbital - 1;
+      .def("generate", [](Basins& b, int func, const BasinGridSetup& g, int orbital, int user, const py::object& user_par) {
+        const FuncParams par = user_func_params(orbital, user, user_par);
         return b.generate(func, g, par);
-      }, py::arg("func"), py::arg("grid") = BasinGridSetup{}, py::arg("orbital") = 1, "1: generate basins of a function on a grid")
+      }, py::arg("func"), py::arg("grid") = BasinGridSetup{}, py::arg("orbital") = 1, py::arg("user") = 0, py::arg("user_par") = py::none(), "1: generate basins of a function on a grid")
       .def("regenerate", &Basins::regenerate, "1 -> 2: regenerate from the grid data in memory")
       .def("cluster", &Basins::cluster, py::arg("attractors"), "-6 -> 3")
       .def("attractor_info", &Basins::attractor_info, py::arg("sorted") = true, "-3")
@@ -2421,11 +2558,11 @@ PYBIND11_MODULE(_core, m) {
         std::string s = b.export_basinana(&t, &c);
         return py::make_tuple(s, t, c);
       }, "-45: (screen text, basinana.txt, basinana.cub)")
-      .def("integrate", [](const Basins& b, int func, int orbital) {
-        FuncParams par;
-        par.orbital = orbital - 1;
+      .def("integrate", [](const Basins& b, int func, int orbital, int user, const py::object& user_par) {
+        const FuncParams par = user_func_params(orbital, user, user_par);
         return b.integrate(func, par);
-      }, py::arg("func"), py::arg("orbital") = 1, "2: func 0 = grid data in memory, else a real-space function")
+      }, py::arg("func"), py::arg("orbital") = 1, py::arg("user") = 0, py::arg("user_par") = py::none(),
+         "2: func 0 = grid data in memory, else a real-space function")
       .def("multipoles", [](const Basins& b, int ibasin) {
         std::string f;
         std::string s = b.multipoles(ibasin, &f);
@@ -2446,11 +2583,11 @@ PYBIND11_MODULE(_core, m) {
         std::string s = b.aom_txt(k, &f);
         return py::make_tuple(s, f);
       }, py::arg("grid_kind") = 1, "6")
-      .def("integrate_mixed", [](Basins& b, int type, int func, int orbital) {
-        FuncParams par;
-        par.orbital = orbital - 1;
+      .def("integrate_mixed", [](Basins& b, int type, int func, int orbital, int user, const py::object& user_par) {
+        const FuncParams par = user_func_params(orbital, user, user_par);
         return b.integrate_mixed(type, func, par);
-      }, py::arg("type"), py::arg("func"), py::arg("orbital") = 1, "7: type 1, 2 (exact refinement) or 3 (approximate refinement)")
+      }, py::arg("type"), py::arg("func"), py::arg("orbital") = 1, py::arg("user") = 0, py::arg("user_par") = py::none(),
+         "7: type 1, 2 (exact refinement) or 3 (approximate refinement)")
       .def("multipoles_mixed", [](Basins& b) {
         std::string m, a;
         std::string s = b.multipoles_mixed(&m, &a);
@@ -2499,21 +2636,23 @@ PYBIND11_MODULE(_core, m) {
                       "1-based.")
       .def(py::init<const Wavefunction&, int>(), py::arg("wfn"), py::arg("nthreads") = 1)
       .def("set_surface", [](Surface& s, int type, double isovalue, int func, int orbital, const std::vector<int>& fragment,
-                             const std::string& cube) {
-        FuncParams par;
-        par.orbital = orbital - 1;
+                             const std::string& cube, int user, const py::object& user_par) {
+        const FuncParams par = user_func_params(orbital, user, user_par);
         if (type == 10) {
           const Cube c = read_cube(cube);
           return s.set_surface(10, isovalue, 1, {}, {}, &c);
         }
         return s.set_surface(type, isovalue, func, par, fragment);
       }, py::arg("type"), py::arg("isovalue") = 0.001, py::arg("func") = 1, py::arg("orbital") = 1,
-         py::arg("fragment") = std::vector<int>{}, py::arg("cube") = "",
+         py::arg("fragment") = std::vector<int>{}, py::arg("cube") = "", py::arg("user") = 0, py::arg("user_par") = py::none(),
          "1: type 1 rho, 2 function `func`, 5 Hirshfeld / 6 Becke surface of `fragment`, 10 grid data of file `cube`")
-      .def("set_mapped", &Surface::set_mapped, py::arg("imapfunc"),
+      .def("set_mapped", [](Surface& s, int imapfunc, const std::vector<std::pair<std::string, double>>& charges, double edr_d,
+                            int edr_n, double edr_start, double edr_inc, int user, const py::object& user_par) {
+        return s.set_mapped(imapfunc, charges, edr_d, edr_n, edr_start, edr_inc, user_func_params(1, user, user_par));
+      }, py::arg("imapfunc"),
            py::arg("charges") = std::vector<std::pair<std::string, double>>{}, py::arg("edr_d") = 0.85,
-           py::arg("edr_n") = 20, py::arg("edr_start") = 2.5, py::arg("edr_inc") = 1.5,
-           "2: mapped function; charges = [(element, charge), ...] for 3")
+           py::arg("edr_n") = 20, py::arg("edr_start") = 2.5, py::arg("edr_inc") = 1.5, py::arg("user") = 0, py::arg("user_par") = py::none(),
+           "2: mapped function; charges = [(element, charge), ...] for 3; user, user_par for -1 (user-defined function)")
       .def("set_spacing", &Surface::set_spacing, py::arg("grdspc"), "3")
       .def("set_vdw_scale", &Surface::set_vdw_scale, py::arg("scale"), "4 -> 1")
       .def("toggle_elimination", &Surface::toggle_elimination, py::arg("critmerge") = 0.0, "4 -> 2")
@@ -2654,6 +2793,31 @@ PYBIND11_MODULE(_core, m) {
         return py::make_tuple(t, f);
       }, py::arg("wfn"), py::arg("path2"), py::arg("nthreads") = 1, "100 -> 4a");
   o.def("kinetic_functionals", &kinetic_functionals_text, py::arg("wfn"), py::arg("nthreads") = 1, "1000 -> 92");
+  o.def("energy_information", [](const Wavefunction& w, int info, int density, bool scaled, const py::object& reference,
+                                 const std::string& atomwfn, const std::string& grid, const py::object& user_par, int nthreads) {
+        EnergyInfoOptions e;
+        e.info = info;
+        e.density = density;
+        e.scaled = scaled;
+        e.grid = grid;
+        set_user_parameters(e.par, user_par);
+        Files f;
+        std::string t;
+        Wavefunction r;
+        if (!reference.is_none()) {
+          r = reference.cast<Wavefunction>();
+          e.reference = &r;
+        } else if (!atomwfn.empty()) {
+          r = w;
+          t = promolecular_wavefunction(r, atomwfn, true);
+          e.reference = &r;
+        }
+        t += energy_information_text(w, e, &f, resolve_nthreads(nthreads));
+        return py::make_tuple(t, f);
+      }, py::arg("wfn"), py::arg("info"), py::arg("density"), py::arg("scaled") = false, py::arg("reference") = py::none(),
+         py::arg("atomwfn") = "", py::arg("grid") = "", py::arg("user_par") = py::none(), py::arg("nthreads") = 1,
+         "2000: integral, or grid data ITA.cub, of the information type `info` (1-6) of the energy density `density`; the "
+         "reference of 4-6 is another wavefunction or the promolecule from the folder `atomwfn`");
   o.def("becke_points", [](const Wavefunction& w, bool weights, int nthreads) {
         Files f;
         std::string t = becke_points_text(w, weights, &f, nthreads);

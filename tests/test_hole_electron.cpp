@@ -97,3 +97,33 @@ TEST_CASE("Hole-electron analysis of a periodic system covers the cell", "[excit
   o.coulomb = true;
   CHECK_THROWS_AS(hole_electron_analysis(w, ex, 1, o), std::invalid_argument);
 }
+
+TEST_CASE("ROHF hole-electron analysis combines shared spatial orbitals", "[excitation][rohf]") {
+  const auto w = read_wavefunction(OPENMTF_TEST_DATA_DIR "/rohf_o2.mwfn");
+  const auto ex = read_excitations(OPENMTF_TEST_DATA_DIR "/rohf_o2_excited.txt");
+  HoleElectronOptions o;
+  o.nthreads = 2;
+  const auto r = hole_electron_analysis(w, ex, 1, o);
+  CHECK(std::abs(r.hole_integral - 1.0) < 1e-3);
+  CHECK(std::abs(r.electron_integral - 1.0) < 5e-3);
+  CHECK(r.transition_density.allFinite());
+  CHECK(std::abs(r.transition_integral) < 1e-3);
+  CHECK(((r.hole_local + r.hole_cross).cwiseMax(0.0) - r.hole).cwiseAbs().maxCoeff() < 1e-14);
+  CHECK(((r.electron_local + r.electron_cross).cwiseMax(0.0) - r.electron).cwiseAbs().maxCoeff() < 1e-14);
+}
+
+TEST_CASE("Spin-flip hole-electron analysis has zero transition density", "[excitation][spinflip]") {
+  require_examples();
+  const auto w = read_wavefunction(OPENMTF_EXAMPLES_DIR "/O2.fch");
+  const auto ex = read_excitations(OPENMTF_TEST_DATA_DIR "/spinflip_o2_excited.txt");
+  HoleElectronOptions o;
+  o.nthreads = 2;
+  const auto r = hole_electron_analysis(w, ex, 1, o);
+  CHECK(std::abs(r.hole_integral - 1.0) < 1e-3);
+  CHECK(std::abs(r.electron_integral - 1.0) < 5e-3);
+  CHECK(r.transition_density.isZero(0.0));
+  CHECK(r.transition_integral == 0.0);
+  const int nb = w.basis->nbasis();
+  const double expected = (w.energy[size_t(nb + 9)] - w.energy[size_t(7)]) * 27.2113838;
+  CHECK(std::abs(r.ghost_first_ev - expected) < 1e-10);
+}

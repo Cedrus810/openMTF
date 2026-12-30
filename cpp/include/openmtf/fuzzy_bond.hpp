@@ -66,7 +66,7 @@ struct BodOptions {
   int center1 = 0, center2 = 0;  ///< modes 1/2: 1-based atom or basin indices
   Fragment fragment1, fragment2;  ///< mode 3
   int energy_mode = 0;            ///< 0: zero energies; 1: Fock from orbitals; 2: Fock from fock_file
-  std::string fock_file;          ///< energy_mode 2: plain text, .47 or .mwfn Fock matrix
+  std::string fock_file;          ///< energy_mode 2: plain text, .47/.mwfn, ORCA output or CP2K .csr Fock matrix
   std::string output_file = "NAdOs.mwfn";  ///< empty: return the text without creating an artifact
 };
 struct BodResult {

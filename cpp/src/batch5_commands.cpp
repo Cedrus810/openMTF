@@ -104,12 +104,18 @@ Fragment fragment_arg(const std::string& s) {
   return f;
 }
 
+void set_user_function(FuncParams& par, const ArgValues& v) {
+  par.user.id = v.integer("--user");
+  for (const auto& x : v.all("--user-par")) set_user_parameter(par, x);
+}
+
 FuncParams func_params(const Wavefunction& w, const ArgValues& v) {
   const int func = v.integer("--func");
-  if (!is_standard_func(func)) throw std::invalid_argument("--func must be 1..25 or 44");
+  if (!is_real_space_func(func)) throw std::invalid_argument("--func must be 1..25, 44 or 100");
   FuncParams par;
   par.edr_d = v.real("--edr-d");
   par.ref = parse_reference_point(v.text("--ref"));
+  set_user_function(par, v);
   par.esp_code = v.text("--esp-code") == "old" ? EspCode::Old : EspCode::Libreta;
   if (func == 4 || func == 44) {
     const int orbital = v.integer("--orbital");
@@ -176,6 +182,7 @@ Result<Batch5CommandResult> run_point_report(const std::string& path, const ArgV
     PointReportOptions opt;
     opt.iprintfunc = v.has("--func") ? v.integer("--func") : 1;
     opt.skip_nucleus = atom;
+    set_user_function(opt.par, v);
     opt.alie_decompose = v.flag("--alie-decomp");
     if (v.has("--orbital")) {
       opt.orbital = v.integer("--orbital");
@@ -753,9 +760,7 @@ Result<Batch5CommandResult> run_excitation(const std::string& path, const ArgVal
 
     auto payload = [&](bool strict) {
       auto num = [&](double x) { return strict ? strict_number(x) : legacy_number(x); };
-      const char* program = data.program == ExcitationProgram::Gaussian ? "gaussian"
-                              : data.program == ExcitationProgram::Orca    ? "orca"
-                                                                           : "plain_text";
+      const char* program = excitation_program_name(data.program);
       std::string s = "{\"program\":" + json_quote(program) + ",\"nstates\":" +
                       std::to_string(data.states.size()) + ",\"states\":[";
       for (std::size_t i = 0; i < data.states.size(); ++i) {
@@ -823,7 +828,10 @@ Result<Batch5CommandResult> run_excitation(const std::string& path, const ArgVal
             if (i) s += ",";
             const auto& c = delta_r->contributions[i];
             s += "{\"pair\":" + std::to_string(c.pair) + ",\"left\":" + std::to_string(c.left) +
-                 ",\"right\":" + std::to_string(c.right) + ",\"coefficient\":" + num(c.coefficient) +
+                 ",\"right\":" + std::to_string(c.right) +
+                 ",\"left_spin\":" + std::to_string(static_cast<int>(c.left_spin)) +
+                 ",\"right_spin\":" + std::to_string(static_cast<int>(c.right_spin)) +
+                 ",\"coefficient\":" + num(c.coefficient) +
                  ",\"distance_bohr\":" + num(c.distance_bohr) + ",\"value_bohr\":" + num(c.value_bohr) +
                  ",\"value_angstrom\":" + num(c.value_angstrom) + "}";
           }
@@ -846,7 +854,10 @@ Result<Batch5CommandResult> run_excitation(const std::string& path, const ArgVal
             if (i) s += ",";
             const auto& d = dipole->orbital_pairs[i];
             s += "{\"pair\":" + std::to_string(d.pair) + ",\"left\":" + std::to_string(d.left) +
-                 ",\"right\":" + std::to_string(d.right) + ",\"coefficient\":" + num(d.coefficient) +
+                 ",\"right\":" + std::to_string(d.right) +
+                 ",\"left_spin\":" + std::to_string(static_cast<int>(d.left_spin)) +
+                 ",\"right_spin\":" + std::to_string(static_cast<int>(d.right_spin)) +
+                 ",\"coefficient\":" + num(d.coefficient) +
                  ",\"dipole\":[" + num(d.dipole[0]) + "," + num(d.dipole[1]) + "," + num(d.dipole[2]) +
                  "],\"norm\":" + num(d.norm) + "}";
           }
@@ -887,7 +898,10 @@ Result<Batch5CommandResult> run_excitation(const std::string& path, const ArgVal
               if (j) s += ",";
               const auto& m = major->states[i][j];
               s += "{\"pair\":" + std::to_string(m.pair) + ",\"left\":" + std::to_string(m.left) +
-                   ",\"right\":" + std::to_string(m.right) + ",\"coefficient\":" + num(m.coefficient) +
+                    ",\"right\":" + std::to_string(m.right) +
+                    ",\"left_spin\":" + std::to_string(static_cast<int>(m.left_spin)) +
+                    ",\"right_spin\":" + std::to_string(static_cast<int>(m.right_spin)) +
+                    ",\"coefficient\":" + num(m.coefficient) +
                    ",\"contribution_percent\":" + num(m.contribution_percent) + ",\"direction\":" +
                    json_quote(m.direction == ExcitationDirection::Forward ? "forward" : "backward") + "}";
             }
@@ -903,7 +917,10 @@ Result<Batch5CommandResult> run_excitation(const std::string& path, const ArgVal
             if (i) s += ",";
             const auto& c = lambda->contributions[i];
             s += "{\"pair\":" + std::to_string(c.pair) + ",\"left\":" + std::to_string(c.left) +
-                 ",\"right\":" + std::to_string(c.right) + ",\"coefficient\":" + num(c.coefficient) +
+                 ",\"right\":" + std::to_string(c.right) +
+                 ",\"left_spin\":" + std::to_string(static_cast<int>(c.left_spin)) +
+                 ",\"right_spin\":" + std::to_string(static_cast<int>(c.right_spin)) +
+                 ",\"coefficient\":" + num(c.coefficient) +
                  ",\"overlap\":" + num(c.overlap) + ",\"contribution\":" + num(c.contribution) + "}";
           }
           s += "],\"report\":" + json_quote(lambda->report) + ",\"file_text\":" + json_quote(lambda->file_text) + "}";
@@ -1017,14 +1034,30 @@ Result<Batch5CommandResult> run_spectrum(const std::string& path, const ArgValue
     if (type == SpectrumType::UVVis && options.unit == SpectrumUnit::ThousandWavenumber && v.text("--scale").empty())
       options.scale = 1.0 / 4.32e-6;
     if (!v.text("--scale").empty()) options.scale = v.real("--scale");
-    if (!v.text("--fwhm").empty()) {
+    const auto set_fwhm = [&](SpectrumData& spectrum) {
+      if (v.text("--fwhm").empty()) return;
       const double fwhm = v.real("--fwhm");
       if (fwhm <= 0.0) throw std::invalid_argument("--fwhm must be positive");
-      for (auto& line : data.lines) line.fwhm = fwhm;
-    }
+      for (auto& line : spectrum.lines) line.fwhm = fwhm;
+    };
+    set_fwhm(data);
     options.gaussian_weight = v.real("--gaussian-weight");
     options.shift = v.real("--shift");
     options.npoints = v.integer("--points");
+    options.uv_direction = v.integer("--uv-direction");
+    const auto uv_vector = parse_list(v.text("--uv-vector"));
+    if (uv_vector.size() != 3) throw std::invalid_argument("--uv-vector needs x,y,z");
+    options.uv_vector = {uv_vector[0], uv_vector[1], uv_vector[2]};
+    options.individual_contributions = v.flag("--contributions");
+    options.contribution_threshold = v.real("--contribution-threshold");
+    options.nmr_element = v.text("--element");
+    const std::string shift_mode = v.text("--shift-mode");
+    options.nmr_shift_mode = shift_mode == "reference" ? 1 : shift_mode == "scaling" ? 2 : 0;
+    options.nmr_reference = v.real("--reference");
+    options.nmr_slope = v.real("--slope");
+    options.nmr_intercept = v.real("--intercept");
+    options.nmr_degeneracy = v.real("--degeneracy");
+    options.normalize_mix_weights = !v.flag("--no-normalize-mix");
     if (v.has("--xlow") != v.has("--xhigh"))
       throw std::invalid_argument("--xlow and --xhigh must be provided together");
     if (v.has("--xlow")) {
@@ -1032,46 +1065,129 @@ Result<Batch5CommandResult> run_spectrum(const std::string& path, const ArgValue
       options.xlow = v.real("--xlow");
       options.xhigh = v.real("--xhigh");
     }
-    const SpectrumResult result = compute_spectrum(data, options);
+    std::vector<SpectrumData> systems{data};
+    std::vector<double> weights{v.real("--weight")};
+    for (const auto& item : v.all("--mix")) {
+      const auto eq = item.find('=');
+      if (eq == std::string::npos) throw std::invalid_argument("--mix needs path=weight");
+      const std::string mix_path = item.substr(0, eq);
+      const double weight = std::strtod(item.c_str() + eq + 1, nullptr);
+      if (mix_path.empty() || !std::isfinite(weight)) throw std::invalid_argument("invalid --mix entry: " + item);
+      SpectrumData extra = read_spectrum(mix_path, type, rotatory_form, v.integer("--roa-type"),
+                                         v.integer("--incident-frequency"));
+      set_fwhm(extra);
+      systems.push_back(std::move(extra));
+      weights.push_back(weight);
+    }
+    std::optional<MixedSpectrumResult> mixed;
+    SpectrumResult result;
+    if (systems.size() > 1) {
+      mixed = compute_mixed_spectrum(systems, weights, options);
+      result = mixed->total;
+      artifact(r, v.text("--curve-all-out"), mixed->curve_all_text);
+    } else {
+      result = compute_spectrum(data, options);
+    }
     r.report = result.report;
+    if (mixed) r.report += "Mixed systems: " + std::to_string(systems.size()) + "\n";
     artifact(r, v.text("--curve-out"), result.curve_text);
     artifact(r, v.text("--line-out"), result.line_text);
     artifact(r, v.text("--transition-out"), result.transition_text);
+    if (options.individual_contributions) artifact(r, v.text("--contribution-out"), result.contribution_text);
 
     auto payload = [&](bool strict) {
       auto num = [&](double x) { return strict ? strict_number(x) : legacy_number(x); };
       const char* program = data.program == SpectrumProgram::Gaussian ? "gaussian"
                                : data.program == SpectrumProgram::Orca    ? "orca"
+                               : data.program == SpectrumProgram::Bdf     ? "bdf"
+                               : data.program == SpectrumProgram::Cp2k    ? "cp2k"
                                                                             : "plain_text";
       const char* type_name = type == SpectrumType::IR      ? "ir"
                               : type == SpectrumType::Raman ? "raman"
                               : type == SpectrumType::UVVis ? "uv-vis"
                               : type == SpectrumType::ECD   ? "ecd"
                               : type == SpectrumType::VCD   ? "vcd"
-                                                             : "roa";
+                                                              : type == SpectrumType::ROA ? "roa" : "nmr";
       const char* broadening = options.broadening == BroadeningFunction::Lorentzian ? "lorentzian"
                              : options.broadening == BroadeningFunction::Gaussian  ? "gaussian"
                                                                                   : "pseudo-voigt";
       const char* unit = options.unit == SpectrumUnit::Wavenumber        ? "cm-1"
                          : options.unit == SpectrumUnit::Ev             ? "ev"
                          : options.unit == SpectrumUnit::Nm             ? "nm"
+                          : options.unit == SpectrumUnit::Ppm            ? "ppm"
                                                                          : "1000cm-1";
       std::string s = "{\"type\":" + json_quote(type_name) + ",\"program\":" + json_quote(program) +
-                      ",\"nlines\":" + std::to_string(data.lines.size()) + ",\"lines\":[";
-      for (std::size_t i = 0; i < data.lines.size(); ++i) {
+                      ",\"nlines\":" + std::to_string(result.data.lines.size()) + ",\"lines\":[";
+      for (std::size_t i = 0; i < result.data.lines.size(); ++i) {
         if (i) s += ",";
-        const auto& line = data.lines[i];
+        const auto& line = result.data.lines[i];
         s += "{\"index\":" + std::to_string(line.index) + ",\"position\":" + num(line.position) +
-             ",\"strength\":" + num(line.strength) + ",\"fwhm\":" + num(line.fwhm) + "}";
+             ",\"strength\":" + num(line.strength) + ",\"fwhm\":" + num(line.fwhm);
+        if (!line.label.empty()) s += ",\"label\":" + json_quote(line.label);
+        if (line.atom_index != 0) s += ",\"atom_index\":" + std::to_string(line.atom_index);
+        if (line.atom_indices.size() > 1) {
+          s += ",\"atom_indices\":[";
+          for (std::size_t j = 0; j < line.atom_indices.size(); ++j) {
+            if (j) s += ",";
+            s += std::to_string(line.atom_indices[j]);
+          }
+          s += "]";
+        }
+        if (line.has_transition_dipole && (strict || options.uv_direction != 0)) {
+          s += ",\"transition_dipole\":[" + num(line.transition_dipole[0]) + "," +
+               num(line.transition_dipole[1]) + "," + num(line.transition_dipole[2]) + "]";
+        }
+        s += "}";
       }
       s += "],\"options\":{\"broadening\":" + json_quote(broadening) + ",\"gaussian_weight\":" +
            num(options.gaussian_weight) + ",\"scale\":" + num(options.scale) + ",\"shift\":" +
            num(options.shift) + ",\"points\":" + std::to_string(options.npoints) + ",\"unit\":" +
-           json_quote(unit) + "},\"x\":" + render_util::values_json(result.x, strict) +
+            json_quote(unit);
+      if (options.uv_direction != 0) {
+        s += ",\"uv_direction\":" + std::to_string(options.uv_direction) + ",\"uv_vector\":[" +
+             num(options.uv_vector[0]) + "," + num(options.uv_vector[1]) + "," + num(options.uv_vector[2]) + "]";
+      }
+      if (options.individual_contributions)
+        s += ",\"contribution_threshold\":" + num(options.contribution_threshold);
+      if (type == SpectrumType::NMR) {
+        s += ",\"element\":" + json_quote(options.nmr_element) + ",\"shift_mode\":" +
+             json_quote(shift_mode) + ",\"reference\":" + num(options.nmr_reference) + ",\"slope\":" +
+             num(options.nmr_slope) + ",\"intercept\":" + num(options.nmr_intercept) + ",\"degeneracy\":" +
+             num(options.nmr_degeneracy);
+      }
+      s += "},\"x\":" + render_util::values_json(result.x, strict) +
            ",\"y\":" + render_util::values_json(result.y, strict) +
            ",\"line_x\":" + render_util::values_json(result.line_x, strict) +
            ",\"line_y\":" + render_util::values_json(result.line_y, strict) +
-           ",\"report\":" + json_quote(result.report) + "}";
+            ",\"report\":" + json_quote(r.report);
+      if (options.individual_contributions) {
+        s += ",\"contributions\":" + render_util::mat_json(result.contributions, strict) +
+             ",\"contribution_indices\":[";
+        for (std::size_t i = 0; i < result.contribution_indices.size(); ++i) {
+          if (i) s += ",";
+          s += std::to_string(result.contribution_indices[i]);
+        }
+        s += "],\"contribution_text\":" + json_quote(result.contribution_text);
+      }
+      if (mixed) {
+        s += ",\"nsystems\":" + std::to_string(systems.size()) + ",\"weights\":[";
+        for (std::size_t i = 0; i < weights.size(); ++i) {
+          if (i) s += ",";
+          s += num(weights[i]);
+        }
+        s += "],\"legends\":[";
+        for (std::size_t i = 0; i < mixed->legends.size(); ++i) {
+          if (i) s += ",";
+          s += json_quote(mixed->legends[i]);
+        }
+        s += "],\"curves\":[";
+        for (std::size_t i = 0; i < mixed->curves.size(); ++i) {
+          if (i) s += ",";
+          s += render_util::values_json(mixed->curves[i], strict);
+        }
+        s += "],\"curve_all_text\":" + json_quote(mixed->curve_all_text);
+      }
+      s += "}";
       return s;
     };
     r.value.legacy_json = payload(false) + "\n";
@@ -1225,6 +1341,7 @@ Result<Batch5CommandResult> run_fuzzy(const std::string& path, const ArgValues& 
       o.flu_references.push_back({static_cast<int>(x[0]), static_cast<int>(x[1]), x[2]});
     }
     if (v.has("--orbital")) par.orbital = v.integer("--orbital") - 1;
+    set_user_function(par, v);
     for (const auto& x : v.all("--free")) {
       const auto eq = x.find('=');
       if (eq == std::string::npos) throw std::invalid_argument("--free needs Z=path");

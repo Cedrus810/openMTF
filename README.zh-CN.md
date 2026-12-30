@@ -4,7 +4,7 @@
 
 openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行工具（`openmtf`）和 Python 模块（`openmtf`）。计算规则照原版，结果逐值对照原版程序检验。
 
-**状态**：开发中。Multiwfn 主菜单的大部分分析已实现。P5 已加入 Gaussian、ORCA 和纯文本的激发态/谱线读入器，Lorentzian/Gaussian/pseudo-Voigt 展宽，以及跃迁密度矩阵、NTO、Δr、电跃迁偶极分解、IFCT/CTS、Mulliken 跃迁电荷、主要 MO 跃迁、Λ 指标、ghost-hunter、完整空穴-电子分析和密度极化分析，以及 DOS/PDOS/COHP/局域 DOS/光电子能谱和（超）极化率；NMR/方向 UV-Vis/多体系光谱分支仍暂缓。用户自定义实空间函数也未实现；不少分支支持周期体系。验证数字、已知差异和剩余缺口见 [doc/status.zh-CN.md](doc/status.zh-CN.md)。
+**状态**：开发中。Multiwfn 主菜单的大部分分析已实现。P5 已加入 Gaussian、ORCA、GAMESS-US/Firefly/BDF（仅激发态）和纯文本的激发态/谱线读入器，Lorentzian/Gaussian/pseudo-Voigt 展宽，以及跃迁密度矩阵、NTO、Δr、电跃迁偶极分解、IFCT/CTS、Mulliken 跃迁电荷、主要 MO 跃迁、Λ 指标、ghost-hunter、完整空穴-电子分析和密度极化分析，以及 DOS/PDOS/COHP/局域 DOS/光电子能谱和（超）极化率；NMR、方向 UV-Vis、多体系光谱和用户自定义实空间函数也已实现；不少分支支持周期体系。验证数字、已知差异和剩余缺口见 [doc/status.zh-CN.md](doc/status.zh-CN.md)。
 
 **这不是原版 Multiwfn。** 本项目是 Multiwfn 兼容行为的独立 C++20 实现，不是原版的直接替代品：没有交互式菜单，也没有带菜单的图形界面；绘图和三维显示从命令行或 Python 生成。
 
@@ -30,7 +30,7 @@ openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行�
 | 波函数读写 | `.wfn`、`.wfx`、`.fch`/`.fchk`、`.molden`/`.molden.input`、`.mwfn` 读入；cube 文件 |
 | 密度 | 电子密度、自旋密度、梯度、Hessian；ECP 原子按原版规则补 EDF 核密度 |
 | 积分 | 重叠积分、偶极积分、电子 ESP |
-| 实空间函数 | Multiwfn 函数 1–25 和 44 [3、4、5] |
+| 实空间函数 | Multiwfn 函数 1–25 和 44 [3、4、5]；用户自定义函数（100）及其泛函和动能密度，见 [doc/user-functions.zh-CN.md](doc/user-functions.zh-CN.md)；能量信息项目 [2000] |
 | 点值与报告 | 点上的函数值；点或原子的全性质报告 [1] |
 | 积分格点 | Lebedev–Laikov 球面格点、Becke 原子格点、全空间积分 [5] |
 | 线、面、格点 | 线和面的剖面、三维格点、cube 导出 [3、4、5] |
@@ -50,7 +50,7 @@ openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行�
 | SCF 监视 | Gaussian 输出的 SCF 收敛表，主功能 100 选项 6（`scfmon`） |
 | 绘图与三维显示 | 线图、平面图、散点图、矩阵图；分子、等值面、临界点与路径、分子表面、盆（`python3 -m openmtf.viz`，[doc/viz.zh-CN.md](doc/viz.zh-CN.md)） |
 
-未实现：光谱和激发态分析的部分分支（主功能 11、18），用户自定义实空间函数，交互式菜单和带菜单的 GUI，以及 [doc/status.zh-CN.md](doc/status.zh-CN.md)“未实现”一节列出的分支。
+未实现：光谱和激发态分析的部分分支（主功能 11、18），交互式菜单和带菜单的 GUI，以及 [doc/status.zh-CN.md](doc/status.zh-CN.md)“未实现”一节列出的分支。
 
 ## 输入格式
 
@@ -60,7 +60,7 @@ openMTF 把 Multiwfn 的波函数分析重新实现为 C++20 库，附命令行�
 
 ## 构建
 
-需要 CMake 3.24 或更新、支持 OpenMP 的 C++20 编译器（参考构建用 GCC 14）；要 Python 绑定的话还需要 Python 及其开发头文件。第三方依赖（Eigen、libcint、Catch2、pybind11）由 CMake 按固定版本下载，不会装到构建目录之外。
+需要 CMake 3.24 或更新、支持 OpenMP 的 C++20 编译器（参考构建用 GCC 14）；要 Python 绑定的话还需要 Python 及其开发头文件。第三方依赖（Eigen、libcint、libxc、Catch2、pybind11）由 CMake 按固定版本下载，不会装到构建目录之外。
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -122,6 +122,8 @@ print(w.natoms, w.nmo, rho)
 | 构建与测试 | [doc/build.zh-CN.md](doc/build.zh-CN.md) | [doc/build.md](doc/build.md) |
 | 命令行 | [doc/cli.zh-CN.md](doc/cli.zh-CN.md) | [doc/cli.md](doc/cli.md) |
 | Python 接口 | [doc/python.zh-CN.md](doc/python.zh-CN.md) | [doc/python.md](doc/python.md) |
+| 用户自定义函数 | [doc/user-functions.zh-CN.md](doc/user-functions.zh-CN.md) | [doc/user-functions.md](doc/user-functions.md) |
+| 交换相关泛函 | [doc/functionals.zh-CN.md](doc/functionals.zh-CN.md) | [doc/functionals.md](doc/functionals.md) |
 | 绘图与三维显示 | [doc/viz.zh-CN.md](doc/viz.zh-CN.md) | [doc/viz.md](doc/viz.md) |
 | 验证状态 | [doc/status.zh-CN.md](doc/status.zh-CN.md) | [doc/status.md](doc/status.md) |
 
@@ -148,4 +150,4 @@ openMTF 是开源软件，不出售，采用 [MIT 许可证](LICENSE)。
 
 参考来源见 [UPSTREAM.md](UPSTREAM.md)，归属摘要见 [NOTICE](NOTICE)。
 
-第三方组件沿用各自的许可证：[Eigen](https://eigen.tuxfamily.org)（MPL2）、[libcint](https://github.com/sunqm/libcint)（BSD-3）、[Catch2](https://github.com/catchorg/Catch2)（BSL-1.0）、[pybind11](https://github.com/pybind/pybind11)（BSD-3）。
+第三方组件沿用各自的许可证：[Eigen](https://eigen.tuxfamily.org)（MPL2）、[libcint](https://github.com/sunqm/libcint)（BSD-3）、[libxc](https://libxc.gitlab.io)（MPL2）、[Catch2](https://github.com/catchorg/Catch2)（BSL-1.0）、[pybind11](https://github.com/pybind/pybind11)（BSD-3）。

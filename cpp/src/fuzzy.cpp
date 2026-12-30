@@ -300,7 +300,7 @@ Vec func_values(Ctx& x, int func, const FuncParams& par_in, const std::vector<Ve
     for (int j = 0; j < x.n; ++j) f = f - evaluate(x.atomwfn[U(j)], Func::Rho, pts, {}, eo);
     return f;
   }
-  if (!is_standard_func(func)) throw std::invalid_argument("fuzzy: function " + std::to_string(func) + " is not implemented");
+  if (!is_real_space_func(func)) throw std::invalid_argument("fuzzy: function " + std::to_string(func) + " is not implemented");
   FuncParams par = par_in;
   par.esp_code = EspCode::Old;  // fuzzyana never initializes LIBRETA
   return evaluate(x.w, static_cast<Func>(func), pts, par, eo);

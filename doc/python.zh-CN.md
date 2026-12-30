@@ -49,10 +49,10 @@ legacy 命令调用 `run()` 抛 `openmtf.Unsupported`，并给出覆盖该命令
 | `load(path)` | 一个 `Wavefunction`，来自 `.wfn`、`.wfx`、`.fch`/`.fchk`、`.molden`/`.molden.input` 或 `.mwfn` |
 | `read_cube(path, mo_select=1)` | cube 文件，字典（`values`、`origin`、`nx`/`ny`/`nz`、`axes`、`points`、`atoms`、`title1`、`title2` 等） |
 | `read_nbo_output(path)` | 一个 `NaoInfo`，含 NBO 输出文件的 NAO 分析 |
-| `read_excitations(path)` | Gaussian、ORCA 或纯文本的激发态数据（`program`、`states`，含能量、多重度、振子强度和 MO 对跃迁） |
-| `analyze_excitation(wfn, excitation_path, state_index=1, tdm_type=1, with_nto=True, with_delta_r=False, with_dipole=False, with_ifct=False, with_cts=False, fragments=[], with_transcharge=False, with_major_transitions=False, major_threshold=5.0, with_lambda=False, lambda_threshold=0.0, with_ghost_hunter=False, ghost_grid_quality=1, ghost_aug3d=6.0, ghost_cross_threshold=0.01, ghost_nthreads=1, ghost_cubes=False, with_density_polarization=False, point_charges=[], polar_spacing=0.2, polar_aug3d=6.0, polar_state=1, polar_nthreads=1, polar_cubes=False)` | 跃迁密度矩阵、NTO、Δr、电偶极分解、IFCT/CTS、Mulliken 跃迁电荷、主要 MO 跃迁、Λ 指标、ghost-hunter 和密度极化分析 |
-| `read_spectrum(path, spectrum_type, rotatory_form="velocity", roa_type=2, incident_frequency=1)` | Gaussian、ORCA 或纯文本谱线（`type`、`program`、`lines`） |
-| `analyze_spectrum(path, spectrum_type, broadening="", fwhm=None, gaussian_weight=0.5, scale=None, shift=0.0, points=3000, xlow=None, xhigh=None, unit="", rotatory_form="velocity", roa_type=2, incident_frequency=1)` | 展宽曲线和离散谱线（`x`、`y`、`line_x`、`line_y`、`options`、`curve_text`、`line_text`、`transition_text`） |
+| `read_excitations(path)` | Gaussian、ORCA、GAMESS-US、Firefly、BDF 或纯文本的激发态数据（`program`、`states`，含能量、多重度、振子强度和 MO 对跃迁） |
+| `analyze_excitation(wfn, excitation_path, state_index=1, tdm_type=1, with_nto=True, with_delta_r=False, with_dipole=False, with_ifct=False, with_cts=False, fragments=[], with_transcharge=False, with_major_transitions=False, major_threshold=5.0, with_lambda=False, lambda_threshold=0.0, with_ghost_hunter=False, ghost_grid_quality=1, ghost_aug3d=6.0, ghost_cross_threshold=0.01, ghost_nthreads=1, ghost_cubes=False, with_density_polarization=False, point_charges=[], polar_spacing=0.2, polar_aug3d=6.0, polar_state=1, polar_nthreads=1, polar_cubes=False, with_tdm=True)` | 跃迁密度矩阵、NTO、Δr、电偶极分解、IFCT/CTS、Mulliken 跃迁电荷、主要 MO 跃迁、Λ 指标、ghost-hunter 和密度极化分析 |
+| `read_spectrum(path, spectrum_type, rotatory_form="velocity", roa_type=2, incident_frequency=1)` | Gaussian、ORCA、BDF、CP2K 或纯文本谱线（`type`、`program`、`lines`） |
+| `analyze_spectrum(path, spectrum_type, broadening="", fwhm=None, gaussian_weight=0.5, scale=None, shift=0.0, points=3000, xlow=None, xhigh=None, unit="", rotatory_form="velocity", roa_type=2, incident_frequency=1, uv_direction=0, uv_vector=None, contributions=False, contribution_threshold=0.0, element="", shift_mode="shielding", reference=0.0, slope=1.0, intercept=0.0, degeneracy=0.05, mix=None, weight=1.0, no_normalize_mix=False)` | 展宽曲线、离散谱线、NMR/方向 UV-Vis、混合谱与可选逐跃迁贡献 |
 | `analyze_dos(path, type="dos", **options)` | DOS、COHP、局域 DOS 或光电子能谱；选项同 `run("dos", ...)`；列表以 numpy 数组返回（`x`、`tdos`、`pdos`、`opdos`、`cohp`、`ldos`、`map` 等） |
 | `analyze_polar(path, type="parse", **options)` | （超）极化率；选项同 `run("polar", ...)`；张量和表以 numpy 数组返回（`alpha`、`beta`、`gamma`、`table` 等），`files` 为各文本文件 |
 | `gridproc(cube, option, ...)` | 对 cube 执行主功能 13 的一项操作；`cube` 是 `read_cube` 返回的字典 |
@@ -60,6 +60,9 @@ legacy 命令调用 `run()` 抛 `openmtf.Unsupported`，并给出覆盖该命令
 | `becke_grid(wfn, radpot=75, sphpot=434, radcut=10.0, nthreads=1)` | Becke 积分格点（`points`、`atom1`、`w_grid`、`w_becke` 等） |
 | `anci(path, frames=None, grid_quality=1, tfi=False, ..., nthreads=1)` | 多帧 `.xyz` 轨迹上的 aNCI |
 | `aigm(path, type, fragments, frames=None, grid_quality=1, vdw_scale=2.0, nthreads=1)` | 轨迹上的 aIGM（`type=1`）或 amIGM（`type=-1`） |
+
+ROHF 参考态使用一套共享空间轨道（β 电子可以跃迁到单占轨道），NTO 分 α、β 两套。自旋翻转态支持 Δr、偶极分解（按自旋选择定则为零）、主要跃迁、Λ、空穴/电子、态间偶极、激发态自然轨道和密度极化（跃迁密度为零）。基态 TDM 和 NTO 对自旋翻转态没有定义，会抛出 `ValueError`；对这些指标调用
+`analyze_excitation(..., with_tdm=False, with_nto=False)`。Δr、偶极、Λ 和主要跃迁的贡献字典含 `left_spin`、`right_spin`（0 = α+β，1 = α，2 = β）。
 
 ### `NaoInfo`
 
@@ -100,6 +103,8 @@ print(d["rho"], d["grad"].shape, d["hess"].shape)
 | `plane(func, atoms=None, points=None, axis="", at=0.0, n=[100, 100], aug=4.5, unit="bohr", out="", nthreads=1)` | 字典，含 `points`、`values`、`org`、`n1`、`n2`、`v1`、`v2`、`min`、`max` |
 | `grid(func, spec, cube="", nthreads=1)` | 字典，含 `values`（nx × ny × nz）、`points`、`origin`、`spacing`、`nx`/`ny`/`nz`、`min`/`max` 及其位置、`sum`、`sum_pos`、`sum_neg`；给了 `cube` 则同时写 cube 文件 |
 | `integrate(func, radpot=75, sphpot=434, radcut=10.0, nthreads=1)` | 字典，含 `total`、`accumulated`、`per_atom`、`npoints` |
+
+函数 100 用 `user=N` 和 `user_par`（字典，或 `"NAME=VALUE"` 的列表），见 [user-functions.zh-CN.md](user-functions.zh-CN.md)。
 
 `grid` 的 `spec` 一种是 `{"quality": "low" | "medium" | "high"}`（可加 `"aug"`），另一种是显式给定：`{"origin": [x, y, z], "spacing": d 或 [dx, dy, dz], "n": [nx, ny, nz]}`。
 

@@ -193,7 +193,7 @@ Topology::Topology(const Wavefunction& w, int nthreads) : nthreads_(nthreads) {
 
 // ------------------------------------------------------------------------------------------------ -11 / -1
 std::string Topology::select_function(int func, const FuncParams& par, int iri_type) {
-  if (!is_standard_func(func)) throw std::invalid_argument("topology: function must be 1..25 or 44");
+  if (!is_real_space_func(func)) throw std::invalid_argument("topology: function must be 1..25, 44 or 100");
   std::ostringstream o;
   if (!cps_.empty() || !paths_.empty() || !surfs_.empty()) o << " Note: All found CPs, paths, surfaces have been cleaned\n";
   cps_.clear();
@@ -203,10 +203,11 @@ std::string Topology::select_function(int func, const FuncParams& par, int iri_t
   p_.value_low = p_.value_high = 0;
   func_ = func;
   par_ = par;
-  if (func == 1 || func == 2 || func == 4) {
+  const int user = func == static_cast<int>(Func::User) ? par.user.id : 0;
+  if (func == 1 || func == 2 || func == 4 || (user >= 49 && user <= 51)) {
     p_.gradconv = 1e-7;
     p_.dispconv = 1e-8;
-  } else if (func == 3 || func == 9 || func == 10) {
+  } else if (func == 3 || func == 9 || func == 10 || user == 52) {
     p_.gradconv = 1e-5;
     p_.dispconv = 1e-6;
   } else {

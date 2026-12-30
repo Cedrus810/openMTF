@@ -12,6 +12,7 @@
 #include "openmtf/elements.hpp"
 #include "openmtf/tables.hpp"
 #include "esp_old.hpp"
+#include "userfunc.hpp"
 #include "orbeval.hpp"
 #include "promol.hpp"
 
@@ -36,6 +37,17 @@ struct Rho3 {
   Eigen::Vector3d g{Eigen::Vector3d::Zero()};
   Eigen::Matrix3d h{Eigen::Matrix3d::Zero()};
   double t[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};  // xxx yyy zzz xxy xxz yyz xyy xzz yzz xyz
+  double third(int i, int j, int k) const {
+    if (i == j && j == k) return t[i];
+    const int c[3] = {(i == 0) + (j == 0) + (k == 0), (i == 1) + (j == 1) + (k == 1), (i == 2) + (j == 2) + (k == 2)};
+    if (c[0] == 2 && c[1] == 1) return t[3];
+    if (c[0] == 2 && c[2] == 1) return t[4];
+    if (c[1] == 2 && c[2] == 1) return t[5];
+    if (c[1] == 2 && c[0] == 1) return t[6];
+    if (c[2] == 2 && c[0] == 1) return t[7];
+    if (c[2] == 2 && c[1] == 1) return t[8];
+    return t[9];
+  }
 };
 
 Rho3 rho3(const Wavefunction& w, const Vec3& p) {
@@ -90,23 +102,12 @@ FunctionDerivatives rho_grad_derivatives(const Wavefunction& w, const Vec3& p, b
     for (int j = 0; j < 3; ++j) gng[i] += r.g[j] * r.h(i,j);
   gng /= gn;
   d.grad = cfac * (-afac * gn / std::pow(rho, afac + 1) * r.g + gng / std::pow(rho, afac));
-  auto third = [&](int i, int j, int k) {
-    if (i == j && j == k) return r.t[i];
-    const int c[3] = {(i==0)+(j==0)+(k==0), (i==1)+(j==1)+(k==1), (i==2)+(j==2)+(k==2)};
-    if (c[0] == 2 && c[1] == 1) return r.t[3];
-    if (c[0] == 2 && c[2] == 1) return r.t[4];
-    if (c[1] == 2 && c[2] == 1) return r.t[5];
-    if (c[1] == 2 && c[0] == 1) return r.t[6];
-    if (c[2] == 2 && c[0] == 1) return r.t[7];
-    if (c[2] == 2 && c[1] == 1) return r.t[8];
-    return r.t[9];
-  };
   for (int i = 0; i < 3; ++i)
     for (int j = 0; j < 3; ++j) {
       double tmp = 0, tmp2 = 0;
       for (int k = 0; k < 3; ++k) {
         tmp += r.g[k] * r.h(k,i);
-        tmp2 += r.h(k,i) * r.h(k,j) + r.g[k] * third(k,i,j);
+        tmp2 += r.h(k,i) * r.h(k,j) + r.g[k] * r.third(k, i, j);
       }
       const double gnh = -tmp * gng[j] / g2 + tmp2 / gn;
       const double t1 = -(afac + 1) / std::pow(rho, afac + 2) * r.g[j] * gn * r.g[i] +
@@ -146,32 +147,27 @@ Eigen::Matrix3d diagonalize(const Eigen::Matrix3d& input, Eigen::Vector3d& value
 FunctionDerivatives numeric_derivatives(const Wavefunction& w, Func f, const Vec3& p, const FuncParams& par) {
   constexpr double diff = 8e-4;
   constexpr double denom = 2 * diff;
+  std::vector<Vec3> pts{p};  // all points in one call: the user-defined functions have data to prepare
+  auto add = [&](int i, double si, int j = 0, double sj = 0) {
+    Vec3 q = p;
+    q[static_cast<size_t>(i)] += si;
+    if (sj != 0) q[static_cast<size_t>(j)] += sj;
+    pts.push_back(q);
+  };
+  for (int i = 0; i < 3; ++i) add(i, diff), add(i, -diff), add(i, 2 * diff), add(i, -2 * diff);
+  for (int i = 0; i < 3; ++i)
+    for (int j = i + 1; j < 3; ++j) add(i, diff, j, diff), add(i, -diff, j, diff), add(i, diff, j, -diff), add(i, -diff, j, -diff);
+  const Eigen::VectorXd v = evaluate(w, f, pts, par);
   FunctionDerivatives d;
-  d.value = value_at(w, f, p, par);
-  for (int c = 0; c < 3; ++c) {
-    Vec3 pp = p, pm = p;
-    pp[static_cast<size_t>(c)] += diff;
-    pm[static_cast<size_t>(c)] -= diff;
-    d.grad[static_cast<Eigen::Index>(c)] = (value_at(w, f, pp, par) - value_at(w, f, pm, par)) / denom;
-  }
+  d.value = v(0);
   for (int i = 0; i < 3; ++i) {
-    Vec3 pp = p, pm = p;
-    pp[static_cast<size_t>(i)] += 2 * diff;
-    pm[static_cast<size_t>(i)] -= 2 * diff;
-    d.hess(i, i) = (value_at(w, f, pp, par) - 2 * d.value + value_at(w, f, pm, par)) / (denom * denom);
+    d.grad[i] = (v(1 + 4 * i) - v(2 + 4 * i)) / denom;
+    d.hess(i, i) = (v(3 + 4 * i) - 2 * d.value + v(4 + 4 * i)) / (denom * denom);
   }
-  for (int i = 0; i < 3; ++i) {
-    for (int j = i + 1; j < 3; ++j) {
-      Vec3 pp = p, pm = p, mp = p, mm = p;
-      pp[static_cast<size_t>(i)] += diff; pp[static_cast<size_t>(j)] += diff;
-      pm[static_cast<size_t>(i)] += diff; pm[static_cast<size_t>(j)] -= diff;
-      mp[static_cast<size_t>(i)] -= diff; mp[static_cast<size_t>(j)] += diff;
-      mm[static_cast<size_t>(i)] -= diff; mm[static_cast<size_t>(j)] -= diff;
-      const double gi = (value_at(w, f, pp, par) - value_at(w, f, mp, par)) / denom;
-      const double gj = (value_at(w, f, pm, par) - value_at(w, f, mm, par)) / denom;
-      d.hess(i, j) = d.hess(j, i) = (gi - gj) / denom;
-    }
-  }
+  int k = 13;
+  for (int i = 0; i < 3; ++i)
+    for (int j = i + 1; j < 3; ++j, k += 4)
+      d.hess(i, j) = d.hess(j, i) = ((v(k) - v(k + 1)) / denom - (v(k + 2) - v(k + 3)) / denom) / denom;
   return d;
 }
 
@@ -277,6 +273,73 @@ FunctionDerivatives vdw_derivatives(const Wavefunction& w, const Vec3& p, const 
   return d;
 }
 
+/// calchessmat_Shannon: -(rho/n) ln(rho/n)
+FunctionDerivatives entropy_derivatives(double rho, const Eigen::Vector3d& g, const Eigen::Matrix3d& h, double n) {
+  const double l = std::log(rho / n);
+  FunctionDerivatives d;
+  d.value = -rho / n * l;
+  d.grad = -g / n * (l + 1);
+  d.hess = -h / n * (l + 1) - g * g.transpose() / (n * rho);
+  return d;
+}
+
+/// calchessmat_relShannon: rho ln(rho/rho0), rho0 of the promolecule
+FunctionDerivatives relative_entropy_derivatives(const Wavefunction& w, const Vec3& p, const FuncParams& par, const DensityResult& dens) {
+  double r0 = 0;
+  Eigen::Vector3d g0 = Eigen::Vector3d::Zero();
+  Eigen::Matrix3d h0 = Eigen::Matrix3d::Zero();
+  for (const Wavefunction& a : detail::element_wavefunctions(w, par.user.atomwfn)) {
+    const DensityResult x = density(a, std::span<const Vec3>(&p, 1), 2);
+    r0 += x.rho(0), g0 += x.grad.row(0).transpose(), h0 += x.hess[0];
+  }
+  const double r = dens.rho(0), l = std::log(r / r0);
+  const Eigen::Vector3d g = dens.grad.row(0).transpose();
+  FunctionDerivatives d;
+  d.value = r * l;
+  d.grad = g * (l + 1) - r / r0 * g0;
+  d.hess = (l + 1) * dens.hess[0] - r / r0 * h0 + g * g.transpose() / r + r / (r0 * r0) * g0 * g0.transpose() -
+           (g * g0.transpose() + g0 * g.transpose()) / r0;
+  return d;
+}
+
+/// calchessmat_Fisherinfo: |grad rho|^2 / rho
+FunctionDerivatives fisher_derivatives(const Wavefunction& w, const Vec3& p) {
+  const Rho3 r = rho3(w, p);
+  const Eigen::Vector3d hg = r.h * r.g;
+  const double g2 = r.g.squaredNorm(), n = r.rho;
+  FunctionDerivatives d;
+  d.value = g2 / n;
+  d.grad = 2 / n * hg - g2 / (n * n) * r.g;
+  Eigen::Matrix3d t = r.h * r.h;
+  for (int i = 0; i < 3; ++i)
+    for (int j = 0; j < 3; ++j)
+      for (int k = 0; k < 3; ++k) t(i, j) += r.g[k] * r.third(k, i, j);
+  d.hess = 2 * g2 / (n * n * n) * r.g * r.g.transpose() - 2 / (n * n) * (r.g * hg.transpose() + hg * r.g.transpose()) -
+           g2 / (n * n) * r.h + 2 / n * t;
+  return d;
+}
+
+/// calchessmat_second_Fisherinfo: -lapl(rho) ln(rho); the Hessian is the numerical derivative of the gradient
+FunctionDerivatives second_fisher_derivatives(const Wavefunction& w, const Vec3& p) {
+  constexpr double diff = 8e-4;
+  auto gradient = [&](const Vec3& q, double* value) {
+    const Rho3 r = rho3(w, q);
+    const double lapl = r.h.trace(), l = std::log(r.rho);
+    if (value) *value = -lapl * l;
+    const Eigen::Vector3d gl(r.t[0] + r.t[6] + r.t[7], r.t[3] + r.t[1] + r.t[8], r.t[4] + r.t[5] + r.t[2]);
+    return Eigen::Vector3d(-gl * l - lapl / r.rho * r.g);
+  };
+  FunctionDerivatives d;
+  d.grad = gradient(p, &d.value);
+  for (int i = 0; i < 3; ++i) {
+    Vec3 pp = p, pm = p;
+    pp[static_cast<size_t>(i)] += diff, pm[static_cast<size_t>(i)] -= diff;
+    d.hess.col(i) = (gradient(pp, nullptr) - gradient(pm, nullptr)) / (2 * diff);
+  }
+  d.hess(1, 0) = d.hess(0, 1), d.hess(2, 0) = d.hess(0, 2), d.hess(2, 1) = d.hess(1, 2);
+  return d;
+}
+
 FunctionDerivatives selected_derivatives(const Wavefunction& w, Func f, const Vec3& p, const FuncParams& par,
                                          const DensityResult& dens) {
   if (f == Func::Rho) {
@@ -312,14 +375,7 @@ FunctionDerivatives selected_derivatives(const Wavefunction& w, Func f, const Ve
       d.value = 0;
       return d;
     }
-    const Eigen::Vector3d g = dens.grad.row(0).transpose();
-    const Eigen::Matrix3d H = dens.hess[0];
-    const double lr = std::log(rho), ln = std::log(ne);
-    FunctionDerivatives d;
-    d.value = -rho / ne * (lr - ln);
-    d.grad = -g / ne * (lr - ln);
-    d.hess = -H / ne * (lr - ln) - g * g.transpose() / (ne * rho);
-    return d;
+    return entropy_derivatives(rho, dens.grad.row(0).transpose(), dens.hess[0], ne);
   }
   if (f == Func::GradNorm) {
     const Rho3 r = rho3(w, p);
@@ -329,24 +385,25 @@ FunctionDerivatives selected_derivatives(const Wavefunction& w, Func f, const Ve
     for (int i = 0; i < 3; ++i)
       for (int j = 0; j < 3; ++j) d.grad[i] += r.g[j] * r.h(i,j);
     d.grad /= gn;
-    auto third = [&](int i, int j, int k) {
-      if (i == j && j == k) return r.t[i];
-      const int c[3] = {(i==0)+(j==0)+(k==0), (i==1)+(j==1)+(k==1), (i==2)+(j==2)+(k==2)};
-      if (c[0]==2 && c[1]==1) return r.t[3];
-      if (c[0]==2 && c[2]==1) return r.t[4];
-      if (c[1]==2 && c[2]==1) return r.t[5];
-      if (c[1]==2 && c[0]==1) return r.t[6];
-      if (c[2]==2 && c[0]==1) return r.t[7];
-      if (c[2]==2 && c[1]==1) return r.t[8];
-      return r.t[9];
-    };
     for (int i = 0; i < 3; ++i)
       for (int j = 0; j < 3; ++j) {
         double tmp = 0, tmp2 = 0;
-        for (int k = 0; k < 3; ++k) { tmp += r.g[k]*r.h(k,i); tmp2 += r.h(k,i)*r.h(k,j)+r.g[k]*third(k,i,j); }
+        for (int k = 0; k < 3; ++k) { tmp += r.g[k]*r.h(k,i); tmp2 += r.h(k,i)*r.h(k,j)+r.g[k]*r.third(k, i, j); }
         d.hess(i,j) = -d.grad[j]*tmp/g2 + tmp2/gn;
       }
     return d;
+  }
+  if (f == Func::User) {
+    switch (par.user.id) {
+      case 49:
+        if (!par.user.atomwfn.empty()) return relative_entropy_derivatives(w, p, par, dens);
+        break;
+      case 50: return entropy_derivatives(dens.rho(0), dens.grad.row(0).transpose(), dens.hess[0], 1);
+      case 51: return fisher_derivatives(w, p);
+      case 52: return second_fisher_derivatives(w, p);
+      case 99: return rho_grad_derivatives(w, p, true, par);
+      default: break;
+    }
   }
   if (f == Func::Laplacian) return laplacian_derivatives(w, p, par);
   if (f == Func::RDG) return rho_grad_derivatives(w, p, false, par);
@@ -462,10 +519,11 @@ PointReport point_report(const Wavefunction& w, const Vec3& p, const PointReport
   r.has_wavefunction = w.nprims() != 0;
   PointReportOptions o = opt;
   if (o.orbital > 0) o.par.orbital = o.orbital - 1;
-  if (!is_standard_func(o.iprintfunc)) throw std::invalid_argument("point-report --func must be 1..25 or 44");
+  if (!is_real_space_func(o.iprintfunc)) throw std::invalid_argument("point-report --func must be 1..25, 44 or 100");
   const auto one = std::span<const Vec3>(&p, 1);
   DensityResult dens;
   if (r.has_wavefunction) dens = density(w, one, 2);
+  if (o.par.user.id != 0) r.user_function = value_at(w, Func::User, p, o.par);
 
   if (r.has_wavefunction) {
     r.rho = dens.rho(0);
@@ -580,7 +638,7 @@ std::string format_point_report(const PointReport& r, const PointReportOptions& 
     std::string probe = std::string(element_symbol(opt.par.vdw_probe));
     if (probe.size() < 2) probe += ' ';
     line_e_units(o, " van der Waals potential (probe atom: " + probe + "):", r.vdw, " kcal/mol");
-    o << " User-defined real space function:" << fortran_e(1.0, 18, 10) << "\n";
+    o << " User-defined real space function:" << fortran_e(r.user_function, 18, 10) << "\n";
   } else {
     line_e(o, " Density of all electrons:", r.rho);
     if (opt.par.spin_polarization) {
@@ -647,7 +705,7 @@ std::string format_point_report(const PointReport& r, const PointReportOptions& 
     line_e_units(o, " van der Waals potential (probe atom: " + probe + "):", r.vdw, " kcal/mol");
     line_e(o, " Delta-g (under promolecular approximation):", r.delta_g_promol);
     line_e(o, " Delta-g (under Hirshfeld partition):", r.delta_g_hirshfeld);
-    line_e(o, " User-defined real space function:", 1.0);
+    line_e(o, " User-defined real space function:", r.user_function);
     if (r.periodic) {
       o << " Electrostatic potential (ESP) information is not shown because it cannot be calculated for periodic systems currently\n";
     } else {

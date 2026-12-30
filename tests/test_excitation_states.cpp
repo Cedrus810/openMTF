@@ -88,6 +88,56 @@ TEST_CASE("Excited-state natural orbitals do not depend on the choice of the orb
     CHECK(std::abs(a.occ[i] - b.occ[i]) < 1e-9);
 }
 
+TEST_CASE("ROHF state densities and natural orbitals conserve each spin population", "[excitation][rohf]") {
+  const auto w = read_wavefunction(OPENMTF_TEST_DATA_DIR "/rohf_o2.mwfn");
+  const auto d = read_excitations(OPENMTF_TEST_DATA_DIR "/rohf_o2_excited.txt");
+  const Eigen::MatrixXd S = overlap(*w.basis, w.atoms);
+  const auto p = state_pair_density_matrices(w, d, 1, 1);
+  CHECK(std::abs(trace(p.alpha, S) - 9.0) < 1e-8);
+  CHECK(std::abs(trace(p.beta, S) - 7.0) < 1e-8);
+
+  const auto n = excited_state_natural_orbitals(w, d, 1, 0);
+  const int nb = w.basis->nbasis();
+  REQUIRE(n.nmo() == 2 * nb);
+  double a = 0, b = 0;
+  for (int i = 0; i < nb; ++i)
+    a += n.occ[size_t(i)], b += n.occ[size_t(nb + i)];
+  CHECK(std::abs(a - 9.0) < 1e-8);
+  CHECK(std::abs(b - 7.0) < 1e-8);
+
+  const auto m = state_dipoles(w, d);
+  CHECK(m.moment[0](0, 1) == m.moment[0](1, 0));
+  CHECK(std::isfinite(m.moment[0](1, 1)));
+}
+
+TEST_CASE("Spin-flip state densities move one electron between spin blocks", "[excitation][spinflip]") {
+  require_examples();
+  const auto w = read_wavefunction(OPENMTF_EXAMPLES_DIR "/O2.fch");
+  const auto d = read_excitations(OPENMTF_TEST_DATA_DIR "/spinflip_o2_excited.txt");
+  const Eigen::MatrixXd S = overlap(*w.basis, w.atoms);
+  const auto p = state_pair_density_matrices(w, d, 1, 1);
+  CHECK(std::abs(trace(p.alpha, S) - 8.0) < 1e-8);
+  CHECK(std::abs(trace(p.beta, S) - 8.0) < 1e-8);
+
+  const auto n = excited_state_natural_orbitals(w, d, 1, 0);
+  const int nb = w.basis->nbasis();
+  double a = 0, b = 0;
+  for (int i = 0; i < nb; ++i)
+    a += n.occ[size_t(i)], b += n.occ[size_t(nb + i)];
+  CHECK(std::abs(a - 8.0) < 1e-8);
+  CHECK(std::abs(b - 8.0) < 1e-8);
+
+  const auto m = state_dipoles(w, d);
+  CHECK(m.moment[0](0, 1) == 0.0);
+  CHECK(m.moment[1](0, 1) == 0.0);
+  CHECK(m.moment[2](0, 1) == 0.0);
+  CHECK(std::isfinite(m.moment[0](1, 1)));
+  const auto pair = decompose_state_pair_dipole(w, d, 1, 1);
+  CHECK(std::abs(pair.total[0] - m.moment[0](1, 1)) < 1e-10);
+  CHECK(std::abs(pair.total[1] - m.moment[1](1, 1)) < 1e-10);
+  CHECK(std::abs(pair.total[2] - m.moment[2](1, 1)) < 1e-10);
+}
+
 TEST_CASE("Dissymmetry factors match Multiwfn references", "[excitation]") {
   require_examples();
   const std::string dir = OPENMTF_EXAMPLES_DIR "/excit/g_factor/";

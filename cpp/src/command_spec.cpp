@@ -105,7 +105,7 @@ OptionSpec opt_unit() {
                  {"bohr", "angstrom"});
 }
 OptionSpec opt_func() {
-  return required(value("--func", OptionKind::integer, "", "func", "real-space function 1..25 or 44"));
+  return required(value("--func", OptionKind::integer, "", "func", "real-space function 1..25, 44 or 100 (user-defined, see --user)"));
 }
 OptionSpec opt_orbital() {
   return one_based(value("--orbital", OptionKind::integer, "", "orbital", "orbital of functions 4 and 44"));
@@ -117,6 +117,18 @@ OptionSpec opt_ref() {
   return with_unit(value("--ref", OptionKind::string, "0,0,0", "ref",
                          "reference point of functions 17 and 19: 'x,y,z' (Bohr) or 'x,y,z A' (Angstrom)"),
                    "bohr");
+}
+
+OptionSpec opt_user() {
+  return value("--user", OptionKind::integer, "0", "user", "user-defined function of --func 100 (iuserfunc)");
+}
+OptionSpec opt_user_par() {
+  return repeatable(value("--user-par", OptionKind::string, "", "user_par",
+                          "NAME=VALUE, a parameter of the user-defined function"));
+}
+/// The same two options for ordered commands: they apply to the next function 100.
+OptionSpec act_user() {
+  return repeatable(value("--user", OptionKind::integer, "", "user", "user-defined function of the next function 100 (iuserfunc)"));
 }
 
 CommandSpec legacy(std::string name, std::string summary, std::string positionals, std::string options,
@@ -198,7 +210,7 @@ std::vector<CommandSpec> build_specs() {
     c.positionals = {"<file>"};
     c.options = {opt_func(),      opt_xyz(),  opt_points_file(),
                  opt_unit(),      opt_orbital(), opt_edr_d(),
-                 opt_ref(),
+                 opt_ref(), opt_user(), opt_user_par(),
                  choices(value("--esp-code", OptionKind::enumeration, "libreta", "esp_code",
                                "ESP code of function 12: libreta (main functions 3-5) or old (main function 1)"),
                          {"libreta", "old"}),
@@ -214,6 +226,7 @@ std::vector<CommandSpec> build_specs() {
     c.options = {flag("--alie-decomp", "alie_decomp", "also print the per-orbital ALIE decomposition"),
                  value("--atom", OptionKind::integer, "0", "atom", "nucleus index (1-based)"),
                  value("--func", OptionKind::integer, "1", "func", "function whose gradient/Hessian block is printed"),
+                 opt_user(), opt_user_par(),
                  one_based(value("--orbital", OptionKind::integer, "", "orbital", "orbital of functions 4 and 44")),
                  opt_unit(), with_arity(opt_xyz(), 3), opt_json(), opt_envelope()};
     v.push_back(c);
@@ -231,7 +244,7 @@ std::vector<CommandSpec> build_specs() {
                       "no-op; atomic contributions are always returned"),
                  opt_orbital(),
                  opt_edr_d(),
-                 opt_ref(),
+                 opt_ref(), opt_user(), opt_user_par(),
                  opt_nthreads(),
                  opt_json(),
                  opt_envelope()};
@@ -258,7 +271,7 @@ std::vector<CommandSpec> build_specs() {
                  with_unit(value("--aug", OptionKind::real, "", "aug", "extension at both ends"), "bohr"),
                  value("--npts", OptionKind::integer, "", "npts", "number of points"),
                  value("--out", OptionKind::string, "", "out", "output line.txt file"), opt_unit(), opt_orbital(),
-                 opt_edr_d(), opt_ref(), choices(value("--esp-code", OptionKind::enumeration, "libreta", "esp_code",
+                 opt_edr_d(), opt_ref(), opt_user(), opt_user_par(), choices(value("--esp-code", OptionKind::enumeration, "libreta", "esp_code",
                                                        "ESP implementation"), {"libreta", "old"}),
                  opt_nthreads(), opt_json(), opt_envelope()};
     v.push_back(c);
@@ -276,7 +289,7 @@ std::vector<CommandSpec> build_specs() {
                  with_unit(value("--aug", OptionKind::real, "", "aug", "plane extension"), "bohr"),
                  value("--n", OptionKind::string, "100,100", "n", "n1,n2"),
                  value("--out", OptionKind::string, "", "out", "output plane.txt file"), opt_unit(), opt_orbital(),
-                 opt_edr_d(), opt_ref(), choices(value("--esp-code", OptionKind::enumeration, "libreta", "esp_code",
+                 opt_edr_d(), opt_ref(), opt_user(), opt_user_par(), choices(value("--esp-code", OptionKind::enumeration, "libreta", "esp_code",
                                                        "ESP implementation"), {"libreta", "old"}),
                  opt_nthreads(), opt_json(), opt_envelope()};
     v.push_back(c);
@@ -297,7 +310,7 @@ std::vector<CommandSpec> build_specs() {
                  value("--vti", OptionKind::string, "", "vti", "output VTI file"),
                  value("--vasp", OptionKind::string, "", "vasp", "output VASP grid file"),
                  cli_only(flag("--stats", "", "statistics are always printed"), "compatibility flag; output is always printed"),
-                 opt_unit(), opt_orbital(), opt_edr_d(), opt_ref(),
+                 opt_unit(), opt_orbital(), opt_edr_d(), opt_ref(), opt_user(), opt_user_par(),
                  choices(value("--esp-code", OptionKind::enumeration, "libreta", "esp_code", "ESP implementation"),
                          {"libreta", "old"}),
                  opt_nthreads(), opt_json(), opt_envelope()};
@@ -454,14 +467,15 @@ std::vector<CommandSpec> build_specs() {
     v.push_back(c);
   }
   {
-    CommandSpec c = stable("excitation", "read and analyze excited-state information from Gaussian/ORCA/plain text",
+    CommandSpec c = stable("excitation", "read and analyze excited-state information from Gaussian/ORCA/GAMESS/Firefly/BDF/plain text",
                            "<output-file>", {"openmtf.read_excitations", "openmtf.analyze_excitation"},
                            "excitation-output");
     c.options = {flag("--details", "details", "also print every MO pair and coefficient"),
-                 value("--wfn", OptionKind::string, "", "wfn", "companion wavefunction for TDM/NTO analysis"),
+                  value("--wfn", OptionKind::string, "", "wfn",
+                        "companion restricted, ROHF or unrestricted wavefunction for excitation analysis"),
                  one_based(value("--state", OptionKind::integer, "1", "state", "excited-state index")),
-                 flag("--tdm", "tdm", "generate the transition density matrix"),
-                 flag("--nto", "nto", "generate natural transition orbitals"),
+                  flag("--tdm", "tdm", "generate the transition density matrix (not defined for spin-flip states)"),
+                  flag("--nto", "nto", "generate natural transition orbitals (not defined for spin-flip states)"),
                  choices(value("--tdm-type", OptionKind::integer, "1", "tdm_type",
                                "transition density type: 1 electric, 2 velocity"), {"1", "2"}),
                  value("--tdm-out", OptionKind::string, "tdmat.txt", "tdm_out", "transition density matrix output file"),
@@ -560,10 +574,10 @@ std::vector<CommandSpec> build_specs() {
     v.push_back(c);
   }
   {
-    CommandSpec c = stable("spectrum", "read and broaden IR/Raman/UV-Vis/ECD/VCD/ROA spectra", "<spectrum-file>",
+    CommandSpec c = stable("spectrum", "read and broaden IR/Raman/UV-Vis/ECD/VCD/ROA/NMR spectra", "<spectrum-file>",
                            {"openmtf.read_spectrum", "openmtf.analyze_spectrum"}, "spectra");
     c.options = {required(choices(value("--type", OptionKind::enumeration, "", "type", "spectrum type"),
-                                  {"ir", "raman", "uv-vis", "ecd", "vcd", "roa"})),
+                                   {"ir", "raman", "uv-vis", "ecd", "vcd", "roa", "nmr"})),
                  choices(value("--broadening", OptionKind::enumeration, "", "broadening", "broadening function"),
                          {"lorentzian", "gaussian", "pseudo-voigt"}),
                  value("--fwhm", OptionKind::real, "", "fwhm", "override FWHM of all transitions"),
@@ -575,7 +589,31 @@ std::vector<CommandSpec> build_specs() {
                  value("--xlow", OptionKind::real, "", "xlow", "lower X limit (with --xhigh)"),
                  value("--xhigh", OptionKind::real, "", "xhigh", "upper X limit (with --xlow)"),
                  choices(value("--unit", OptionKind::enumeration, "", "unit", "output X unit"),
-                         {"cm-1", "ev", "nm", "1000cm-1"}),
+                          {"cm-1", "ev", "nm", "1000cm-1", "ppm"}),
+                  choices(value("--uv-direction", OptionKind::integer, "0", "uv_direction",
+                                 "directional UV-Vis: 0 total, 1 X, 2 Y, 3 Z, 4 XY, 5 XZ, 6 YZ, 7 vector"),
+                          {"0", "1", "2", "3", "4", "5", "6", "7"}),
+                  value("--uv-vector", OptionKind::string, "1,0,0", "uv_vector",
+                        "direction vector for --uv-direction 7"),
+                  flag("--contributions", "contributions", "write individual transition contributions"),
+                   value("--contribution-threshold", OptionKind::real, "0", "contribution_threshold",
+                         "only export contributions from transitions with at least this absolute strength; 0 = all"),
+                  value("--contribution-out", OptionKind::string, "spectrum_contributions.txt", "contribution_out",
+                        "individual-contribution output file"),
+                  value("--element", OptionKind::string, "", "element", "NMR element to plot; empty = automatic"),
+                  choices(value("--shift-mode", OptionKind::enumeration, "shielding", "shift_mode",
+                                 "NMR X data: shielding, reference chemical shift or linear scaling"),
+                          {"shielding", "reference", "scaling"}),
+                  value("--reference", OptionKind::real, "0", "reference", "NMR reference shielding in ppm"),
+                  value("--slope", OptionKind::real, "1", "slope", "NMR scaling slope"),
+                  value("--intercept", OptionKind::real, "0", "intercept", "NMR scaling intercept in ppm"),
+                  value("--degeneracy", OptionKind::real, "0.05", "degeneracy", "NMR degeneracy tolerance in ppm"),
+                  value("--weight", OptionKind::real, "1", "weight", "weight of the primary spectrum in a mixture"),
+                  repeatable(value("--mix", OptionKind::string, "", "mix",
+                                    "additional spectrum in a mixture, as path=weight")),
+                  flag("--no-normalize-mix", "no_normalize_mix", "do not normalize mixture weights to sum to one"),
+                  value("--curve-all-out", OptionKind::string, "curveall.txt", "curve_all_out",
+                        "all individual mixture curves output file"),
                  choices(value("--rotatory-form", OptionKind::enumeration, "velocity", "rotatory_form",
                                "ECD rotatory-strength representation"), {"length", "velocity"}),
                  choices(value("--roa-type", OptionKind::integer, "2", "roa_type", "ROA type 1..6"),
@@ -786,6 +824,7 @@ std::vector<CommandSpec> build_specs() {
                  value("--atoms", OptionKind::string, "", "atoms", "atom list"),
                  repeatable(value("--flu-ref", OptionKind::string, "", "flu_ref", "Z1,Z2,value")),
                  value("--func", OptionKind::integer, "1", "func", "real-space function"),
+                 opt_user(), opt_user_par(),
                  one_based(value("--orbital", OptionKind::integer, "", "orbital", "orbital index")),
                  value("--frag1", OptionKind::string, "", "frag1", "fragment 1"),
                  value("--frag2", OptionKind::string, "", "frag2", "fragment 2"),
@@ -815,6 +854,7 @@ std::vector<CommandSpec> build_specs() {
     c.options = {
         act(value("--func", OptionKind::integer, "", "func", "-11: select the real-space function (default 1, rho)")),
         act(one_based(value("--orbital", OptionKind::integer, "", "orbital", "orbital of the next --func"))),
+        act_user(), opt_user_par(),
         act(value("--iri-type", OptionKind::integer, "", "iri_type", "next --func 24: 1 IRI, 2 IRI-pi")),
         act(value("--set", OptionKind::string, "", "set",
                   "-1: name=value of a search parameter (maxcyc stepscale gradconv dispconv minicpdis vdwsumcrit "
@@ -891,6 +931,7 @@ std::vector<CommandSpec> build_specs() {
                   "attractors with low value: 1 keep, 2 unassign, 3 assign to the nearest significant attractor "
                   "(default 3)")),
         act(one_based(value("--orbital", OptionKind::integer, "", "orbital", "orbital of the next orbital function"))),
+        act_user(), opt_user_par(),
         act(value("--grid-mode", OptionKind::integer, "", "grid_mode",
                   "grid of the next --gen: 1-4 quality, 5 spacing, 6 counts, 7 origin/step/counts, 8 center, 11 periodic")),
         act(value("--grid-ext", OptionKind::string, "", "grid_ext",
@@ -959,10 +1000,11 @@ std::vector<CommandSpec> build_specs() {
     auto act = [](OptionSpec o) { return repeatable(std::move(o)); };
     c.options = {
         act(one_based(value("--orbital", OptionKind::integer, "", "orbital", "orbital of an orbital function in --surface 2"))),
+        act_user(), opt_user_par(),
         act(value("--surface", OptionKind::string, "", "surface",
                   "1: 1:ISO rho, 2:FUNC:ISO function, 5:LIST Hirshfeld, 6:LIST Becke, 10:CUBE:ISO grid data")),
         act(value("--mapped", OptionKind::string, "", "mapped",
-                  "2: mapped function N[:ARG] (3:file.chg atomic charges, 5:d EDR, 6:n,start,inc D(r))")),
+                  "2: mapped function N[:ARG] (3:file.chg atomic charges, 5:d EDR, 6:n,start,inc D(r), -1 user-defined)")),
         act(value("--spacing", OptionKind::real, "", "spacing", "3: grid spacing (Bohr)")),
         act(value("--vdw-scale", OptionKind::real, "", "vdw_scale", "4: vdW scale factor")),
         act(value_optional(value("--toggle-elim", OptionKind::real, "", "toggle_elim",

@@ -3,7 +3,7 @@
 [中文](status.zh-CN.md)
 
 What is implemented, how it was compared with the original Multiwfn, and what differs or was not checked. State of
-2026-12-25.
+2026-12-29.
 
 ## How results are compared
 
@@ -25,7 +25,7 @@ What is implemented, how it was compared with the original Multiwfn, and what di
 | P2 real-space functions, grids, integration, point report | 1, 3, 4, 5 | complete, awaiting acceptance |
 | P3 population, orbital composition, bond orders, NBO | 7, 8, 9 | complete, not accepted (gaps deferred) |
 | P4 grid processing, weak interactions, fuzzy space, topology, basins, surfaces | 2, 12, 13, 15, 17, 20 | accepted 2026-12-09 |
-| P5 DOS, spectra, excited states, (hyper)polarizability | 10, 11, 18, 24 | M1 excitation/spectral readers, M2 broadening, M3 DOS, M4 TDM/NTO, M6 (hyper)polarizability and M5 Delta_r/dipole/IFCT/CTS/transition charges/major transitions/lambda/ghost-hunter/hole-electron/density polarization/transition matrices/density-difference CT implemented; the remaining spectrum branches are open |
+| P5 DOS, spectra, excited states, (hyper)polarizability | 10, 11, 18, 24 | M1–M6 implemented; M7 interface/acceptance and ROHF/spin-flip support complete. Spin-flip TDM/NTO are explicitly rejected by spin orthogonality; other defined metrics are supported. GAMESS-US/Firefly/BDF excitation files are read; CP2K remains open |
 | P6 wavefunction/geometry tools, AdNDP, CDA, localization, aromaticity, EDA, CDFT, ETS-NOCV, periodic systems, formats | 6, 14, 16, 19, 21–23, 25, 26, 100, 200, 300, 1000 | complete; Gaussian/ORCA-dependent items on hold |
 | P7 plots and 3D views | drawing | awaiting acceptance |
 | P8 engineering | — | accepted 2026-12-12 |
@@ -56,10 +56,16 @@ What is implemented, how it was compared with the original Multiwfn, and what di
 | P6 M7 functions of 100/200/300/1000 | 130 cases, 10755995 values | 0 failures |
 | P5 M5 complete hole-electron analysis (18 → 1) | 4-nitroaniline, uracil, O2 (made-up excitations), graphene (periodic) | 13 cases, 120 items within one unit of the last printed digit, including 20 kinds of cube files |
 | P5 M1/M4/M5 excitation reader, TDM/NTO, Delta_r, dipole decomposition, IFCT/CTS, transition charges, major MO transitions, lambda, ghost-hunter and density polarization | Gaussian/ORCA/plain text; uracil NTO; 4-nitroaniline metrics | parser tests pass; NTO top-10 sum 1.000888; TDM max difference about 5e-9; Delta_r 2.739249 Bohr; IFCT/CTS, transition charges, major transitions, lambda, ghost-hunter and density polarization match reference; polarization values match and all three cubes are byte-identical |
+| P5 GAMESS-US/Firefly excitation reader (18), 2026-12-29 | H2CO examples: TDM, NTO, Delta_r, lambda, major transitions, state dipoles, hole-electron indices | 14 cases, 20 items identical to the reference. The original cannot load the Firefly example (its `readgms` hits end-of-file), so it was given a copy with the missing line added. Unrestricted GAMESS-US: synthetic test only |
+| P5 BDF excitation reader (18), 2026-12-29 | output fragments from the BDF manual; 4-nitroaniline rewritten in BDF format | parser tests pass; matches the reference when all coefficients are positive, and matches the Gaussian source with signs. The original loses the signs. No real BDF output file was available |
+| P5 ROHF excitation analysis corrected 2026-12-29 | three synthetic O2 states with beta excitations into singly occupied orbitals; the original run on the same orbitals written as UHF | TDM, NTO, Delta_r, lambda, transition charges, state dipoles, hole-electron indices and natural orbitals: 80 items, 0 failures |
 | P5 M1/M2 spectral readers and broadening | Gaussian/ORCA/plain text; NH3BF3 IR; 4-nitroaniline UV-Vis; Raman/VCD/ECD/ROA tables | 7 core cases, 51 assertions; IR and UV-Vis curves and discrete lines byte-identical to the original; Python end-to-end passes |
+| P5 M1/M2 spectrum branches added 2026-12-27 | NMR (Gaussian/ORCA/BDF/CP2K/plain text), directional UV-Vis, weighted mixtures, individual contributions | NMR default/reference-shift curves and lines, directional UV-Vis, contribution columns and mixture curves byte-identical to the original; 19 spectrum core cases, 135 assertions; Python end-to-end passes |
+| P5 M7 and ROHF/spin-flip support added 2026-12-27 | synthetic ROHF O2 and UHF O2 spin-flip excitations; CLI/Python/JSON/artifacts | 8 new core cases pass; Python direct API and CLI artifact parity pass; full CTest 139/139; API consistency 71 cases, 0 failures. No real ROHF/spin-flip reference input was available |
 | P5 M3 DOS, PDOS/OPDOS, MO-PDOS, COHP, local DOS, PES (10) | 40 cases, 122 output files and screen blocks: closed/open shell, periodic, level files, Gaussian output | byte-identical, apart from columns of undefined fragments (uninitialized memory in the original) and corrected bugs |
 | P5 M5 second part (18): dipole moments between all states, magnetic dipoles, excited-state natural orbitals, g factors | 21 cases | 19 cases agree within one unit of the last digit; 2 show corrected bugs of the original |
 | P5 M6 (hyper)polarizability (24): Gaussian outputs, SOS, vectors, densities | 31 cases, 93 output files and screen blocks | 92 byte-identical, 1 cube within one unit of the last digit; corrected bugs excepted |
+| User-defined functions (function 100), menu 2000, 1000 → 1303, 2026-12-29 | 9 molecules (closed/open shell, ROHF, post-HF, EDF core), periodic graphene; all functions, 17 functionals, 24 kinetic energy densities; 66 cases of menu 2000; function 100 in point report, integration, topology, basins, surfaces and fuzzy space | 1672 point sets: 1531 within one unit of the last printed digit; the rest are finite-difference noise, last-digit rounding, the PW91 correlation of libxc ([functionals.md](functionals.md)) or corrected bugs of the original ([list](user-functions.md#differences-from-the-original)). 1303 has a reference only for `alpha` = `p` |
 | Plots (P7) | curve, contour, colour-filled and isosurface pictures saved by the original | agree by eye; see [viz.md](viz.md) |
 
 Subsets not run on the full example set: grid-based charges (3 molecules), cMBIS/EMBIS/AEMBIS (H2, H2O, benzene),
@@ -82,13 +88,12 @@ BOD/NAdO/AOM (5 molecules), NBO (the NBO examples).
 
 ## Not implemented
 
-- NMR/directional UV-Vis/multi-system/individual-contribution branches of main
-  function 11, and ROHF, spin-flip and GAMESS/CP2K/BDF excitations in main function 18. The P5-M1 excitation and
+- CP2K excitations in main function 18. ROHF and spin-flip metrics are implemented; spin-flip TDM/NTO
+  are explicitly rejected because the ground-state transition density vanishes. The P5-M1 excitation and
   spectral readers, P5-M2 broadening, P5-M4 transition density matrix/NTO analysis and P5-M5
   Delta_r/electric-dipole/IFCT/CTS/transition-charge/major-MO-transition/lambda/ghost-hunter/hole-electron/density-polarization/transition-matrix/density-difference-CT
   analyses are implemented (`openmtf excitation`, `openmtf spectrum`), as are main functions 10 (`openmtf dos`) and 24 (`openmtf polar`; numbers and
   text files, no plots).
-- User-defined real-space functions, and 2000 / 1000 → 1303 that depend on them.
 - On hold for new Gaussian/ORCA outputs: 100 → 18, NICS_ZZ (100 → 24, 25 → 4), ICSS (200 → 4, 25 → 3), NICS scans
   (25 → 13/14), CP2Kmate 2/4/5/7/8/9. No reference: dispersion of 21 → 4.
 - Inside implemented menus: ESP fitting with external points, extra centers, dipole constraints, several conformers,

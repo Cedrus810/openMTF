@@ -24,6 +24,7 @@
 #include "promol.hpp"
 #include "orbeval.hpp"
 #include "pbc.hpp"
+#include "userfunc.hpp"
 
 namespace openmtf {
 
@@ -647,11 +648,34 @@ double point_value(const Wavefunction& w, Func f, const Vec3& p, const FuncParam
 
 }  // namespace
 
+namespace detail {
+struct StandardPoint::Impl {
+  const Wavefunction& w;
+  FuncParams par;
+  double expcutoff;
+  Work work;
+};
+StandardPoint::StandardPoint(const Wavefunction& w, const FuncParams& par, double expcutoff)
+    : impl_(new Impl{w, par, expcutoff, {}}) {}
+StandardPoint::~StandardPoint() = default;
+double StandardPoint::operator()(Func f, const Vec3& p) {
+  return point_value(impl_->w, f, p, impl_->par, impl_->expcutoff, impl_->work);
+}
+double StandardPoint::pair_function(const Vec3& r1, const Vec3& r2, int pairfunctype) {
+  FuncParams par = impl_->par;
+  par.pairfunctype = pairfunctype;
+  return pairfunc(impl_->w, r1, r2, par, impl_->expcutoff, impl_->work);
+}
+}  // namespace detail
+
 bool is_standard_func(int n) { return (n >= 1 && n <= 25) || n == 44; }
+
+bool is_real_space_func(int n) { return is_standard_func(n) || n == static_cast<int>(Func::User); }
 
 Eigen::VectorXd evaluate(const Wavefunction& w, Func f, std::span<const Vec3> points, const FuncParams& par,
                          const EvalOptions& opt) {
-  if (!is_standard_func(static_cast<int>(f))) throw std::invalid_argument("unknown real-space function");
+  const bool user = f == Func::User;
+  if (!user && !is_standard_func(static_cast<int>(f))) throw std::invalid_argument("unknown real-space function");
   if ((f == Func::OrbitalValue || f == Func::OrbitalDensity) && (par.orbital < 0 || par.orbital >= w.nmo()))
     throw std::invalid_argument("orbital index out of range");
   const auto npts = static_cast<Eigen::Index>(points.size());
@@ -661,6 +685,8 @@ Eigen::VectorXd evaluate(const Wavefunction& w, Func f, std::span<const Vec3> po
   // eleesp2, Multiwfn's LIBRETA code (ported in libreta.cpp, with its single-precision constants).
   std::optional<detail::LibretaEsp> esp;
   std::optional<detail::OldEsp> esp_old;
+  std::optional<detail::UserFunction> userfunc;
+  if (user) userfunc.emplace(w, par, opt);
   if (f == Func::EspTotal) {
     if (par.esp_code == EspCode::Libreta) esp.emplace(w);
     else esp_old.emplace(w);
@@ -668,11 +694,14 @@ Eigen::VectorXd evaluate(const Wavefunction& w, Func f, std::span<const Vec3> po
 #pragma omp parallel num_threads(opt.nthreads)
   {
     Work k;
+    std::optional<detail::UserFunction::Point> user_point;
+    if (userfunc) user_point.emplace(*userfunc);
 #pragma omp for schedule(dynamic, 16)
     for (Eigen::Index p = 0; p < npts; ++p) {
       try {
         const Vec3& pt = points[static_cast<size_t>(p)];
-        out(p) = esp       ? (*esp)(pt) + nucesp(w, pt)
+        out(p) = user_point ? (*user_point)(pt)
+                 : esp       ? (*esp)(pt) + nucesp(w, pt)
                  : esp_old ? (*esp_old)(pt) + nucesp(w, pt)
                            : point_value(w, f, pt, par, opt.expcutoff, k);
       } catch (const std::exception& e) {

@@ -75,7 +75,7 @@ Prints the electron density, the alpha and beta densities and the spin density a
 
 ```
 openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstrom]
-              [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
+              [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:func (tools/api/check_consistency.py --write-generated) -->
@@ -89,6 +89,8 @@ openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstr
 | `--orbital` | integer |  |  | 1-based | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
@@ -115,13 +117,15 @@ openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstr
 | 12 | Total ESP | 25 | vdW potential |
 | 13 | Reduced density gradient (RDG) | 44 | Orbital density \|φ\|² (`--orbital k`) |
 
+`--func 100` is the user-defined function `--user N` with its `--user-par NAME=VALUE` settings; see [user-functions.md](user-functions.md).
+
 `--edr-d` is the length scale *d* of function 20. `--esp-code` selects which of the original's two ESP codes evaluates function 12 (`libreta` by default, as in Multiwfn main functions 3–5; `old` as in main function 1).
 
 ## Point report
 
 ```
 openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--func N]
-                     [--orbital k] [--alie-decomp] [--json | --json-envelope | --json-legacy]
+                     [--orbital k] [--user N] [--user-par NAME=VALUE ...] [--alie-decomp] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:point-report (tools/api/check_consistency.py --write-generated) -->
@@ -131,6 +135,8 @@ openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--f
 | `--alie-decomp` | flag |  |  |  | `alie_decomp` |
 | `--atom` | integer | `0` |  |  | `atom` |
 | `--func` | integer | `1` |  |  | `func` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--orbital` | integer |  |  | 1-based | `orbital` |
 | `--unit` | enumeration bohr/angstrom | `bohr` |  |  | `unit` |
 | `--xyz` | vec3 |  | per `--unit` |  | `points` |
@@ -146,7 +152,7 @@ All properties at a point or at a nucleus, in the screen format of Multiwfn main
 
 ```
 openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--orbital k]
-                  [--edr-d D] [--ref x,y,z[A]] [--nthreads N] [--json | --json-envelope | --json-legacy]
+                  [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
@@ -177,6 +183,8 @@ openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt
 | `--orbital` | integer |  |  | 1-based | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
 | `--json-legacy` | flag |  |  |  | CLI only |
@@ -190,13 +198,13 @@ openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt
 
 ```
 openmtf line  <file> --func N (--atoms a,b [--aug 1.5] | --points x1,y1,z1,x2,y2,z2[A]) [--unit bohr|angstrom]
-               [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
+               [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf plane <file> --func N (--points "P1;P2;P3" | --atoms a,b,c | --axis xy|xz|yz --at V)
                [--unit bohr|angstrom] [--n 100,100] [--aug 4.5] [--parallel-atoms a,b,c --distance D --length L] [--out plane.txt]
-               [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
+               [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | --origin x,y,z --spacing d[,dy,dz] --n nx,ny,nz)
                [--unit bohr|angstrom] [--aug 6] [--cube out.cub] [--vti out.vti] [--vasp out.vasp] [--stats]
-               [--lengths a,b,c] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
+               [--lengths a,b,c] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:line (tools/api/check_consistency.py --write-generated) -->
@@ -213,6 +221,8 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--orbital` | integer |  |  | 1-based | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
@@ -240,6 +250,8 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--orbital` | integer |  |  | 1-based | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
@@ -268,6 +280,8 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--orbital` | integer |  |  | 1-based | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | CLI only |
@@ -485,7 +499,7 @@ Reads an NBO output file and reports the NAO analysis (NAO populations, NAO/MO a
 ## Excitation output
 
 ```
-openmtf excitation <Gaussian/ORCA/plain-text-output> [--details] [--wfn FILE] [--state N] [--tdm] [--nto]
+openmtf excitation <Gaussian/ORCA/GAMESS/Firefly/BDF/plain-text-output> [--details] [--wfn FILE] [--state N] [--tdm] [--nto]
                   [--tdm-type 1|2] [--tdm-out tdmat.txt] [--nto-out NTO.mwfn]
                   [--delta-r] [--delta-r-out delta_r.txt] [--dipole-decomp]
                   [--transdip-out transdip.txt] [--trdip-out trdipcontri.txt]
@@ -582,15 +596,27 @@ openmtf excitation <Gaussian/ORCA/plain-text-output> [--details] [--wfn FILE] [-
 
 <!-- END GENERATED options:excitation -->
 
-Reads excited-state energies, multiplicities, oscillator strengths and MO-pair coefficients from Gaussian, ORCA or
-Multiwfn plain-text excitation files. `--details` also prints every MO pair. With `--wfn` and `--state`, the command
-can build the transition density matrix and NTOs (`--tdm`, `--nto`), calculate Delta_r (`--delta-r`), decompose the
+Reads excited-state energies, multiplicities, oscillator strengths and MO-pair coefficients from Gaussian, ORCA,
+GAMESS-US, Firefly, BDF or Multiwfn plain-text excitation files. A GAMESS-US/Firefly output (`.gms`) can also be the
+`--wfn` file. Closed-shell coefficients of GAMESS-US, Firefly and BDF are rescaled to the Gaussian normalization (0.5).
+BDF prints only coefficients above its `cthrd` threshold (0.1 by default). BDF states are numbered in the order printed.
+When BDF used symmetry, its orbitals are renumbered by energy, so the `--wfn` file must list them in that order; use
+group C(1) if it does not. `--details` also prints every MO pair. With `--wfn` and `--state`, the command can build the transition density matrix and NTOs (`--tdm`, `--nto`), calculate Delta_r (`--delta-r`), decompose the
 electric transition dipole into MO-pair/basis/atom contributions (`--dipole-decomp`), run Mulliken IFCT/CTS
 (`--ifct`, `--cts` with repeated `--frag`), write Mulliken atomic transition charges (`--transcharge`), list the
 major MO transitions (`--major-transitions`), calculate the lambda index (`--lambda`), run the grid-based
 ghost-hunter analysis (`--ghost-hunter`), and calculate density polarization from external point charges
 (`--density-polarization` with repeated `--charge x,y,z,q`; coordinates in Angstrom, charge in e). JSON includes
 the numerical results; the corresponding text files and optional cubes are written as artifacts.
+
+Restricted open-shell (ROHF) references are supported through their shared spatial orbitals; beta electrons can be
+excited into the singly occupied ones, and NTOs are written as separate alpha and beta sets. Spin-flip states keep
+the left occupied and right virtual spin blocks distinct: Delta_r, lambda, major-transition labels, hole/electron,
+state-to-state moments, excited-state natural orbitals and density polarization are available. The ground-state
+transition electric/magnetic dipole and transition density of a spin-flip state vanish by spin orthogonality, so
+`--dipole-decomp` reports zero and density polarization contributes zero. `--tdm`, `--nto` and analyses that require
+the ground-state transition density reject spin-flip states with an explicit error. Contribution entries in JSON
+include `left_spin` and `right_spin` (`0` = alpha+beta, `1` = alpha, `2` = beta).
 
 `--state-dipoles` gives the (transition) dipole moments of and between all states (`transdipmom.txt`), the input of
 `openmtf polar --type sos` (`SOS.txt`) and the total dipole moment of each state (`dipmom.txt`). `--dipole-type magnetic`
@@ -619,19 +645,23 @@ density-difference grid file, e.g. `openmtf excitation CDD.cub --ct --ct-cubes` 
 ## Spectra
 
 ```
-openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|roa
+openmtf spectrum <Gaussian/ORCA/BDF/CP2K/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|roa|nmr
                   [--broadening lorentzian|gaussian|pseudo-voigt] [--fwhm X] [--gaussian-weight 0.5]
                   [--scale X] [--shift X] [--points 3000] [--xlow X --xhigh X]
-                  [--unit cm-1|ev|nm|1000cm-1] [--rotatory-form length|velocity] [--roa-type 1-6]
+                  [--unit cm-1|ev|nm|1000cm-1|ppm] [--rotatory-form length|velocity] [--roa-type 1-6]
                   [--incident-frequency 1] [--curve-out spectrum_curve.txt] [--line-out spectrum_line.txt]
-                  [--transition-out transinfo.txt] [--json | --json-envelope | --json-legacy]
+                  [--transition-out transinfo.txt] [--uv-direction 0-7] [--uv-vector X,Y,Z]
+                  [--contributions --contribution-threshold X] [--contribution-out spectrum_contributions.txt]
+                  [--element E] [--shift-mode shielding|reference|scaling] [--reference X] [--slope X]
+                  [--intercept X] [--degeneracy X] [--weight X] [--mix FILE=WEIGHT ...] [--no-normalize-mix]
+                  [--curve-all-out curveall.txt] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:spectrum (tools/api/check_consistency.py --write-generated) -->
 
 | Option | Type | Default | Unit | Index | Python |
 |---|---|---|---|---|---|
-| `--type` | enumeration ir/raman/uv-vis/ecd/vcd/roa, required |  |  |  | `type` |
+| `--type` | enumeration ir/raman/uv-vis/ecd/vcd/roa/nmr, required |  |  |  | `type` |
 | `--broadening` | enumeration lorentzian/gaussian/pseudo-voigt |  |  |  | `broadening` |
 | `--fwhm` | real |  |  |  | `fwhm` |
 | `--gaussian-weight` | real | `0.5` |  |  | `gaussian_weight` |
@@ -640,7 +670,22 @@ openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|
 | `--points` | integer | `3000` |  |  | `points` |
 | `--xlow` | real |  |  |  | `xlow` |
 | `--xhigh` | real |  |  |  | `xhigh` |
-| `--unit` | enumeration cm-1/ev/nm/1000cm-1 |  |  |  | `unit` |
+| `--unit` | enumeration cm-1/ev/nm/1000cm-1/ppm |  |  |  | `unit` |
+| `--uv-direction` | integer 0/1/2/3/4/5/6/7 | `0` |  |  | `uv_direction` |
+| `--uv-vector` | string | `1,0,0` |  |  | `uv_vector` |
+| `--contributions` | flag |  |  |  | `contributions` |
+| `--contribution-threshold` | real | `0` |  |  | `contribution_threshold` |
+| `--contribution-out` | string | `spectrum_contributions.txt` |  |  | `contribution_out` |
+| `--element` | string |  |  |  | `element` |
+| `--shift-mode` | enumeration shielding/reference/scaling | `shielding` |  |  | `shift_mode` |
+| `--reference` | real | `0` |  |  | `reference` |
+| `--slope` | real | `1` |  |  | `slope` |
+| `--intercept` | real | `0` |  |  | `intercept` |
+| `--degeneracy` | real | `0.05` |  |  | `degeneracy` |
+| `--weight` | real | `1` |  |  | `weight` |
+| `--mix` | string |  |  |  | `mix` |
+| `--no-normalize-mix` | flag |  |  |  | `no_normalize_mix` |
+| `--curve-all-out` | string | `curveall.txt` |  |  | `curve_all_out` |
 | `--rotatory-form` | enumeration length/velocity | `velocity` |  |  | `rotatory_form` |
 | `--roa-type` | integer 1/2/3/4/5/6 | `2` |  |  | `roa_type` |
 | `--incident-frequency` | integer | `1` |  |  | `incident_frequency` |
@@ -653,10 +698,11 @@ openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|
 
 <!-- END GENERATED options:spectrum -->
 
-Reads spectral lines from Gaussian, ORCA or Multiwfn plain-text files and broadens them with Lorentzian, Gaussian
-or pseudo-Voigt functions. Vibrational spectra use cm^-1; electronic spectra can use eV, nm or 1000 cm^-1. The
-command writes the sampled curve, discrete lines and transition table. NMR, directional UV-Vis, multi-system
-mixing and individual-transition contribution export are not implemented yet.
+Reads spectral lines from Gaussian, ORCA, BDF, CP2K or Multiwfn plain-text files and broadens them with
+Lorentzian, Gaussian or pseudo-Voigt functions. Vibrational spectra use cm^-1; electronic spectra can use eV, nm
+or 1000 cm^-1; NMR uses ppm. `--uv-direction` selects Cartesian or arbitrary-vector polarized UV-Vis.
+`--contributions` writes the total curve plus one column per transition passing `--contribution-threshold`.
+Repeated `--mix FILE=WEIGHT` adds systems to a weighted mixture; `curveall.txt` contains the individual curves.
 
 ## Density of states
 
@@ -997,7 +1043,7 @@ The screen lines that carry values are printed to standard output. The files the
 
 ```
 openmtf topo <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
-             actions: --func N --orbital k --iri-type 1|2 --set name=value --restore-defaults
+             actions: --func N --orbital k --user N --user-par NAME=VALUE --iri-type 1|2 --set name=value --restore-defaults
              --search-atoms LIST --search-frags L1 L2 --search 2|3|4|5 --start x,y,z[,A] --start-atoms i[,j]
              --start-file F --sphere center|all|LIST --paths 8|9 --summary --cp-summary b|a --cps-full --cps-txt
              --load-cps F --add-cp x,y,z,type --delete-cps MODE[:ARGS] --cpprop N --paths-summary --path-detail N
@@ -1011,6 +1057,8 @@ openmtf topo <file> [actions ...] [--nthreads N] [--json | --json-envelope | --j
 |---|---|---|---|---|---|
 | `--func` | integer |  |  |  | `func` |
 | `--orbital` | integer |  |  | 1-based | `orbital` |
+| `--user` | integer |  |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--iri-type` | integer |  |  |  | `iri_type` |
 | `--set` | string |  |  |  | `set` |
 | `--restore-defaults` | flag |  |  |  | `restore_defaults` |
@@ -1058,6 +1106,7 @@ In Python, `openmtf.run("topo", path, search=2, summary=True)` runs the keywords
 ```
 openmtf basin <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
               actions: --method 1|2|3 --minima --clus-value PCT --clus-dist N --lowval 1|2|3 --orbital k
+              --user N --user-par NAME=VALUE
               --grid-mode 1-8|11 --grid-ext 1:D|2:S|3:ISO --spacing D --counts nx,ny,nz --origin x,y,z --step dx,dy,dz
               --center x,y,z|aI[,aJ] --lengths a,b,c --gen FUNC --regen --load --cluster LIST --info --info-nosort
               --measure SPEC --attfile 1-4 --cubes a|LIST:IGRID|b:MONO:DI|c:LIST:VAL --export
@@ -1076,6 +1125,8 @@ openmtf basin <file> [actions ...] [--nthreads N] [--json | --json-envelope | --
 | `--clus-dist` | integer |  |  |  | `clus_dist` |
 | `--lowval` | integer |  |  |  | `lowval` |
 | `--orbital` | integer |  |  | 1-based | `orbital` |
+| `--user` | integer |  |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--grid-mode` | integer |  |  |  | `grid_mode` |
 | `--grid-ext` | string |  |  |  | `grid_ext` |
 | `--spacing` | real |  |  |  | `spacing` |
@@ -1122,7 +1173,7 @@ Multiwfn main function 17 (and 7 → 14, 9 → 12 for `--aim-charges` and `--aim
 
 ```
 openmtf surface <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
-                actions: --orbital k --surface 1:ISO|2:FUNC:ISO|5:LIST|6:LIST|10:CUBE:ISO --mapped N[:ARG]
+                actions: --orbital k --user N --user-par NAME=VALUE --surface 1:ISO|2:FUNC:ISO|5:LIST|6:LIST|10:CUBE:ISO --mapped N[:ARG]
                 --spacing D --vdw-scale S --toggle-elim [CRIT] --nbisec N --analyze --analyze-nomap --surf-cube
                 --extrema-txt --extrema-pdb --discard-min lo,hi|d --discard-max lo,hi|d --vtx-pdb [S]
                 --vtx-pdb-conect [S] --vtx-txt --vtx-pqr --area-range FRAG;lo,hi;n[;unit] --dist SPEC
@@ -1136,6 +1187,8 @@ openmtf surface <file> [actions ...] [--nthreads N] [--json | --json-envelope | 
 | Option | Type | Default | Unit | Index | Python |
 |---|---|---|---|---|---|
 | `--orbital` | integer |  |  | 1-based | `orbital` |
+| `--user` | integer |  |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--surface` | string |  |  |  | `surface` |
 | `--mapped` | string |  |  |  | `mapped` |
 | `--spacing` | real |  |  |  | `spacing` |
@@ -1408,7 +1461,8 @@ The action grammars are documented in `adndp.hpp`, `cda.hpp`, `cdft.hpp`, `ets_n
 ```
 openmtf fuzzy <file> --task N [--partition 1-5] [--pbc-spacing S] [--fom-mayer T] [--pbc-partition-spacing S]
                 [--radius -1|1|2|3|4] [--radius-set Z,R] [--becke-iter N] [--aom-grid 1|2] [--atoms LIST]
-                [--flu-ref Z1,Z2,V] [--func N] [--orbital k] [--frag1 LIST] [--frag2 LIST] [--ring LIST] [--set LIST]
+                [--flu-ref Z1,Z2,V] [--func N] [--orbital k]
+                [--user N] [--user-par NAME=VALUE ...] [--frag1 LIST] [--frag2 LIST] [--ring LIST] [--set LIST]
                 [--orbitals LIST] [--info 1|2|3] [--free Z=path] [--to-file] [--atomwfn DIR] [--atmrad DIR]
                 [--all-orbitals] [--ispecial2] [--radpot N] [--sphpot N] [--radcut R] [--no-auto-grid]
                 [--no-files] [--nthreads N] [--json | --json-envelope | --json-legacy]
@@ -1430,6 +1484,8 @@ openmtf fuzzy <file> --task N [--partition 1-5] [--pbc-spacing S] [--fom-mayer T
 | `--atoms` | string |  |  |  | `atoms` |
 | `--flu-ref` | string |  |  |  | `flu_ref` |
 | `--func` | integer | `1` |  |  | `func` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--orbital` | integer |  |  | 1-based | `orbital` |
 | `--frag1` | string |  |  |  | `frag1` |
 | `--frag2` | string |  |  |  | `frag2` |

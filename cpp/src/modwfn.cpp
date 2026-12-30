@@ -4,7 +4,9 @@
 #include "openmtf/modwfn.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <fstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -22,7 +24,6 @@
 #include "openmtf/errors.hpp"
 #include "fortran_io.hpp"
 #include "krout.hpp"
-#include <fstream>
 #include <sstream>
 
 namespace openmtf {
@@ -311,23 +312,196 @@ bool skip_to(std::istream& in, const std::string& label) {  // loclabel, then th
   }
   return false;
 }
+
+bool blank(const std::string& line) {
+  return line.find_first_not_of(" \t\r\n") == std::string::npos;
+}
+
+std::vector<std::string> read_text_lines(const std::string& path) {
+  std::ifstream in(path);
+  if (!in) throw std::invalid_argument("Unable to find this file! (" + path + ")");
+  std::vector<std::string> lines;
+  for (std::string line; std::getline(in, line);) lines.push_back(line);
+  return lines;
+}
+
+Eigen::MatrixXd parse_orca_matrix(const std::vector<std::string>& lines, std::size_t title, int nb) {
+  Eigen::MatrixXd m = Eigen::MatrixXd::Zero(nb, nb);
+  std::size_t row = title + 1;
+  constexpr int ncol = 6;
+  for (int first = 0; first < nb; first += ncol) {
+    while (row < lines.size() && blank(lines[row])) ++row;
+    if (row >= lines.size()) throw std::runtime_error("incomplete ORCA Fock matrix");
+    ++row;  // column-number header
+    const int last = std::min(nb, first + ncol);
+    for (int i = 0; i < nb; ++i) {
+      while (row < lines.size() && blank(lines[row])) ++row;
+      if (row >= lines.size()) throw std::runtime_error("incomplete ORCA Fock matrix");
+      std::istringstream ss(lines[row++]);
+      int marker = 0;
+      if (!(ss >> marker)) throw std::runtime_error("invalid ORCA Fock matrix row");
+      for (int j = first; j < last; ++j) {
+        std::string token;
+        double value = 0.0;
+        if (!(ss >> token) || !detail::parse_fortran_real(token, value))
+          throw std::runtime_error("invalid ORCA Fock matrix element");
+        m(i, j) = value;
+      }
+    }
+  }
+  return m;
+}
+
+std::vector<int> orca_basis_permutation(const BasisSet& b) {
+  std::vector<int> p;
+  int off = 0;
+  for (const auto& s : b.shells) {
+    if (s.l == 1 && s.size() == 3) {
+      p.push_back(off + 1);
+      p.push_back(off + 2);
+      p.push_back(off);
+    } else {
+      for (int i = 0; i < s.size(); ++i) p.push_back(off + i);
+    }
+    off += s.size();
+  }
+  return p;
+}
+
+void reorder_orca_matrix(const BasisSet& b, Eigen::MatrixXd& m) {
+  const auto p = orca_basis_permutation(b);
+  const Eigen::MatrixXd old = m;
+  for (int i = 0; i < m.rows(); ++i)
+    for (int j = 0; j < m.cols(); ++j) m(i, j) = old(p[static_cast<std::size_t>(i)], p[static_cast<std::size_t>(j)]);
+  int off = 0;
+  for (const auto& s : b.shells) {
+    if (s.pure && s.l == 3) {
+      for (int k : {5, 6}) {
+        m.row(off + k) *= -1.0;
+        m.col(off + k) *= -1.0;
+      }
+    } else if (s.pure && (s.l == 4 || s.l == 5)) {
+      for (int k : {5, 6, 7, 8}) {
+        m.row(off + k) *= -1.0;
+        m.col(off + k) *= -1.0;
+      }
+    }
+    off += s.size();
+  }
+}
+
+Eigen::MatrixXd parse_cp2k_csr(const std::string& path, int nb) {
+  std::ifstream in(path);
+  if (!in) throw std::invalid_argument("Unable to find this file! (" + path + ")");
+  Eigen::MatrixXd m = Eigen::MatrixXd::Zero(nb, nb);
+  std::string line;
+  while (std::getline(in, line)) {
+    if (blank(line)) continue;
+    std::istringstream ss(line);
+    int i = 0, j = 0;
+    std::string token;
+    double value = 0.0;
+    if (!(ss >> i >> j >> token) || !detail::parse_fortran_real(token, value))
+      throw std::runtime_error("invalid CP2K CSR matrix line");
+    if (i < 1 || i > nb || j < 1 || j > nb) throw std::runtime_error("CP2K CSR matrix index out of range");
+    m(i - 1, j - 1) = value;
+  }
+  for (int i = 0; i < nb; ++i)
+    for (int j = i; j < nb; ++j) m(j, i) = m(i, j);
+  return m;
+}
+
+std::vector<int> cp2k_basis_permutation(const BasisSet& b) {
+  std::vector<int> p;
+  int off = 0;
+  for (const auto& s : b.shells) {
+    std::vector<int> local;
+    if (s.l == 0) {
+      local = {0};
+    } else if (s.l == 1) {
+      local = {2, 0, 1};
+    } else if (!s.pure) {
+      throw Unsupported("CP2K CSR reordering for Cartesian shells with l >= 2 is not implemented");
+    } else if (s.l == 2) {
+      local = {2, 3, 1, 4, 0};
+    } else if (s.l == 3) {
+      local = {3, 4, 2, 5, 1, 6, 0};
+    } else if (s.l == 4) {
+      local = {4, 5, 3, 6, 2, 7, 1, 8, 0};
+    } else if (s.l == 5) {
+      local = {5, 6, 4, 7, 3, 8, 2, 9, 1, 10, 0};
+    } else {
+      throw Unsupported("CP2K CSR reordering for angular momentum higher than h is not implemented");
+    }
+    for (int i : local) p.push_back(off + i);
+    off += s.size();
+  }
+  return p;
+}
+
+void reorder_cp2k_matrix(const BasisSet& b, Eigen::MatrixXd& m) {
+  const auto p = cp2k_basis_permutation(b);
+  const Eigen::MatrixXd old = m;
+  for (int i = 0; i < m.rows(); ++i)
+    for (int j = 0; j < m.cols(); ++j) m(i, j) = old(p[static_cast<std::size_t>(i)], p[static_cast<std::size_t>(j)]);
+}
 }  // namespace
 
-FockMatrices load_fock_file(const Wavefunction& w, const std::string& path, std::string* note) {
+FockMatrices load_fock_file(const Wavefunction& w, const std::string& path, std::string* note,
+                            const std::string& beta_path) {
   const BasisSet& B = need_basis(w);
   const int nb = B.nbasis(), kind = static_cast<int>(w.kind);
   const bool unres = kind == 1 || kind == 4;
   std::ifstream in(path);
   if (!in) throw std::invalid_argument("Unable to find this file! (" + path + ")");
-  if (path.find(".csr") != std::string::npos) throw Unsupported("CP2K .csr Fock/KS matrices (P6 M6)");
+  bool orca = false;
   {
     std::string line;
     std::ifstream probe(path);
     for (int i = 0; i < 200 && std::getline(probe, line); ++i)
-      if (line.find("O   R   C   A") != std::string::npos) throw Unsupported("Fock/KS matrices from ORCA output (no reference input yet)");
+      if (line.find("O   R   C   A") != std::string::npos) orca = true;
+  }
+  std::string msg;
+  FockMatrices f;
+  if (orca) {
+    const auto lines = read_text_lines(path);
+    std::size_t alpha = std::string::npos, beta = std::string::npos;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+      if (lines[i].find("Fock matrix for operator 0") != std::string::npos) alpha = i;
+      if (lines[i].find("Fock matrix for operator 1") != std::string::npos) beta = i;
+    }
+    if (alpha == std::string::npos) throw std::invalid_argument("Unable to locate \"Fock matrix for operator 0\" in this file!");
+    msg += "This file is recognized as an ORCA output file\n";
+    msg += unres ? "Loading alpha Fock/KS matrix (Fock matrix for operator 0)...\n"
+                 : "Loading Fock/KS matrix (Fock matrix for operator 0)...\n";
+    f.alpha = parse_orca_matrix(lines, alpha, nb);
+    reorder_orca_matrix(B, f.alpha);
+    if (unres) {
+      if (beta == std::string::npos) throw std::invalid_argument("Unable to locate \"Fock matrix for operator 1\" in this file!");
+      msg += "Loading beta Fock/KS matrix (Fock matrix for operator 1)...\n";
+      f.beta = parse_orca_matrix(lines, beta, nb);
+      reorder_orca_matrix(B, f.beta);
+    }
+    msg += "Fock/KS matrix has been loaded successfully!\n";
+    if (note) *note += msg;
+    return f;
+  }
+  if (path.find(".csr") != std::string::npos) {
+    if (unres && beta_path.empty())
+      throw Unsupported("unrestricted CP2K CSR input requires a separate beta matrix path");
+    msg += "Loading CP2K KS matrix...\n";
+    f.alpha = parse_cp2k_csr(path, nb);
+    reorder_cp2k_matrix(B, f.alpha);
+    if (unres) {
+      msg += "Loading beta CP2K KS matrix...\n";
+      f.beta = parse_cp2k_csr(beta_path, nb);
+      reorder_cp2k_matrix(B, f.beta);
+    }
+    msg += "Fock/KS matrix has been loaded successfully!\n";
+    if (note) *note += msg;
+    return f;
   }
   const size_t ntri = static_cast<size_t>(nb) * static_cast<size_t>(nb + 1) / 2;
-  std::string msg;
   const bool is47 = path.find(".47") != std::string::npos, ismwfn = path.find(".mwfn") != std::string::npos;
   if (is47) {
     msg += unres ? " Trying to load alpha Fock/KS matrix from .47 file...\n" : " Trying to load Fock/KS matrix from .47 file...\n";
@@ -338,7 +512,6 @@ FockMatrices load_fock_file(const Wavefunction& w, const std::string& path, std:
   }
   std::vector<double> v;
   if (!read_reals(in, v, ntri)) throw ParseError(path, 0, "cannot read the lower triangle of the Fock/KS matrix");
-  FockMatrices f;
   f.alpha = lower_to_full(v, nb);
   if (unres) {
     msg += " Trying to load beta Fock/KS matrix from the file...\n";

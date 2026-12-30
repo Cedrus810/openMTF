@@ -49,10 +49,10 @@ Legacy commands raise `openmtf.Unsupported` from `run()` and name the Python met
 | `load(path)` | a `Wavefunction`, from `.wfn`, `.wfx`, `.fch`/`.fchk`, `.molden`/`.molden.input` or `.mwfn` |
 | `read_cube(path, mo_select=1)` | a cube file as a dictionary (`values`, `origin`, `nx`/`ny`/`nz`, `axes`, `points`, `atoms`, `title1`, `title2`, ...) |
 | `read_nbo_output(path)` | an `NaoInfo` with the NAO analysis of an NBO output file |
-| `read_excitations(path)` | excited-state data from Gaussian, ORCA or plain text (`program`, `states`, each with energies, multiplicity, oscillator strength and MO-pair transitions) |
-| `analyze_excitation(wfn, excitation_path, state_index=1, tdm_type=1, with_nto=True, with_delta_r=False, with_dipole=False, with_ifct=False, with_cts=False, fragments=[], with_transcharge=False, with_major_transitions=False, major_threshold=5.0, with_lambda=False, lambda_threshold=0.0, with_ghost_hunter=False, ghost_grid_quality=1, ghost_aug3d=6.0, ghost_cross_threshold=0.01, ghost_nthreads=1, ghost_cubes=False, with_density_polarization=False, point_charges=[], polar_spacing=0.2, polar_aug3d=6.0, polar_state=1, polar_nthreads=1, polar_cubes=False)` | transition density matrices, NTOs, Delta_r, electric-dipole decomposition, IFCT/CTS, Mulliken transition charges, major MO transitions, lambda index, ghost-hunter and density-polarization analysis |
-| `read_spectrum(path, spectrum_type, rotatory_form="velocity", roa_type=2, incident_frequency=1)` | spectral lines from Gaussian, ORCA or plain text (`type`, `program`, `lines`) |
-| `analyze_spectrum(path, spectrum_type, broadening="", fwhm=None, gaussian_weight=0.5, scale=None, shift=0.0, points=3000, xlow=None, xhigh=None, unit="", rotatory_form="velocity", roa_type=2, incident_frequency=1)` | broadened curve and discrete lines (`x`, `y`, `line_x`, `line_y`, `options`, `curve_text`, `line_text`, `transition_text`) |
+| `read_excitations(path)` | excited-state data from Gaussian, ORCA, GAMESS-US, Firefly, BDF or plain text (`program`, `states`, each with energies, multiplicity, oscillator strength and MO-pair transitions) |
+| `analyze_excitation(wfn, excitation_path, state_index=1, tdm_type=1, with_nto=True, with_delta_r=False, with_dipole=False, with_ifct=False, with_cts=False, fragments=[], with_transcharge=False, with_major_transitions=False, major_threshold=5.0, with_lambda=False, lambda_threshold=0.0, with_ghost_hunter=False, ghost_grid_quality=1, ghost_aug3d=6.0, ghost_cross_threshold=0.01, ghost_nthreads=1, ghost_cubes=False, with_density_polarization=False, point_charges=[], polar_spacing=0.2, polar_aug3d=6.0, polar_state=1, polar_nthreads=1, polar_cubes=False, with_tdm=True)` | transition density matrices, NTOs, Delta_r, electric-dipole decomposition, IFCT/CTS, Mulliken transition charges, major MO transitions, lambda index, ghost-hunter and density-polarization analysis |
+| `read_spectrum(path, spectrum_type, rotatory_form="velocity", roa_type=2, incident_frequency=1)` | spectral lines from Gaussian, ORCA, BDF, CP2K or plain text (`type`, `program`, `lines`) |
+| `analyze_spectrum(path, spectrum_type, broadening="", fwhm=None, gaussian_weight=0.5, scale=None, shift=0.0, points=3000, xlow=None, xhigh=None, unit="", rotatory_form="velocity", roa_type=2, incident_frequency=1, uv_direction=0, uv_vector=None, contributions=False, contribution_threshold=0.0, element="", shift_mode="shielding", reference=0.0, slope=1.0, intercept=0.0, degeneracy=0.05, mix=None, weight=1.0, no_normalize_mix=False)` | broadened curve, discrete lines, NMR/directional UV-Vis, mixture curves and optional individual contributions |
 | `analyze_dos(path, type="dos", **options)` | DOS, COHP, local DOS or photoelectron spectrum; options as in `run("dos", ...)`; lists are numpy arrays (`x`, `tdos`, `pdos`, `opdos`, `cohp`, `ldos`, `map`, ...) |
 | `analyze_polar(path, type="parse", **options)` | (hyper)polarizabilities; options as in `run("polar", ...)`; tensors and tables are numpy arrays (`alpha`, `beta`, `gamma`, `table`, ...), `files` holds the text files |
 | `gridproc(cube, option, ...)` | one operation of main function 13 on a cube; `cube` is a dictionary from `read_cube` |
@@ -60,6 +60,14 @@ Legacy commands raise `openmtf.Unsupported` from `run()` and name the Python met
 | `becke_grid(wfn, radpot=75, sphpot=434, radcut=10.0, nthreads=1)` | the Becke integration grid (`points`, `atom1`, `w_grid`, `w_becke`, ...) |
 | `anci(path, frames=None, grid_quality=1, tfi=False, ..., nthreads=1)` | aNCI on a multi-frame `.xyz` trajectory |
 | `aigm(path, type, fragments, frames=None, grid_quality=1, vdw_scale=2.0, nthreads=1)` | aIGM (`type=1`) or amIGM (`type=-1`) on a trajectory |
+
+ROHF references use one shared spatial orbital set (beta electrons can go into the singly occupied orbitals); their NTOs
+are separate alpha and beta sets. Spin-flip states support Delta_r, dipole decomposition (zero by
+the spin selection rule), major transitions, lambda, hole/electron, state-to-state moments, excited-state natural
+orbitals and density polarization (zero transition density). Ground-state TDM and NTO are not defined for spin-flip
+states and raise `ValueError`; call `analyze_excitation(..., with_tdm=False, with_nto=False)` for the supported
+metrics. Delta_r, dipole, lambda and major-transition contribution dictionaries include `left_spin` and
+`right_spin` (`0` = alpha+beta, `1` = alpha, `2` = beta).
 
 ### `NaoInfo`
 
@@ -99,6 +107,8 @@ print(d["rho"], d["grad"].shape, d["hess"].shape)
 | `plane(func, atoms=None, points=None, axis="", at=0.0, n=[100, 100], aug=4.5, unit="bohr", out="", nthreads=1)` | dict with `points`, `values`, `org`, `n1`, `n2`, `v1`, `v2`, `min`, `max` |
 | `grid(func, spec, cube="", nthreads=1)` | dict with `values` (nx × ny × nz), `points`, `origin`, `spacing`, `nx`/`ny`/`nz`, `min`/`max` and their positions, `sum`, `sum_pos`, `sum_neg`; `cube` also writes a cube file |
 | `integrate(func, radpot=75, sphpot=434, radcut=10.0, nthreads=1)` | dict with `total`, `accumulated`, `per_atom`, `npoints` |
+
+Function 100 takes `user=N` and `user_par` (a dict or a list of `"NAME=VALUE"`), see [user-functions.md](user-functions.md).
 
 The `spec` of `grid` is either `{"quality": "low" | "medium" | "high"}` (optionally with `"aug"`) or explicit: `{"origin": [x, y, z], "spacing": d or [dx, dy, dz], "n": [nx, ny, nz]}`.
 

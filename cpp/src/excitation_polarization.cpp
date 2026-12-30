@@ -15,15 +15,16 @@ namespace {
 constexpr double kAu2eV = 27.2113838;
 constexpr double kAu2KJ = 2625.5;
 
-Eigen::MatrixXd transition_coefficients(const ExcitationState& state, const detail::ExcitationSpinBlock& b,
-                                        int block_index, const std::vector<detail::ExcitationSpinBlock>& blocks) {
-  Eigen::MatrixXd c = Eigen::MatrixXd::Zero(b.nocc, b.nvir);
+Eigen::MatrixXd transition_coefficients(const ExcitationState& state, const detail::ExcitationSpinBlock& left,
+                                        const detail::ExcitationSpinBlock& right,
+                                        const std::vector<detail::ExcitationSpinBlock>& blocks) {
+  Eigen::MatrixXd c = Eigen::MatrixXd::Zero(left.nocc, right.nvir);
   for (const auto& t : state.transitions) {
-    if (detail::excitation_block_for_transition(t, blocks) != block_index)
+    const auto pair = detail::checked_excitation_blocks(t, blocks);
+    if (blocks[static_cast<std::size_t>(pair.left)].spin != left.spin ||
+        blocks[static_cast<std::size_t>(pair.right)].spin != right.spin)
       continue;
-    if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-      throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
-    c(t.left - 1, t.right - b.nocc - 1) += t.coefficient;
+    c(t.left - 1, t.right - right.vir_off - 1) += t.coefficient;
   }
   return c;
 }
@@ -58,9 +59,10 @@ DensityPolarizationResult density_polarization(const Wavefunction& wfn, const Ex
   coefficients.reserve(excitations.states.size());
   for (const auto& state : excitations.states) {
     std::vector<Eigen::MatrixXd> state_coefficients;
-    state_coefficients.reserve(blocks.size());
-    for (std::size_t ib = 0; ib < blocks.size(); ++ib)
-      state_coefficients.push_back(transition_coefficients(state, blocks[ib], static_cast<int>(ib), blocks));
+    state_coefficients.reserve(blocks.size() * blocks.size());
+    for (const auto& left : blocks)
+      for (const auto& right : blocks)
+        state_coefficients.push_back(transition_coefficients(state, left, right, blocks));
     coefficients.push_back(std::move(state_coefficients));
     transition_densities.push_back(Eigen::VectorXd::Zero(np));
   }
@@ -85,14 +87,18 @@ DensityPolarizationResult density_polarization(const Wavefunction& wfn, const Ex
     EvalOptions opt;
     opt.nthreads = nthreads;
     const Eigen::MatrixXd phi = orbital_values(wfn, points, orbitals, opt);
-    for (std::size_t ib = 0; ib < blocks.size(); ++ib) {
-      const auto& b = blocks[ib];
-      const auto occ = phi.block(0, b.offset, count, b.nocc);
-      const auto vir = phi.block(0, b.offset + b.nocc, count, b.nvir);
-      for (std::size_t istate = 0; istate < excitations.states.size(); ++istate) {
-        const auto& c = coefficients[istate][ib];
-        const Eigen::VectorXd transition = (occ * c).cwiseProduct(vir).rowwise().sum();
-        transition_densities[istate].segment(first, count) += b.factor * transition;
+    for (std::size_t il = 0; il < blocks.size(); ++il) {
+      for (std::size_t ir = 0; ir < blocks.size(); ++ir) {
+        if (il != ir)
+          continue;  // a spin-flip transition has zero spin-diagonal transition density
+        const auto& b = blocks[il];
+        const auto occ = phi.block(0, b.offset, count, b.nocc);
+        const auto vir = phi.block(0, b.offset + b.vir_off, count, b.nvir);
+        for (std::size_t istate = 0; istate < excitations.states.size(); ++istate) {
+          const auto& c = coefficients[istate][il * blocks.size() + ir];
+          const Eigen::VectorXd transition = (occ * c).cwiseProduct(vir).rowwise().sum();
+          transition_densities[istate].segment(first, count) += b.factor * transition;
+        }
       }
     }
   }

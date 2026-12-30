@@ -58,30 +58,32 @@ LambdaResult lambda_index(const Wavefunction& wfn, const ExcitationData& excitat
   for (std::size_t i = 0; i < grid.pts.size(); ++i)
     weights[static_cast<Eigen::Index>(i)] = grid.w_grid[i] * grid.w_becke[i];
 
-  std::vector<Eigen::MatrixXd> overlap;
-  overlap.reserve(blocks.size());
-  for (const auto& b : blocks) {
-    const auto occ = phi.block(0, b.offset, phi.rows(), b.nocc);
-    const auto vir = phi.block(0, b.offset + b.nocc, phi.rows(), b.nvir);
-    overlap.push_back(occ.transpose() * weights.asDiagonal() * vir);
+  std::vector<Eigen::MatrixXd> overlap(blocks.size() * blocks.size());
+  for (std::size_t il = 0; il < blocks.size(); ++il) {
+    const auto& left = blocks[il];
+    const auto occ = phi.block(0, left.offset, phi.rows(), left.nocc);
+    for (std::size_t ir = 0; ir < blocks.size(); ++ir) {
+      const auto& right = blocks[ir];
+      const auto vir = phi.block(0, right.offset + right.vir_off, phi.rows(), right.nvir);
+      overlap[il * blocks.size() + ir] = occ.transpose() * weights.asDiagonal() * vir;
+    }
   }
 
   for (std::size_t i = 0; i < transitions.size(); ++i) {
     const auto& t = transitions[i];
-    const int ib = detail::excitation_block_for_transition(t, blocks);
-    const auto& b = blocks[static_cast<std::size_t>(ib)];
-    if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-      throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
+    const auto pair = detail::checked_excitation_blocks(t, blocks);
+    const auto& left = blocks[static_cast<std::size_t>(pair.left)];
+    const auto& right = blocks[static_cast<std::size_t>(pair.right)];
     if (t.direction != ExcitationDirection::Forward)
       continue;
     LambdaContribution c;
     c.pair = static_cast<int>(i) + 1;
-    c.left = b.offset + t.left;
-    c.right = b.offset + t.right;
+    c.left = left.offset + t.left;
+    c.right = right.offset + t.right;
     c.left_spin = t.left_spin;
     c.right_spin = t.right_spin;
     c.coefficient = combined[i];
-    c.overlap = overlap[static_cast<std::size_t>(ib)](t.left - 1, t.right - b.nocc - 1);
+    c.overlap = overlap[pair.left * blocks.size() + pair.right](t.left - 1, t.right - right.vir_off - 1);
     c.contribution = combined[i] * combined[i] / out.coefficient_sum_squares * c.overlap;
     out.value += c.contribution;
     out.contributions.push_back(c);
@@ -102,11 +104,14 @@ LambdaResult lambda_index(const Wavefunction& wfn, const ExcitationData& excitat
            << detail::fmt_F(c.coefficient, 16, 7) << "   " << detail::fmt_F(c.contribution, 16, 7) << "\n";
     } else {
       const int nb = wfn.basis->nbasis();
-      const int left = c.left > nb ? c.left - nb : c.left;
-      const int right = c.right > nb ? c.right - nb : c.right;
-      file << detail::fmt_I(c.pair, 8) << detail::fmt_I(left, 6) << (c.left > nb ? 'B' : 'A') << detail::fmt_I(right, 6)
-           << (c.right > nb ? 'B' : 'A') << detail::fmt_F(c.coefficient, 16, 7) << "   "
-           << detail::fmt_F(c.contribution, 16, 7) << "\n";
+      const bool unrestricted = !detail::excitation_rohf(blocks);
+      const bool open_shell = blocks.size() > 1;
+      const int left = unrestricted && c.left > nb ? c.left - nb : c.left;
+      const int right = unrestricted && c.right > nb ? c.right - nb : c.right;
+      file << detail::fmt_I(c.pair, 8) << detail::fmt_I(left, 6)
+           << (open_shell ? (c.left_spin == Spin::Beta ? 'B' : 'A') : ' ') << detail::fmt_I(right, 6)
+           << (open_shell ? (c.right_spin == Spin::Beta ? 'B' : 'A') : ' ') << detail::fmt_F(c.coefficient, 16, 7)
+           << "   " << detail::fmt_F(c.contribution, 16, 7) << "\n";
     }
   }
   out.file_text = file.str();

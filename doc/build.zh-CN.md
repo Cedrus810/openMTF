@@ -16,6 +16,7 @@
 |---|---|---|
 | [Eigen](https://eigen.tuxfamily.org) | 3.4.0 | 稠密矩阵和求解 |
 | [libcint](https://github.com/sunqm/libcint) | 6.1.2 | 单电子积分 |
+| [libxc](https://libxc.gitlab.io) | 7.0.0 | 交换相关泛函（[functionals.zh-CN.md](functionals.zh-CN.md)） |
 | [pybind11](https://github.com/pybind/pybind11) | 3.0.1 | Python 模块 |
 | [Catch2](https://github.com/catchorg/Catch2) | 3.7.1 | 单元测试 |
 
@@ -68,7 +69,7 @@ python3 -m pip wheel . --wheel-dir dist
 
 ## 离线构建
 
-把 `cmake/deps.cmake` 列出的四个压缩包（文件名 `eigen-3.4.0.tar.gz`、`v6.1.2.tar.gz`、`v3.0.1.tar.gz`、`v3.7.1.tar.gz`）下载到同一个目录，设 `-DOPENMTF_DEPS_DIR=<目录>`。校验方式与在线下载相同。
+把 `cmake/deps.cmake` 列出的五个压缩包（文件名 `eigen-3.4.0.tar.gz`、`v6.1.2.tar.gz`、`libxc-7.0.0.tar.gz`、`v3.0.1.tar.gz`、`v3.7.1.tar.gz`）下载到同一个目录，设 `-DOPENMTF_DEPS_DIR=<目录>`。校验方式与在线下载相同。
 
 ## 测试
 

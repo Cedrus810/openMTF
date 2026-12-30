@@ -63,7 +63,7 @@ struct DosOptions {
   bool opdos_nearest = false;                     ///< OPDOS between every atom and its nearest atom (no fragments)
   std::optional<double> degeneracy_ev;            ///< line heights show the degeneracy found with this threshold (eV)
   std::vector<DosOverride> overrides;
-  std::string fock_file;  ///< COHP: read the Fock/KS matrix instead of building it from the orbitals
+  std::string fock_file;  ///< COHP: Fock/KS from plain text, .47/.mwfn, ORCA output or CP2K .csr
   bool lowdin = false;    ///< COHP: transform to the Lowdin orthonormal basis first
   int nthreads = 1;
 };

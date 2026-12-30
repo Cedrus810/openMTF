@@ -20,6 +20,8 @@ class OldEsp {
  public:
   explicit OldEsp(const Wavefunction& w);
   double operator()(const Vec3& C) const;  // eleesp1 (sign of electrons included)
+  /// genGTFattmat: <i| 1/|r - C| |j> between all GTFs
+  void integrals(const Vec3& C, Eigen::MatrixXd& V) const;
 
  private:
   struct Pair {
@@ -27,6 +29,7 @@ class OldEsp {
     int Ai[3], Bi[3];
     double ep, P[3], PA[3], PB[3], prefac, addesp;
   };
+  static double pair_integral(const Pair& q, const Vec3& C);  // without the prefactor
   std::vector<Pair> pairs_;
   std::vector<int> row_end_;  // pairs_ index where row i ends (espprivate is accumulated per i)
 };

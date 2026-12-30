@@ -33,11 +33,11 @@ std::string charge_file(const Wavefunction& w, const Eigen::VectorXd& charges) {
   return out.str();
 }
 
-std::string orbital_label(int orbital, int homo, bool virtual_orbital, Spin spin, bool open_shell) {
+std::string orbital_label(int orbital, int homo, int vir_off, bool virtual_orbital, Spin spin, bool open_shell) {
   std::string out = virtual_orbital ? "L" : "H";
   if (open_shell)
     out += spin == Spin::Beta ? "b" : "a";
-  const int offset = orbital - (virtual_orbital ? homo + 1 : homo);
+  const int offset = orbital - (virtual_orbital ? vir_off + 1 : homo);
   if (offset != 0) {
     if (virtual_orbital)
       out += "+" + std::to_string(offset);
@@ -52,7 +52,16 @@ std::string orbital_label(int orbital, int homo, bool virtual_orbital, Spin spin
 AtomicTransitionCharges mulliken_transition_charges(const Wavefunction& wfn, const ExcitationData& excitations,
                                                     int state_index) {
   state_at(excitations, state_index);
-  const auto tdm = transition_density_matrices(wfn, excitations, state_index, TransitionDensityType::Electric);
+  const auto blocks = detail::excitation_spin_blocks(wfn);
+  ExcitationData spin_conserving = excitations;
+  auto& filtered = spin_conserving.states.at(static_cast<std::size_t>(state_index - 1));
+  filtered.transitions.erase(std::remove_if(filtered.transitions.begin(), filtered.transitions.end(),
+                                            [&](const auto& t) {
+                                              const auto p = detail::checked_excitation_blocks(t, blocks);
+                                              return p.left != p.right;
+                                            }),
+                             filtered.transitions.end());
+  const auto tdm = transition_density_matrices(wfn, spin_conserving, state_index, TransitionDensityType::Electric);
   const Eigen::MatrixXd s = overlap(*wfn.basis, wfn.atoms);
   const BasisLayout layout = basis_layout(wfn);
   auto atom_charges = [&](const Eigen::MatrixXd& matrix) {
@@ -100,10 +109,8 @@ MajorTransitionsResult major_mo_transitions(const Wavefunction& wfn, const Excit
     std::vector<MajorTransition> selected;
     for (std::size_t i = 0; i < state.transitions.size(); ++i) {
       const auto& t = state.transitions[i];
-      const int ib = detail::excitation_block_for_transition(t, blocks);
-      const auto& b = blocks[static_cast<std::size_t>(ib)];
-      if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-        throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
+      const auto pair = detail::checked_excitation_blocks(t, blocks);
+      const auto& left = blocks[static_cast<std::size_t>(pair.left)];
       MajorTransition m;
       m.pair = static_cast<int>(i) + 1;
       m.left = t.left;
@@ -111,7 +118,7 @@ MajorTransitionsResult major_mo_transitions(const Wavefunction& wfn, const Excit
       m.left_spin = t.left_spin;
       m.right_spin = t.right_spin;
       m.coefficient = t.coefficient;
-      m.contribution_percent = t.coefficient * t.coefficient * b.factor * 100.0;
+      m.contribution_percent = t.coefficient * t.coefficient * left.factor * 100.0;
       m.direction = t.direction;
       if (m.contribution_percent > threshold_percent)
         selected.push_back(m);
@@ -126,14 +133,15 @@ MajorTransitionsResult major_mo_transitions(const Wavefunction& wfn, const Excit
            << ":\n   ";
     for (std::size_t i = 0; i < selected.size(); ++i) {
       const auto& m = selected[i];
-      const int ib =
-          detail::excitation_block_for_transition(state.transitions[static_cast<std::size_t>(m.pair - 1)], blocks);
-      const auto& b = blocks[static_cast<std::size_t>(ib)];
+      const auto pair =
+          detail::checked_excitation_blocks(state.transitions[static_cast<std::size_t>(m.pair - 1)], blocks);
+      const auto& left = blocks[static_cast<std::size_t>(pair.left)];
+      const auto& right = blocks[static_cast<std::size_t>(pair.right)];
       if (i)
         report << ", ";
-      report << orbital_label(m.left, b.nocc, false, m.left_spin, open_shell) << " "
+      report << orbital_label(m.left, left.nocc, left.vir_off, false, m.left_spin, open_shell) << " "
              << (m.direction == ExcitationDirection::Forward ? "->" : "<-") << " "
-             << orbital_label(m.right, b.nocc, true, m.right_spin, open_shell) << " "
+             << orbital_label(m.right, right.nocc, right.vir_off, true, m.right_spin, open_shell) << " "
              << (m.direction == ExcitationDirection::Backward ? "-" : "");
       std::string percent = detail::fmt_F(m.contribution_percent, 5, 1);
       const auto first = percent.find_first_not_of(' ');

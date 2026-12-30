@@ -21,33 +21,33 @@ const ExcitationState& state_at(const ExcitationData& data, int state_index) {
   return data.states.at(static_cast<std::size_t>(state_index - 1));
 }
 
-struct BlockCoefficients {
+struct PairCoefficients {
   Eigen::MatrixXd forward, backward, forward_cross, backward_cross;
   Eigen::VectorXd hole_local_weight, electron_local_weight;
   Eigen::VectorXd hole_cross_forward, hole_cross_backward;
   Eigen::VectorXd electron_cross_forward, electron_cross_backward;
 };
 
-BlockCoefficients coefficient_matrices(const ExcitationState& state, const detail::ExcitationSpinBlock& b,
-                                       int block_index, const std::vector<detail::ExcitationSpinBlock>& blocks,
-                                       double cross_threshold) {
-  BlockCoefficients c;
-  c.forward = Eigen::MatrixXd::Zero(b.nocc, b.nvir);
-  c.backward = Eigen::MatrixXd::Zero(b.nocc, b.nvir);
-  c.forward_cross = Eigen::MatrixXd::Zero(b.nocc, b.nvir);
-  c.backward_cross = Eigen::MatrixXd::Zero(b.nocc, b.nvir);
-  c.hole_local_weight = Eigen::VectorXd::Zero(b.nocc);
-  c.electron_local_weight = Eigen::VectorXd::Zero(b.nvir);
-  c.hole_cross_forward = Eigen::VectorXd::Zero(b.nocc);
-  c.hole_cross_backward = Eigen::VectorXd::Zero(b.nocc);
-  c.electron_cross_forward = Eigen::VectorXd::Zero(b.nvir);
-  c.electron_cross_backward = Eigen::VectorXd::Zero(b.nvir);
+PairCoefficients coefficient_matrices(const ExcitationState& state, const detail::ExcitationSpinBlock& left,
+                                      const detail::ExcitationSpinBlock& right,
+                                      const std::vector<detail::ExcitationSpinBlock>& blocks, double cross_threshold) {
+  PairCoefficients c;
+  c.forward = Eigen::MatrixXd::Zero(left.nocc, right.nvir);
+  c.backward = Eigen::MatrixXd::Zero(left.nocc, right.nvir);
+  c.forward_cross = Eigen::MatrixXd::Zero(left.nocc, right.nvir);
+  c.backward_cross = Eigen::MatrixXd::Zero(left.nocc, right.nvir);
+  c.hole_local_weight = Eigen::VectorXd::Zero(left.nocc);
+  c.electron_local_weight = Eigen::VectorXd::Zero(right.nvir);
+  c.hole_cross_forward = Eigen::VectorXd::Zero(left.nocc);
+  c.hole_cross_backward = Eigen::VectorXd::Zero(left.nocc);
+  c.electron_cross_forward = Eigen::VectorXd::Zero(right.nvir);
+  c.electron_cross_backward = Eigen::VectorXd::Zero(right.nvir);
   for (const auto& t : state.transitions) {
-    if (detail::excitation_block_for_transition(t, blocks) != block_index)
+    const auto pair = detail::checked_excitation_blocks(t, blocks);
+    if (blocks[static_cast<std::size_t>(pair.left)].spin != left.spin ||
+        blocks[static_cast<std::size_t>(pair.right)].spin != right.spin)
       continue;
-    if (t.left < 1 || t.left > b.nocc || t.right <= b.nocc || t.right > b.nocc + b.nvir)
-      throw std::invalid_argument("excitation orbital index is outside the occupied/virtual range");
-    const int i = t.left - 1, j = t.right - b.nocc - 1;
+    const int i = t.left - 1, j = t.right - right.vir_off - 1;
     const double w = t.coefficient * t.coefficient;
     if (t.direction == ExcitationDirection::Forward) {
       c.forward(i, j) += t.coefficient;
@@ -133,13 +133,13 @@ HoleElectronValues hole_electron_values(const Wavefunction& wfn, const Excitatio
     *v = Eigen::VectorXd::Zero(np);
   if (magnetic)
     out.magnetic = Eigen::MatrixXd::Zero(np, 3);
-  std::vector<BlockCoefficients> coefficients;
-  for (std::size_t ib = 0; ib < blocks.size(); ++ib)
-    coefficients.push_back(coefficient_matrices(state, blocks[ib], static_cast<int>(ib), blocks, cross_threshold));
+  std::vector<PairCoefficients> coefficients;
+  for (const auto& left : blocks)
+    for (const auto& right : blocks)
+      coefficients.push_back(coefficient_matrices(state, left, right, blocks, cross_threshold));
   std::vector<int> orbitals;
-  for (const auto& b : blocks)
-    for (int i = 0; i < b.nocc + b.nvir; ++i)
-      orbitals.push_back(b.offset + i);
+  for (int i = 0; i < wfn.nmo(); ++i)
+    orbitals.push_back(i);
   constexpr Eigen::Index chunk_size = 512;
 #pragma omp parallel for schedule(dynamic) num_threads(nthreads)
   for (Eigen::Index first = 0; first < np; first += chunk_size) {
@@ -147,35 +147,40 @@ HoleElectronValues hole_electron_values(const Wavefunction& wfn, const Excitatio
     const auto chunk = points.subspan(static_cast<std::size_t>(first), static_cast<std::size_t>(count));
     const EvalOptions opt;  // one thread: the chunks are shared out
     const Eigen::MatrixXd phi = orbital_values(wfn, chunk, orbitals, opt);
-    for (std::size_t ib = 0; ib < blocks.size(); ++ib) {
-      const auto& b = blocks[ib];
-      const auto& c = coefficients[ib];
-      const auto occ = phi.middleCols(b.offset, b.nocc);
-      const auto vir = phi.middleCols(b.offset + b.nocc, b.nvir);
-      const Eigen::MatrixXd occ2 = occ.cwiseAbs2(), vir2 = vir.cwiseAbs2();
-      const auto square = [](const Eigen::MatrixXd& m) -> Eigen::VectorXd { return m.cwiseAbs2().rowwise().sum(); };
-      out.hole_local.segment(first, count) += b.factor * (occ2 * c.hole_local_weight);
-      out.electron_local.segment(first, count) += b.factor * (vir2 * c.electron_local_weight);
-      out.hole_cross.segment(first, count) +=
-          b.factor * (square(occ * c.forward_cross) - occ2 * c.hole_cross_forward - square(occ * c.backward_cross) +
-                      occ2 * c.hole_cross_backward);
-      out.electron_cross.segment(first, count) +=
-          b.factor * (square(vir * c.forward_cross.transpose()) - vir2 * c.electron_cross_forward -
-                      square(vir * c.backward_cross.transpose()) + vir2 * c.electron_cross_backward);
-      const Eigen::MatrixXd total = c.forward + c.backward;
-      out.transition.segment(first, count) += b.factor * (occ * total).cwiseProduct(vir).rowwise().sum();
-      if (magnetic) {
-        // sum over i -> a of c phi_i (r x grad phi_a), de-excitations with a minus sign
-        const Eigen::MatrixXd left = occ * (c.forward - c.backward);
-        const Eigen::MatrixXd weight = left * wfn.gtf.coef.middleRows(b.offset + b.nocc, b.nvir);
-        Eigen::MatrixXd g;
-        for (Eigen::Index q = 0; q < count; ++q) {
-          const Vec3& p = chunk[static_cast<std::size_t>(q)];
-          gtf_block(wfn, p, 1, opt.expcutoff, g);
-          const Eigen::RowVector3d d = weight.row(q) * g.middleCols(1, 3);
-          out.magnetic(first + q, 0) += b.factor * (p[1] * d[2] - p[2] * d[1]);
-          out.magnetic(first + q, 1) += b.factor * (p[2] * d[0] - p[0] * d[2]);
-          out.magnetic(first + q, 2) += b.factor * (p[0] * d[1] - p[1] * d[0]);
+    for (std::size_t il = 0; il < blocks.size(); ++il) {
+      for (std::size_t ir = 0; ir < blocks.size(); ++ir) {
+        const auto& left = blocks[il];
+        const auto& right = blocks[ir];
+        const auto& c = coefficients[il * blocks.size() + ir];
+        const auto occ = phi.middleCols(left.offset, left.nocc);
+        const auto vir = phi.middleCols(right.offset + right.vir_off, right.nvir);
+        const Eigen::MatrixXd occ2 = occ.cwiseAbs2(), vir2 = vir.cwiseAbs2();
+        const auto square = [](const Eigen::MatrixXd& m) -> Eigen::VectorXd { return m.cwiseAbs2().rowwise().sum(); };
+        out.hole_local.segment(first, count) += left.factor * (occ2 * c.hole_local_weight);
+        out.electron_local.segment(first, count) += left.factor * (vir2 * c.electron_local_weight);
+        out.hole_cross.segment(first, count) +=
+            left.factor * (square(occ * c.forward_cross) - occ2 * c.hole_cross_forward -
+                           square(occ * c.backward_cross) + occ2 * c.hole_cross_backward);
+        out.electron_cross.segment(first, count) +=
+            left.factor * (square(vir * c.forward_cross.transpose()) - vir2 * c.electron_cross_forward -
+                           square(vir * c.backward_cross.transpose()) + vir2 * c.electron_cross_backward);
+        if (il == ir) {
+          const Eigen::MatrixXd total = c.forward + c.backward;
+          out.transition.segment(first, count) += left.factor * (occ * total).cwiseProduct(vir).rowwise().sum();
+        }
+        if (magnetic && il == ir) {
+          // sum over i -> a of c phi_i (r x grad phi_a), de-excitations with a minus sign
+          const Eigen::MatrixXd amplitude = occ * (c.forward - c.backward);
+          const Eigen::MatrixXd weight = amplitude * wfn.gtf.coef.middleRows(left.offset + left.vir_off, left.nvir);
+          Eigen::MatrixXd g;
+          for (Eigen::Index q = 0; q < count; ++q) {
+            const Vec3& p = chunk[static_cast<std::size_t>(q)];
+            gtf_block(wfn, p, 1, opt.expcutoff, g);
+            const Eigen::RowVector3d d = weight.row(q) * g.middleCols(1, 3);
+            out.magnetic(first + q, 0) += left.factor * (p[1] * d[2] - p[2] * d[1]);
+            out.magnetic(first + q, 1) += left.factor * (p[2] * d[0] - p[0] * d[2]);
+            out.magnetic(first + q, 2) += left.factor * (p[0] * d[1] - p[1] * d[0]);
+          }
         }
       }
     }
@@ -303,12 +308,13 @@ HoleElectronResult hole_electron_analysis(const Wavefunction& wfn, const Excitat
   for (const auto& t : state.transitions) {
     if (t.direction != ExcitationDirection::Forward)
       continue;
-    const int ib = detail::excitation_block_for_transition(t, blocks);
-    const auto& b = blocks[static_cast<std::size_t>(ib)];
+    const auto pair = detail::checked_excitation_blocks(t, blocks);
+    const auto& left = blocks[static_cast<std::size_t>(pair.left)];
+    const auto& right = blocks[static_cast<std::size_t>(pair.right)];
     const double w = t.coefficient * t.coefficient;
     sum_csqr += w;
-    const int left = b.offset + t.left, right = b.offset + t.right;
-    first += w * (wfn.energy[static_cast<std::size_t>(right - 1)] - wfn.energy[static_cast<std::size_t>(left - 1)]);
+    const int il = left.offset + t.left, ir = right.offset + t.right;
+    first += w * (wfn.energy[static_cast<std::size_t>(ir - 1)] - wfn.energy[static_cast<std::size_t>(il - 1)]);
   }
   if (sum_csqr == 0.0)
     throw std::invalid_argument("cannot calculate ghost-hunter index without forward coefficients");

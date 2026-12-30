@@ -135,30 +135,35 @@ OldEsp::OldEsp(const Wavefunction& w) {
   }
 }
 
-double OldEsp::operator()(const Vec3& C) const {
+double OldEsp::pair_integral(const Pair& q, const Vec3& C) {
   double Alri[396], Amsj[396], Antk[396], Fn[11];
   int maplri[396], mapmsj[396], mapntk[396];
+  const double PCx = q.P[0] - C[0], PCy = q.P[1] - C[1], PCz = q.P[2] - C[2];
+  const double sqPC = PCx * PCx + PCy * PCy + PCz * PCz;
+  const double expngaPC = std::exp(-q.ep * sqPC);
+  const int maxFn = q.Ai[0] + q.Ai[1] + q.Ai[2] + q.Bi[0] + q.Bi[1] + q.Bi[2];
+  Fn[maxFn] = Fmch(maxFn, q.ep * sqPC, expngaPC);
+  const double twoepsqPC = 2 * q.ep * sqPC;
+  for (int nu = maxFn; nu > 0; --nu) Fn[nu - 1] = (expngaPC + twoepsqPC * Fn[nu]) / (2 * nu - 1);
+  int nl, nm, nn;
+  axis_terms(q.Ai[0], q.Bi[0], q.PA[0], q.PB[0], PCx, q.ep, Alri, maplri, nl);
+  axis_terms(q.Ai[1], q.Bi[1], q.PA[1], q.PB[1], PCy, q.ep, Amsj, mapmsj, nm);
+  axis_terms(q.Ai[2], q.Bi[2], q.PA[2], q.PB[2], PCz, q.ep, Antk, mapntk, nn);
+  double term = 0.0;
+  for (int l = 0; l < nl; ++l)
+    for (int m = 0; m < nm; ++m)
+      for (int n = 0; n < nn; ++n) term = term + Alri[l] * Amsj[m] * Antk[n] * Fn[maplri[l] + mapmsj[m] + mapntk[n]];
+  return term;
+}
+
+double OldEsp::operator()(const Vec3& C) const {
   double ele = 0.0;
   size_t k0 = 0;
   for (int end : row_end_) {
     double espprivate = 0.0;
     for (size_t k = k0; k < static_cast<size_t>(end); ++k) {
       const Pair& q = pairs_[k];
-      const double PCx = q.P[0] - C[0], PCy = q.P[1] - C[1], PCz = q.P[2] - C[2];
-      const double sqPC = PCx * PCx + PCy * PCy + PCz * PCz;
-      const double expngaPC = std::exp(-q.ep * sqPC);
-      const int maxFn = q.Ai[0] + q.Ai[1] + q.Ai[2] + q.Bi[0] + q.Bi[1] + q.Bi[2];
-      Fn[maxFn] = Fmch(maxFn, q.ep * sqPC, expngaPC);
-      const double twoepsqPC = 2 * q.ep * sqPC;
-      for (int nu = maxFn; nu > 0; --nu) Fn[nu - 1] = (expngaPC + twoepsqPC * Fn[nu]) / (2 * nu - 1);
-      int nl, nm, nn;
-      axis_terms(q.Ai[0], q.Bi[0], q.PA[0], q.PB[0], PCx, q.ep, Alri, maplri, nl);
-      axis_terms(q.Ai[1], q.Bi[1], q.PA[1], q.PB[1], PCy, q.ep, Amsj, mapmsj, nm);
-      axis_terms(q.Ai[2], q.Bi[2], q.PA[2], q.PB[2], PCz, q.ep, Antk, mapntk, nn);
-      double term = 0.0;
-      for (int l = 0; l < nl; ++l)
-        for (int m = 0; m < nm; ++m)
-          for (int n = 0; n < nn; ++n) term = term + Alri[l] * Amsj[m] * Antk[n] * Fn[maplri[l] + mapmsj[m] + mapntk[n]];
+      double term = pair_integral(q, C);
       if (q.i != q.j) term = 2.0 * term;
       term = term * q.prefac;
       espprivate = espprivate + q.addesp * term;
@@ -167,6 +172,12 @@ double OldEsp::operator()(const Vec3& C) const {
     k0 = static_cast<size_t>(end);
   }
   return -ele;
+}
+
+void OldEsp::integrals(const Vec3& C, Eigen::MatrixXd& V) const {
+  const auto n = static_cast<Eigen::Index>(row_end_.size());
+  V.resize(n, n);
+  for (const Pair& q : pairs_) V(q.i, q.j) = V(q.j, q.i) = pair_integral(q, C) * q.prefac;
 }
 
 }  // namespace openmtf::detail

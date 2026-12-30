@@ -43,6 +43,26 @@ class PythonApiTests(unittest.TestCase):
             np.testing.assert_allclose(report["rho"], values[0], rtol=1e-14, atol=0)
             self.assertIn("Density of all electrons:", report["text"])
 
+    def test_user_defined_functions(self):
+        pts = np.array([[0.4, -0.2, 0.3], [1.0, 0.5, 1.0]])
+        w = self.fch
+        np.testing.assert_allclose(w.func(100, pts, user=11), -w.func(6, pts), rtol=1e-12)
+        ked = w.func(100, pts, user=1200, user_par={"ked": 2})
+        np.testing.assert_array_equal(ked, w.func(100, pts, user=1200, user_par=["ked=2"]))
+        np.testing.assert_allclose(ked, w.func(7, pts), rtol=1e-10)
+        r = openmtf.run("func", str(FCH), func=100, user=1200, user_par=["ked=2"], points=pts.tolist())
+        np.testing.assert_array_equal(r["result"]["values"], ked)
+        report = w.point_report(pts[0], func=100, user=50)
+        rho = w.func(1, pts[:1])[0]
+        np.testing.assert_allclose(report["selected"]["value"] if "selected" in report else report["user_function"], -rho * np.log(rho), rtol=1e-10)
+        with self.assertRaises(ValueError):
+            w.func(100, pts)
+        with self.assertRaises(ValueError):
+            w.func(100, pts, user=1200, user_par=["ked"])
+        text, files = openmtf.other.energy_information(self.wfn, 2, -2, grid="4:4,4,4")
+        self.assertIn("ITA.cub", files)
+        self.assertIn("ITA.cub", text)
+
     def test_line_and_plane_match_point_evaluation(self):
         for w in (self.wfn, self.fch):
             line = w.line(1, atoms=[1, 2], npts=4)
@@ -283,6 +303,122 @@ class PythonApiTests(unittest.TestCase):
         self.assertEqual([a["name"] for a in envelope["artifacts"]],
                          ["density_polarization.txt", "denspolar.cub", "extpot.cub", "transdens.cub"])
 
+    def test_p5_rohf_excitation_api(self):
+        data = ROOT / "tests/data"
+        w = openmtf.load(str(data / "rohf_o2.mwfn"))
+        result = openmtf.analyze_excitation(
+            w, str(data / "rohf_o2_excited.txt"), with_nto=True,
+            with_delta_r=True, with_dipole=True, with_major_transitions=True,
+            with_lambda=True, with_ghost_hunter=True, ghost_nthreads=2,
+        )
+        self.assertEqual(result["tdm_alpha"].shape, (30, 30))
+        self.assertEqual(result["tdm_beta"].shape, (30, 30))
+        self.assertAlmostEqual(float(sum(result["nto_pairs_alpha"])), 0.64, places=12)
+        self.assertAlmostEqual(float(sum(result["nto_pairs_beta"])), 0.36, places=12)
+        self.assertEqual(len(result["delta_r"]["contributions"]), 2)
+        self.assertEqual(result["delta_r"]["contributions"][0]["left_spin"], 1)
+        self.assertEqual(result["delta_r"]["contributions"][1]["right_spin"], 2)
+        self.assertIn("Ha-1 -> La 64.0%", result["major_transitions"]["file_text"])
+        self.assertTrue(np.isfinite(result["lambda"]["value"]))
+        self.assertAlmostEqual(result["ghost_hunter"]["hole_integral"], 1.0, places=3)
+
+        envelope = openmtf.run(
+            "excitation", str(data / "rohf_o2_excited.txt"), wfn=str(data / "rohf_o2.mwfn"),
+            tdm=True, nto=True, delta_r=True, dipole_decomp=True,
+            major_transitions=True, lambda_index=True, ghost_hunter=True,
+            ghost_nthreads=2, state_dipoles=True, natural_orbitals=True,
+        )
+        self.assertEqual(envelope["status"], "ok")
+        analysis = envelope["result"]["analysis"]
+        self.assertEqual(len(analysis["tdm_alpha"]), 30)
+        self.assertEqual(len(analysis["tdm_alpha"][0]), 30)
+        self.assertEqual(len(analysis["tdm_beta"]), 30)
+        self.assertEqual(len(analysis["tdm_beta"][0]), 30)
+        self.assertEqual(len(analysis["natural_occupations"]), 60)
+        self.assertAlmostEqual(float(sum(analysis["natural_occupations"][:30])), 9.0, places=8)
+        self.assertAlmostEqual(float(sum(analysis["natural_occupations"][30:])), 7.0, places=8)
+        self.assertIn("NTO.mwfn", [a["name"] for a in envelope["artifacts"]])
+        self.assertIn("NO_0001.mwfn", [a["name"] for a in envelope["artifacts"]])
+
+    def test_p5_spinflip_excitation_api(self):
+        data = ROOT / "tests/data"
+        wfn = str(EXAMPLES / "O2.fch")
+        w = openmtf.load(wfn)
+        result = openmtf.analyze_excitation(
+            w, str(data / "spinflip_o2_excited.txt"), with_tdm=False, with_nto=False,
+            with_delta_r=True, with_dipole=True, with_major_transitions=True,
+            with_lambda=True, with_ghost_hunter=True, ghost_nthreads=2,
+            with_density_polarization=True, point_charges=[[0.0, 0.0, 0.0, 0.1]],
+            polar_spacing=0.5, polar_nthreads=2,
+        )
+        self.assertNotIn("tdm_alpha", result)
+        self.assertEqual(result["dipole"]["norm"], 0.0)
+        self.assertEqual(result["delta_r"]["contributions"][0]["left_spin"], 1)
+        self.assertEqual(result["delta_r"]["contributions"][0]["right_spin"], 2)
+        self.assertIn("Ha-1 -> Lb+2 100.0%", result["major_transitions"]["file_text"])
+        self.assertEqual(result["ghost_hunter"]["transition_integral"], 0.0)
+        self.assertEqual(result["density_polarization"]["states"][0]["c_k"], 0.0)
+        self.assertTrue(np.all(result["density_polarization"]["selected_transition_density"] == 0.0))
+        with self.assertRaises(ValueError):
+            openmtf.analyze_excitation(w, str(data / "spinflip_o2_excited.txt"), with_tdm=True)
+
+        envelope = openmtf.run(
+            "excitation", str(data / "spinflip_o2_excited.txt"), wfn=wfn,
+            delta_r=True, dipole_decomp=True, transcharge=True,
+            major_transitions=True, lambda_index=True, ghost_hunter=True,
+            ghost_nthreads=2, hole_electron=True, he_mo=True,
+            state_dipoles=True, natural_orbitals=True, density_polarization=True,
+            charge=["0,0,0,0.1"], polar_spacing=0.5, polar_nthreads=2,
+        )
+        self.assertEqual(envelope["status"], "ok")
+        analysis = envelope["result"]["analysis"]
+        self.assertEqual(analysis["dipole"]["norm"], 0.0)
+        self.assertEqual(analysis["hole_electron"]["transition_integral"], 0.0)
+        self.assertEqual(analysis["density_polarization"]["states"][0]["c_k"], 0.0)
+        self.assertAlmostEqual(float(sum(analysis["state_dipoles"]["moment"][0][0])), 0.0, places=12)
+        self.assertAlmostEqual(float(sum(analysis["natural_occupations"][:30])), 8.0, places=8)
+        self.assertAlmostEqual(float(sum(analysis["natural_occupations"][30:])), 8.0, places=8)
+        with self.assertRaises(ValueError):
+            openmtf.run("excitation", str(data / "spinflip_o2_excited.txt"), wfn=wfn, tdm=True)
+
+    @unittest.skipUnless(CLI, "set OPENMTF_CLI to enable CLI parity tests")
+    def test_p5_rohf_spinflip_artifacts_match_cli(self):
+        data = ROOT / "tests/data"
+        cases = [
+            (data / "rohf_o2_excited.txt", data / "rohf_o2.mwfn",
+             dict(tdm=True, nto=True, delta_r=True, major_transitions=True, natural_orbitals=True)),
+            (data / "spinflip_o2_excited.txt", EXAMPLES / "O2.fch",
+             dict(delta_r=True, dipole_decomp=True, major_transitions=True, ghost_hunter=True,
+                  ghost_nthreads=2, natural_orbitals=True)),
+        ]
+        for source, wfn, kwargs in cases:
+            with self.subTest(source=source.name, wfn=wfn.name):
+                r = openmtf.run("excitation", str(source), wfn=str(wfn), **kwargs)
+                with tempfile.TemporaryDirectory() as td:
+                    args = [CLI, "excitation", str(source), "--wfn", str(wfn)]
+                    for key, value in kwargs.items():
+                        if isinstance(value, bool):
+                            if value:
+                                args.append("--" + key.replace("_", "-"))
+                        else:
+                            args += ["--" + key.replace("_", "-"), str(value)]
+                    p = subprocess.run(args + ["--json-envelope"], cwd=td, check=True,
+                                       capture_output=True, text=True)
+                    cli = json.loads(p.stdout)
+                    self.assertEqual(cli["result"], r["result"])
+                    self.assertEqual(cli["report"], r["report"])
+                    for artifact in r["artifacts"]:
+                        self.assertEqual((Path(td) / artifact["name"]).read_text(), artifact["content"])
+
+        bad = subprocess.run(
+            [CLI, "excitation", str(data / "spinflip_o2_excited.txt"), "--wfn", str(EXAMPLES / "O2.fch"),
+             "--tdm", "--json-envelope"], capture_output=True, text=True,
+        )
+        self.assertEqual(bad.returncode, 1)
+        error = json.loads(bad.stdout)
+        self.assertEqual(error["status"], "error")
+        self.assertIn("spin-flip transition density matrices are not defined", error["diagnostics"][0]["message"])
+
     def test_p5_spectrum_api(self):
         base = EXAMPLES / "spectra"
         data = openmtf.read_spectrum(str(base / "NH3BF3_freq.out"), "ir")
@@ -307,6 +443,59 @@ class PythonApiTests(unittest.TestCase):
         self.assertAlmostEqual(envelope["result"]["y"][500], 520.630923, places=6)
         self.assertEqual([a["name"] for a in envelope["artifacts"]],
                          ["spectrum_curve.txt", "spectrum_line.txt", "transinfo.txt"])
+
+    def test_p5_spectrum_nmr_directional_mix_contributions(self):
+        nmr = EXAMPLES / "spectra/NMR/Acetaldehyde.out"
+        data = openmtf.read_spectrum(str(nmr), "nmr")
+        self.assertEqual(data["program"], "gaussian")
+        self.assertEqual(len(data["lines"]), 7)
+        self.assertEqual(data["lines"][0]["label"], "C")
+        self.assertAlmostEqual(data["lines"][0]["position"], 157.2138, places=10)
+        shifted = openmtf.analyze_spectrum(
+            str(nmr), "nmr", element="C", shift_mode="reference", reference=186.8707,
+            points=11, xlow=150, xhigh=210,
+        )
+        self.assertEqual(shifted["options"]["unit"], "ppm")
+        self.assertAlmostEqual(shifted["lines"][0]["position"], 29.6569, places=10)
+
+        uv = EXAMPLES / "excit/4-nitroaniline.out"
+        directional = openmtf.analyze_spectrum(
+            str(uv), "uv-vis", uv_direction=2, unit="ev", points=11, xlow=2, xhigh=8,
+        )
+        self.assertAlmostEqual(directional["lines"][1]["strength"], 0.3371793737590074, places=12)
+        self.assertEqual(directional["lines"][1]["transition_dipole"][1], -1.794)
+
+        contrib = openmtf.analyze_spectrum(
+            str(uv), "uv-vis", contributions=True, contribution_threshold=0.00005,
+            points=11, xlow=2, xhigh=8,
+        )
+        self.assertEqual(contrib["contributions"].shape, (11, 2))
+        self.assertEqual(contrib["contribution_indices"], [2, 3])
+
+        ir = EXAMPLES / "spectra/NH3BF3_freq.out"
+        mixed = openmtf.analyze_spectrum(
+            str(ir), "ir", weight=0.25, mix=[str(ir) + "=0.75"], points=11,
+        )
+        self.assertEqual(mixed["nsystems"], 2)
+        self.assertEqual(len(mixed["curves"]), 2)
+        self.assertEqual(len(mixed["curves"][0]), 11)
+        self.assertAlmostEqual(float(mixed["y"][5]), float(mixed["curves"][0][5]), places=12)
+
+        nmr_envelope = openmtf.run(
+            "spectrum", str(nmr), type="nmr", element="C", shift_mode="reference",
+            reference=186.8707, points=11,
+        )
+        self.assertEqual(nmr_envelope["status"], "ok")
+        self.assertEqual(nmr_envelope["result"]["options"]["unit"], "ppm")
+        directional_envelope = openmtf.run(
+            "spectrum", str(uv), type="uv-vis", uv_direction=2, contributions=True,
+            contribution_threshold=0.00005, points=11,
+        )
+        self.assertEqual(directional_envelope["result"]["contribution_indices"], [2])
+        mix_envelope = openmtf.run(
+            "spectrum", str(ir), type="ir", weight=0.25, mix=[str(ir) + "=0.75"], points=11,
+        )
+        self.assertEqual(mix_envelope["result"]["nsystems"], 2)
 
     def test_p5_open_shell_pair_labels(self):
         text = "Excited State   1     0   6.0000\n   8A -> 10A   0.80000\n   7B ->  8B   0.60000\n\n"

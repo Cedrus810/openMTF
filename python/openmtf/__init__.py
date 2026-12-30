@@ -6,7 +6,7 @@ Cite: T. Lu, F. Chen, J. Comput. Chem. 33, 580-592 (2012); T. Lu, J. Chem. Phys.
     w = openmtf.load("x.fch")
     d = w.density([[0.0, 0.0, 0.0]], deriv=2)      # rho, rho_alpha, rho_beta, grad, hess
     v = w.orbitals([[0.0, 0.0, 0.0]], [1, 2])       # orbital indices are 1-based, as in Multiwfn
-    f = w.func(1, [[0.0, 0.0, 0.0]])                # standard real-space function 1..25 or 44
+    f = w.func(1, [[0.0, 0.0, 0.0]])                # real-space function 1..25, 44 or 100 (user-defined, user=N)
     r = w.point_report([0.0, 0.0, 0.0])              # Multiwfn main-function-1 properties
     line = w.line(1, atoms=[1, 2], npts=100)
     plane = w.plane(1, atoms=[1, 2, 3], n=[20, 20])

@@ -19,7 +19,8 @@ enum class TransitionDensityType {
 };
 
 struct TransitionDensityMatrices {
-  Eigen::MatrixXd alpha, beta;  ///< basis-function representation; beta is empty for restricted wavefunctions
+  Eigen::MatrixXd alpha,
+      beta;  ///< basis-function representation; beta is empty for closed-shell restricted wavefunctions
 };
 
 struct NtoResult {
@@ -35,6 +36,9 @@ TransitionDensityMatrices transition_density_matrices(const Wavefunction& wfn, c
                                                       int state_index,
                                                       TransitionDensityType type = TransitionDensityType::Electric);
 
+/// Natural transition orbitals of the spin-conserving transition density. For ROHF the alpha and beta NTOs
+/// differ, so the result has two sets of orbitals as for UHF; spin-flip states are rejected because their ground-state
+/// transition density vanishes by spin orthogonality.
 NtoResult natural_transition_orbitals(const Wavefunction& wfn, const ExcitationData& excitations, int state_index);
 
 struct DeltaRContribution {

@@ -4,7 +4,7 @@ A C++20 rewrite of [Multiwfn](http://sobereva.com/multiwfn/) 2026.11.29 (Tian Lu
 
 openMTF re-implements Multiwfn's wavefunction analysis as a C++20 library with a command-line tool (`openmtf`) and a Python module (`openmtf`). The rules follow the original, and results are checked value by value against the original program.
 
-**Status:** under active development. Most Multiwfn main-menu analyses are implemented. P5 now has excitation and spectral-line readers for Gaussian, ORCA and plain-text files, Lorentzian/Gaussian/pseudo-Voigt broadening, transition density matrix/NTO analysis, Delta_r, electric transition-dipole decomposition, IFCT/CTS, Mulliken transition charges, major MO transitions, the lambda index, ghost-hunter, complete hole-electron and density-polarization analyses, and DOS/PDOS/COHP/local DOS/photoelectron spectra and (hyper)polarizabilities. NMR/directional UV-Vis/multi-system spectrum branches are still postponed. User-defined real-space functions are also not implemented; many branches run for periodic systems. See [doc/status.md](doc/status.md) for verification numbers, known differences and remaining gaps.
+**Status:** under active development. Most Multiwfn main-menu analyses are implemented. P5 now has excitation and spectral-line readers for Gaussian, ORCA, GAMESS-US/Firefly/BDF (excitations) and plain-text files, Lorentzian/Gaussian/pseudo-Voigt broadening, transition density matrix/NTO analysis, Delta_r, electric transition-dipole decomposition, IFCT/CTS, Mulliken transition charges, major MO transitions, the lambda index, ghost-hunter, complete hole-electron and density-polarization analyses, and DOS/PDOS/COHP/local DOS/photoelectron spectra and (hyper)polarizabilities. NMR, directional UV-Vis and multi-system spectra and the user-defined real-space functions are implemented as well; many branches run for periodic systems. See [doc/status.md](doc/status.md) for verification numbers, known differences and remaining gaps.
 
 **This is not the original Multiwfn.** It is an independent C++20 implementation of Multiwfn-compatible behavior, not a drop-in replacement: there is no interactive menu and no GUI with menus; plots and 3D views are drawn from the command line or Python.
 
@@ -30,7 +30,7 @@ Numbers in brackets are the corresponding Multiwfn main functions or menu option
 | Wavefunction I/O | Readers for `.wfn`, `.wfx`, `.fch`/`.fchk`, `.molden`/`.molden.input`, `.mwfn`; cube files |
 | Density | Electron density, spin density, gradient and Hessian, with EDF core density for ECP atoms as in the original |
 | Integrals | Overlap and dipole integrals, electronic ESP |
-| Real-space functions | Multiwfn functions 1–25 and 44 [3, 4, 5] |
+| Real-space functions | Multiwfn functions 1–25 and 44 [3, 4, 5]; the user-defined functions (100) with their functionals and kinetic energy densities, see [doc/user-functions.md](doc/user-functions.md); energetic information project [2000] |
 | Points and reports | Values at points; the all-properties report of a point or an atom [1] |
 | Integration grids | Lebedev–Laikov spherical grids, Becke atomic grids, whole-space integration [5] |
 | Lines, planes, grids | Line and plane profiles, 3D grids, cube export [3, 4, 5] |
@@ -50,7 +50,7 @@ Numbers in brackets are the corresponding Multiwfn main functions or menu option
 | SCF monitor | SCF convergence table of a Gaussian output, main function 100 option 6 (`scfmon`) |
 | Plots and 3D views | Curve, plane, scatter and matrix maps; molecules, isosurfaces, critical points and paths, molecular surfaces and basins (`python3 -m openmtf.viz`, [doc/viz.md](doc/viz.md)) |
 
-Not implemented: some branches of the spectra and excited-state analyses (main functions 11, 18), user-defined real-space functions, the interactive menu and a GUI with menus, and the branches listed under "Not implemented" in [doc/status.md](doc/status.md).
+Not implemented: some branches of the spectra and excited-state analyses (main functions 11, 18), the interactive menu and a GUI with menus, and the branches listed under "Not implemented" in [doc/status.md](doc/status.md).
 
 ## Input formats
 
@@ -60,7 +60,7 @@ Periodic systems (a file that carries a cell) are accepted by the real-space fun
 
 ## Build
 
-Requirements: CMake 3.24 or newer, a C++20 compiler with OpenMP (the reference build uses GCC 14), and optionally Python with its development headers for the bindings. Third-party dependencies (Eigen, libcint, Catch2, pybind11) are downloaded as pinned tarballs by CMake; nothing is installed outside the build directory.
+Requirements: CMake 3.24 or newer, a C++20 compiler with OpenMP (the reference build uses GCC 14), and optionally Python with its development headers for the bindings. Third-party dependencies (Eigen, libcint, libxc, Catch2, pybind11) are downloaded as pinned tarballs by CMake; nothing is installed outside the build directory.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -122,6 +122,8 @@ These follow Multiwfn.
 | Build and test | [doc/build.md](doc/build.md) | [doc/build.zh-CN.md](doc/build.zh-CN.md) |
 | Command line | [doc/cli.md](doc/cli.md) | [doc/cli.zh-CN.md](doc/cli.zh-CN.md) |
 | Python API | [doc/python.md](doc/python.md) | [doc/python.zh-CN.md](doc/python.zh-CN.md) |
+| User-defined functions | [doc/user-functions.md](doc/user-functions.md) | [doc/user-functions.zh-CN.md](doc/user-functions.zh-CN.md) |
+| Exchange-correlation functionals | [doc/functionals.md](doc/functionals.md) | [doc/functionals.zh-CN.md](doc/functionals.zh-CN.md) |
 | Plots and 3D views | [doc/viz.md](doc/viz.md) | [doc/viz.zh-CN.md](doc/viz.zh-CN.md) |
 | Verification status | [doc/status.md](doc/status.md) | [doc/status.zh-CN.md](doc/status.zh-CN.md) |
 
@@ -148,4 +150,4 @@ Multiwfn by Tian Lu was used as a compatibility and numerical reference during d
 
 See [UPSTREAM.md](UPSTREAM.md) for the reference provenance and [NOTICE](NOTICE) for the attribution summary.
 
-Third-party components keep their own licenses: [Eigen](https://eigen.tuxfamily.org) (MPL2), [libcint](https://github.com/sunqm/libcint) (BSD-3), [Catch2](https://github.com/catchorg/Catch2) (BSL-1.0), [pybind11](https://github.com/pybind/pybind11) (BSD-3).
+Third-party components keep their own licenses: [Eigen](https://eigen.tuxfamily.org) (MPL2), [libcint](https://github.com/sunqm/libcint) (BSD-3), [libxc](https://libxc.gitlab.io) (MPL2), [Catch2](https://github.com/catchorg/Catch2) (BSL-1.0), [pybind11](https://github.com/pybind/pybind11) (BSD-3).

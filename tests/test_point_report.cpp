@@ -68,7 +68,7 @@ TEST_CASE("non-default point report derivative branches agree with finite differ
   const auto w = read_wavefunction(f);
   const Vec3 p{0.4, -0.3, 0.2};
   const double h = 2e-4;
-  for (int fn : {2, 3, 9, 10, 13, 24, 25}) {
+  for (int fn : {2, 3, 9, 10, 11, 13, 24, 25}) {
     PointReportOptions opt;
     opt.iprintfunc = fn;
     opt.par.orbital = 0;

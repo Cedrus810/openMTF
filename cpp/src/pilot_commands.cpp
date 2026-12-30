@@ -193,7 +193,7 @@ Result<PointResult> run_point(const Wavefunction& w, std::vector<Vec3> points, d
 
 Result<FuncResult> run_func(const Wavefunction& w, std::vector<Vec3> points, double unit, int func,
                             const FuncParams& par, int nthreads) {
-  if (!is_standard_func(func)) throw std::invalid_argument("--func must be 1..25 or 44");
+  if (!is_real_space_func(func)) throw std::invalid_argument("--func must be 1..25, 44 or 100");
   for (auto& point : points)
     for (double& x : point) x *= unit;
   EvalOptions opt;
@@ -211,7 +211,7 @@ Result<FuncResult> run_func(const Wavefunction& w, std::vector<Vec3> points, dou
 
 Result<IntegrateCommandResult> run_integrate(const Wavefunction& w, int func, const FuncParams& par, int radpot,
                                              int sphpot, double radcut, int nthreads) {
-  if (!is_standard_func(func)) throw std::invalid_argument("--func must be 1..25 or 44");
+  if (!is_real_space_func(func)) throw std::invalid_argument("--func must be 1..25, 44 or 100");
   const MolecularGrid grid = becke_grid(w, radpot, sphpot, radcut, nthreads);
   EvalOptions opt;
   opt.nthreads = nthreads;

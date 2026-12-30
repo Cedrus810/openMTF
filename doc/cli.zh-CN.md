@@ -75,7 +75,7 @@ openmtf point <file> (--xyz X Y Z | --points-file F) [--unit bohr|angstrom] [--d
 
 ```
 openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstrom]
-              [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
+              [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:func (tools/api/check_consistency.py --write-generated) -->
@@ -89,6 +89,8 @@ openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstr
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | 仅 CLI |
@@ -115,13 +117,15 @@ openmtf func <file> --func N (--xyz X Y Z | --points-file F) [--unit bohr|angstr
 | 12 | 总 ESP | 25 | vdW 势 |
 | 13 | 约化密度梯度 RDG | 44 | 轨道密度 \|φ\|²（`--orbital k`） |
 
+`--func 100` 是用户自定义函数，用 `--user N` 选、用 `--user-par NAME=VALUE` 设参数，见 [user-functions.zh-CN.md](user-functions.zh-CN.md)。
+
 `--edr-d` 是函数 20 的长度尺度 *d*。`--esp-code` 选择原版两套 ESP 代码中的哪一套来算函数 12（默认 `libreta`，同 Multiwfn 主功能 3–5；`old` 同主功能 1）。
 
 ## 点报告
 
 ```
 openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--func N]
-                     [--orbital k] [--alie-decomp] [--json | --json-envelope | --json-legacy]
+                     [--orbital k] [--user N] [--user-par NAME=VALUE ...] [--alie-decomp] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:point-report (tools/api/check_consistency.py --write-generated) -->
@@ -131,6 +135,8 @@ openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--f
 | `--alie-decomp` | flag |  |  |  | `alie_decomp` |
 | `--atom` | integer | `0` |  |  | `atom` |
 | `--func` | integer | `1` |  |  | `func` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
 | `--unit` | enumeration bohr/angstrom | `bohr` |  |  | `unit` |
 | `--xyz` | vec3 |  | 按 `--unit` |  | `points` |
@@ -146,7 +152,7 @@ openmtf point-report <file> (--xyz X Y Z [--unit bohr|angstrom] | --atom N) [--f
 
 ```
 openmtf integrate <file> --func N [--radpot 75] [--sphpot 434] [--radcut 10] [--per-atom] [--orbital k]
-                  [--edr-d D] [--ref x,y,z[A]] [--nthreads N] [--json | --json-envelope | --json-legacy]
+                  [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt.txt] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
@@ -177,6 +183,8 @@ openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | 仅 CLI |
 | `--json-legacy` | flag |  |  |  | 仅 CLI |
@@ -190,13 +198,13 @@ openmtf intgrid   <file> [--radpot 75] [--sphpot 434] [--radcut 10] [--out intpt
 
 ```
 openmtf line  <file> --func N (--atoms a,b [--aug 1.5] | --points x1,y1,z1,x2,y2,z2[A]) [--unit bohr|angstrom]
-               [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
+               [--npts N] [--out line.txt] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf plane <file> --func N (--points "P1;P2;P3" | --atoms a,b,c | --axis xy|xz|yz --at V)
                [--unit bohr|angstrom] [--n 100,100] [--aug 4.5] [--parallel-atoms a,b,c --distance D --length L] [--out plane.txt]
-               [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
+               [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | --origin x,y,z --spacing d[,dy,dz] --n nx,ny,nz)
                [--unit bohr|angstrom] [--aug 6] [--cube out.cub] [--vti out.vti] [--vasp out.vasp] [--stats]
-               [--lengths a,b,c] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
+               [--lengths a,b,c] [--orbital k] [--edr-d D] [--ref x,y,z[A]] [--user N] [--user-par NAME=VALUE ...] [--esp-code libreta|old] [--nthreads N] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:line (tools/api/check_consistency.py --write-generated) -->
@@ -213,6 +221,8 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | 仅 CLI |
@@ -240,6 +250,8 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | 仅 CLI |
@@ -268,6 +280,8 @@ openmtf grid  <file> --func N (--quality low|medium|high | --counts nx,ny,nz | -
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
 | `--edr-d` | real | `0.85` | bohr |  | `edr_d` |
 | `--ref` | string | `0,0,0` | bohr |  | `ref` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--esp-code` | enumeration libreta/old | `libreta` |  |  | `esp_code` |
 | `--nthreads` | integer | `1` |  |  | `nthreads` |
 | `--json` | flag |  |  |  | 仅 CLI |
@@ -485,7 +499,7 @@ openmtf nbo <NBO-output> [--json | --json-envelope | --json-legacy]
 ## 激发态输出
 
 ```
-openmtf excitation <Gaussian/ORCA/plain-text-output> [--details] [--wfn FILE] [--state N] [--tdm] [--nto]
+openmtf excitation <Gaussian/ORCA/GAMESS/Firefly/BDF/plain-text-output> [--details] [--wfn FILE] [--state N] [--tdm] [--nto]
                   [--tdm-type 1|2] [--tdm-out tdmat.txt] [--nto-out NTO.mwfn]
                   [--delta-r] [--delta-r-out delta_r.txt] [--dipole-decomp]
                   [--transdip-out transdip.txt] [--trdip-out trdipcontri.txt]
@@ -582,7 +596,9 @@ openmtf excitation <Gaussian/ORCA/plain-text-output> [--details] [--wfn FILE] [-
 
 <!-- END GENERATED options:excitation -->
 
-从 Gaussian、ORCA 或 Multiwfn 纯文本激发态文件读取激发能、多重度、振子强度和 MO 对系数。`--details` 还会打印每个 MO 对。配合 `--wfn` 和 `--state`，可构造跃迁密度矩阵与 NTO（`--tdm`、`--nto`）、计算 Δr（`--delta-r`）、把电跃迁偶极分解为 MO 对/基函数/原子贡献（`--dipole-decomp`）、用重复的 `--frag` 运行 Mulliken IFCT/CTS（`--ifct`、`--cts`）、写出 Mulliken 原子跃迁电荷（`--transcharge`）、列出主要 MO 跃迁（`--major-transitions`）、计算 Λ 指标（`--lambda`）、运行基于格点的 ghost-hunter 分析（`--ghost-hunter`），并用外点电荷计算密度极化（`--density-polarization`，重复 `--charge x,y,z,q`；坐标为埃，电荷为 e）。JSON 包含数值结果，相应文本文件和可选 cube 作为产物写出。
+从 Gaussian、ORCA、GAMESS-US、Firefly、BDF 或 Multiwfn 纯文本激发态文件读取激发能、多重度、振子强度和 MO 对系数。GAMESS-US/Firefly 输出（`.gms`）可以同时作为 `--wfn`。GAMESS-US、Firefly、BDF 的闭壳层系数会换算到 Gaussian 的归一化（0.5）。BDF 只打印大于 `cthrd`（默认 0.1）的系数；它的激发态按打印顺序编号；用了对称性时，轨道按能量重新编号，`--wfn` 文件的轨道也须按能量排列，否则请用 C(1) 群计算。`--details` 还会打印每个 MO 对。配合 `--wfn` 和 `--state`，可构造跃迁密度矩阵与 NTO（`--tdm`、`--nto`）、计算 Δr（`--delta-r`）、把电跃迁偶极分解为 MO 对/基函数/原子贡献（`--dipole-decomp`）、用重复的 `--frag` 运行 Mulliken IFCT/CTS（`--ifct`、`--cts`）、写出 Mulliken 原子跃迁电荷（`--transcharge`）、列出主要 MO 跃迁（`--major-transitions`）、计算 Λ 指标（`--lambda`）、运行基于格点的 ghost-hunter 分析（`--ghost-hunter`），并用外点电荷计算密度极化（`--density-polarization`，重复 `--charge x,y,z,q`；坐标为埃，电荷为 e）。JSON 包含数值结果，相应文本文件和可选 cube 作为产物写出。
+
+限制性开壳层（ROHF）参考态通过共享空间轨道支持；β 电子可以跃迁到单占轨道，NTO 按 α、β 两套轨道写出。自旋翻转态分别保留左侧占据和右侧虚拟自旋块：可用 Δr、Λ、主要跃迁标签、空穴/电子、态间偶极、激发态自然轨道和密度极化。由自旋正交性，基态跃迁电/磁偶极和跃迁密度为零，因此 `--dipole-decomp` 报告零，密度极化贡献也为零。`--tdm`、`--nto` 及需要基态跃迁密度的分析会以明确错误拒绝自旋翻转态。JSON 贡献项含 `left_spin`、`right_spin`（0 = α+β，1 = α，2 = β）。
 
 `--state-dipoles` 给出各态及态与态之间的（跃迁）偶极矩（`transdipmom.txt`）、供 `openmtf polar --type sos` 使用的输入（`SOS.txt`）和每个态的总偶极矩（`dipmom.txt`）。`--dipole-type magnetic` 对它和 `--dipole-decomp` 都有效；`--state2 N` 分解 `--state` 与态 N 之间的偶极。`--natural-orbitals` 写出激发态的自然轨道。`--g-factor ecd|cpl` 由 Gaussian 或 ORCA 输出里的跃迁矩计算不对称因子，不需要 `--wfn`。
 
@@ -593,19 +609,23 @@ openmtf excitation <Gaussian/ORCA/plain-text-output> [--details] [--wfn FILE] [-
 ## 光谱
 
 ```
-openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|roa
+openmtf spectrum <Gaussian/ORCA/BDF/CP2K/纯文本文件> --type ir|raman|uv-vis|ecd|vcd|roa|nmr
                   [--broadening lorentzian|gaussian|pseudo-voigt] [--fwhm X] [--gaussian-weight 0.5]
                   [--scale X] [--shift X] [--points 3000] [--xlow X --xhigh X]
-                  [--unit cm-1|ev|nm|1000cm-1] [--rotatory-form length|velocity] [--roa-type 1-6]
+                  [--unit cm-1|ev|nm|1000cm-1|ppm] [--rotatory-form length|velocity] [--roa-type 1-6]
                   [--incident-frequency 1] [--curve-out spectrum_curve.txt] [--line-out spectrum_line.txt]
-                  [--transition-out transinfo.txt] [--json | --json-envelope | --json-legacy]
+                  [--transition-out transinfo.txt] [--uv-direction 0-7] [--uv-vector X,Y,Z]
+                  [--contributions --contribution-threshold X] [--contribution-out spectrum_contributions.txt]
+                  [--element E] [--shift-mode shielding|reference|scaling] [--reference X] [--slope X]
+                  [--intercept X] [--degeneracy X] [--weight X] [--mix FILE=WEIGHT ...] [--no-normalize-mix]
+                  [--curve-all-out curveall.txt] [--json | --json-envelope | --json-legacy]
 ```
 
 <!-- BEGIN GENERATED options:spectrum (tools/api/check_consistency.py --write-generated) -->
 
 | 选项 | 类型 | 默认值 | 单位 | 序号 | Python |
 |---|---|---|---|---|---|
-| `--type` | enumeration ir/raman/uv-vis/ecd/vcd/roa，必填 |  |  |  | `type` |
+| `--type` | enumeration ir/raman/uv-vis/ecd/vcd/roa/nmr，必填 |  |  |  | `type` |
 | `--broadening` | enumeration lorentzian/gaussian/pseudo-voigt |  |  |  | `broadening` |
 | `--fwhm` | real |  |  |  | `fwhm` |
 | `--gaussian-weight` | real | `0.5` |  |  | `gaussian_weight` |
@@ -614,7 +634,22 @@ openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|
 | `--points` | integer | `3000` |  |  | `points` |
 | `--xlow` | real |  |  |  | `xlow` |
 | `--xhigh` | real |  |  |  | `xhigh` |
-| `--unit` | enumeration cm-1/ev/nm/1000cm-1 |  |  |  | `unit` |
+| `--unit` | enumeration cm-1/ev/nm/1000cm-1/ppm |  |  |  | `unit` |
+| `--uv-direction` | integer 0/1/2/3/4/5/6/7 | `0` |  |  | `uv_direction` |
+| `--uv-vector` | string | `1,0,0` |  |  | `uv_vector` |
+| `--contributions` | flag |  |  |  | `contributions` |
+| `--contribution-threshold` | real | `0` |  |  | `contribution_threshold` |
+| `--contribution-out` | string | `spectrum_contributions.txt` |  |  | `contribution_out` |
+| `--element` | string |  |  |  | `element` |
+| `--shift-mode` | enumeration shielding/reference/scaling | `shielding` |  |  | `shift_mode` |
+| `--reference` | real | `0` |  |  | `reference` |
+| `--slope` | real | `1` |  |  | `slope` |
+| `--intercept` | real | `0` |  |  | `intercept` |
+| `--degeneracy` | real | `0.05` |  |  | `degeneracy` |
+| `--weight` | real | `1` |  |  | `weight` |
+| `--mix` | string |  |  |  | `mix` |
+| `--no-normalize-mix` | flag |  |  |  | `no_normalize_mix` |
+| `--curve-all-out` | string | `curveall.txt` |  |  | `curve_all_out` |
 | `--rotatory-form` | enumeration length/velocity | `velocity` |  |  | `rotatory_form` |
 | `--roa-type` | integer 1/2/3/4/5/6 | `2` |  |  | `roa_type` |
 | `--incident-frequency` | integer | `1` |  |  | `incident_frequency` |
@@ -627,7 +662,7 @@ openmtf spectrum <Gaussian/ORCA/plain-text-file> --type ir|raman|uv-vis|ecd|vcd|
 
 <!-- END GENERATED options:spectrum -->
 
-从 Gaussian、ORCA 或 Multiwfn 纯文本文件读取谱线，并用 Lorentzian、Gaussian 或 pseudo-Voigt 函数展宽。振动光谱使用 cm^-1；电子光谱可使用 eV、nm 或 1000 cm^-1。命令写出采样曲线、离散谱线和跃迁表。NMR、方向 UV-Vis、多体系混合和单跃迁贡献导出尚未实现。
+从 Gaussian、ORCA、BDF、CP2K 或 Multiwfn 纯文本文件读取谱线，并用 Lorentzian、Gaussian 或 pseudo-Voigt 函数展宽。振动光谱使用 cm^-1；电子光谱可使用 eV、nm 或 1000 cm^-1；NMR 使用 ppm。`--uv-direction` 选择 Cartesian 分量或任意向量偏振的 UV-Vis。`--contributions` 写出总曲线及通过 `--contribution-threshold` 筛选的逐跃迁贡献列。重复 `--mix FILE=WEIGHT` 可加入加权混合体系；`curveall.txt` 保存各体系曲线。
 
 ## 态密度
 
@@ -957,7 +992,7 @@ openmtf gridproc <grid-file> --option 0-20 [--value V] [--value2 V] [--range a,b
 
 ```
 openmtf topo <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
-             actions: --func N --orbital k --iri-type 1|2 --set name=value --restore-defaults
+             actions: --func N --orbital k --user N --user-par NAME=VALUE --iri-type 1|2 --set name=value --restore-defaults
              --search-atoms LIST --search-frags L1 L2 --search 2|3|4|5 --start x,y,z[,A] --start-atoms i[,j]
              --start-file F --sphere center|all|LIST --paths 8|9 --summary --cp-summary b|a --cps-full --cps-txt
              --load-cps F --add-cp x,y,z,type --delete-cps MODE[:ARGS] --cpprop N --paths-summary --path-detail N
@@ -971,6 +1006,8 @@ openmtf topo <file> [actions ...] [--nthreads N] [--json | --json-envelope | --j
 |---|---|---|---|---|---|
 | `--func` | integer |  |  |  | `func` |
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
+| `--user` | integer |  |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--iri-type` | integer |  |  |  | `iri_type` |
 | `--set` | string |  |  |  | `set` |
 | `--restore-defaults` | flag |  |  |  | `restore_defaults` |
@@ -1018,6 +1055,7 @@ Python 中 `openmtf.run("topo", path, search=2, summary=True)` 按关键字的�
 ```
 openmtf basin <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
               actions: --method 1|2|3 --minima --clus-value PCT --clus-dist N --lowval 1|2|3 --orbital k
+              --user N --user-par NAME=VALUE
               --grid-mode 1-8|11 --grid-ext 1:D|2:S|3:ISO --spacing D --counts nx,ny,nz --origin x,y,z --step dx,dy,dz
               --center x,y,z|aI[,aJ] --lengths a,b,c --gen FUNC --regen --load --cluster LIST --info --info-nosort
               --measure SPEC --attfile 1-4 --cubes a|LIST:IGRID|b:MONO:DI|c:LIST:VAL --export
@@ -1036,6 +1074,8 @@ openmtf basin <file> [actions ...] [--nthreads N] [--json | --json-envelope | --
 | `--clus-dist` | integer |  |  |  | `clus_dist` |
 | `--lowval` | integer |  |  |  | `lowval` |
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
+| `--user` | integer |  |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--grid-mode` | integer |  |  |  | `grid_mode` |
 | `--grid-ext` | string |  |  |  | `grid_ext` |
 | `--spacing` | real |  |  |  | `spacing` |
@@ -1082,7 +1122,7 @@ Multiwfn 主功能 17（`--aim-charges`、`--aim-di` 对应 7 → 14、9 → 12�
 
 ```
 openmtf surface <file> [actions ...] [--nthreads N] [--json | --json-envelope | --json-legacy]
-                actions: --orbital k --surface 1:ISO|2:FUNC:ISO|5:LIST|6:LIST|10:CUBE:ISO --mapped N[:ARG]
+                actions: --orbital k --user N --user-par NAME=VALUE --surface 1:ISO|2:FUNC:ISO|5:LIST|6:LIST|10:CUBE:ISO --mapped N[:ARG]
                 --spacing D --vdw-scale S --toggle-elim [CRIT] --nbisec N --analyze --analyze-nomap --surf-cube
                 --extrema-txt --extrema-pdb --discard-min lo,hi|d --discard-max lo,hi|d --vtx-pdb [S]
                 --vtx-pdb-conect [S] --vtx-txt --vtx-pqr --area-range FRAG;lo,hi;n[;unit] --dist SPEC
@@ -1096,6 +1136,8 @@ openmtf surface <file> [actions ...] [--nthreads N] [--json | --json-envelope | 
 | 选项 | 类型 | 默认值 | 单位 | 序号 | Python |
 |---|---|---|---|---|---|
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
+| `--user` | integer |  |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--surface` | string |  |  |  | `surface` |
 | `--mapped` | string |  |  |  | `mapped` |
 | `--spacing` | real |  |  |  | `spacing` |
@@ -1368,7 +1410,8 @@ openmtf other <file> --actions "A;B;..." [--nthreads N] [--json | --json-envelop
 ```
 openmtf fuzzy <file> --task N [--partition 1-5] [--pbc-spacing S] [--fom-mayer T] [--pbc-partition-spacing S]
                 [--radius -1|1|2|3|4] [--radius-set Z,R] [--becke-iter N] [--aom-grid 1|2] [--atoms LIST]
-                [--flu-ref Z1,Z2,V] [--func N] [--orbital k] [--frag1 LIST] [--frag2 LIST] [--ring LIST] [--set LIST]
+                [--flu-ref Z1,Z2,V] [--func N] [--orbital k]
+                [--user N] [--user-par NAME=VALUE ...] [--frag1 LIST] [--frag2 LIST] [--ring LIST] [--set LIST]
                 [--orbitals LIST] [--info 1|2|3] [--free Z=path] [--to-file] [--atomwfn DIR] [--atmrad DIR]
                 [--all-orbitals] [--ispecial2] [--radpot N] [--sphpot N] [--radcut R] [--no-auto-grid]
                 [--no-files] [--nthreads N] [--json | --json-envelope | --json-legacy]
@@ -1390,6 +1433,8 @@ openmtf fuzzy <file> --task N [--partition 1-5] [--pbc-spacing S] [--fom-mayer T
 | `--atoms` | string |  |  |  | `atoms` |
 | `--flu-ref` | string |  |  |  | `flu_ref` |
 | `--func` | integer | `1` |  |  | `func` |
+| `--user` | integer | `0` |  |  | `user` |
+| `--user-par` | string |  |  |  | `user_par` |
 | `--orbital` | integer |  |  | 从 1 起 | `orbital` |
 | `--frag1` | string |  |  |  | `frag1` |
 | `--frag2` | string |  |  |  | `frag2` |

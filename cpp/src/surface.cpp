@@ -380,7 +380,8 @@ struct SurfImpl {
           v(static_cast<Eigen::Index>(p)) = ((di - ri) / ri + (de - re) / re) * kB2A;
         }
         return v;
-      default: throw Unsupported("mapped function " + std::to_string(imapfunc) + " (user-defined/external/pair density)");
+      case -1: return evaluate(w, Func::User, pts, s.mapped_par_, eo);
+      default: throw Unsupported("mapped function " + std::to_string(imapfunc) + " (external/pair density)");
     }
   }
 
@@ -460,10 +461,12 @@ std::string Surface::set_surface(int type, double isovalue, int func, const Func
 }
 
 std::string Surface::set_mapped(int imapfunc, const std::vector<std::pair<std::string, double>>& charges, double edr_d, int edr_n,
-                                double edr_start, double edr_inc) {
+                                double edr_start, double edr_inc, const FuncParams& par) {
   std::ostringstream o;
   if (imapfunc_ == 3)
     for (size_t i = 0; i < w_.atoms.size(); ++i) chg_[i] = w_.atoms[i].nuclear_charge;  // restore nuclear charges
+  if (imapfunc == -1 && !is_user_function(par.user.id)) throw std::invalid_argument("mapped function -1 needs a user-defined function");
+  mapped_par_ = par;
   imapfunc_ = imapfunc;
   if (imapfunc == 0) {
     grdspc_ = 0.2;

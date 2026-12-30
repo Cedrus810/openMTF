@@ -16,6 +16,7 @@ Third-party libraries are not installed by hand. CMake downloads pinned tarballs
 |---|---|---|
 | [Eigen](https://eigen.tuxfamily.org) | 3.4.0 | dense matrices and solvers |
 | [libcint](https://github.com/sunqm/libcint) | 6.1.2 | one-electron integrals |
+| [libxc](https://libxc.gitlab.io) | 7.0.0 | exchange-correlation functionals ([functionals.md](functionals.md)) |
 | [pybind11](https://github.com/pybind/pybind11) | 3.0.1 | Python module |
 | [Catch2](https://github.com/catchorg/Catch2) | 3.7.1 | unit tests |
 
@@ -65,7 +66,7 @@ VTK support.
 
 ## Offline build
 
-Download the four tarballs listed in `cmake/deps.cmake` (file names `eigen-3.4.0.tar.gz`, `v6.1.2.tar.gz`, `v3.0.1.tar.gz`, `v3.7.1.tar.gz`) into one directory and set `-DOPENMTF_DEPS_DIR=<directory>`. The hash check is the same as for a download.
+Download the five tarballs listed in `cmake/deps.cmake` (file names `eigen-3.4.0.tar.gz`, `v6.1.2.tar.gz`, `libxc-7.0.0.tar.gz`, `v3.0.1.tar.gz`, `v3.7.1.tar.gz`) into one directory and set `-DOPENMTF_DEPS_DIR=<directory>`. The hash check is the same as for a download.
 
 ## Tests
 

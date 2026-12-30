@@ -10,3 +10,7 @@ reference provenance and the Multiwfn papers that should be cited when
 publishing research with openMTF.
 
 Third-party dependencies retain their own licenses.
+
+openMTF binaries contain libxc 7.0.0 (https://libxc.gitlab.io), unmodified,
+under the Mozilla Public License 2.0. Its source code is available at
+https://gitlab.com/libxc/libxc/-/archive/7.0.0/libxc-7.0.0.tar.gz.

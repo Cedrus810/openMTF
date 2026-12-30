@@ -17,6 +17,7 @@
 #include "krout.hpp"
 #include "minpack.hpp"
 #include "unitsphere.hpp"
+#include "ked.hpp"
 #include "orbeval.hpp"
 #include "str2arr.hpp"
 #include "openmtf/density.hpp"
@@ -31,6 +32,7 @@
 #include "openmtf/weak.hpp"
 #include "openmtf/io.hpp"
 #include "openmtf/modwfn.hpp"
+#include "openmtf/orbtools.hpp"
 
 namespace openmtf {
 
@@ -67,13 +69,20 @@ std::vector<std::string> split(const std::string& s, char c) {
 }
 
 
-/// selfunc_interface(1, ifunc) answer: "N" or "N:K" (K = orbital of functions 4/44, negative = beta as the original)
+/// selfunc_interface(1, ifunc) answer: "N", "N:K" (K = orbital of functions 4/44, negative = beta as the original) or
+/// "100:ID[:NAME=VALUE...]" (user-defined function)
 FuncParams select_function(const Wavefunction& w, const std::string& v, int& ifunc) {
   FuncParams par;
   par.esp_code = EspCode::Old;  // a fresh session has not initialized LIBRETA
   const size_t c = v.find(':');
   ifunc = std::stoi(v.substr(0, c));
-  if (!is_standard_func(ifunc)) throw std::invalid_argument("unsupported real space function " + v);
+  if (!is_real_space_func(ifunc)) throw std::invalid_argument("unsupported real space function " + v);
+  if (ifunc == static_cast<int>(Func::User)) {  // "100:ID[:NAME=VALUE...]"
+    const auto f = split(v, ':');
+    if (f.size() < 2) throw std::invalid_argument("function 100 needs the user-defined function: 100:ID[:NAME=VALUE...]");
+    par.user.id = std::stoi(f[1]);
+    for (size_t i = 2; i < f.size(); ++i) set_user_parameter(par, f[i]);
+  }
   if (ifunc == 4 || ifunc == 44) {
     int k = c == std::string::npos ? 1 : std::stoi(v.substr(c + 1));
     if (k < 0 && w.basis && w.kind != WfnKind::RestrictedSD) k = -k + w.basis->nbasis();
@@ -1105,112 +1114,139 @@ std::string fukui_shannon_text(const Wavefunction& w, const std::string& path2, 
   return o;
 }
 
+namespace {
+
+/// gencalchessmat(ider, ...) of a function without analytic derivatives, at many points: value, gradient (order >= 1)
+/// and Laplacian (order 2) by central differences
+struct SampledFunction {
+  Eigen::VectorXd value, laplacian;
+  Eigen::MatrixX3d gradient;
+  void scale(double f) { value *= f, laplacian *= f, gradient *= f; }
+};
+SampledFunction sample_function(const Wavefunction& w, Func f, const FuncParams& par, const std::vector<Vec3>& pts, int order,
+                                const EvalOptions& eo) {
+  constexpr double diff = 8e-4, denom = 2 * diff;
+  auto shifted = [&](int c, double step) {
+    std::vector<Vec3> q = pts;
+    for (Vec3& p : q) p[static_cast<size_t>(c)] += step;
+    return evaluate(w, f, q, par, eo);
+  };
+  SampledFunction r;
+  r.value = evaluate(w, f, pts, par, eo);
+  if (order >= 1) {
+    r.gradient.resize(r.value.size(), 3);
+    for (int c = 0; c < 3; ++c) r.gradient.col(c) = (shifted(c, diff) - shifted(c, -diff)) / denom;
+  }
+  if (order >= 2) {
+    r.laplacian = Eigen::VectorXd::Zero(r.value.size());
+    for (int c = 0; c < 3; ++c)
+      r.laplacian += (shifted(c, 2 * diff) - 2 * r.value + shifted(c, -2 * diff)) / (denom * denom);
+  }
+  return r;
+}
+
+double energy_information(int info, const SampledFunction& e, const SampledFunction& e0, Eigen::Index i) {
+  const double v = e.value(i);
+  switch (info) {
+    case 1: return -v * std::log(v);
+    case 2: return e.gradient.row(i).squaredNorm() / v;
+    case 3: return -e.laplacian(i) * std::log(v);
+    case 4: return v * std::log(v / e0.value(i));
+    case 5: return v * (e.gradient.row(i) / v - e0.gradient.row(i) / e0.value(i)).squaredNorm();
+    default: return e.laplacian(i) * std::log(v / e0.value(i));
+  }
+}
+
+}  // namespace
+
+std::string energy_information_text(const Wavefunction& w, const EnergyInfoOptions& opt, std::map<std::string, std::string>* files,
+                                    int nthreads) {
+  static const std::map<int, int> user_functions{{1, 11}, {3, 68}, {4, 1000}, {5, 5}, {6, 114}, {7, 69}, {-7, -69}};
+  if (opt.info < 1 || opt.info > 6) throw std::invalid_argument("energy information: type must be 1..6");
+  FuncParams par = opt.par;
+  Func f = Func::User;
+  if (opt.density == 2) f = Func::KineticK;
+  else if (opt.density == -2) f = Func::KineticG;
+  else if (const auto it = user_functions.find(opt.density); it != user_functions.end()) par.user.id = it->second;
+  else throw std::invalid_argument("energy information: energy density must be 1..7, -2 or -7");
+  const bool relative = opt.info >= 4;
+  if (relative && !opt.reference) throw std::invalid_argument("energy information 4-6 needs the reference state");
+  if (w.cell.dims > 0 && (opt.grid.empty() || opt.scaled))
+    throw std::invalid_argument("energy information: the Becke integration does not support periodic systems");
+  const int order = opt.info == 1 || opt.info == 4 ? 0 : opt.info == 2 || opt.info == 5 ? 1 : 2;
+  EvalOptions eo;
+  eo.nthreads = nthreads;
+
+  std::string o;
+  GridSpec gs;
+  if (!opt.grid.empty()) gs = setgrid_from(w, opt.grid, 6.0, o);
+  double norm = 1, norm0 = 1;
+  MolecularGrid g;
+  if (opt.grid.empty() || opt.scaled) {
+    g = becke_grid(w, 75, 434, 10.0, nthreads);
+    o += grid_header(g);
+  }
+  auto integral = [&](const Wavefunction& x) {
+    const Eigen::VectorXd v = evaluate(x, f, g.pts, par, eo);
+    double t = 0;
+    for (size_t i = 0; i < g.pts.size(); ++i) t += v(static_cast<Eigen::Index>(i)) * g.w_grid[i] * g.w_becke[i];
+    return t;
+  };
+  if (opt.scaled) {
+    o += " Calculating integral of energy density over whole space...\n";
+    norm = integral(w);
+    o += " Integral of present system:" + detail::fmt_1PE(norm, 20, 10, 2) + "\n";
+    if (relative) {
+      norm0 = integral(*opt.reference);
+      o += " Integral of reference system:" + detail::fmt_1PE(norm0, 20, 10, 2) + "\n";
+    }
+    o += " \n Start formal calculation\n";
+  }
+  auto evaluate_information = [&](const std::vector<Vec3>& pts) {
+    SampledFunction e = sample_function(w, f, par, pts, order, eo), e0;
+    if (relative) e0 = sample_function(*opt.reference, f, par, pts, std::min(order, 1), eo);
+    if (opt.scaled) e.scale(1 / norm), e0.scale(1 / norm0);
+    Eigen::VectorXd r(e.value.size());
+    for (Eigen::Index i = 0; i < r.size(); ++i) r(i) = energy_information(opt.info, e, e0, i);
+    return r;
+  };
+
+  if (!opt.grid.empty()) {
+    std::vector<Vec3> pts;
+    pts.reserve(static_cast<size_t>(gs.nx) * static_cast<size_t>(gs.ny) * static_cast<size_t>(gs.nz));
+    for (int k = 0; k < gs.nz; ++k)
+      for (int j = 0; j < gs.ny; ++j)
+        for (int i = 0; i < gs.nx; ++i) pts.push_back(gs.point(i, j, k));
+    const Eigen::VectorXd v = evaluate_information(pts);
+    if (files) (*files)["ITA.cub"] = cube_text(w, gs, v);
+    return o + " Exporting ITA.cub in current folder\n Done!\n";
+  }
+  const Eigen::VectorXd v = evaluate_information(g.pts);
+  std::vector<double> center(static_cast<size_t>(w.natoms()), 0.0);
+  for (size_t i = 0; i < g.pts.size(); ++i)
+    center[static_cast<size_t>(g.atom[i])] += v(static_cast<Eigen::Index>(i)) * g.w_grid[i] * g.w_becke[i];
+  double total = 0;
+  for (int i = 0; i < w.natoms(); ++i) {
+    const double c = center[static_cast<size_t>(i)];
+    total += c;
+    o += processing(w, i) + " Contribution of center" + fmt_I(i + 1, 6) + ":" + detail::fmt_1PE(c, 20, 10, 2) + "\n";
+  }
+  return o + " Note: The center contributions correspond to Becke partition\n\n Result is" + detail::fmt_1PE(total, 20, 10, 2) + "\n";
+}
+
 std::string kinetic_functionals_text(const Wavefunction& w, int nthreads) {
   if (w.cell.dims > 0) throw std::invalid_argument("1000 -> 92 does not support periodic systems");
-  constexpr double C_TF = 4.557799872;
   const double nelec = w.n_electrons();
   const MolecularGrid g = becke_grid(w, 75, 434, 10.0, nthreads);
   std::string o = grid_header(g);
   const detail::OccupiedOrbitals occ(w);
-  const int nmo = w.nmo();
-  const float f0187 = 0.187f, f1em8 = 1e-8f;  // single-precision literals of the original
   std::vector<std::array<double, 25>> val(g.pts.size());
 #pragma omp parallel for num_threads(nthreads) schedule(dynamic, 256)
   for (long ip = 0; ip < static_cast<long>(g.pts.size()); ++ip) {
     Eigen::MatrixXd G, Phi, tmp;
     detail::gtf_block(w, g.pts[static_cast<size_t>(ip)], 1, -40.0, G);
     occ.eval(w, G, Phi, tmp);
-    double rho[3] = {0, 0, 0}, gr[3][3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};  // gr[spin][xyz]
-    for (int i = 0; i < nmo; ++i) {
-      const double oc = w.occ[static_cast<size_t>(i)];
-      if (oc == 0) continue;
-      const double v = Phi(i, 0);
-      const Spin s = w.spin[static_cast<size_t>(i)];
-      if (s == Spin::AlphaBeta) {
-        const double t = oc / 2;
-        rho[1] += t * v * v;
-        rho[2] += t * v * v;
-        for (int d = 0; d < 3; ++d) gr[1][d] += t * v * Phi(i, d + 1), gr[2][d] += t * v * Phi(i, d + 1);
-      } else if (s == Spin::Alpha) {
-        rho[1] += oc * v * v;
-        for (int d = 0; d < 3; ++d) gr[1][d] += oc * v * Phi(i, d + 1);
-      } else {
-        rho[2] += oc * v * v;
-        for (int d = 0; d < 3; ++d) gr[2][d] += oc * v * Phi(i, d + 1);
-      }
-    }
-    for (auto& r : gr)
-      for (double& x : r) x *= 2;
-    if (w.has_edf()) {
-      const detail::EdfValue e = detail::edf_at(w, g.pts[static_cast<size_t>(ip)], 1);
-      rho[1] += e.v / 2;
-      rho[2] += e.v / 2;
-      for (int d = 0; d < 3; ++d) gr[1][d] += e.g[d] / 2, gr[2][d] += e.g[d] / 2;
-    }
-    rho[0] = rho[1] + rho[2];
-    for (int d = 0; d < 3; ++d) gr[0][d] = gr[1][d] + gr[2][d];
-    double rg[3] = {0, 0, 0}, rgs[3] = {0, 0, 0};
-    if (rho[0] != 0) {
-      for (int i = 0; i < 3; ++i) {
-        rg[i] = std::sqrt(gr[i][0] * gr[i][0] + gr[i][1] * gr[i][1] + gr[i][2] * gr[i][2]) / std::pow(rho[i], 4.0 / 3.0);
-        rgs[i] = 0.161620459673995 * rg[i];
-      }
-    }
-    std::array<double, 25> K{};
-    for (int i = 0; i < nmo; ++i)
-      K[2] += w.occ[static_cast<size_t>(i)] * (Phi(i, 1) * Phi(i, 1) + Phi(i, 2) * Phi(i, 2) + Phi(i, 3) * Phi(i, 3));
-    K[2] /= 2;
-    double tf[3];
-    for (int i = 1; i <= 2; ++i) tf[i] = C_TF * std::pow(rho[i], 5.0 / 3.0);
-    tf[0] = tf[1] + tf[2];
-    K[3] = tf[0];
-    for (int i = 1; i <= 2; ++i) K[4] += (gr[i][0] * gr[i][0] + gr[i][1] * gr[i][1] + gr[i][2] * gr[i][2]) / 8 / rho[i];
-    const double c13 = 1.0 / 3.0, c23 = 2.0 / 3.0, cr2 = std::pow(2.0, 1.0 / 3.0);
-    for (int i = 1; i <= 2; ++i) {
-      const double r = rg[i], r2 = r * r, t = tf[i];
-      K[5] += t * (1 + 1.0 / (72 * C_TF) * r2);
-      K[6] += t * (1 + 1.0 / (40 * C_TF) * r2);
-      K[7] += t * (1 + 1.0 / (8 * C_TF) * r2);
-      K[8] += t * (1 + 1.067 / (72 * C_TF) * r2);
-      K[9] += t * (1 + 0.313 / std::pow(nelec, c13) - static_cast<double>(f0187) / std::pow(nelec, c23));
-      {
-        const double s2 = rgs[i] / cr2;
-        const double t2 = (gr[i][0] * gr[i][0] + gr[i][1] * gr[i][1] + gr[i][2] * gr[i][2]) / rho[i] / 72;
-        K[10] += t + t2 / (1 + std::pow(s2, 6));
-      }
-      {
-        const double a1 = 0.95, a2 = 14.28111, a3 = -19.57962, b1 = -0.05, b2 = 9.99802, b3 = 2.96085;
-        const double xt = r2 / (72 * C_TF);
-        const double t1 = 9 * b3 * std::pow(xt, 4) + a3 * std::pow(xt, 3) + a2 * xt * xt + a1 * xt + 1;
-        const double tt2 = b3 * std::pow(xt, 3) + b2 * xt * xt + b1 * xt + 1;
-        K[11] += t * (t1 / tt2);
-      }
-      K[12] += t * (1 + 0.0044188 * r2 / (1 + 0.0253 * r * std::asinh(r)));
-      K[13] += t * (1 + 1.0 / (72 * C_TF) * r2 + 0.00187 * r);
-      K[14] += t * (1 + 1.0 / (72 * C_TF) * r2 + 0.0245 * r / (1 + std::pow(2.0, 5.0 / 3.0) * r));
-      K[15] += t * (1 + 0.0055 * r2 / (1 + 0.0253 * r * std::asinh(r)) - 0.072 * r / (1 + std::pow(2.0, 5.0 / 3.0) * r));
-      K[16] += t * (1 + 0.0039 * r2 / (1 + 0.004 * r2));
-      K[17] += t * (1 + 0.00403 * r2 / std::pow(1 + 0.007 * r2, 4.0 / 5.0));
-      K[18] += t * (1 + 0.00132327 * r2 * (1.0 + 0.861504 * r) / (1.0 + 0.044286 * r2));
-      {
-        const double s2 = rgs[i] / cr2;
-        K[19] += t * std::pow(1 + 1.296 * s2 * s2 + 14 * std::pow(s2, 4) + 0.2 * std::pow(s2, 6), 1.0 / 15.0);
-        const double a1 = 0.19645, a2 = 0.2743, a3 = 0.1508, a4 = 0.004, bt = 7.7956;
-        const double t1 = 1 + a1 * s2 * std::asinh(bt * s2) + (a2 - a3 * std::exp(-100 * s2 * s2)) * s2 * s2;
-        const double tt2 = 1 + a1 * s2 * std::asinh(bt * s2) + a4 * std::pow(s2, 4);
-        K[20] += t * (t1 / tt2);
-        const double btmp = 0.024974, b2_ = (static_cast<double>(f1em8) + 0.1234) / btmp, b4 = 29.790, b6 = 22.417, b8 = 12.119,
-                     b10 = 1570.1, b12 = 55.944;
-        // LG94: the original writes a6*rgs2*6 instead of a6*rgs2**6 (bug); openMTF uses rgs2**6 (see the P6-R ledger)
-        const double u1 = 1 + b2_ * s2 * s2 + b4 * std::pow(s2, 4) + b6 * std::pow(s2, 6) + b8 * std::pow(s2, 8) +
-                          b10 * std::pow(s2, 10) + b12 * std::pow(s2, 12);
-        const double u2 = 1 + static_cast<double>(f1em8) * s2 * s2;
-        K[21] += t * (std::pow(u1, btmp) / u2);
-      }
-      K[22] += t * (r2 / (8 * C_TF) + 1 - 1.412 / std::pow(nelec, c13));
-      K[23] += t * (r2 / (8 * C_TF) + (1 - 2.0 / nelec) * (1 - 1.303 / std::pow(nelec, c13) + 0.029 / std::pow(nelec, c23)));
-    }
-    val[static_cast<size_t>(ip)] = K;  // K[24] (GEA4) needs second derivatives, which KEDall skips with iKEDsel = 0
+    val[static_cast<size_t>(ip)] = detail::kinetic_energy_densities(w, g.pts[static_cast<size_t>(ip)], Phi, nelec, false, 0);
   }
   std::array<double, 25> in{};
   for (size_t i = 0; i < g.pts.size(); ++i) {
@@ -3035,6 +3071,31 @@ std::string other_session(const std::string& path, const std::vector<std::string
       o += fukui_shannon_text(w, val, files, nthreads);
     } else if (key == "ked") {  // 1000 -> 92
       o += kinetic_functionals_text(w, nthreads);
+    } else if (key == "energy-info") {  // 2000
+      const auto v = split(val, '|'), first = split(v.at(0), ',');
+      EnergyInfoOptions e;
+      e.info = std::stoi(first.at(0));
+      e.density = std::stoi(first.at(1));
+      if (first.size() > 2 && first[2] != "scaled") throw std::invalid_argument("energy-info: INFO,DENSITY[,scaled]");
+      e.scaled = first.size() > 2;
+      Wavefunction reference;
+      for (size_t i = 1; i < v.size(); ++i) {
+        const size_t eq = v[i].find('=');
+        const std::string name = v[i].substr(0, eq), text = eq == std::string::npos ? "" : v[i].substr(eq + 1);
+        if (name == "promol") {
+          reference = w;
+          o += promolecular_wavefunction(reference, text, true);
+          e.reference = &reference;
+        } else if (name == "ref") {
+          reference = read_wavefunction(text);
+          e.reference = &reference;
+        } else if (name == "grid") {
+          e.grid = text;
+        } else {
+          set_user_parameter(e.par, v[i]);
+        }
+      }
+      o += energy_information_text(w, e, files, nthreads);
     } else if (key == "intpt") {  // 1000 -> 93: y|n (Becke weights)
       o += becke_points_text(w, val == "y", files, nthreads);
     } else if (key == "atmrad") {  // 1000 -> 14: <input without extension>.rad next to the input file

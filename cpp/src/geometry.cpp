@@ -21,6 +21,7 @@
 #include "pbc.hpp"
 #include "basis_tools.hpp"
 #include "gtf_build.hpp"
+#include "gtf_integrals.hpp"
 #include "openmtf/gtf.hpp"
 #include "openmtf/weak.hpp"
 
@@ -1435,14 +1436,31 @@ std::string geom_align(Wavefunction& w, int what, const std::vector<int>& atoms,
   } else if (what == 7) {  // get_dipole_moment (sub.f90:5011): electronic part -sum(D * Ptot) + nuclear charges
     if (w.gtf.prims.empty())
       return " Error: Wavefunction information is not provided by your input file, this function does not work!\n";
-    if (!w.basis) throw Unsupported("26 -> 2 -> 7 without a basis-function layer needs GTF dipole integrals (Dprim), not implemented yet");
     o += " Calculating electric dipole moment integral matrix...\n";
-    const auto D = dipole(*w.basis, w.atoms, Vec3{0, 0, 0});
-    const Eigen::MatrixXd Pm = density_matrix(w, Spin::AlphaBeta);
+    const int np = w.nprims();
+    Eigen::MatrixXd Pm = Eigen::MatrixXd::Zero(np, np);
+    if (w.basis) {
+      Pm = density_matrix(w, Spin::AlphaBeta);
+    } else {
+      for (int k = 0; k < w.nmo(); ++k) {
+        const double oc = w.occ[static_cast<size_t>(k)];
+        if (oc == 0.0) continue;
+        Pm.noalias() += oc * w.gtf.coef.row(k).transpose() * w.gtf.coef.row(k);
+      }
+    }
     for (int c = 0; c < 3; ++c) {
       double ele = 0;
-      for (Eigen::Index j = 0; j < Pm.cols(); ++j)
-        for (Eigen::Index i = 0; i < Pm.rows(); ++i) ele += -D[static_cast<size_t>(c)](i, j) * Pm(i, j);
+      if (w.basis) {
+        const auto D = dipole(*w.basis, w.atoms, Vec3{0, 0, 0});
+        for (Eigen::Index j = 0; j < Pm.cols(); ++j)
+          for (Eigen::Index i = 0; i < Pm.rows(); ++i) ele += -D[static_cast<size_t>(c)](i, j) * Pm(i, j);
+      } else {
+        for (int j = 0; j < np; ++j)
+          for (int i = 0; i <= j; ++i) {
+            const double term = detail::gtf_dipole(w, i, j)[static_cast<size_t>(c)] * Pm(i, j);
+            ele += i == j ? term : 2.0 * term;
+          }
+      }
       double nuc = 0;
       for (const auto& at : w.atoms) nuc = nuc + at.xyz_bohr[static_cast<size_t>(c)] * at.nuclear_charge;
       v[static_cast<size_t>(c)] = ele + nuc;

@@ -151,3 +151,87 @@ TEST_CASE("Density polarization matches Multiwfn 4-nitroaniline reference", "[ex
   CHECK_THROWS_AS(density_polarization(w, ex, {}, grid), std::invalid_argument);
   CHECK_THROWS_AS(density_polarization(w, ex, charges, grid, 4), std::invalid_argument);
 }
+
+TEST_CASE("ROHF excitation metrics use spatial orbital indices", "[excitation][rohf][metrics]") {
+  const auto w = read_wavefunction(OPENMTF_TEST_DATA_DIR "/rohf_o2.mwfn");
+  const auto ex = read_excitations(OPENMTF_TEST_DATA_DIR "/rohf_o2_excited.txt");
+  const auto dr = delta_r_index(w, ex, 1);
+  REQUIRE(dr.contributions.size() == 2);
+  CHECK(dr.contributions[0].left == 8);
+  CHECK(dr.contributions[0].right == 10);
+  CHECK(dr.contributions[1].left == 7);
+  CHECK(dr.contributions[1].right == 10);
+  CHECK(std::abs(dr.coefficient_sum_squares - 1.0) < 1e-12);
+  CHECK(std::isfinite(dr.value_bohr));
+
+  const auto dip = decompose_electric_transition_dipole(w, ex, 1);
+  CHECK(dip.orbital_pairs.size() == 2);
+  CHECK(std::isfinite(dip.norm));
+  const auto lam = lambda_index(w, ex, 1, -1.0);
+  REQUIRE(lam.contributions.size() == 2);
+  CHECK(lam.contributions[0].left == 8);
+  CHECK(lam.contributions[1].left == 7);
+  CHECK(std::isfinite(lam.value));
+
+  const auto major = major_mo_transitions(w, ex);
+  REQUIRE(major.states.size() == 1);
+  REQUIRE(major.states[0].size() == 2);
+  CHECK(major.file_text.find("Ha-1 -> La 64.0%") != std::string::npos);
+  CHECK(major.file_text.find("Hb -> Lb+2 36.0%") != std::string::npos);
+
+  const auto he = hole_electron_orbitals(w, ex, 1);
+  CHECK(std::abs(he.hole[7] - 0.64) < 1e-12);
+  CHECK(std::abs(he.hole[6] - 0.36) < 1e-12);
+  CHECK(std::abs(he.electron[9] - 1.0) < 1e-12);
+  CHECK(he.report.find(" MO    8, Occ:") != std::string::npos);
+
+  const auto grid = grid_fixed_spacing(w, 5, {0.5}, 6.0);
+  const std::vector<PointCharge> charges{{Vec3{0.0, 0.0, 0.0}, 0.1}};
+  const auto polar = density_polarization(w, ex, charges, grid, 1, 2, false);
+  CHECK(std::isfinite(polar.states[0].c_k));
+  CHECK(polar.selected_transition_density.norm() > 0.0);
+}
+
+TEST_CASE("Spin-flip metrics keep left and right spin blocks distinct", "[excitation][spinflip][metrics]") {
+  require_examples();
+  const auto w = read_wavefunction(OPENMTF_EXAMPLES_DIR "/O2.fch");
+  const auto ex = read_excitations(OPENMTF_TEST_DATA_DIR "/spinflip_o2_excited.txt");
+  const int nb = w.basis->nbasis();
+  const auto dr = delta_r_index(w, ex, 1);
+  REQUIRE(dr.contributions.size() == 1);
+  CHECK(dr.contributions[0].left == 8);
+  CHECK(dr.contributions[0].right == nb + 10);
+  CHECK(dr.contributions[0].left_spin == Spin::Alpha);
+  CHECK(dr.contributions[0].right_spin == Spin::Beta);
+  CHECK(std::isfinite(dr.value_bohr));
+
+  const auto dip = decompose_electric_transition_dipole(w, ex, 1);
+  REQUIRE(dip.orbital_pairs.size() == 1);
+  CHECK(dip.norm == 0.0);
+  CHECK(dip.total == std::array<double, 3>{0.0, 0.0, 0.0});
+  CHECK(dip.orbital_pairs[0].norm == 0.0);
+  const auto charges = mulliken_transition_charges(w, ex, 1);
+  CHECK(charges.alpha.isZero(0.0));
+  CHECK(charges.beta.isZero(0.0));
+
+  const auto lam = lambda_index(w, ex, 1, -1.0);
+  REQUIRE(lam.contributions.size() == 1);
+  CHECK(lam.contributions[0].left == 8);
+  CHECK(lam.contributions[0].right == nb + 10);
+  CHECK(std::isfinite(lam.value));
+
+  const auto major = major_mo_transitions(w, ex);
+  REQUIRE(major.states[0].size() == 1);
+  CHECK(major.file_text.find("Ha-1 -> Lb+2 100.0%") != std::string::npos);
+  const auto he = hole_electron_orbitals(w, ex, 1);
+  CHECK(std::abs(he.hole[7] - 1.0) < 1e-12);
+  CHECK(std::abs(he.electron[nb + 9] - 1.0) < 1e-12);
+  CHECK(he.report.find(" MO    8A, Occ:") != std::string::npos);
+  CHECK(he.report.find(" MO   10B, Occ:") != std::string::npos);
+
+  const auto grid = grid_fixed_spacing(w, 5, {0.5}, 6.0);
+  const std::vector<PointCharge> point_charges{{Vec3{0.0, 0.0, 0.0}, 0.1}};
+  const auto polar = density_polarization(w, ex, point_charges, grid, 1, 2, false);
+  CHECK(polar.states[0].c_k == 0.0);
+  CHECK(polar.selected_transition_density.isZero(0.0));
+}

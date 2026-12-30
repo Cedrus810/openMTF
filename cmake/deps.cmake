@@ -1,6 +1,8 @@
 # Third-party dependencies (D3): downloaded as pinned tarballs into the build tree, nothing installed system-wide.
 # If OPENMTF_DEPS_DIR is set, tarballs are taken from that directory instead of the network (same SHA256 check).
 include(FetchContent)
+# option() of the dependencies must respect the variables set here (e.g. BUILD_SHARED_LIBS OFF)
+set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 set(OPENMTF_DEPS_DIR "" CACHE PATH "Directory holding pre-downloaded dependency tarballs (optional)")
 
 function(openmtf_dep_url out remote file)
@@ -54,6 +56,25 @@ set_target_properties(cint PROPERTIES POSITION_INDEPENDENT_CODE ON C_STANDARD 11
 add_library(openmtf_cint INTERFACE)
 target_include_directories(openmtf_cint SYSTEM INTERFACE "${cint_SOURCE_DIR}/include" "${cint_BINARY_DIR}/include")
 target_link_libraries(openmtf_cint INTERFACE cint m)
+
+# ---- libxc 7.0.0 (exchange-correlation functionals; static, C only) ----
+openmtf_dep_url(_xc_url "https://gitlab.com/libxc/libxc/-/archive/7.0.0/libxc-7.0.0.tar.gz" "libxc-7.0.0.tar.gz")
+FetchContent_Declare(libxc
+  URL "${_xc_url}"
+  URL_HASH SHA256=8d4e343041c9cd869833822f57744872076ae709a613c118d70605539fb13a77
+  SOURCE_SUBDIR _openmtf_none_)
+FetchContent_MakeAvailable(libxc)
+set(ENABLE_XHOST OFF CACHE BOOL "" FORCE)  # no processor-specific code in a build that may be moved
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(_openmtf_shared_save ${BUILD_SHARED_LIBS})
+set(BUILD_SHARED_LIBS OFF)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)  # libxc asks for CMake 3.1, which CMake 4 no longer accepts
+add_subdirectory(${libxc_SOURCE_DIR} ${libxc_BINARY_DIR} EXCLUDE_FROM_ALL)  # only the library, no install rules
+unset(CMAKE_POLICY_VERSION_MINIMUM)
+set(BUILD_SHARED_LIBS ${_openmtf_shared_save})
+add_library(openmtf_xc INTERFACE)
+target_include_directories(openmtf_xc SYSTEM INTERFACE "${libxc_SOURCE_DIR}/src" "${libxc_BINARY_DIR}/src" "${libxc_BINARY_DIR}")
+target_link_libraries(openmtf_xc INTERFACE xc)
 
 # ---- pybind11 3.0.1 (Python bindings; module is built into the build tree, nothing is installed) ----
 if(OPENMTF_BUILD_PYTHON)

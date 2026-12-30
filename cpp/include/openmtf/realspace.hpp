@@ -5,6 +5,7 @@
 #pragma once
 #include <array>
 #include <span>
+#include <string>
 #include <vector>
 
 #include <Eigen/Dense>
@@ -41,12 +42,33 @@ enum class Func : int {
   IRI = 24,                ///< IRIfunc: interaction region indicator (EDF included)
   VdwPotential = 25,       ///< vdwpotfunc(1): van der Waals potential with a probe atom
   OrbitalDensity = 44,     ///< forbdens: |phi|^2
+  User = 100,              ///< userfunc: user-defined function FuncParams::user.id
 };
 
 /// Which of Multiwfn's electronic-ESP codes evaluates function 12. The original picks it by context, not by a
 /// setting: LIBRETA (eleesp2) after doinitlibreta, i.e. main functions 3, 4 (iESPcode 2), 5 and the point list of 5;
 /// the old code (eleesp1) where LIBRETA is not initialized, i.e. main function 1 and main function 100 -> 4.
 enum class EspCode : int { Libreta = 2, Old = 1 };
+
+/// Settings of the user-defined functions (function 100); see doc/user-functions.md for the list.
+struct UserFunctionParams {
+  int id = 0;                    ///< iuserfunc
+  double uservar = 0;            ///< uservar: density cutoff of 7 and 1204, Laplacian divisor of the KEDs, atom of 910-914
+  int ked = 0;                   ///< iKEDsel: kinetic energy density 1..24
+  int xc = 84;                   ///< iDFTxcsel: exchange-correlation functional
+  int skipnuc = 0;               ///< iskipnuc: nucleus (1-based) left out of 39
+  int special = 0;               ///< ispecial: 1 = strict definition of the Pauli and quantum potentials (needs ked)
+  double steric_add = 1e-4;      ///< steric_addminimal
+  double steric_cutrho = 0;      ///< steric_potcutrho: density for 41 and 42, its logarithm for 44-47
+  double steric_const = 0;       ///< steric_potcons
+  double orbwei_delta = 0.1;     ///< delta of the orbital-weighted functions 95-98
+  std::array<double, 3> plane{0, 0, 0};  ///< normal of the plane of 38
+  double alpha = 0;              ///< 1303: order of the fractional derivative (<= p)
+  int p = 1;                     ///< 1303: order of the inner derivative, 0 or 1
+  std::string atomwfn;           ///< 49, 57-59: folder of the element .wfn files
+  std::string grid;              ///< -1, -3: grid data file to interpolate
+  std::string frag1, frag2;      ///< 91: atoms of the two fragments
+};
 
 /// Settings that change function values; defaults = Multiwfn settings.ini defaults.
 struct FuncParams {
@@ -68,15 +90,26 @@ struct FuncParams {
   double edr_start = 2.5;
   double edr_inc = 1.5;
   int vdw_probe = 6;               ///< ivdwprobe: element of the probe atom of function 25
+  UserFunctionParams user;         ///< function 100
 };
+
+/// Set a parameter of the user-defined functions from "NAME=VALUE" (uservar, ked, xc, skipnuc, special, steric-add,
+/// steric-cutrho, steric-const, orbwei-delta, plane, alpha, p, probe, atomwfn, grid, frag1, frag2).
+void set_user_parameter(FuncParams& par, const std::string& assignment);
+
+/// True if n is an implemented iuserfunc value; 10000 + N stands for standard function N.
+bool is_user_function(int n);
 
 /// Values of function f at the points (Bohr), as Multiwfn calcfuncall. Throws std::invalid_argument for
 /// unsupported combinations (e.g. orbital index out of range).
 Eigen::VectorXd evaluate(const Wavefunction& wfn, Func f, std::span<const Vec3> points, const FuncParams& par = {},
                          const EvalOptions& opt = {});
 
-/// True if Func value n is one of the standard functions above.
+/// True if Func value n is one of the standard functions above (not 100).
 bool is_standard_func(int n);
+
+/// True for 1..25, 44 and 100 (the user-defined function chosen by FuncParams::user).
+bool is_real_space_func(int n);
 
 /// Combined grid functions of funcvsfunc (main menu 20 -> 1/2/4/5), evaluated as savecubmat does:
 ///   Nci       (1513): signlambda2rho_IRI_RDG(1): sign(lambda2)rho and RDG from one calchessmat_dens(2) call
